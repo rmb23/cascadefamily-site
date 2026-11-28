@@ -42,7 +42,6 @@ PDFS = {
     "IndividualMembershipDiscountPlan.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlan.pdf",
     "IndividualMembershipDiscountPlanSpanish.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlanSpanish.pdf",
     "MedicareDiscountPlan.pdf": MATERIALS / "portal-new/MedicareDiscountPlan.pdf",
-    "OralSurgeryPacket.pdf": MATERIALS / "portal-new/OralSurgeryPacket.pdf",
     "NewPatientMouthGuard.pdf": MATERIALS / "portal-new/NewPatientMouthGuard.pdf",
     "AboutYourBraces.pdf": MATERIALS / "portal-new/AboutYourBraces.pdf",
     "DentureCleaning.pdf": MATERIALS / "portal-new/DentureCleaning.pdf",

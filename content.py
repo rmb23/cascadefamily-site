@@ -371,7 +371,7 @@ REDIRECTS = [
     ("/tools/IndividualMembershipDiscountPlan.pdf", "/files/IndividualMembershipDiscountPlan.pdf"),
     ("/tools/IndividualMembershipDiscountPlanSpanish.pdf", "/files/IndividualMembershipDiscountPlanSpanish.pdf"),
     ("/tools/MedicareDiscountPlan.pdf", "/files/MedicareDiscountPlan.pdf"),
-    ("/tools/OralSurgeryPacket.pdf", "/files/OralSurgeryPacket.pdf"),
+    ("/tools/OralSurgeryPacket.pdf", "/learn/after-your-visit/wisdom-teeth/"),
     ("/images/WaterFluoridationLevelsUtah.pdf", "/learn/prevention-kids/fluoride/"),
     ("/images/fluoridation_facts_%20From_ADA.pdf", "/learn/prevention-kids/fluoride/"),
 ]
@@ -715,7 +715,6 @@ def render_forms_hub(ctx):
             ("/files/NewPatientForm.pdf", "New patient PDF (English)", "The printable form. This is the working file."),
             ("/files/NewPatientFormSpanish.pdf", "New patient PDF (español)", "Formulario imprimible."),
             ("/files/NewPatientMouthGuard.pdf", "Sports mouth guard form", "Ask us if you need one for school sports."),
-            ("/files/OralSurgeryPacket.pdf", "Oral surgery packet", "Consents and instructions for wisdom teeth and extractions."),
         ]
     else:
         intro = "Estos formularios están aquí para que los lea y los llene en su teléfono. No envían lo que usted escribe."
@@ -726,7 +725,6 @@ def render_forms_hub(ctx):
             ("/files/NewPatientFormSpanish.pdf", "PDF de paciente nuevo (español)", "El formulario imprimible."),
             ("/files/NewPatientForm.pdf", "PDF de paciente nuevo (inglés)", "El archivo que sí abre, de la página de formularios anterior."),
             ("/files/IndividualMembershipDiscountPlanSpanish.pdf", "Plan de membresía (PDF en español)", "Tarifas y condiciones impresas."),
-            ("/files/OralSurgeryPacket.pdf", "Paquete de cirugía oral", "Consentimientos e instrucciones. Está en inglés."),
         ]
     items = []
     for url, title, text in cards:
@@ -825,17 +823,16 @@ def render_sedation(ctx):
         paras = [
             "Many people are nervous in the dental chair. Tell us. We can often use nitrous oxide, sometimes called laughing gas, including for children who need help settling.",
             "For some oral surgery, stronger sedation may be part of the plan. You will see a consent form and have time to ask questions before the day. We do not have a separate sedation instruction sheet in the form set on this site.",
-            "The oral surgery packet includes the surgery consents we do have. Call us and we will walk through how to prepare. Do not follow instructions from an old printout if we have given you a newer one.",
+            "Call us and we will walk through how to prepare. Do not follow instructions from an old printout if we have given you a newer one.",
         ]
     else:
         paras = [
             "Muchas personas se ponen nerviosas en el sillón. Díganoslo. A menudo podemos usar óxido nitroso, a veces llamado gas de la risa, también con niños que necesitan ayuda para calmarse.",
             "En algunas cirugías orales, una sedación más profunda puede ser parte del plan. Verá un consentimiento y tendrá tiempo para preguntar antes del día. No tenemos una hoja aparte de instrucciones de sedación en los formularios de este sitio.",
-            "El paquete de cirugía oral incluye los consentimientos de cirugía que sí tenemos. Llámenos y repasamos cómo prepararse. No siga instrucciones de una hoja vieja si le dimos una más nueva.",
+            "Llámenos y repasamos cómo prepararse. No siga instrucciones de una hoja vieja si le dimos una más nueva.",
         ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'<p><a href="{ctx.file("OralSurgeryPacket.pdf")}">{"Oral surgery packet" if ctx.lang=="en" else "Paquete de cirugía oral"}</a></p>'
         f'{ctx.calls()}</div>'
     )
 
@@ -944,7 +941,8 @@ def render_postop(item):
             for filename, label_en, label_es in item["pdfs"]:
                 label = label_en if ctx.lang == "en" else label_es
                 links.append(f'<li><a href="{ctx.file(filename)}">{e(label)}</a></li>')
-            body += f'<ul class="list-links">{"".join(links)}</ul>'
+            if links:
+                body += f'<ul class="list-links">{"".join(links)}</ul>'
         return section(f'<div class="prose"><h1>{e(item["title"][lang])}</h1>{body}{ctx.calls()}</div>')
     return _render
 
@@ -1374,9 +1372,9 @@ CARE = [
             T("wisdom-teeth", "muelas-del-juicio", "Wisdom teeth", "Muelas del juicio",
               "Removed when they cause trouble, not by default.", "Se sacan cuando causan problemas, no por costumbre.",
               ["Wisdom teeth are the last molars. They come out when they hurt, when they are hard to clean, or when they crowd other teeth. A wisdom tooth that is quiet and cleanable can often stay.",
-               "The oral surgery packet on the forms page includes consents and the instructions we have for that visit."],
+               "Call us and we will walk through the visit and how to care for the area afterward."],
               ["Las muelas del juicio son los últimos molares. Se sacan cuando duelen, cuando son difíciles de limpiar o cuando aprietan a otros dientes. Una muela que está quieta y se puede limpiar a menudo puede quedarse.",
-               "El paquete de cirugía oral, en la página de formularios, incluye los consentimientos y las instrucciones que tenemos para esa visita."],
+               "Llámenos y repasamos la visita y cómo cuidar el área después."],
               learn=("/learn/missing-teeth/wisdom-teeth/", "/es/aprender/dientes-ausentes/muelas-del-juicio/")),
         ],
     },
@@ -1567,9 +1565,9 @@ LEARN = [
             T("wisdom-teeth", "muelas-del-juicio", "Wisdom teeth: when to remove them", "Muelas del juicio: cuándo sacarlas",
               "Pain and cleaning matter more than the name.", "El dolor y la limpieza importan más que el nombre.",
               ["A wisdom tooth that has come in all the way, that you can clean, and that does not hurt can often stay. A tooth that is trapped under the gum, that decays, or that makes the tooth in front of it hard to clean is the one we talk about removing.",
-               "The oral surgery packet has the consents and the instructions we can hand you today. Read them with us if the language is dense. After-care that is still being written is not posted here."],
+               "Call us and we will walk through the visit and how to care for the area afterward."],
               ["Una muela del juicio que salió por completo, que usted puede limpiar y que no duele, a menudo puede quedarse. Una muela que está atrapada bajo la encía, que tiene caries o que dificulta limpiar el diente de adelante es la que hablamos de sacar.",
-               "El paquete de cirugía oral tiene los consentimientos y las instrucciones que podemos darle hoy. Léalos con nosotros si el lenguaje es denso. El cuidado posterior que todavía se está escribiendo no se publica aquí."],
+               "Llámenos y repasamos la visita y cómo cuidar el área después."],
               care=("/care/missing-teeth/wisdom-teeth/", "/es/cuidado/dientes-ausentes/muelas-del-juicio/")),
         ],
     },
@@ -1712,12 +1710,11 @@ POSTOP = [
            ("ExtractionPostOpInstructions.pdf", "Extraction instructions (English)", "Instrucciones de extracción (inglés)"),
            ("ExtractionPostOpInstructionsSpanish.pdf", "Extraction instructions (español)", "Instrucciones de extracción (español)"),
        ]),
-    Po("wisdom-teeth", "muelas-del-juicio", "surgery", "Wisdom teeth", "Muelas del juicio", "Oral surgery packet", "Paquete de cirugía oral",
+    Po("wisdom-teeth", "muelas-del-juicio", "surgery", "Wisdom teeth", "Muelas del juicio", "Call us", "Llámenos",
        paras=(
-           ["The oral surgery packet includes consents and the post-operative instructions we have for wisdom teeth and other oral surgery. Call if you need us to walk through it."],
-           ["El paquete de cirugía oral incluye consentimientos y las instrucciones postoperatorias que tenemos para muelas del juicio y otra cirugía oral. Llame si necesita que lo repasemos juntos."],
-       ),
-       pdfs=[("OralSurgeryPacket.pdf", "Oral surgery packet (English)", "Paquete de cirugía oral (inglés)")]),
+           ["Call us if you need us to walk through care after wisdom teeth."],
+           ["Llámenos si necesita que repasemos juntos el cuidado después de las muelas del juicio."],
+       )),
     Po("fillings", "empastes", "restore", "Fillings and warranty", "Empastes y garantía", "Printed sheet", "Hoja impresa",
        paras=_SHEET, pdfs=[("FillingsPostOpInstuctions.pdf", "Fillings instructions and warranty", "Instrucciones y garantía de empastes")]),
     Po("root-canals", "endodoncia", "restore", "Root canals", "Endodoncia", "Coming soon", "Pronto", soon=True),
