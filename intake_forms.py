@@ -79,7 +79,7 @@ def check(name: str, label: str) -> str:
     )
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str) -> str:
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None) -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     script = f"""
@@ -88,6 +88,7 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
   var form = document.getElementById({json.dumps(form_id)});
   if (!form) return;
   var keys = {keys_json};
+  var aliases = {json.dumps(aliases or {})};
   function valueOf(name) {{
     var nodes = form.querySelectorAll('[name="' + name + '"]');
     if (!nodes.length) return "";
@@ -106,6 +107,10 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     var base = form.getAttribute("data-subject-base") || "";
     var subject = form.querySelector('[name="_subject"]');
     if (subject) subject.value = who ? base + " - [" + who + "]" : base;
+    Object.keys(aliases).forEach(function (hx) {{
+      var el = form.querySelector('[name="' + hx + '"]');
+      if (el && el.type === "hidden") el.value = valueOf(aliases[hx]);
+    }});
     var payload = {{}};
     keys.forEach(function (key) {{ payload[key] = valueOf(key); }});
     var box = form.querySelector('[name="payload_json"]');
@@ -124,7 +129,7 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
         f'{hidden("_next", ORIGIN + next_path)}'
         f'<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">'
         f'{hidden("form_type", form_type)}'
-        f'{hidden("form_version", VERSION)}'
+        f'{hidden("form_version", version)}'
         f'{hidden("language", lang)}'
         f'<textarea name="payload_json" hidden></textarea>'
         f'{select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)}'
@@ -226,55 +231,88 @@ def insurance_set(lang: str, which: str, title: str) -> str:
     )
 
 
+# Printed left column, then the Spanish-only cardiac-arrest line, then the printed right column.
+# cond_* names stay. hx_* copies are filled on submit so the email also has hx_ keys.
+CONDITION_ROWS = [
+    ("cond_heart_problems", "hx_heart_problems", "Heart problems", "Problemas del corazón", "cond_heart_problems_detail", "hx_heart_problems_detail"),
+    ("cond_blood_disorders", "hx_blood_disorders", "Blood disorders", "Trastornos de la sangre", "cond_blood_disorders_detail", "hx_blood_disorders_detail"),
+    ("cond_high_blood_pressure", "hx_high_blood_pressure", "High blood pressure", "Presión alta", None, None),
+    ("cond_angina", "hx_angina", "Angina / chest pain", "Angina / dolor en el pecho", None, None),
+    ("cond_heart_attack", "hx_heart_attack", "Heart attack (when?)", "Ataque al corazón (¿cuándo?)", "cond_heart_attack_when", "hx_heart_attack_when"),
+    ("cond_stroke", "hx_stroke", "Stroke (when?)", "Derrame (¿cuándo?)", "cond_stroke_when", "hx_stroke_when"),
+    ("cond_antibiotic_premed", "hx_antibiotic_premed", "Require antibiotic premedication", "Requiere antibióticos antes del tratamiento dental", None, None),
+    ("cond_rheumatic_fever", "hx_rheumatic_fever", "Rheumatic fever", "Fiebre reumática", None, None),
+    ("cond_prosthetic_heart_valves", "hx_prosthetic_heart_valves", "Prosthetic heart valves", "Válvulas cardíacas artificiales", None, None),
+    ("cond_pacemaker", "hx_pacemaker", "Pacemaker", "Marcapasos", None, None),
+    ("cond_artificial_joints", "hx_artificial_joints", "Artificial joints (when?)", "Articulaciones artificiales (¿dónde?)", "cond_artificial_joints_detail", "hx_artificial_joints_detail"),
+    ("cond_bruise_easily", "hx_bruise_easily", "Bruise easily", "Se hace moretones fácilmente", None, None),
+    ("cond_hepatitis", "hx_hepatitis", "Hepatitis or liver disease", "Hepatitis o enfermedad del hígado", "cond_hepatitis_type", "hx_hepatitis_type"),
+    ("cond_hiv", "hx_hiv", "HIV or AIDS", "VIH o SIDA", None, None),
+    ("cond_cancer", "hx_cancer", "Cancer (type?)", "Cáncer (tipo?)", "cond_cancer_type", "hx_cancer_type"),
+    ("cond_asthma", "hx_asthma", "Asthma (last attack?)", "Asma (último ataque?)", "cond_asthma_detail", "hx_asthma_detail"),
+    ("cond_diabetes", "hx_diabetes", "Diabetes (type?)", "Diabetes (tipo?)", "cond_diabetes_type", "hx_diabetes_type"),
+    ("cond_tuberculosis", "hx_tuberculosis", "Tuberculosis (when?)", "Tuberculosis (¿cuándo?)", "cond_tuberculosis_when", "hx_tuberculosis_when"),
+    ("cond_psychiatric", "hx_psychiatric", "Psychiatric treatment", "Tratamiento psiquiátrico", "cond_psychiatric_detail", "hx_psychiatric_detail"),
+    ("cond_kidney_disease", "hx_kidney_disease", "Kidney disease", "Enfermedad de riñón", None, None),
+    ("cond_fainting_seizures", "hx_fainting_seizures", "Fainting or seizures", "Desmayos o convulsiones", None, None),
+    ("cond_arthritis", "hx_arthritis", "Arthritis (type?)", "Artritis (tipo?)", "cond_arthritis_type", "hx_arthritis_type"),
+    ("cond_tobacco", "hx_tobacco", "Tobacco / vape products", "Productos de tabaco", None, None),
+    ("cond_alcohol", "hx_alcohol", "Alcohol (how often?)", "Alcohol (¿con qué frecuencia?)", "cond_alcohol_detail", "hx_alcohol_detail"),
+    ("cond_recreational_drugs", "hx_recreational_drugs", "Recreational drugs (i.e. narcotics)", "Drogas de recreo (i.e. narcóticos)", None, None),
+    ("cond_osteoporosis_meds", "hx_osteoporosis_meds", "Take medications for osteoporosis", "Toma medicamentos para la osteoporosis", None, None),
+    ("cond_tmj", "hx_tmj", "Click in jaw / TMJ / neck pain", "Ruido en la mandíbula", None, None),
+    ("cond_migraine", "hx_migraine", "Migraine / headaches", "Dolores de cabeza", None, None),
+    ("cond_sleep_apnea", "hx_sleep_apnea", "Snoring, sleep apnea, or use CPAP", "Ronquidos, apnea del sueño o usa CPAP", None, None),
+    ("cond_cold_sores", "hx_cold_sores", "Cold sores / mouth ulcers", "Aftas o herpes", None, None),
+    ("cond_dry_mouth", "hx_dry_mouth", "Dry mouth, typical with medications", "Boca seca, típico con medicamentos", None, None),
+    ("cond_sinus", "hx_sinus", "Regular sinus problems", "Historia de sinusitis", None, None),
+    ("cond_other", "hx_other", "Other", "Otro", "cond_other_detail", "hx_other_detail"),
+]
+
+# English printed left column, then Spanish "Paro cardiaco", which the English sheet does not list.
+LEFT_COND = [
+    "cond_heart_problems", "cond_blood_disorders", "cond_high_blood_pressure", "cond_angina",
+    "cond_heart_attack", "hx_cardiac_arrest", "cond_stroke", "cond_antibiotic_premed",
+    "cond_rheumatic_fever", "cond_prosthetic_heart_valves", "cond_pacemaker",
+    "cond_artificial_joints", "cond_bruise_easily", "cond_hepatitis", "cond_hiv", "cond_cancer",
+]
+RIGHT_COND = [
+    "cond_asthma", "cond_diabetes", "cond_tuberculosis", "cond_psychiatric", "cond_kidney_disease",
+    "cond_fainting_seizures", "cond_arthritis", "cond_tobacco", "cond_alcohol", "cond_recreational_drugs",
+    "cond_osteoporosis_meds", "cond_tmj", "cond_migraine", "cond_sleep_apnea", "cond_cold_sores",
+    "cond_dry_mouth", "cond_sinus", "cond_other",
+]
+
+
 def conditions(lang: str) -> str:
-    rows = [
-        ("cond_heart_problems", L(lang, "Heart problems", "Problemas del corazón"), "cond_heart_problems_detail"),
-        ("cond_blood_disorders", L(lang, "Blood disorders", "Trastornos de la sangre"), "cond_blood_disorders_detail"),
-        ("cond_high_blood_pressure", L(lang, "High blood pressure", "Presión alta"), None),
-        ("cond_angina", L(lang, "Angina / chest pain", "Angina / dolor en el pecho"), None),
-        ("cond_heart_attack", L(lang, "Heart attack (when?)", "Ataque al corazón (¿cuándo?)"), "cond_heart_attack_when"),
-        ("cond_stroke", L(lang, "Stroke (when?)", "Derrame (¿cuándo?)"), "cond_stroke_when"),
-        ("cond_antibiotic_premed", L(lang, "Require antibiotic premedication", "Requiere antibióticos antes del tratamiento"), None),
-        ("cond_rheumatic_fever", L(lang, "Rheumatic fever", "Fiebre reumática"), None),
-        ("cond_prosthetic_heart_valves", L(lang, "Prosthetic heart valves", "Válvulas cardíacas artificiales"), None),
-        ("cond_pacemaker", L(lang, "Pacemaker", "Marcapasos"), None),
-        ("cond_artificial_joints", L(lang, "Artificial joints (when?)", "Articulaciones artificiales"), "cond_artificial_joints_detail"),
-        ("cond_bruise_easily", L(lang, "Bruise easily", "Se hace moretones fácilmente"), None),
-        ("cond_hepatitis", L(lang, "Hepatitis or liver disease", "Hepatitis o enfermedad del hígado"), "cond_hepatitis_type"),
-        ("cond_hiv", L(lang, "HIV or AIDS", "VIH o SIDA"), None),
-        ("cond_cancer", L(lang, "Cancer (type?)", "Cáncer (tipo?)"), "cond_cancer_type"),
-        ("cond_asthma", L(lang, "Asthma (last attack?)", "Asma (último ataque?)"), "cond_asthma_detail"),
-        ("cond_diabetes", L(lang, "Diabetes (type?)", "Diabetes (tipo?)"), "cond_diabetes_type"),
-        ("cond_tuberculosis", L(lang, "Tuberculosis (when?)", "Tuberculosis (¿cuándo?)"), "cond_tuberculosis_when"),
-        ("cond_psychiatric", L(lang, "Psychiatric treatment", "Tratamiento psiquiátrico"), "cond_psychiatric_detail"),
-        ("cond_kidney_disease", L(lang, "Kidney disease", "Enfermedad de riñón"), None),
-        ("cond_fainting_seizures", L(lang, "Fainting or seizures", "Desmayos o convulsiones"), None),
-        ("cond_arthritis", L(lang, "Arthritis (type?)", "Artritis (tipo?)"), "cond_arthritis_type"),
-        ("cond_tobacco", L(lang, "Tobacco / vape products", "Productos de tabaco"), None),
-        ("cond_alcohol", L(lang, "Alcohol (how often?)", "Alcohol (¿con qué frecuencia?)"), "cond_alcohol_detail"),
-        ("cond_recreational_drugs", L(lang, "Recreational drugs", "Drogas de recreo"), None),
-        ("cond_osteoporosis_meds", L(lang, "Medications for osteoporosis", "Medicamentos para la osteoporosis"), None),
-        ("cond_tmj", L(lang, "Click in jaw / TMJ / neck pain", "Ruido en la mandíbula / ATM"), None),
-        ("cond_migraine", L(lang, "Migraine / headaches", "Dolores de cabeza"), None),
-        ("cond_sleep_apnea", L(lang, "Snoring, sleep apnea, or CPAP", "Ronquidos, apnea del sueño o CPAP"), None),
-        ("cond_cold_sores", L(lang, "Cold sores / mouth ulcers", "Aftas o herpes"), None),
-        ("cond_dry_mouth", L(lang, "Dry mouth, typical with medications", "Boca seca, típico con medicamentos"), None),
-        ("cond_sinus", L(lang, "Regular sinus problems", "Historia de sinusitis"), None),
-        ("cond_other", L(lang, "Other", "Otro"), "cond_other_detail"),
-    ]
-    parts = []
-    for name, label, detail in rows:
-        extra = ""
-        if detail:
-            extra = text_field(detail, L(lang, "Detail", "Detalle"))
-        parts.append(
-            f'<div class="qrow"><span class="t">{e(label)}</span>'
-            f'<div class="seg" role="radiogroup">'
-            f'<label><input type="radio" name="{e(name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
-            f'<label><input type="radio" name="{e(name)}" value="no"><span>No</span></label>'
-            f'</div>{extra}</div>'
-        )
-    return '<div class="cond-grid">' + "".join(parts) + "</div>"
+    by_name = {row[0]: row for row in CONDITION_ROWS}
+    by_name["hx_cardiac_arrest"] = (
+        "hx_cardiac_arrest", "hx_cardiac_arrest",
+        "Cardiac arrest (when?)", "Paro cardiaco (¿cuándo?)",
+        "hx_cardiac_arrest_when", "hx_cardiac_arrest_when",
+    )
+
+    def col(names: list[str]) -> str:
+        parts = []
+        for name in names:
+            cond_name, hx_name, en, es, detail, hx_detail = by_name[name]
+            label = L(lang, en, es)
+            extra = text_field(detail, L(lang, "Detail", "Detalle")) if detail else ""
+            mirrors = ""
+            if hx_name != cond_name:
+                mirrors += f'<input type="hidden" name="{e(hx_name)}" value="">'
+            if hx_detail and hx_detail != detail:
+                mirrors += f'<input type="hidden" name="{e(hx_detail)}" value="">'
+            parts.append(
+                f'<div class="qrow"><span class="t">{e(label)}</span>'
+                f'<div class="seg" role="radiogroup">'
+                f'<label><input type="radio" name="{e(cond_name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
+                f'<label><input type="radio" name="{e(cond_name)}" value="no"><span>No</span></label>'
+                f'</div>{extra}{mirrors}</div>'
+            )
+        return "".join(parts)
+
+    return f'<div class="cond-grid"><div class="cond-col">{col(LEFT_COND)}</div><div class="cond-col">{col(RIGHT_COND)}</div></div>'
 
 
 def new_patient_keys() -> list[str]:
@@ -290,17 +328,40 @@ def new_patient_keys() -> list[str]:
         "hx_interest_cosmetic", "hx_interest_botox", "hx_interest_orthodontics",
         "hx_gum_disease", "hx_gum_disease_detail", "hx_replace_missing", "hx_replace_missing_detail",
         "hx_last_dental_visit", "hx_other_info",
-        "cond_heart_problems", "cond_heart_problems_detail", "cond_blood_disorders", "cond_blood_disorders_detail",
-        "cond_high_blood_pressure", "cond_angina", "cond_heart_attack", "cond_heart_attack_when",
-        "cond_stroke", "cond_stroke_when", "cond_antibiotic_premed", "cond_rheumatic_fever",
-        "cond_prosthetic_heart_valves", "cond_pacemaker", "cond_artificial_joints", "cond_artificial_joints_detail",
-        "cond_bruise_easily", "cond_hepatitis", "cond_hepatitis_type", "cond_hiv", "cond_cancer", "cond_cancer_type",
-        "cond_asthma", "cond_asthma_detail", "cond_diabetes", "cond_diabetes_type",
-        "cond_tuberculosis", "cond_tuberculosis_when", "cond_psychiatric", "cond_psychiatric_detail",
-        "cond_kidney_disease", "cond_fainting_seizures", "cond_arthritis", "cond_arthritis_type",
-        "cond_tobacco", "cond_alcohol", "cond_alcohol_detail", "cond_recreational_drugs",
-        "cond_osteoporosis_meds", "cond_tmj", "cond_migraine", "cond_sleep_apnea",
-        "cond_cold_sores", "cond_dry_mouth", "cond_sinus", "cond_other", "cond_other_detail",
+        "cond_heart_problems", "cond_heart_problems_detail", "hx_heart_problems", "hx_heart_problems_detail",
+        "cond_blood_disorders", "cond_blood_disorders_detail", "hx_blood_disorders", "hx_blood_disorders_detail",
+        "cond_high_blood_pressure", "hx_high_blood_pressure",
+        "cond_angina", "hx_angina",
+        "cond_heart_attack", "cond_heart_attack_when", "hx_heart_attack", "hx_heart_attack_when",
+        "hx_cardiac_arrest", "hx_cardiac_arrest_when",
+        "cond_stroke", "cond_stroke_when", "hx_stroke", "hx_stroke_when",
+        "cond_antibiotic_premed", "hx_antibiotic_premed",
+        "cond_rheumatic_fever", "hx_rheumatic_fever",
+        "cond_prosthetic_heart_valves", "hx_prosthetic_heart_valves",
+        "cond_pacemaker", "hx_pacemaker",
+        "cond_artificial_joints", "cond_artificial_joints_detail", "hx_artificial_joints", "hx_artificial_joints_detail",
+        "cond_bruise_easily", "hx_bruise_easily",
+        "cond_hepatitis", "cond_hepatitis_type", "hx_hepatitis", "hx_hepatitis_type",
+        "cond_hiv", "hx_hiv",
+        "cond_cancer", "cond_cancer_type", "hx_cancer", "hx_cancer_type",
+        "cond_asthma", "cond_asthma_detail", "hx_asthma", "hx_asthma_detail",
+        "cond_diabetes", "cond_diabetes_type", "hx_diabetes", "hx_diabetes_type",
+        "cond_tuberculosis", "cond_tuberculosis_when", "hx_tuberculosis", "hx_tuberculosis_when",
+        "cond_psychiatric", "cond_psychiatric_detail", "hx_psychiatric", "hx_psychiatric_detail",
+        "cond_kidney_disease", "hx_kidney_disease",
+        "cond_fainting_seizures", "hx_fainting_seizures",
+        "cond_arthritis", "cond_arthritis_type", "hx_arthritis", "hx_arthritis_type",
+        "cond_tobacco", "hx_tobacco",
+        "cond_alcohol", "cond_alcohol_detail", "hx_alcohol", "hx_alcohol_detail",
+        "cond_recreational_drugs", "hx_recreational_drugs",
+        "cond_osteoporosis_meds", "hx_osteoporosis_meds",
+        "cond_tmj", "hx_tmj",
+        "cond_migraine", "hx_migraine",
+        "cond_sleep_apnea", "hx_sleep_apnea",
+        "cond_cold_sores", "hx_cold_sores",
+        "cond_dry_mouth", "hx_dry_mouth",
+        "cond_sinus", "hx_sinus",
+        "cond_other", "cond_other_detail", "hx_other", "hx_other_detail",
         "consent_policies", "guarantor_signature_name", "guarantor_signature_date", "guarantor_relationship",
         "hx_certified", "signature_name", "signature_date",
     ]
@@ -421,7 +482,13 @@ def render_new_patient(ctx) -> str:
         f'</div>'
     )
     next_path = "/visit/forms/new-patient/done/" if lang == "en" else "/es/visita/formularios/paciente-nuevo/listo/"
-    return shell(lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner, "new_patient_intake")
+    aliases = {}
+    for cond_name, hx_name, _en, _es, detail, hx_detail in CONDITION_ROWS:
+        if hx_name != cond_name:
+            aliases[hx_name] = cond_name
+        if hx_detail and detail and hx_detail != detail:
+            aliases[hx_detail] = detail
+    return shell(lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner, "new_patient_intake", version="2", aliases=aliases)
 
 
 def membership_keys() -> list[str]:
