@@ -10,6 +10,8 @@ python3 build.py
 
 The finished site is written to `site/`. Open `site/index.html` or serve that folder. Internal links are relative, so the same files work at the root of a host or under a project path such as `*.pages.dev` or `rmb23.github.io/cascadefamily-site`.
 
+Settled wording Robert has already decided is in [CONTENT_DECISIONS.md](CONTENT_DECISIONS.md). Check it before adding clinical copy.
+
 ## Swap the payment link
 
 Online bill pay still uses the CPTeller page from the current public site. Open Dental’s payment portal URL does not exist yet. Change one constant and rebuild:
