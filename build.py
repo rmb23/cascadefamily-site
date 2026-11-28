@@ -157,6 +157,10 @@ def prepare_assets() -> None:
     logo_dir = materials / "cascade-homepage-concepts/c-dark/assets/logos"
     shutil.copy(logo_dir / "w01.png", SITE / "assets/logo.png")
     shutil.copy(logo_dir / "leaf-crop-from-w02.png", SITE / "assets/leaf.png")
+    hero_photo = ROOT / "assets" / "hero-mother-daughter.jpg"
+    if not hero_photo.is_file():
+        raise SystemExit("Missing assets/hero-mother-daughter.jpg")
+    shutil.copy(hero_photo, SITE / "assets" / "hero-mother-daughter.jpg")
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
     leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
     zip_root = Path("/tmp/office-photos")
@@ -573,12 +577,14 @@ def check_links(pages: list[dict]) -> None:
             missing.append("Verbatim quote missing from about/approach")
     # Hero is eager; other content photos are lazy.
     home = (SITE / "index.html").read_text(encoding="utf-8")
-    if "hero-mark" not in home or "hero-wordmark" not in home or "lobby-03" in home:
+    if "hero-photo" not in home or "hero-wordmark" not in home or "hero-watermark" in home or "lobby-03" in home:
         missing.append("Home hero missing")
+    if "hero-mother-daughter.jpg" not in (SITE / "assets/css/site.css").read_text(encoding="utf-8"):
+        missing.append("Home hero photo missing")
     if "springville-" in home or "springville-lobby" in str(files):
         missing.append("Springville 2012 photo was published")
     es_home = (SITE / "es/index.html").read_text(encoding="utf-8")
-    if "hero-wordmark" not in es_home or "lobby-03" in es_home:
+    if "hero-photo" not in es_home or "hero-wordmark" not in es_home or "hero-watermark" in es_home or "lobby-03" in es_home:
         missing.append("Spanish home missing logo hero")
     if "Un cuidado que conoce a su familia por su nombre" not in es_home:
         missing.append("Spanish home missing Spanish headline")

@@ -529,15 +529,14 @@ def render_home(ctx):
     promise_html = "".join(f"<article><h3>{e(h)}</h3><p>{e(t)}</p></article>" for h, t in promises)
     care_url = "/care/" if ctx.lang == "en" else "/es/cuidado/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
-    return f'''<section class="hero hero-mark">
-  <div class="hero-stage">
-    <img class="hero-watermark" src="{ctx.a("/assets/leaf.png")}" alt="">
-    <div class="hero-copy">
-      <img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229">
-      <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
-      <p class="lede">{e(lead)}</p>
-      {book(ctx)}
-    </div>
+    home = ctx.a("/" if ctx.lang == "en" else "/es/")
+    return f'''<section class="hero hero-photo">
+  <div class="hero-bg" role="img" aria-label="{e("A mother and daughter smiling together" if ctx.lang == "en" else "Una madre y su hija sonriendo juntas")}"></div>
+  <div class="hero-copy">
+    <a class="hero-logo" href="{home}"><img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229"></a>
+    <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
+    <p class="lede">{e(lead)}</p>
+    {book(ctx)}
   </div>
 </section>
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
