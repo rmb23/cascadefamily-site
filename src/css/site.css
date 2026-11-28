@@ -128,7 +128,8 @@ p{margin:0 0 1rem}
   }
   .icon-call{
     min-height:48px;padding:0 14px;border-radius:999px;background:var(--gold);color:#1a1a1a;
-    border:0;font:600 .95rem/1 "Kontora",sans-serif;cursor:pointer;
+    border:0;font:600 .95rem/1 "Kontora",sans-serif;line-height:1;cursor:pointer;
+    align-items:center;justify-content:center;
   }
   .logo img{height:44px}
   .nav-panel{display:none;position:absolute;left:0;right:0;z-index:40;background:var(--bg-2);border-bottom:1px solid var(--line);padding:0 0 1rem}
