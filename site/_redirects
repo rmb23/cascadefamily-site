@@ -7,7 +7,7 @@
 /services/veneers.html /care/cosmetic/veneers/ 301
 /services/bonding.html /care/cosmetic/bonding/ 301
 /services/white-spots.html /care/cosmetic/white-spots/ 301
-/services/gum-lift.html /care/ 301
+/services/gum-lift.html /care/gums/gum-lift/ 301
 /services/cosmetic-dentistry.html /care/cosmetic-dentistry/ 301
 /services/implants.html /care/missing-teeth/implants/ 301
 /services/dentures.html /care/missing-teeth/dentures/ 301
@@ -16,8 +16,8 @@
 /services/chipped-teeth.html /care/restorative/chipped-teeth/ 301
 /services/restorative-procedures.html /care/restorative-procedures/ 301
 /services/endodontics.html /care/restorative/root-canals/ 301
-/services/periodontic-care.html /care/ 301
-/services/orthodontics.html /care/ 301
+/services/periodontic-care.html /care/gums/gum-disease/ 301
+/services/orthodontics.html /learn/orthodontics/ 301
 /services/invisilign.html /care/orthodontics/aligners/ 301
 /services/adult-braces.html /care/adult-braces/ 301
 /services/pediatric-dentistry.html /care/prevention-kids/children/ 301
@@ -26,7 +26,6 @@
 /tools/patient-forms.html /visit/forms/ 301
 /tools/payment.html /pay/ 301
 /tools/schedule.html /visit/book/ 301
-/tools/index.html /contact/ 301
 /tools/compare-locations.html /contact/ 301
 /feedback.html /about/reviews/ 301
 /tools/PaysonSurvey.html /about/reviews/ 301
@@ -48,14 +47,12 @@
 /images/fluoridation_facts_%20From_ADA.pdf /learn/prevention-kids/fluoride/ 301
 /care/prevention-kids/ /care/ 301
 /care/gums/ /care/ 301
-/care/gums/gum-lift/ /care/ 301
 /care/missing-teeth/ /care/ 301
 /care/orthodontics/ /care/ 301
 /care/cosmetic/ /care/ 301
 /care/restorative/ /care/ 301
 /es/cuidado/prevencion-y-ninos/ /es/cuidado/ 301
 /es/cuidado/encias/ /es/cuidado/ 301
-/es/cuidado/encias/contorno/ /es/cuidado/ 301
 /es/cuidado/dientes-ausentes/ /es/cuidado/ 301
 /es/cuidado/ortodoncia/ /es/cuidado/ 301
 /es/cuidado/estetica/ /es/cuidado/ 301

@@ -276,6 +276,41 @@ def figure(ctx: Ctx, key: str, sizes: str, eager: bool = False) -> str:
     )
 
 
+def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
+    seq = {"n": 0}
+
+    def one(node: dict) -> str:
+        seq["n"] += 1
+        url = node["en_url"] if lang == "en" else node["es_url"]
+        label = node["en"] if lang == "en" else node["es"]
+        children = node.get("children") or []
+        classes = []
+        attrs = ""
+        if url == page[lang]:
+            attrs = ' aria-current="page"'
+            classes.append("is-current")
+        elif node.get("section") and node.get("section") == page.get("section"):
+            classes.append("is-section")
+        class_attr = f' class="{" ".join(classes)}"' if classes else ""
+        link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
+        if not children:
+            return f'<div class="nav-item">{link}</div>'
+        sid = f"nav-sub-{seq['n']}"
+        show = "Show menu" if lang == "en" else "Mostrar menú"
+        nested = "".join(one(child) for child in children)
+        return (
+            f'<div class="nav-item has-sub">{link}'
+            f'<button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="{sid}" '
+            f'aria-label="{esc(show)}: {esc(label)}">'
+            f'<svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+            f'</button>'
+            f'<div class="submenu" id="{sid}" role="group" aria-label="{esc(label)}">{nested}</div>'
+            f'</div>'
+        )
+
+    return "".join(one(node) for node in content.NAV)
+
+
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ctx = Ctx(lang, outfile)
     ui = content.UI[lang]
@@ -299,24 +334,9 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         class_attr = f' class="{classes}"' if classes else ""
         return f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
 
-    contact_label = "Contact" if lang == "en" else "Contacto"
-    menu_only = [
-        (ui["emergency"], page_url("emergency", lang), "emergency"),
-        (ui["pay"], page_url("pay", lang), "pay"),
-    ]
-    main_items = [
-        (ui["home"], "/" if lang == "en" else "/es/", "home"),
-        (ui["visit"], page_url("visit", lang), "visit"),
-        (ui["care"], page_url("care", lang), "care"),
-        (ui["learn"], page_url("learn", lang), "learn"),
-        (ui["cost"], page_url("cost", lang), "cost"),
-        (ui["about"], page_url("about", lang), "about"),
-        (contact_label, page_url("contact", lang), "contact"),
-    ]
-    menu_html = "".join(nav_link(label, url, section) for label, url, section in menu_only)
     lang_attr = ' class="lang-link" lang="es" hreflang="es"' if lang == "en" else ' class="lang-link" lang="en" hreflang="en"'
     lang_link = f'<a href="{ctx.a(pair)}"{lang_attr}>{esc(ui["lang"])}</a>'
-    main_html = "".join(nav_link(label, url, section) for label, url, section in main_items) + lang_link
+    main_html = f'<div class="nav-links">{render_nav_links(ctx, page, lang)}</div>{lang_link}'
     book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
     book = nav_link(ui["book"], book_url, None, "btn gold")
     crumbs = page["crumbs"][lang]
@@ -385,7 +405,6 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     <button class="icon-call" type="button" data-open-call>{esc(ui["call"])}</button>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{esc(ui["menu"])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>{esc(ui["menu"])}</span></button>
     <div class="nav-panel" id="site-nav">
-      <nav class="menu-extra" aria-label="{esc(ui["helpful"])}">{menu_html}</nav>
       <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}{book}<button class="btn" type="button" data-open-call>{esc(ui["call"])}</button></nav>
     </div>
   </div>

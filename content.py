@@ -336,7 +336,7 @@ REDIRECTS = [
     ("/services/veneers.html", "/care/cosmetic/veneers/"),
     ("/services/bonding.html", "/care/cosmetic/bonding/"),
     ("/services/white-spots.html", "/care/cosmetic/white-spots/"),
-    ("/services/gum-lift.html", "/care/"),
+    ("/services/gum-lift.html", "/care/gums/gum-lift/"),
     ("/services/cosmetic-dentistry.html", "/care/cosmetic-dentistry/"),
     ("/services/implants.html", "/care/missing-teeth/implants/"),
     ("/services/dentures.html", "/care/missing-teeth/dentures/"),
@@ -345,8 +345,8 @@ REDIRECTS = [
     ("/services/chipped-teeth.html", "/care/restorative/chipped-teeth/"),
     ("/services/restorative-procedures.html", "/care/restorative-procedures/"),
     ("/services/endodontics.html", "/care/restorative/root-canals/"),
-    ("/services/periodontic-care.html", "/care/"),
-    ("/services/orthodontics.html", "/care/"),
+    ("/services/periodontic-care.html", "/care/gums/gum-disease/"),
+    ("/services/orthodontics.html", "/learn/orthodontics/"),
     ("/services/invisilign.html", "/care/orthodontics/aligners/"),
     ("/services/adult-braces.html", "/care/adult-braces/"),
     ("/services/pediatric-dentistry.html", "/care/prevention-kids/children/"),
@@ -355,7 +355,6 @@ REDIRECTS = [
     ("/tools/patient-forms.html", "/visit/forms/"),
     ("/tools/payment.html", "/pay/"),
     ("/tools/schedule.html", "/visit/book/"),
-    ("/tools/index.html", "/contact/"),
     ("/tools/compare-locations.html", "/contact/"),
     ("/feedback.html", "/about/reviews/"),
     ("/tools/PaysonSurvey.html", "/about/reviews/"),
@@ -377,14 +376,12 @@ REDIRECTS = [
     ("/images/fluoridation_facts_%20From_ADA.pdf", "/learn/prevention-kids/fluoride/"),
     ("/care/prevention-kids/", "/care/"),
     ("/care/gums/", "/care/"),
-    ("/care/gums/gum-lift/", "/care/"),
     ("/care/missing-teeth/", "/care/"),
     ("/care/orthodontics/", "/care/"),
     ("/care/cosmetic/", "/care/"),
     ("/care/restorative/", "/care/"),
     ("/es/cuidado/prevencion-y-ninos/", "/es/cuidado/"),
     ("/es/cuidado/encias/", "/es/cuidado/"),
-    ("/es/cuidado/encias/contorno/", "/es/cuidado/"),
     ("/es/cuidado/dientes-ausentes/", "/es/cuidado/"),
     ("/es/cuidado/ortodoncia/", "/es/cuidado/"),
     ("/es/cuidado/estetica/", "/es/cuidado/"),
@@ -393,6 +390,72 @@ REDIRECTS = [
     ("/es/aprender/despues-de-su-visita/cirugia-de-encias/", "/es/cuidado/"),
     ("/learn/after-your-visit/botox/", "/care/cosmetic/botox/"),
     ("/es/aprender/despues-de-su-visita/botox/", "/es/cuidado/estetica/botox/"),
+]
+
+
+# Header follows the current public site's menu order. Extra items are marked
+# suggestion=True so the report can list them for Robert.
+NAV = [
+    {"en": "Home", "es": "Inicio", "en_url": "/", "es_url": "/es/", "section": "home"},
+    {"en": "About Us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
+        {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
+        {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
+        {"en": "Our Staff", "es": "Nuestro equipo", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
+        {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
+        {"en": "Our approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
+        {"en": "Join our team", "es": "Empleo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/", "suggestion": True},
+    ]},
+    {"en": "Services", "es": "Servicios", "en_url": "/care/", "es_url": "/es/cuidado/", "section": "care", "children": [
+        {"en": "Comprehensive Exam", "es": "Examen completo", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
+        {"en": "Cleanings", "es": "Limpiezas", "en_url": "/care/prevention-kids/cleanings/", "es_url": "/es/cuidado/prevencion-y-ninos/limpiezas/", "suggestion": True},
+        {"en": "Cosmetic Dentistry", "es": "Odontología cosmética", "en_url": "/care/cosmetic-dentistry/", "es_url": "/es/cuidado/odontologia-cosmetica/", "children": [
+            {"en": "Whitening", "es": "Blanqueamiento", "en_url": "/care/cosmetic/whitening/", "es_url": "/es/cuidado/estetica/blanqueamiento/"},
+            {"en": "Gum lift", "es": "Contorno de encía", "en_url": "/care/gums/gum-lift/", "es_url": "/es/cuidado/encias/contorno/", "conflict": True},
+            {"en": "Bonding", "es": "Adhesión dental", "en_url": "/care/cosmetic/bonding/", "es_url": "/es/cuidado/estetica/adhesion/"},
+            {"en": "Veneers", "es": "Carillas", "en_url": "/care/cosmetic/veneers/", "es_url": "/es/cuidado/estetica/carillas/"},
+            {"en": "White Spots", "es": "Manchas blancas", "en_url": "/care/cosmetic/white-spots/", "es_url": "/es/cuidado/estetica/manchas-blancas/"},
+            {"en": "Botox and fillers", "es": "Bótox y rellenos", "en_url": "/care/cosmetic/botox/", "es_url": "/es/cuidado/estetica/botox/", "suggestion": True},
+        ]},
+        {"en": "Dentures", "es": "Dentaduras", "en_url": "/care/missing-teeth/dentures/", "es_url": "/es/cuidado/dientes-ausentes/dentaduras/"},
+        {"en": "Endodontics", "es": "Endodoncia", "en_url": "/care/restorative/root-canals/", "es_url": "/es/cuidado/restauracion/endodoncia/"},
+        {"en": "Migraine Prevention", "es": "Prevención de migrañas", "en_url": "/care/migraine-tmj/", "es_url": "/es/cuidado/migranas-y-atm/"},
+        {"en": "Orthodontics", "es": "Ortodoncia", "en_url": "/learn/orthodontics/", "es_url": "/es/aprender/ortodoncia/", "children": [
+            {"en": "Adult 6 Month Braces", "es": "Frenos para adultos de 6 meses", "en_url": "/care/adult-braces/", "es_url": "/es/cuidado/frenos-adultos/"},
+            {"en": "Aligner braces", "es": "Frenos con alineadores", "en_url": "/care/orthodontics/aligners/", "es_url": "/es/cuidado/ortodoncia/alineadores/", "suggestion": True},
+            {"en": "Service Summary", "es": "Resumen de servicios", "en_url": "/care/", "es_url": "/es/cuidado/"},
+        ]},
+        {"en": "Oral Surgery", "es": "Cirugía oral", "en_url": "/care/missing-teeth/extractions/", "es_url": "/es/cuidado/dientes-ausentes/extracciones/", "children": [
+            {"en": "Wisdom teeth removal", "es": "Extracción de muelas del juicio", "en_url": "/care/missing-teeth/wisdom-teeth/", "es_url": "/es/cuidado/dientes-ausentes/muelas-del-juicio/", "suggestion": True},
+        ]},
+        {"en": "Pediatric Dentistry", "es": "Odontología pediátrica", "en_url": "/care/prevention-kids/children/", "es_url": "/es/cuidado/prevencion-y-ninos/ninos/"},
+        {"en": "Periodontal Care", "es": "Cuidado de las encías", "en_url": "/care/gums/gum-disease/", "es_url": "/es/cuidado/encias/enfermedad/"},
+        {"en": "Restorative Procedures", "es": "Procedimientos restaurativos", "en_url": "/care/restorative-procedures/", "es_url": "/es/cuidado/procedimientos-restaurativos/", "children": [
+            {"en": "Implants", "es": "Implantes", "en_url": "/care/missing-teeth/implants/", "es_url": "/es/cuidado/dientes-ausentes/implantes/"},
+            {"en": "Tooth Colored Fillings", "es": "Empastes del color del diente", "en_url": "/care/restorative/fillings/", "es_url": "/es/cuidado/restauracion/empastes/"},
+            {"en": "Chipped Teeth", "es": "Dientes astillados", "en_url": "/care/restorative/chipped-teeth/", "es_url": "/es/cuidado/restauracion/dientes-astillados/"},
+            {"en": "Crowns", "es": "Coronas", "en_url": "/care/restorative/crowns/", "es_url": "/es/cuidado/restauracion/coronas/", "suggestion": True},
+        ]},
+        {"en": "Telemedicine", "es": "Telemedicina", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/", "suggestion": True},
+        {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/", "suggestion": True},
+        {"en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/", "suggestion": True},
+        {"en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/", "suggestion": True},
+    ]},
+    {"en": "Education", "es": "Educación", "en_url": "/learn/", "es_url": "/es/aprender/", "section": "learn", "children": [
+        {"en": "Fluoride Information", "es": "Información sobre el flúor", "en_url": "/learn/prevention-kids/fluoride/", "es_url": "/es/aprender/prevencion-y-ninos/fluor/"},
+        {"en": "Video Animations", "es": "Animaciones", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
+        {"en": "Games", "es": "Juegos", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
+        {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/", "suggestion": True},
+        {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/", "suggestion": True},
+    ]},
+    {"en": "Tools", "es": "Herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/", "section": "tools", "children": [
+        {"en": "Patient Forms", "es": "Formularios", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
+        {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+        {"en": "Schedule an appointment", "es": "Programar una cita", "en_url": "/visit/book/", "es_url": "/es/visita/reservar/"},
+        {"en": "Compare Locations", "es": "Comparar oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
+        {"en": "New patients", "es": "Pacientes nuevos", "en_url": "/visit/new-patients/", "es_url": "/es/visita/pacientes-nuevos/", "suggestion": True},
+        {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/", "suggestion": True},
+    ]},
+    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/", "section": "about"},
 ]
 
 
@@ -1794,6 +1857,31 @@ def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=Fal
     return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file)
 
 
+def render_tools(ctx):
+    if ctx.lang == "en":
+        intro = "Forms, payment, scheduling, and the three offices."
+        links = [
+            ("/visit/forms/", "Patient forms"),
+            ("/pay/", "Make a payment"),
+            ("/visit/book/", "Schedule an appointment"),
+            ("/contact/", "Compare locations"),
+            ("/visit/new-patients/", "New patients"),
+            ("/cost/", "Cost and insurance"),
+        ]
+    else:
+        intro = "Formularios, pagos, citas y las tres oficinas."
+        links = [
+            ("/es/visita/formularios/", "Formularios"),
+            ("/es/pagar/", "Hacer un pago"),
+            ("/es/visita/reservar/", "Programar una cita"),
+            ("/es/contacto/", "Comparar oficinas"),
+            ("/es/visita/pacientes-nuevos/", "Pacientes nuevos"),
+            ("/es/costos-y-seguros/", "Costos y seguros"),
+        ]
+    items = "".join(f'<li><a href="{ctx.a(url)}">{e(label)}</a></li>' for url, label in links)
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul class="list-links">{items}</ul></div>')
+
+
 def build_pages():
     pages = []
 
@@ -1994,6 +2082,24 @@ def build_pages():
     for en, es, ten, tes, den, des, paragraphs in short_pages:
         add_simple(en, es, "care", ten, tes, den, des,
                    [("Care", "/care/")], [("Cuidado", "/es/cuidado/")], render_short(paragraphs))
+    add_simple(
+        "/care/gums/gum-lift/", "/es/cuidado/encias/contorno/", "care",
+        "Gum lift", "Contorno de encía",
+        "Listed because the previous menu included it. This website does not describe that procedure.",
+        "Está en el menú porque el sitio anterior lo incluía. Este sitio no describe ese procedimiento.",
+        [("Care", "/care/")], [("Cuidado", "/es/cuidado/")],
+        render_short((
+            ["This listing is here because the previous website menu included a gum lift. This website does not describe that procedure. Book a visit if you want to talk about your gums."],
+            ["Esta entrada está aquí porque el menú del sitio anterior incluía un contorno de encía. Este sitio no describe ese procedimiento. Reserve una visita si quiere hablar de sus encías."],
+        )),
+    )
+    add_simple(
+        "/tools/", "/es/herramientas/", "tools",
+        "Tools", "Herramientas",
+        "Forms, payment, scheduling, and the three offices.",
+        "Formularios, pagos, citas y las tres oficinas.",
+        [], [], render_tools,
+    )
 
     add_simple("/learn/", "/es/aprender/", "learn",
                "Learn", "Aprender",

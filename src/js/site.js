@@ -16,9 +16,37 @@
       if (ev.key === "Escape") {
         panel.classList.remove("open");
         toggle.setAttribute("aria-expanded", "false");
+        closeSubs();
       }
     });
   }
+
+  function closeSubs() {
+    document.querySelectorAll(".nav-item.open").forEach(function (item) {
+      item.classList.remove("open");
+      var btn = item.querySelector(":scope > .nav-sub-toggle");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  document.querySelectorAll(".nav-sub-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var item = btn.closest(".nav-item");
+      if (!item) return;
+      var open = !item.classList.contains("open");
+      var parent = item.parentElement;
+      if (parent) {
+        parent.querySelectorAll(":scope > .nav-item.open").forEach(function (sib) {
+          if (sib === item) return;
+          sib.classList.remove("open");
+          var sibBtn = sib.querySelector(":scope > .nav-sub-toggle");
+          if (sibBtn) sibBtn.setAttribute("aria-expanded", "false");
+        });
+      }
+      item.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
 
   var dialog = document.getElementById("call-chooser");
   if (dialog && typeof dialog.showModal === "function") {
