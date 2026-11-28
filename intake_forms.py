@@ -6,7 +6,7 @@ import html
 import json
 
 ORIGIN = "https://rmb23.github.io/cascadefamily-site"
-EMAIL = "emma@cascadefamily.com"
+EMAIL = "03e06ee6a3c779ac70cccf70e4fc678d"
 VERSION = "1"
 
 OFFICES = ["Payson", "Springville", "Spanish Fork", "HQ"]
