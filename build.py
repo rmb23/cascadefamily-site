@@ -575,8 +575,8 @@ def check_links(pages: list[dict]) -> None:
         for match in hrefs.finditer(text):
             raw = match.group(1)
             for part in raw.split(","):
-                url = part.strip().split(" ")[0]
-                if url.startswith(("http://", "https://", "tel:", "mailto:", "#", "data:")):
+                url = part.strip().split(" ")[0].split("#")[0]
+                if not url or url.startswith(("http://", "https://", "tel:", "mailto:", "data:")):
                     continue
                 if url.endswith(".jpg") and " " in part:
                     url = part.strip().split(" ")[0]

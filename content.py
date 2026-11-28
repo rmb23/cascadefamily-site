@@ -5,6 +5,8 @@ from __future__ import annotations
 import html
 import unicodedata
 
+import intake_forms
+
 UI = {
     "en": {
         "skip": "Skip to content",
@@ -794,27 +796,31 @@ def render_book(ctx):
 
 def render_forms_hub(ctx):
     if ctx.lang == "en":
-        intro = "These forms are here so you can read them and fill them out on your phone. They do not send what you type."
+        intro = "Fill these out online. When you send the form, it is emailed to the office. You can also call us."
         cards = [
-            ("/visit/forms/new-patient/", "New patient forms (English)", "Your information, our commitment, and a health history."),
-            ("/es/visita/formularios/paciente-nuevo/", "Formularios para pacientes nuevos (español)", "Su información, las políticas y la historia de salud."),
-            ("/visit/forms/membership/", "Membership plan form", "For patients without dental insurance."),
-            ("/files/NewPatientMouthGuard.pdf", "Sports mouth guard form", "Ask us if you need one for school sports."),
+            ("/visit/forms/new-patient/", "New patient form (English)", "Referral, patient information, policies, and health history."),
+            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo (español)", "Remisión, datos, políticas e historia de salud."),
+            ("/visit/forms/membership/", "Membership plan (English)", "Enroll a household without dental insurance."),
+            ("/es/visita/formularios/membresia/", "Plan de membresía (español)", "Inscribir a una familia sin seguro dental."),
+            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "Name and phone so we can call when it is ready."),
+            ("/es/visita/formularios/protector/", "Protector deportivo (español)", "Nombre y teléfono para avisarle cuando esté listo."),
         ]
     else:
-        intro = "Estos formularios están aquí para que los lea y los llene en su teléfono. No envían lo que usted escribe."
+        intro = "Llene estos formularios en línea. Al enviarlos, se mandan por correo a la oficina. También puede llamarnos."
         cards = [
-            ("/es/visita/formularios/paciente-nuevo/", "Formularios para pacientes nuevos", "Su información, las políticas y la historia de salud."),
-            ("/visit/forms/new-patient/", "New patient forms (English)", "La versión en inglés del formulario en pantalla."),
-            ("/es/visita/formularios/membresia/", "Plan de membresía", "Para pacientes sin seguro dental."),
+            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo", "Remisión, datos, políticas e historia de salud."),
+            ("/visit/forms/new-patient/", "New patient form (English)", "La versión en inglés."),
+            ("/es/visita/formularios/membresia/", "Plan de membresía", "Para familias sin seguro dental."),
+            ("/visit/forms/membership/", "Membership plan (English)", "La versión en inglés."),
+            ("/es/visita/formularios/protector/", "Protector deportivo", "Nombre y teléfono para avisarle cuando esté listo."),
+            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "La versión en inglés."),
         ]
     items = []
     for url, title, text in cards:
         href = ctx.file(url.split("/")[-1]) if url.startswith("/files/") else ctx.a(url)
         extra = ' target="_blank" rel="noopener noreferrer"' if url.startswith("/files/") else ""
         items.append(f'<a class="card" href="{href}"{extra}><h3>{e(title)}</h3><p>{e(text)}</p></a>')
-    banner = f'<p class="coming" style="color:#241f1a;background:#fff8e8">{e(ctx.t("coming_form"))}</p>'
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}{banner}</div><div class="grid cards">{"".join(items)}</div>')
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(items)}</div>')
 
 
 def render_commitment_es(ctx):
@@ -1951,64 +1957,90 @@ def build_pages():
                "Formularios de paciente nuevo y PDFs. El envío en línea aún no está activo.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_forms_hub, forms=True)
 
-    # Form pairs
-    def form_page(en, es, ten, tes, den, des, cen, ces, files):
-        fn = _wrap(ten, tes, den, des)(lambda ctx: "")
-        pages.append(P(en, es, "visit", fn, cen, ces, forms=True, form_file=files))
+    def wrapped_form(ten, tes, den, des, renderer):
+        return _wrap(ten, tes, den, des)(lambda ctx: f'<section class="section"><div class="wrap">{renderer(ctx)}</div></section>')
 
-    form_page("/visit/forms/new-patient/", "/es/visita/formularios/paciente-nuevo/",
-              "New patient form", "Formulario de paciente nuevo",
-              "New patient information. Nothing you type is sent.",
-              "Información de paciente nuevo. Nada de lo que escriba se envía.",
-              [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-              [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-              {"en": "new-patient-registration.html", "es": "es-registro.html"})
-    # Commitment: English form, Spanish explainer
-    fn = _wrap("Our commitment", "Nuestro compromiso",
-               "Privacy, consent, and payment. Nothing is sent.",
-               "Privacidad, consentimiento y pago. Nada se envía.")(
-        lambda ctx: extract_placeholder(ctx))
-    # custom: en uses form, es uses render. Handle inside a combined renderer by leaving form_file en only.
-    fn = _wrap("Our commitment", "Nuestro compromiso",
-               "Privacy, consent, and payment. Nothing is sent.",
-               "Privacidad, consentimiento y pago. Nada se envía.")(render_commitment_es)
     pages.append(P(
-        "/visit/forms/new-patient/commitment/", "/es/visita/formularios/paciente-nuevo/compromiso/",
-        "visit", fn,
+        "/visit/forms/new-patient/", "/es/visita/formularios/paciente-nuevo/", "visit",
+        wrapped_form("New patient form", "Formulario de paciente nuevo",
+                     "Referral, your information, office policies, and a health history.",
+                     "Remisión, sus datos, las políticas y la historia de salud.",
+                     intake_forms.render_new_patient),
         [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-        forms=True, form_file={"en": "new-patient-agreements.html"},
+        forms=True,
     ))
-    form_page("/visit/forms/new-patient/health/", "/es/visita/formularios/paciente-nuevo/historia/",
-              "Health history", "Historia de salud",
-              "Health history questions. Nothing you type is sent.",
-              "Preguntas de historia de salud. Nada de lo que escriba se envía.",
-              [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-              [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-              {"en": "health-history.html", "es": "es-historia-de-salud.html"})
-    form_page("/visit/forms/new-patient/done/", "/es/visita/formularios/paciente-nuevo/listo/",
-              "Form not sent", "Formulario no enviado",
-              "Online submission is not available yet.",
-              "El envío en línea todavía no está disponible.",
-              [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-              [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-              {"en": "thanks.html", "es": "gracias.html"})
-    fn = _wrap("Membership form", "Formulario de membresía",
-               "Membership plan questions. Nothing is sent.",
-               "Preguntas del plan de membresía. Nada se envía.")(render_membership_es)
+
+    def section_pointer(anchor):
+        def _render(ctx):
+            url = "/visit/forms/new-patient/" if ctx.lang == "en" else "/es/visita/formularios/paciente-nuevo/"
+            text = "This section is part of the new-patient form." if ctx.lang == "en" else "Esta sección es parte del formulario de paciente nuevo."
+            link = "Open the form" if ctx.lang == "en" else "Abrir el formulario"
+            return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}<p><a class="btn gold" href="{ctx.a(url)}{anchor}">{e(link)}</a></p></div>')
+        return _render
+
     pages.append(P(
-        "/visit/forms/membership/", "/es/visita/formularios/membresia/", "visit", fn,
+        "/visit/forms/new-patient/commitment/", "/es/visita/formularios/paciente-nuevo/compromiso/", "visit",
+        _wrap("Our commitment", "Políticas de oficina",
+              "The policies are part of the new-patient form.",
+              "Las políticas son parte del formulario de paciente nuevo.")(section_pointer("#policies")),
         [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-        forms=True, form_file={"en": "membership-plan.html"},
+        forms=True,
     ))
-    add_simple("/visit/forms/membership/done/", "/es/visita/formularios/membresia/listo/", "visit",
-               "Form not sent", "Formulario no enviado",
-               "Online submission is not available yet.",
-               "El envío en línea todavía no está disponible.",
-               [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-               [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-               render_membership_done, forms=True)
+    pages.append(P(
+        "/visit/forms/new-patient/health/", "/es/visita/formularios/paciente-nuevo/historia/", "visit",
+        _wrap("Health history", "Historia de salud",
+              "The health history is part of the new-patient form.",
+              "La historia de salud es parte del formulario de paciente nuevo.")(section_pointer("#health")),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        forms=True,
+    ))
+    pages.append(P(
+        "/visit/forms/new-patient/done/", "/es/visita/formularios/paciente-nuevo/listo/", "visit",
+        _wrap("Thank you", "Gracias",
+              "Your new-patient form was emailed to the office.",
+              "Su formulario de paciente nuevo se envió a la oficina.")(intake_forms.render_thanks),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+    ))
+    pages.append(P(
+        "/visit/forms/membership/", "/es/visita/formularios/membresia/", "visit",
+        wrapped_form("Membership plan", "Plan de membresía",
+                     "Enroll a household that does not have dental insurance.",
+                     "Inscribir a una familia que no tiene seguro dental.",
+                     intake_forms.render_membership),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        forms=True,
+    ))
+    pages.append(P(
+        "/visit/forms/membership/done/", "/es/visita/formularios/membresia/listo/", "visit",
+        _wrap("Thank you", "Gracias",
+              "Your membership form was emailed to the office.",
+              "Su formulario de membresía se envió a la oficina.")(intake_forms.render_thanks),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+    ))
+    pages.append(P(
+        "/visit/forms/mouth-guard/", "/es/visita/formularios/protector/", "visit",
+        wrapped_form("Sports mouth guard", "Protector deportivo",
+                     "Tell us who the guard is for so we can call when it is ready.",
+                     "Díganos para quién es el protector para llamarle cuando esté listo.",
+                     intake_forms.render_mouth_guard),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        forms=True,
+    ))
+    pages.append(P(
+        "/visit/forms/mouth-guard/done/", "/es/visita/formularios/protector/listo/", "visit",
+        _wrap("Thank you", "Gracias",
+              "Your mouth-guard form was emailed to the office.",
+              "Su formulario del protector se envió a la oficina.")(intake_forms.render_thanks),
+        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+    ))
 
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
                "Telemedicine", "Telemedicina",

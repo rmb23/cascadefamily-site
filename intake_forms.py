@@ -1,0 +1,527 @@
+# -*- coding: utf-8 -*-
+"""Online patient forms. Field names are English snake_case in both languages."""
+from __future__ import annotations
+
+import html
+import json
+
+ORIGIN = "https://rmb23.github.io/cascadefamily-site"
+EMAIL = "emma@cascadefamily.com"
+VERSION = "1"
+
+OFFICES = ["Payson", "Springville", "Spanish Fork", "HQ"]
+
+SHARED_KEYS = [
+    "form_type", "form_version", "language", "office",
+    "last_name", "first_name", "middle_initial", "preferred_name",
+    "dob", "sex", "phone_mobile", "phone_home", "email",
+    "address_street", "address_city", "address_state", "address_zip",
+    "emergency_contact_name", "emergency_contact_relationship", "emergency_contact_phone",
+    "responsible_party_name", "responsible_party_relationship",
+    "responsible_party_address_street", "responsible_party_address_city",
+    "responsible_party_address_state", "responsible_party_address_zip",
+    "responsible_party_phone", "responsible_party_phone_secondary",
+    "responsible_party_email",
+    "insurance_primary_carrier", "insurance_primary_subscriber_name",
+    "insurance_primary_subscriber_dob", "insurance_primary_relationship",
+    "insurance_primary_member_id", "insurance_primary_group",
+    "insurance_primary_employer",
+    "insurance_secondary_carrier", "insurance_secondary_subscriber_name",
+    "insurance_secondary_subscriber_dob", "insurance_secondary_relationship",
+    "insurance_secondary_member_id", "insurance_secondary_group",
+    "insurance_secondary_employer",
+]
+
+
+def e(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def L(lang: str, en: str, es: str) -> str:
+    return en if lang == "en" else es
+
+
+def hidden(name: str, value: str) -> str:
+    return f'<input type="hidden" name="{e(name)}" value="{e(value)}">'
+
+
+def text_field(name: str, label: str, kind: str = "text", required: bool = False) -> str:
+    req = " required" if required else ""
+    star = " *" if required else ""
+    if kind == "textarea":
+        control = f'<textarea name="{e(name)}"{req}></textarea>'
+    else:
+        control = f'<input type="{e(kind)}" name="{e(name)}" autocomplete="on"{req}>'
+    return f'<label class="f"><span>{e(label)}{star}</span>{control}</label>'
+
+
+def select_field(name: str, label: str, options: list[tuple[str, str]], required: bool = False) -> str:
+    req = " required" if required else ""
+    star = " *" if required else ""
+    opts = "".join(f'<option value="{e(v)}">{e(lab)}</option>' for v, lab in options)
+    return f'<label class="f"><span>{e(label)}{star}</span><select name="{e(name)}"{req}>{opts}</select></label>'
+
+
+def yn(lang: str, name: str, label: str) -> str:
+    yes, no = ("Yes", "No") if lang == "en" else ("Sí", "No")
+    return (
+        f'<div class="q"><p>{e(label)}</p><div class="seg" role="radiogroup">'
+        f'<label><input type="radio" name="{e(name)}" value="yes"><span>{yes}</span></label>'
+        f'<label><input type="radio" name="{e(name)}" value="no"><span>{no}</span></label>'
+        f'</div></div>'
+    )
+
+
+def check(name: str, label: str) -> str:
+    return (
+        f'<label class="agree"><input type="checkbox" name="{e(name)}" value="yes">'
+        f'<span>{e(label)}</span></label>'
+    )
+
+
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str) -> str:
+    yes_office = L(lang, "Choose an office", "Elija una oficina")
+    keys_json = json.dumps(keys)
+    script = f"""
+<script>
+(function () {{
+  var form = document.getElementById({json.dumps(form_id)});
+  if (!form) return;
+  var keys = {keys_json};
+  function valueOf(name) {{
+    var nodes = form.querySelectorAll('[name="' + name + '"]');
+    if (!nodes.length) return "";
+    var el = nodes[0];
+    if (el.type === "radio") {{
+      var picked = form.querySelector('[name="' + name + '"]:checked');
+      return picked ? picked.value : "";
+    }}
+    if (el.type === "checkbox") return el.checked ? (el.value || "yes") : "no";
+    return el.value || "";
+  }}
+  form.addEventListener("submit", function () {{
+    var last = (form.last_name && form.last_name.value || "").trim();
+    var first = (form.first_name && form.first_name.value || "").trim();
+    var who = last && first ? last + ", " + first : (last || first);
+    var base = form.getAttribute("data-subject-base") || "";
+    var subject = form.querySelector('[name="_subject"]');
+    if (subject) subject.value = who ? base + " - [" + who + "]" : base;
+    var payload = {{}};
+    keys.forEach(function (key) {{ payload[key] = valueOf(key); }});
+    var box = form.querySelector('[name="payload_json"]');
+    if (box) box.value = JSON.stringify(payload);
+  }});
+}})();
+</script>
+"""
+    office_opts = [( "", yes_office )] + [(o, o) for o in OFFICES]
+    return (
+        f'<div class="paper"><form id="{e(form_id)}" method="POST" '
+        f'action="https://formsubmit.co/{EMAIL}" data-subject-base="{e(subject_base)}">'
+        f'{hidden("_subject", subject_base)}'
+        f'{hidden("_template", "table")}'
+        f'{hidden("_captcha", "true")}'
+        f'{hidden("_next", ORIGIN + next_path)}'
+        f'<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">'
+        f'{hidden("form_type", form_type)}'
+        f'{hidden("form_version", VERSION)}'
+        f'{hidden("language", lang)}'
+        f'<textarea name="payload_json" hidden></textarea>'
+        f'{select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)}'
+        f'{inner}'
+        f'<button class="btn" type="submit">{e(L(lang, "Send this form", "Enviar este formulario"))}</button>'
+        f'<p class="intro">{e(L(lang, "Required fields are marked with *.", "Los campos obligatorios están marcados con *."))}</p>'
+        f'</form>{script}</div>'
+    )
+
+
+def identity_block(lang: str) -> str:
+    return (
+        f'<div class="row3">'
+        f'{text_field("last_name", L(lang, "Last name", "Apellido"), required=True)}'
+        f'{text_field("first_name", L(lang, "First name", "Nombre"), required=True)}'
+        f'{text_field("middle_initial", L(lang, "Middle initial", "Inicial"))}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{text_field("preferred_name", L(lang, "Preferred name", "Nombre preferido"))}'
+        f'{text_field("dob", L(lang, "Birth date", "Fecha de nacimiento"), "date")}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{select_field("sex", L(lang, "Sex", "Sexo"), [("", L(lang, "Select", "Seleccione")), ("female", L(lang, "Female", "Femenino")), ("male", L(lang, "Male", "Masculino")), ("other", L(lang, "Other", "Otro")), ("prefer_not_to_say", L(lang, "Prefer not to say", "Prefiero no decir"))])}'
+        f'{text_field("ssn", L(lang, "SS#", "SS#"))}'
+        f'</div>'
+        f'<fieldset><legend>{e(L(lang, "Marital status", "Estado civil"))}</legend><div class="chips">'
+        + "".join(
+            f'<label><input type="radio" name="marital_status" value="{val}"><span>{e(lab)}</span></label>'
+            for val, lab in (
+                ("married", L(lang, "Married", "Casado")),
+                ("single", L(lang, "Single", "Soltero")),
+                ("child", L(lang, "Child", "Niño/a")),
+                ("widowed", L(lang, "Widowed", "Viudo")),
+                ("divorced", L(lang, "Divorced", "Divorciado")),
+                ("foster_child", L(lang, "Foster child", "Hijo de crianza")),
+            )
+        )
+        + '</div></fieldset>'
+        f'<div class="row2">'
+        f'{text_field("phone_mobile", L(lang, "Wireless phone (for text reminders)", "Teléfono móvil"), "tel", True)}'
+        f'{text_field("phone_home", L(lang, "2nd phone (optional)", "Teléfono de casa"), "tel")}'
+        f'</div>'
+        f'{text_field("email", L(lang, "Family email", "Correo electrónico"), "email")}'
+        f'<div class="row2">'
+        f'{text_field("address_street", L(lang, "Street", "Dirección"))}'
+        f'{text_field("address_city", L(lang, "City", "Ciudad"))}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{text_field("address_state", L(lang, "State", "Estado"))}'
+        f'{text_field("address_zip", L(lang, "Zip code", "Código postal"))}'
+        f'</div>'
+    )
+
+
+def responsible_block(lang: str) -> str:
+    return (
+        f'<h2 class="sec">{e(L(lang, "Responsible party", "Información sobre el hogar"))}</h2>'
+        f'<p>{e(L(lang, "Person who is financially responsible. You only need to complete this section once per family.", "Sólo es necesario completar esta sección una vez por familia."))}</p>'
+        f'<div class="row2">'
+        f'{text_field("responsible_party_name", L(lang, "Name", "Guardián"))}'
+        f'{text_field("responsible_party_relationship", L(lang, "Relationship", "Relación"))}'
+        f'</div>'
+        f'{text_field("responsible_party_address_street", L(lang, "Address", "Dirección"))}'
+        f'<div class="row3">'
+        f'{text_field("responsible_party_address_city", L(lang, "City", "Ciudad"))}'
+        f'{text_field("responsible_party_address_state", L(lang, "State", "Estado"))}'
+        f'{text_field("responsible_party_address_zip", L(lang, "Zip code", "Código postal"))}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{text_field("responsible_party_phone", L(lang, "Wireless phone", "Teléfono móvil"), "tel")}'
+        f'{text_field("responsible_party_phone_secondary", L(lang, "2nd phone", "Teléfono de trabajo"), "tel")}'
+        f'</div>'
+        f'{text_field("responsible_party_email", L(lang, "Email", "Correo electrónico"), "email")}'
+        f'<div class="row3">'
+        f'{text_field("emergency_contact_name", L(lang, "Emergency contact", "Contacto de emergencia"))}'
+        f'{text_field("emergency_contact_relationship", L(lang, "Relationship", "Relación"))}'
+        f'{text_field("emergency_contact_phone", L(lang, "Phone", "Teléfono"), "tel")}'
+        f'</div>'
+    )
+
+
+def insurance_set(lang: str, which: str, title: str) -> str:
+    p = f"insurance_{which}_"
+    return (
+        f'<h2 class="sub">{e(title)}</h2>'
+        f'<div class="row2">'
+        f'{text_field(p + "subscriber_name", L(lang, "Subscriber’s name", "Nombre del suscriptor"))}'
+        f'{text_field(p + "carrier", L(lang, "Insurance carrier", "Aseguradora"))}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{text_field(p + "subscriber_dob", L(lang, "Subscriber’s birthday", "Fecha de nacimiento del suscriptor"), "date")}'
+        f'{text_field(p + "relationship", L(lang, "Relationship to patient", "Relación con el paciente"))}'
+        f'</div>'
+        f'<div class="row2">'
+        f'{text_field(p + "member_id", L(lang, "SS / subscriber ID", "ID del suscriptor"))}'
+        f'{text_field(p + "group", L(lang, "Group number", "Número de grupo"))}'
+        f'</div>'
+        f'{text_field(p + "employer", L(lang, "Employer", "Empleador"))}'
+    )
+
+
+def conditions(lang: str) -> str:
+    rows = [
+        ("cond_heart_problems", L(lang, "Heart problems", "Problemas del corazón"), "cond_heart_problems_detail"),
+        ("cond_blood_disorders", L(lang, "Blood disorders", "Trastornos de la sangre"), "cond_blood_disorders_detail"),
+        ("cond_high_blood_pressure", L(lang, "High blood pressure", "Presión alta"), None),
+        ("cond_angina", L(lang, "Angina / chest pain", "Angina / dolor en el pecho"), None),
+        ("cond_heart_attack", L(lang, "Heart attack (when?)", "Ataque al corazón (¿cuándo?)"), "cond_heart_attack_when"),
+        ("cond_stroke", L(lang, "Stroke (when?)", "Derrame (¿cuándo?)"), "cond_stroke_when"),
+        ("cond_antibiotic_premed", L(lang, "Require antibiotic premedication", "Requiere antibióticos antes del tratamiento"), None),
+        ("cond_rheumatic_fever", L(lang, "Rheumatic fever", "Fiebre reumática"), None),
+        ("cond_prosthetic_heart_valves", L(lang, "Prosthetic heart valves", "Válvulas cardíacas artificiales"), None),
+        ("cond_pacemaker", L(lang, "Pacemaker", "Marcapasos"), None),
+        ("cond_artificial_joints", L(lang, "Artificial joints (when?)", "Articulaciones artificiales"), "cond_artificial_joints_detail"),
+        ("cond_bruise_easily", L(lang, "Bruise easily", "Se hace moretones fácilmente"), None),
+        ("cond_hepatitis", L(lang, "Hepatitis or liver disease", "Hepatitis o enfermedad del hígado"), "cond_hepatitis_type"),
+        ("cond_hiv", L(lang, "HIV or AIDS", "VIH o SIDA"), None),
+        ("cond_cancer", L(lang, "Cancer (type?)", "Cáncer (tipo?)"), "cond_cancer_type"),
+        ("cond_asthma", L(lang, "Asthma (last attack?)", "Asma (último ataque?)"), "cond_asthma_detail"),
+        ("cond_diabetes", L(lang, "Diabetes (type?)", "Diabetes (tipo?)"), "cond_diabetes_type"),
+        ("cond_tuberculosis", L(lang, "Tuberculosis (when?)", "Tuberculosis (¿cuándo?)"), "cond_tuberculosis_when"),
+        ("cond_psychiatric", L(lang, "Psychiatric treatment", "Tratamiento psiquiátrico"), "cond_psychiatric_detail"),
+        ("cond_kidney_disease", L(lang, "Kidney disease", "Enfermedad de riñón"), None),
+        ("cond_fainting_seizures", L(lang, "Fainting or seizures", "Desmayos o convulsiones"), None),
+        ("cond_arthritis", L(lang, "Arthritis (type?)", "Artritis (tipo?)"), "cond_arthritis_type"),
+        ("cond_tobacco", L(lang, "Tobacco / vape products", "Productos de tabaco"), None),
+        ("cond_alcohol", L(lang, "Alcohol (how often?)", "Alcohol (¿con qué frecuencia?)"), "cond_alcohol_detail"),
+        ("cond_recreational_drugs", L(lang, "Recreational drugs", "Drogas de recreo"), None),
+        ("cond_osteoporosis_meds", L(lang, "Medications for osteoporosis", "Medicamentos para la osteoporosis"), None),
+        ("cond_tmj", L(lang, "Click in jaw / TMJ / neck pain", "Ruido en la mandíbula / ATM"), None),
+        ("cond_migraine", L(lang, "Migraine / headaches", "Dolores de cabeza"), None),
+        ("cond_sleep_apnea", L(lang, "Snoring, sleep apnea, or CPAP", "Ronquidos, apnea del sueño o CPAP"), None),
+        ("cond_cold_sores", L(lang, "Cold sores / mouth ulcers", "Aftas o herpes"), None),
+        ("cond_dry_mouth", L(lang, "Dry mouth, typical with medications", "Boca seca, típico con medicamentos"), None),
+        ("cond_sinus", L(lang, "Regular sinus problems", "Historia de sinusitis"), None),
+        ("cond_other", L(lang, "Other", "Otro"), "cond_other_detail"),
+    ]
+    parts = []
+    for name, label, detail in rows:
+        extra = ""
+        if detail:
+            extra = text_field(detail, L(lang, "Detail", "Detalle"))
+        parts.append(
+            f'<div class="qrow"><span class="t">{e(label)}</span>'
+            f'<div class="seg" role="radiogroup">'
+            f'<label><input type="radio" name="{e(name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
+            f'<label><input type="radio" name="{e(name)}" value="no"><span>No</span></label>'
+            f'</div>{extra}</div>'
+        )
+    return '<div class="cond-grid">' + "".join(parts) + "</div>"
+
+
+def new_patient_keys() -> list[str]:
+    extra = [
+        "ssn", "marital_status",
+        "referral_from_person", "referral_who", "referral_from_ad", "referral_ad_which",
+        "referral_from_location", "referral_location", "referral_from_other", "referral_other",
+        "hx_physician_care", "hx_physician_care_detail", "hx_physician_name", "hx_physician_phone",
+        "hx_medications", "hx_medications_list",
+        "hx_allergies", "hx_allergy_latex", "hx_allergy_antibiotics", "hx_allergy_metal",
+        "hx_allergy_anesthetic", "hx_allergy_other",
+        "hx_pregnant", "hx_pregnant_due", "hx_dental_pain", "hx_dental_pain_detail", "hx_nervous",
+        "hx_interest_cosmetic", "hx_interest_botox", "hx_interest_orthodontics",
+        "hx_gum_disease", "hx_gum_disease_detail", "hx_replace_missing", "hx_replace_missing_detail",
+        "hx_last_dental_visit", "hx_other_info",
+        "cond_heart_problems", "cond_heart_problems_detail", "cond_blood_disorders", "cond_blood_disorders_detail",
+        "cond_high_blood_pressure", "cond_angina", "cond_heart_attack", "cond_heart_attack_when",
+        "cond_stroke", "cond_stroke_when", "cond_antibiotic_premed", "cond_rheumatic_fever",
+        "cond_prosthetic_heart_valves", "cond_pacemaker", "cond_artificial_joints", "cond_artificial_joints_detail",
+        "cond_bruise_easily", "cond_hepatitis", "cond_hepatitis_type", "cond_hiv", "cond_cancer", "cond_cancer_type",
+        "cond_asthma", "cond_asthma_detail", "cond_diabetes", "cond_diabetes_type",
+        "cond_tuberculosis", "cond_tuberculosis_when", "cond_psychiatric", "cond_psychiatric_detail",
+        "cond_kidney_disease", "cond_fainting_seizures", "cond_arthritis", "cond_arthritis_type",
+        "cond_tobacco", "cond_alcohol", "cond_alcohol_detail", "cond_recreational_drugs",
+        "cond_osteoporosis_meds", "cond_tmj", "cond_migraine", "cond_sleep_apnea",
+        "cond_cold_sores", "cond_dry_mouth", "cond_sinus", "cond_other", "cond_other_detail",
+        "consent_policies", "guarantor_signature_name", "guarantor_signature_date", "guarantor_relationship",
+        "hx_certified", "signature_name", "signature_date",
+    ]
+    return SHARED_KEYS + extra
+
+
+def policies(lang: str) -> str:
+    if lang == "en":
+        body = """
+<h3>Warranty</h3>
+<p>We guarantee all of our work and will replace anything resulting from technique or material error at no cost to you if you maintain regular 6 month maintenance visits and complete all necessary work. Not doing these things will jeopardize the success of the work we perform. We offer this because we use the best materials and techniques available.</p>
+<h3>Privacy Policy</h3>
+<p>We are committed to keeping all of your information private and will not discuss or share personal information except with those authorized by you. Your email is kept private. We fully comply with all provisions of HIPAA.</p>
+<h3>Consent to Procedures</h3>
+<p>You authorize the doctors and/or the staff at Cascade Family Dental to perform those procedures agreed upon and within the standard of care on you (or at your request, to your minor child or ward). We commit to informing you about all procedures. We encourage you to diligently ask us if you have any questions about any procedures or their necessity, for we want you completely comfortable through the entire process.</p>
+<h3>Payment Policy</h3>
+<ul>
+<li>You agree to be responsible for your own dental bill and to keep us updated of your current insurance information.</li>
+<li>We will bill your insurance as a courtesy; however, you are ultimately responsible for all services performed and charges received whether covered or not.</li>
+<li>All copayments are due at time of service.</li>
+<li>We accept cash, credit cards, and checks. We offer 4 and 12 month payment plans, some at 0% interest OAC.</li>
+<li>We charge $75 for all missed appointments without 24 hour notice, or if an appointment is canceled because of inability to pay at time of service.</li>
+<li>You agree to pay $30 in late fees and interest charges assessed if your account becomes past due. If your account must be turned over to collections, you agree to pay up to a 40% collection fee and any legal fees incurred on any unpaid balance in accordance with Utah Code Annotated, sec 12-1-11.</li>
+</ul>
+"""
+    else:
+        body = """
+<h3>Garantía</h3>
+<p>Garantizamos nuestro trabajo de ser sin errores de técnicas y materiales. Reemplazaremos nuestro trabajo gratis si mantiene las limpiezas y completa todo el tratamiento.</p>
+<h3>Política de privacidad</h3>
+<p>Estamos comprometidos a mantener toda su información como privado y no discutir o compartir información personal con excepción de los autorizados por usted. Su dirección de correo electrónico se mantiene como privado. Estamos totalmente dispuestos a cumplir con todas las disposiciones de HIPAA.</p>
+<h3>Consentimiento a los procedimientos</h3>
+<p>Usted autoriza a los doctores y el personal en Cascade Family Dental para llevar a cabo los procedimientos acordados y en el nivel de atención en usted (o en su solicitud, a su menor hijo o pupilo). Nos comprometemos a informarle acerca de todos los procedimientos.</p>
+<h3>Política de pago</h3>
+<ul>
+<li>Usted se compromete a ser responsable de su propia cuenta dental.</li>
+<li>Todos los copagos tienen que ser pagados en el momento del servicio.</li>
+<li>Se acepta efectivo, tarjetas de crédito y cheques.</li>
+<li>Se cobran $75 por las citas perdidas sin aviso de 48 horas, o si no puede pagar al tiempo de servicio.</li>
+</ul>
+"""
+    return f'<div class="policy">{body}</div>'
+
+
+def render_new_patient(ctx) -> str:
+    lang = ctx.lang
+    intro = L(
+        lang,
+        "Thank you for selecting us to provide for your oral health needs. We promise our best in providing you with Excellence, Value, and Care in dentistry.",
+        "Gracias por seleccionarnos para proveer sus necesidades orales de salud. Prometemos proporcionarle lo mejor con Excelencia, Valor y el Cuidado en la odontología.",
+    )
+    physician = (
+        text_field("hx_physician_care_detail", L(lang, "If yes, explain", "Si la respuesta es sí, explique"), "textarea")
+        + f'<div class="row2">{text_field("hx_physician_name", L(lang, "Physician’s name", "Nombre del médico"))}'
+        f'{text_field("hx_physician_phone", L(lang, "Physician’s phone", "Teléfono del médico"), "tel")}</div>'
+    )
+    health = (
+        yn(lang, "hx_physician_care", L(lang, "1. Have you been under a physician’s care or had any health problems in recent years?", "1. ¿Ha estado bajo atención médica o ha tenido algún problema de salud en los últimos años?"))
+        + (physician if lang == "en" else "")
+        + yn(lang, "hx_medications", L(lang, "2. Do you take any medications now?", "2. ¿Toma algún medicamento ahora?"))
+        + text_field("hx_medications_list", L(lang, "Name and purpose of medications", "Nombre y propósito de los medicamentos"), "textarea")
+        + yn(lang, "hx_allergies", L(lang, "3. Do you have any allergies?", "3. ¿Tiene alergias?"))
+        + '<div class="chips">'
+        + check("hx_allergy_latex", "Latex")
+        + check("hx_allergy_antibiotics", L(lang, "Antibiotics", "Antibióticos"))
+        + check("hx_allergy_metal", L(lang, "Metal", "Metal"))
+        + check("hx_allergy_anesthetic", L(lang, "Local anesthetic", "Anestesia local"))
+        + "</div>"
+        + text_field("hx_allergy_other", L(lang, "Other allergy", "Otra alergia"))
+        + yn(lang, "hx_pregnant", L(lang, "4. (Women) Are you pregnant or trying to get pregnant?", "4. (Mujer) ¿Está embarazada o tratando de quedar embarazada?"))
+        + text_field("hx_pregnant_due", L(lang, "Due date", "Fecha probable"), "date")
+        + yn(lang, "hx_dental_pain", L(lang, "5. Do you have any dental pain now?", "5. ¿Tiene algún dolor dental ahora?"))
+        + text_field("hx_dental_pain_detail", L(lang, "Where does it hurt?", "¿Dónde duele?"))
+        + yn(lang, "hx_nervous", L(lang, "6. Does dental treatment make you nervous?", "6. ¿El tratamiento dental lo pone nervioso?"))
+        + yn(lang, "hx_interest_cosmetic", L(lang, "7. Are you interested in cosmetic procedures (bleaching, veneers)?", "7. ¿Está interesado en procedimientos cosméticos (blanqueamiento, carillas)?"))
+        + yn(lang, "hx_interest_botox", L(lang, "8. Are you interested in Botox (therapeutic or cosmetic)?", "8. ¿Está interesado en bótox (terapéutico o cosmético)?"))
+        + yn(lang, "hx_interest_orthodontics", L(lang, "Are you interested in braces or aligner braces (adults and teens)?", "¿Está interesado en frenos o frenos con alineadores (adultos y jóvenes)?"))
+        + yn(lang, "hx_gum_disease", L(lang, "9. Do you have a history of gum disease?", "9. ¿Ha tenido problemas de las encías?"))
+        + text_field("hx_gum_disease_detail", L(lang, "Explain", "Explique"))
+        + yn(lang, "hx_replace_missing", L(lang, "10. Do you want missing teeth replaced?", "10. ¿Quiere que se reemplacen los dientes que faltan?"))
+        + text_field("hx_replace_missing_detail", L(lang, "Which teeth?", "¿Cuáles?"))
+        + text_field("hx_last_dental_visit", L(lang, "11. When was your last dental visit?", "11. ¿Cuándo fue su última visita dental?"))
+        + text_field("hx_other_info", L(lang, "12. Other information the dentist should know", "12. Otra información que el dentista debe saber"), "textarea")
+        + (physician if lang == "es" else "")
+    )
+    inner = (
+        f'<p class="intro">{e(intro)}</p>'
+        f'<h2 class="sec">{e(L(lang, "Referral information (what brought you to visit us?)", "Información de remisión (¿qué le convenció a que nos visite?)"))}</h2>'
+        f'<div class="cols2">'
+        f'{check("referral_from_person", L(lang, "Referral", "Remisión"))}{text_field("referral_who", L(lang, "Who?", "¿Quién?"))}'
+        f'{check("referral_from_ad", L(lang, "Advertisement", "Publicidad"))}{text_field("referral_ad_which", L(lang, "Which one?", "¿Cuál?"))}'
+        f'{check("referral_from_location", L(lang, "Location", "Ubicación"))}{text_field("referral_location", L(lang, "Where?", "¿Dónde?"))}'
+        f'{check("referral_from_other", L(lang, "Other", "Otro"))}{text_field("referral_other", L(lang, "Please describe", "Por favor describa"))}'
+        f'</div>'
+        f'<h2 class="sec">{e(L(lang, "Patient information", "Información del paciente"))}</h2>'
+        f'{identity_block(lang)}'
+        f'{responsible_block(lang)}'
+        f'<h2 class="sec">{e(L(lang, "Insurance information", "Información del seguro"))}</h2>'
+        f'<p>{e(L(lang, "Only fill this out if you do not have a card we can scan. Secondary insurance is optional.", "Complételo si no trae la tarjeta. El seguro secundario es opcional."))}</p>'
+        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
+        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
+        f'<h2 class="sec" id="policies">{e(L(lang, "Our commitment to each other", "Políticas de oficina"))}</h2>'
+        f'{policies(lang)}'
+        f'{check("consent_policies", L(lang, "I have read the warranty, privacy, consent, and payment policies above.", "He leído la garantía, la privacidad, el consentimiento y la política de pago."))}'
+        f'<div class="row3">'
+        f'{text_field("guarantor_signature_name", L(lang, "Guarantor signature (type your name)", "Firma del responsable (escriba su nombre)"), required=True)}'
+        f'{text_field("guarantor_signature_date", L(lang, "Date", "Fecha"), "date", True)}'
+        f'{text_field("guarantor_relationship", L(lang, "Relationship to patient", "Relación con el paciente"))}'
+        f'</div>'
+        f'<h2 class="sec" id="health">{e(L(lang, "Health history", "Historia de salud"))}</h2>'
+        f'{health}'
+        f'<h2 class="sub">{e(L(lang, "Do you have or have you had any of the following?", "¿Tiene o ha tenido alguno de los siguientes?"))}</h2>'
+        f'{conditions(lang)}'
+        f'{check("hx_certified", L(lang, "I certify that my answers are accurate, and I will tell the dentist if my health or medications change.", "Certifico que mis respuestas son exactas y avisaré al dentista si cambia mi salud o mis medicamentos."))}'
+        f'<div class="row2">'
+        f'{text_field("signature_name", L(lang, "Signature (patient, guardian, or agent)", "Firma (paciente, guardián o agente)"), required=True)}'
+        f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}'
+        f'</div>'
+    )
+    next_path = "/visit/forms/new-patient/done/" if lang == "en" else "/es/visita/formularios/paciente-nuevo/listo/"
+    return shell(lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner, "new_patient_intake")
+
+
+def membership_keys() -> list[str]:
+    deps = []
+    for i in range(1, 7):
+        deps += [f"dependent_{i}_name", f"dependent_{i}_dob", f"dependent_{i}_relationship"]
+    return SHARED_KEYS + ["ssn", "marital_status", "plan_size", "billing", "agree_membership", "signature_name", "signature_date"] + deps
+
+
+def render_membership(ctx) -> str:
+    lang = ctx.lang
+    if lang == "en":
+        terms = """
+<h2 class="sub">Purpose</h2>
+<p>To give patients without insurance the same discounted dental prices that patients with insurance get. The plan is for people who will come for cleanings every six months. The price is set to cover preventive care such as exams, x-rays, and cleanings.</p>
+<h2 class="sub">Plan benefits</h2>
+<div class="benefit"><span>Exams, x-rays, and cleanings (every 6 months)</span><b>No charge</b></div>
+<div class="benefit"><span>Other procedures</span><b>30% discount</b></div>
+<h2 class="sub">Membership plan rates</h2>
+"""
+        sizes = [("1", "1 member — $29/mo or $348/yr"), ("2", "2 members (couple) — $45/mo or $540/yr"), ("3-4", "3–4 members — $59/mo or $708/yr"), ("5-6", "5–6 members — $71/mo or $852/yr"), ("7+", "7 or more — $83/mo or $996/yr")]
+        limits = "There is no yearly maximum and no waiting period on the printed sheet. There is a $75 one-time setup fee. It is a yearly contract that renews unless you tell us otherwise. You can be released at six-month intervals if you are not satisfied, get other insurance, or move away. Copays are due at the time of service. CareCredit may be available. Discounts apply only to work done in this office."
+    else:
+        terms = """
+<h2 class="sub">Propósito</h2>
+<p>Dar a los pacientes sin seguro dental los mismos descuentos que reciben los pacientes con seguro, si vienen a las limpiezas cada seis meses. El precio cubre tratamientos preventivos como exámenes, radiografías y limpiezas.</p>
+<h2 class="sub">Plan de beneficios</h2>
+<div class="benefit"><span>Limpiezas y exámenes (cada 6 meses)</span><b>Sin cargo</b></div>
+<div class="benefit"><span>Otros procedimientos</span><b>30% de descuento</b></div>
+<h2 class="sub">Plan de miembros</h2>
+"""
+        sizes = [("1", "1 miembro — $29 al mes o $348 al año"), ("2", "2 miembros (pareja) — $45 o $540"), ("3-4", "3–4 miembros — $59 o $708"), ("5-6", "5–6 miembros — $71 o $852"), ("7+", "7 o más — $83 o $996")]
+        limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede cancelar en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
+    rates = '<div class="rates">' + "".join(
+        f'<label><input type="radio" name="plan_size" value="{e(v)}"><span>{e(lab)}</span></label>' for v, lab in sizes
+    ) + "</div>"
+    deps = []
+    for i in range(1, 7):
+        deps.append(
+            f'<div class="dep"><h3>{e(L(lang, f"Dependent {i}", f"Dependiente {i}"))}</h3><div class="row3">'
+            f'{text_field(f"dependent_{i}_name", L(lang, "Name", "Nombre"))}'
+            f'{text_field(f"dependent_{i}_dob", L(lang, "Birth date", "Fecha de nacimiento"), "date")}'
+            f'{text_field(f"dependent_{i}_relationship", L(lang, "Relationship", "Relación"))}'
+            f'</div></div>'
+        )
+    inner = (
+        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
+        f'{responsible_block(lang)}'
+        f'<h2 class="sec">{e(L(lang, "Insurance, if you have a card", "Seguro, si tiene tarjeta"))}</h2>'
+        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
+        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
+        f'{terms}{rates}'
+        f'<fieldset><legend>{e(L(lang, "Pay", "Pago"))}</legend><div class="chips">'
+        f'<label><input type="radio" name="billing" value="monthly"><span>{e(L(lang, "Monthly", "Mensual"))}</span></label>'
+        f'<label><input type="radio" name="billing" value="yearly"><span>{e(L(lang, "Yearly", "Anual"))}</span></label>'
+        f'</div></fieldset>'
+        f'<p>{e(limits)}</p>'
+        f'<h2 class="sec">{e(L(lang, "Registration", "Registro"))}</h2>'
+        f'<p>{e(L(lang, "List covered dependents.", "Liste los dependientes cubiertos."))}</p>'
+        + "".join(deps)
+        + check("agree_membership", L(lang, "I agree to the terms and limitations of the membership discount plan.", "Estoy de acuerdo con los términos y limitaciones del plan."))
+        + f'<div class="row2">{text_field("signature_name", L(lang, "Print name / signature", "Nombre / firma"), required=True)}'
+        f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
+    )
+    next_path = "/visit/forms/membership/done/" if lang == "en" else "/es/visita/formularios/membresia/listo/"
+    return shell(lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner, "membership")
+
+
+def mouth_guard_keys() -> list[str]:
+    return SHARED_KEYS + ["ssn", "marital_status", "parent_guardian_name", "how_heard", "signature_name", "signature_date"]
+
+
+def render_mouth_guard(ctx) -> str:
+    lang = ctx.lang
+    intro = L(
+        lang,
+        "Protecting your teeth for sport is one way to take care of them. We will call when the mouth guard is ready.",
+        "Proteger los dientes para el deporte es una forma de cuidarlos. Llamaremos cuando el protector esté listo.",
+    )
+    inner = (
+        f'<p class="intro">{e(intro)}</p>'
+        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
+        f'{responsible_block(lang)}'
+        f'<h2 class="sec">{e(L(lang, "Insurance, if any", "Seguro, si tiene"))}</h2>'
+        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
+        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
+        f'<h2 class="sec">{e(L(lang, "Mouth guard", "Protector deportivo"))}</h2>'
+        f'{text_field("parent_guardian_name", L(lang, "Parent / guardian", "Padre, madre o guardián"))}'
+        f'{text_field("how_heard", L(lang, "How did you hear about us?", "¿Cómo supo de nosotros?"))}'
+        f'<div class="row2">{text_field("signature_name", L(lang, "Signature (type your name)", "Firma (escriba su nombre)"), required=True)}'
+        f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
+    )
+    next_path = "/visit/forms/mouth-guard/done/" if lang == "en" else "/es/visita/formularios/protector/listo/"
+    return shell(lang, "mouth-guard-form", "Sports Mouth Guard", next_path, mouth_guard_keys(), inner, "mouth_guard")
+
+
+def render_thanks(ctx) -> str:
+    if ctx.lang == "en":
+        text = "Thank you. Your form was emailed to the office. If you need us sooner, please call."
+    else:
+        text = "Gracias. Su formulario se envió por correo a la oficina. Si nos necesita antes, por favor llame."
+    calls = ctx.calls()
+    return f'<section class="section"><div class="wrap"><div class="prose"><h1>{html.escape(ctx.page_title)}</h1><p>{e(text)}</p>{calls}</div></div></section>'

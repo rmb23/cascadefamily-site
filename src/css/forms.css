@@ -72,6 +72,13 @@
 .paper .hub a.card span{color:#5c5648;font-size:.95rem}
 .paper .check{width:72px;height:72px;border-radius:50%;background:#ADA679;display:flex;align-items:center;justify-content:center;margin:12px auto}
 .paper ol.next{padding-left:1.2rem}
-@media (max-width:520px){
-  .paper .row3{grid-template-columns:1fr}
+@media (min-width:900px){
+  .paper .cols2{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;align-items:start}
+  .paper .cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
+  .paper form{max-width:980px;margin:0 auto}
+}
+@media (max-width:899px){
+  .paper .row2,.paper .row3,.paper .cols2,.paper .cond-grid{grid-template-columns:1fr}
+  .paper .qrow{flex-wrap:wrap}
+  .paper .qrow .seg{width:100%}
 }
