@@ -16,8 +16,14 @@ import content
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 SRC = ROOT / "src"
-MATERIALS = Path("/tmp/cascade-materials")
-NEW_PATIENT_EN = Path("/tmp/NewPatientForm.pdf")
+SITE_ORIGIN = "https://rmb23.github.io/cascadefamily-site"
+
+# Empty on purpose. Do not print these. The public line tells people to call the office.
+AFTER_HOURS_NUMBERS = {
+    "payson": "",
+    "spanish-fork": "",
+    "springville": "",
+}
 
 # PAYMENT_PORTAL_URL
 # Interim: CPTeller link from the current www.cascadefamily.com site.
@@ -36,21 +42,23 @@ PHOTOS = {
     "mirror": "general/general-detail-mirror-01.jpg",
 }
 
-PDFS = {
-    "NewPatientForm.pdf": NEW_PATIENT_EN,
-    "NewPatientFormSpanish.pdf": MATERIALS / "portal-new/NewPatientFormSpanish.pdf",
-    "IndividualMembershipDiscountPlan.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlan.pdf",
-    "IndividualMembershipDiscountPlanSpanish.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlanSpanish.pdf",
-    "MedicareDiscountPlan.pdf": MATERIALS / "portal-new/MedicareDiscountPlan.pdf",
-    "NewPatientMouthGuard.pdf": MATERIALS / "portal-new/NewPatientMouthGuard.pdf",
-    "AboutYourBraces.pdf": MATERIALS / "portal-new/AboutYourBraces.pdf",
-    "DentureCleaning.pdf": MATERIALS / "portal-new/DentureCleaning.pdf",
-    "ExtractionPostOpInstructions.pdf": MATERIALS / "portal-new/ExtractionPostOpInstructions.pdf",
-    "ExtractionPostOpInstructionsSpanish.pdf": MATERIALS / "portal-new/ExtractionPostOpInstructionsSpanish.pdf",
-    "FillingsPostOpInstuctions.pdf": MATERIALS / "portal-new/FillingsPostOpInstuctions.pdf",
-    "PerioPostOpInstuctions.pdf": MATERIALS / "portal-new/PerioPostOpInstuctions.pdf",
-    "TakeHomeBleachingInstructions.pdf": MATERIALS / "portal-new/TakeHomeBleachingInstructions.pdf",
-}
+def materials_dir() -> Path:
+    raw = os.environ.get("CASCADE_MATERIALS", "").strip()
+    if not raw:
+        raise SystemExit("Set CASCADE_MATERIALS to the folder of fonts, logos, and PDFs.")
+    return Path(raw)
+
+
+def pdf_sources() -> dict[str, Path]:
+    folder = materials_dir() / "portal-new"
+    return {
+        "NewPatientMouthGuard.pdf": folder / "NewPatientMouthGuard.pdf",
+        "AboutYourBraces.pdf": folder / "AboutYourBraces.pdf",
+        "DentureCleaning.pdf": folder / "DentureCleaning.pdf",
+        "ExtractionPostOpInstructionsSpanish.pdf": folder / "ExtractionPostOpInstructionsSpanish.pdf",
+        "PerioPostOpInstuctions.pdf": folder / "PerioPostOpInstuctions.pdf",
+        "TakeHomeBleachingInstructions.pdf": folder / "TakeHomeBleachingInstructions.pdf",
+    }
 
 PHOTO_META = {}
 
@@ -137,15 +145,16 @@ def prepare_assets() -> None:
         "});\n",
         encoding="utf-8",
     )
-    font_src = MATERIALS / "cascade-homepage-concepts/c-dark/assets/fonts"
-    garamond = MATERIALS / "cascade-mobile-forms/assets/fonts"
+    materials = materials_dir()
+    font_src = materials / "cascade-homepage-concepts/c-dark/assets/fonts"
+    garamond = materials / "cascade-mobile-forms/assets/fonts"
     shutil.copy(font_src / "KontoraLight.otf", SITE / "assets/fonts/KontoraLight.otf")
     shutil.copy(font_src / "Kontora-Regular.otf", SITE / "assets/fonts/Kontora-Regular.otf")
     shutil.copy(font_src / "KontoraMedium.otf", SITE / "assets/fonts/KontoraMedium.otf")
     shutil.copy(font_src / "Kontora-SemiBold.otf", SITE / "assets/fonts/Kontora-SemiBold.otf")
     shutil.copy(garamond / "EBGaramond-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond.ttf")
     shutil.copy(garamond / "EBGaramond-Italic-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond-Italic.ttf")
-    logo_dir = MATERIALS / "cascade-homepage-concepts/c-dark/assets/logos"
+    logo_dir = materials / "cascade-homepage-concepts/c-dark/assets/logos"
     shutil.copy(logo_dir / "w01.png", SITE / "assets/logo.png")
     shutil.copy(logo_dir / "leaf-crop-from-w02.png", SITE / "assets/leaf.png")
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
@@ -174,7 +183,7 @@ def prepare_assets() -> None:
             resized.save(SITE / "assets/photos" / filename, "JPEG", quality=82, optimize=True)
             srcset.append((target, filename))
         PHOTO_META[key] = {"w": width, "h": height, "src": srcset[-1][1], "srcset": srcset}
-    for name, path in PDFS.items():
+    for name, path in pdf_sources().items():
         if not path.exists():
             raise SystemExit(f"Missing PDF: {path}")
         shutil.copy(path, SITE / "files" / name)
@@ -449,68 +458,83 @@ def render_all() -> list[dict]:
     html_out = chrome(not_found, "en", not_found["render"](ctx), outfile)
     (SITE / outfile).write_text(html_out, encoding="utf-8")
     write_redirects(pages)
+    write_sitemap(pages)
     return pages
 
 
 def write_redirects(pages: list[dict]) -> None:
     lines = []
+    live = {url_to_file(p["en"]) for p in pages} | {url_to_file(p["es"]) for p in pages} | {"404.html"}
     for old, new in content.REDIRECTS:
         lines.append(f"{old} {new} 301")
         # Static HTML fallback so GitHub Pages, which ignores _redirects, still moves the old URL.
-        if old.endswith(".html") and url_to_file(old) not in {url_to_file(p["en"]) for p in pages} | {url_to_file(p["es"]) for p in pages} | {"404.html"}:
-            outfile = url_to_file(old) if not old.endswith("/") else url_to_file(old)
-            # old is a file path like /services/whitening.html
+        if old.endswith("/"):
+            outfile = old[1:] + "index.html"
+        elif old.endswith(".html"):
             outfile = old[1:]
-            page = {
-                "en": old if old.endswith("/") else old,  # not used as live IA
-                "es": "/es/",
-                "section": "home",
-                "title": {"en": "This page has moved", "es": "Esta página se movió"},
-                "desc": {"en": "This Cascade Family Dental page has moved.", "es": "Esta página se movió."},
-                "crumbs": {"en": [], "es": []},
-                "render": None,
-            }
-            # Point the language switch at Spanish home; the moved page's Spanish partner is the destination's Spanish URL when we know it.
-            dest_page = next((p for p in pages if p["en"] == new or p["en"] == (new if new.endswith("/") else new)), None)
-            if dest_page:
-                page["es"] = dest_page["es"]
-                page["en"] = dest_page["en"]
-                page["section"] = dest_page["section"]
-                page["title"] = {"en": "This page has moved", "es": dest_page["title"]["es"]}
-                page["crumbs"] = {"en": [], "es": []}
-            ctx = Ctx("en", outfile)
-            target = ctx.a(new if new.endswith("/") or new.endswith(".pdf") else new)
-            body = (
-                f'<section class="section"><div class="wrap prose">'
-                f'<h1>This page has moved</h1>'
-                f'<p>The page you asked for now lives here: <a href="{target}">{esc(new)}</a>.</p>'
-                f'<p><a class="btn gold" href="{target}">Continue</a></p>'
-                f'</div></section>'
-            )
-            # Use a tiny standalone redirect head plus full chrome.
-            html_out = chrome(page if dest_page else {
-                "en": "/contact/",
-                "es": "/es/contacto/",
-                "section": "contact",
-                "title": {"en": "This page has moved", "es": "Esta página se movió"},
-                "desc": {"en": "This Cascade Family Dental page has moved.", "es": "Esta página se movió."},
-                "crumbs": {"en": [], "es": []},
-            }, "en", body, outfile)
-            html_out = html_out.replace(
-                "<meta charset=\"utf-8\">",
-                f'<meta charset="utf-8">\n<meta http-equiv="refresh" content="0;url={target}">',
-                1,
-            )
-            dest = SITE / outfile
-            if dest.exists() and dest.name == "index.html":
-                continue
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if dest.exists():
-                # Do not overwrite a real page.
-                continue
-            dest.write_text(html_out, encoding="utf-8")
+        else:
+            continue
+        if outfile in live:
+            continue
+        dest = SITE / outfile
+        if dest.exists():
+            continue
+        page = {
+            "en": "/contact/",
+            "es": "/es/contacto/",
+            "section": "contact",
+            "title": {"en": "This page has moved", "es": "Esta página se movió"},
+            "desc": {"en": "This Cascade Family Dental page has moved.", "es": "Esta página se movió."},
+            "crumbs": {"en": [], "es": []},
+            "render": None,
+        }
+        dest_page = next((p for p in pages if p["en"] == new or p["es"] == new), None)
+        if dest_page:
+            page["es"] = dest_page["es"]
+            page["en"] = dest_page["en"]
+            page["section"] = dest_page["section"]
+            page["title"] = {"en": "This page has moved", "es": dest_page["title"]["es"]}
+        ctx = Ctx("en", outfile)
+        target = ctx.a(new)
+        body = (
+            f'<section class="section"><div class="wrap prose">'
+            f'<h1>This page has moved</h1>'
+            f'<p>The page you asked for now lives here: <a href="{target}">{esc(new)}</a>.</p>'
+            f'<p><a class="btn gold" href="{target}">Continue</a></p>'
+            f'</div></section>'
+        )
+        html_out = chrome(page, "en", body, outfile)
+        html_out = html_out.replace(
+            "<meta charset=\"utf-8\">",
+            f'<meta charset="utf-8">\n<meta http-equiv="refresh" content="0;url={target}">',
+            1,
+        )
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(html_out, encoding="utf-8")
     (SITE / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (SITE / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    (SITE / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: " + SITE_ORIGIN + "/sitemap.xml\n",
+        encoding="utf-8",
+    )
+
+
+def write_sitemap(pages: list[dict]) -> None:
+    locs = []
+    seen = set()
+    for page in pages:
+        for lang in ("en", "es"):
+            path = page[lang]
+            loc = SITE_ORIGIN + "/" if path == "/" else SITE_ORIGIN + path
+            if loc not in seen:
+                seen.add(loc)
+                locs.append(loc)
+    body = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    body.extend(f"<url><loc>{html.escape(loc)}</loc></url>" for loc in locs)
+    body.append("</urlset>")
+    (SITE / "sitemap.xml").write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
 def check_links(pages: list[dict]) -> None:
@@ -569,6 +593,11 @@ def check_links(pages: list[dict]) -> None:
 def main() -> None:
     if content.PAYMENT_URL != PAYMENT_PORTAL_URL:
         raise SystemExit("PAYMENT_PORTAL_URL and content.PAYMENT_URL drifted")
+    if len(content.CARE_LIST) != 18:
+        raise SystemExit("Care list must be exactly 18 items")
+    for office_id, number in AFTER_HOURS_NUMBERS.items():
+        if number:
+            raise SystemExit(f"Do not publish an after-hours number for {office_id}")
     prepare_assets()
     pages = render_all()
     check_links(pages)
