@@ -56,7 +56,7 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 - Online booking and online form submission are not connected to any server. The book page is a list of phone numbers.
 - Google review and old survey links were not republished. They were incomplete and out of date.
 - No map is embedded. Each office links to a Google Maps search so the page does not load a third-party frame.
-- This repository is not connected to a Cloudflare Pages project from this environment. Publishing uses GitHub Pages (`actions/deploy-pages`) from `main`. DNS and `www.cascadefamily.com` are untouched.
+- This repository is not connected to a Cloudflare Pages project, and no Cloudflare token is available here. `.github/workflows/pages.yml` deploys `site/` with `actions/deploy-pages` on every push to `main`. The workflow is on `main`, but GitHub returned “Resource not accessible by integration” when the action tried to create the Pages site, and this environment’s token gets the same 403 from the Pages API. Someone with admin access on the repository has to turn on Pages (source: GitHub Actions) before a public URL exists. DNS and `www.cascadefamily.com` were not changed.
 - Old `/about/index.html` is the new About page, not a redirect, because a static host cannot serve `/about/` and also 301 `/about/index.html` somewhere else. The About page links on to Our approach. Every other old HTML path in the inventory map has a `_redirects` rule and a small HTML refresh page.
 - Spanish pages carry the note “Traducción en revisión.” Handbook quotations stay in English on those pages so the official wording is not shortened.
 
