@@ -159,14 +159,107 @@ OFFICES = [
 ]
 
 DOCTORS = [
-    ("robert-baird", "Dr. Robert Baird", "Founder", "Fundador", None),
-    ("cameron-black", "Dr. Cameron Black", "Dentist, Payson", "Dentista, Payson", "payson"),
-    ("joseph-winward", "Dr. Joseph Winward", "Dentist, Spanish Fork", "Dentista, Spanish Fork", "spanish-fork"),
-    ("donnie-allred", "Dr. Donnie Allred", "Dentist, Spanish Fork", "Dentista, Spanish Fork", "spanish-fork"),
-    ("kenny-dorner", "Dr. Kenny Dorner", "Dentist, Spanish Fork", "Dentista, Spanish Fork", "spanish-fork"),
-    ("ren-flinders", "Dr. Ren Flinders", "Dentist, Springville", "Dentista, Springville", "springville"),
-    ("matthew-clark", "Dr. Matthew Clark", "Dentist, Springville", "Dentista, Springville", "springville"),
-    ("mark-jensen", "Dr. Mark Jensen", "Dentist, Springville", "Dentista, Springville", "springville"),
+    {
+        "slug": "robert-baird",
+        "name": "Dr. Robert M. Baird, DMD, MBA, MS",
+        "role_en": "Founder",
+        "role_es": "Fundador",
+        "office": None,
+        "bio_en": [
+            "Dr. Baird loves serving people and being a part of the community. He grew up in Utah and attended Brigham Young University. After BYU, Dr. Baird moved his family to Philadelphia, Pennsylvania so he could attend Temple University.",
+            "While in Pennsylvania, he earned his DMD in General Dentistry, an MBA in Healthcare Administration, and an MS in Healthcare Finance.",
+            "After returning to Utah, Dr. Baird worked for Dr. Pincock and then for Dr. Woodbury. He truly enjoyed this time to refine his skills and glean what he could from two very good dentists.",
+            "Meanwhile, he settled his family in Payson and began working toward opening his own practice in Payson. After over a year of working on the project, he finally opened.",
+            "Dr. Baird was very excited to begin a new practice in which he was able to take all that he had learned over the years and combine it with the latest advances in the dental field to create a truly unique dental experience.",
+            "It is his goal to offer the best service available to you and become a dentist you truly trust and love.",
+        ],
+        "bio_es": [
+            "Al Dr. Baird le encanta servir a las personas y ser parte de la comunidad. Creció en Utah y estudió en Brigham Young University. Después de BYU, el Dr. Baird se mudó con su familia a Filadelfia, Pensilvania, para asistir a Temple University.",
+            "Mientras estuvo en Pensilvania, obtuvo su DMD en Odontología General, un MBA en Administración de Servicios de Salud y un MS en Finanzas de la Salud.",
+            "Al regresar a Utah, el Dr. Baird trabajó con el Dr. Pincock y luego con el Dr. Woodbury. Disfrutó mucho ese tiempo para perfeccionar sus habilidades y aprender lo que pudo de dos muy buenos dentistas.",
+            "Mientras tanto, estableció a su familia en Payson y empezó a trabajar para abrir su propia práctica en Payson. Después de más de un año de trabajo en el proyecto, por fin la abrió.",
+            "Al Dr. Baird le entusiasmaba comenzar una práctica nueva en la que pudiera reunir todo lo que había aprendido a lo largo de los años y combinarlo con los avances más recientes de la odontología para crear una experiencia dental verdaderamente única.",
+            "Su meta es ofrecerle el mejor servicio posible y ser un dentista en quien usted realmente confíe y a quien aprecie.",
+        ],
+        "memberships": [
+            "American Academy of Cosmetic Dentistry",
+            "Academy of General Dentistry",
+            "American Dental Association",
+            "Utah Dental Association",
+            "Academy of LDS Dentists",
+            "Payson Chamber of Commerce",
+            "Payson Community Emergency Response Team",
+        ],
+    },
+    {
+        "slug": "cameron-black",
+        "name": "Dr. Cameron Black, DDS",
+        "role_en": "Payson",
+        "role_es": "Payson",
+        "office": "payson",
+    },
+    {
+        "slug": "joseph-winward",
+        "name": "Dr. Joe Winward",
+        "role_en": "Spanish Fork",
+        "role_es": "Spanish Fork",
+        "office": "spanish-fork",
+        "bio_en": [
+            "Dr. Winward is excited to be living in Utah and serving the people in this community. He grew up in Utah and attended Utah State University where he met and married the love of his life. After graduating he moved with his family to Las Vegas (UNLV) to pursue his dental education.",
+            "While in Las Vegas, he earned his DMD in General Dentistry and was awarded a highly competitive scholarship through the Air Force. He was also named top clinical dentist in his team during school. After graduating from UNLV he did an additional year of residency training to be able to have experience in all aspects of general dentistry. He was named the top resident during his time at Nellis Air Force base and was awarded his number 1 choice of bases to be stationed at following his residency.",
+            "Following his residency he served as a dentist in the United States Air Force in Georgia. While there he was exposed again to all aspects of dental care while serving the men and women on active duty.",
+            "Once his time in the Air Force was complete he made his way back to Utah and was fortunate enough to find a great fit with Cascade Family Dental.",
+            "Dr Winward plans on using all the skills and knowledge gained in his experiences to better serve the people of Spanish Fork and the surrounding areas.",
+        ],
+        "bio_es": [
+            "Al Dr. Winward le entusiasma vivir en Utah y servir a las personas de esta comunidad. Creció en Utah y estudió en Utah State University, donde conoció y se casó con el amor de su vida. Después de graduarse, se mudó con su familia a Las Vegas (UNLV) para estudiar odontología.",
+            "En Las Vegas obtuvo su DMD en Odontología General y recibió una beca muy competitiva de la Fuerza Aérea. También fue nombrado el mejor dentista clínico de su equipo durante la escuela. Después de graduarse de UNLV hizo un año adicional de residencia para tener experiencia en todos los aspectos de la odontología general. Fue nombrado el mejor residente durante su tiempo en la base Nellis de la Fuerza Aérea y recibió su primera opción de base para destinarse después de la residencia.",
+            "Después de la residencia sirvió como dentista en la Fuerza Aérea de los Estados Unidos, en Georgia. Allí volvió a atender todos los aspectos del cuidado dental mientras servía a los hombres y mujeres en servicio activo.",
+            "Cuando terminó su tiempo en la Fuerza Aérea, regresó a Utah y tuvo la fortuna de encontrar un lugar muy adecuado en Cascade Family Dental.",
+            "El Dr. Winward piensa usar todas las habilidades y el conocimiento de sus experiencias para servir mejor a las personas de Spanish Fork y de las áreas cercanas.",
+        ],
+        "memberships": [
+            "Academy of General Dentistry",
+            "American Dental Association",
+            "Utah Dental Association",
+            "Academy of LDS Dentists",
+        ],
+    },
+    {
+        "slug": "donnie-allred",
+        "name": "Dr. Donny T. Allred",
+        "role_en": "Spanish Fork",
+        "role_es": "Spanish Fork",
+        "office": "spanish-fork",
+    },
+    {
+        "slug": "kenny-dorner",
+        "name": "Dr. Kenny Dorner",
+        "role_en": "Spanish Fork",
+        "role_es": "Spanish Fork",
+        "office": "spanish-fork",
+    },
+    {
+        "slug": "ren-flinders",
+        "name": "Dr. Renn Flinders, DMD",
+        "role_en": "Springville",
+        "role_es": "Springville",
+        "office": "springville",
+    },
+    {
+        "slug": "matthew-clark",
+        "name": "Dr. Matthew Clark",
+        "role_en": "Springville",
+        "role_es": "Springville",
+        "office": "springville",
+    },
+    {
+        "slug": "mark-jensen",
+        "name": "Dr. Mark Jensen, DMD",
+        "role_en": "Springville",
+        "role_es": "Springville",
+        "office": "springville",
+    },
 ]
 
 ALTS = {
@@ -339,9 +432,26 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
 
 def doctor_by_id(slug):
     for item in DOCTORS:
-        if item[0] == slug:
+        if item["slug"] == slug:
             return item
     raise KeyError(slug)
+
+
+def doctor_leaf(ctx):
+    return (
+        f'<div class="placeholder doctor-photo"><img src="{ctx.a("/assets/leaf.png")}" alt="" width="72" height="62"></div>'
+    )
+
+
+def doctor_body(ctx, item):
+    bios = item.get("bio_en") if ctx.lang == "en" else item.get("bio_es")
+    if not bios:
+        line = "Bio coming soon" if ctx.lang == "en" else "Biografía próximamente"
+        return f'<p class="soon">{e(line)}</p>'
+    html_bios = "".join(p(paragraph) for paragraph in bios)
+    label = "Memberships" if ctx.lang == "en" else "Membresías"
+    members = "".join(f"<li>{e(name)}</li>" for name in item.get("memberships", []))
+    return html_bios + f"<h2>{e(label)}</h2><ul>{members}</ul>"
 
 
 def office_by_id(oid):
@@ -482,7 +592,7 @@ def render_office(office):
             gallery_h = ""
         docs = []
         for slug in office["doctors"]:
-            name = doctor_by_id(slug)[1]
+            name = doctor_by_id(slug)["name"]
             durl = f'/about/team/{slug}/' if ctx.lang == "en" else f'/es/nosotros/equipo/{slug}/'
             docs.append(f'<a href="{ctx.a(durl)}">{e(name)}</a>')
         who = "Dentists at this office" if ctx.lang == "en" else "Dentistas en esta oficina"
@@ -958,7 +1068,7 @@ def render_about(ctx):
         intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010. Spanish Fork is our third office. Dr. Robert Baird is the founder. The three offices share one standard: explain the options, then let the family decide."
         cards = [
             ("/about/approach/", "Our approach", "Mission, motto, and the words we actually use."),
-            ("/about/team/", "Our doctors", "Name cards. No invented biographies."),
+            ("/about/team/", "Our doctors", "Bios for Dr. Baird and Dr. Winward. The others are coming."),
             ("/about/giving-back/", "Giving back", "The community work already on our public site."),
             ("/about/reviews/", "Reviews and feedback", "Call or email. Public review links are being refreshed."),
             ("/about/careers/", "Join our team", "Write to cascade@cascadefamily.com."),
@@ -967,7 +1077,7 @@ def render_about(ctx):
         intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010. Spanish Fork es nuestra tercera oficina. El Dr. Robert Baird es el fundador. Las tres oficinas comparten un estándar: explicar las opciones y dejar que la familia decida."
         cards = [
             ("/es/nosotros/enfoque/", "Nuestro enfoque", "Misión, lema y las palabras que de verdad usamos."),
-            ("/es/nosotros/equipo/", "Nuestros doctores", "Tarjetas con el nombre. Sin biografías inventadas."),
+            ("/es/nosotros/equipo/", "Nuestros doctores", "Biografías del Dr. Baird y del Dr. Winward. Las demás están por llegar."),
             ("/es/nosotros/comunidad/", "Comunidad", "El trabajo comunitario que ya estaba en nuestro sitio público."),
             ("/es/nosotros/comentarios/", "Comentarios", "Llame o escriba. Los enlaces de reseñas se están renovando."),
             ("/es/nosotros/empleo/", "Empleo", "Escriba a cascade@cascadefamily.com."),
@@ -997,33 +1107,34 @@ def render_approach(ctx):
 
 
 def render_team(ctx):
-    intro = "These are the dentists named for each office. We have not written biographies or listed degrees here, and we have not used stock photos." if ctx.lang == "en" else "Estos son los dentistas nombrados para cada oficina. Aquí no escribimos biografías ni títulos, y no usamos fotos de archivo."
+    intro = "The doctors are grouped by office. Photos are not on the site yet, so each card uses the leaf mark. Dr. Baird and Dr. Winward have biographies. The others will be added when we have them." if ctx.lang == "en" else "Los doctores están agrupados por oficina. Todavía no hay fotos en el sitio, así que cada tarjeta usa la hoja. El Dr. Baird y el Dr. Winward tienen biografía. Las demás se añadirán cuando las tengamos."
     def card(slug):
         item = doctor_by_id(slug)
         url = f'/about/team/{slug}/' if ctx.lang == "en" else f'/es/nosotros/equipo/{slug}/'
-        role = item[2] if ctx.lang == "en" else item[3]
+        role = item["role_en"] if ctx.lang == "en" else item["role_es"]
         return (
-            f'<a class="doc" href="{ctx.a(url)}"><img src="{ctx.a("/assets/leaf.png")}" alt="" width="48" height="41">'
-            f'<span><h3>{e(item[1])}</h3><p>{e(role)}</p></span></a>'
+            f'<article class="bio-card"><a class="doc" href="{ctx.a(url)}">{doctor_leaf(ctx)}'
+            f'<span><h3>{e(item["name"])}</h3><p>{e(role)}</p></span></a>'
+            f'<div class="prose">{doctor_body(ctx, item)}</div></article>'
         )
     blocks = [f'<h2>{e("Founder" if ctx.lang=="en" else "Fundador")}</h2>' + card("robert-baird")]
     for office in OFFICES:
         blocks.append(f'<h2>{e(office["name"])}</h2>' + "".join(card(s) for s in office["doctors"]))
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid" style="gap:.8rem">{"".join(blocks)}</div>')
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="bios">{"".join(blocks)}</div>')
 
 
 def render_doctor(item):
     def _render(ctx):
-        role = item[2] if ctx.lang == "en" else item[3]
+        role = item["role_en"] if ctx.lang == "en" else item["role_es"]
         office_bit = ""
-        if item[4]:
-            office = office_by_id(item[4])
+        if item["office"]:
+            office = office_by_id(item["office"])
             url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
             office_bit = f'<p><a href="{ctx.a(url)}">{e(office["name"])}</a></p>'
-        note = "A biography and a photo have not been added. We will not guess at either one." if ctx.lang == "en" else "No se ha añadido una biografía ni una foto. No vamos a inventar ninguna de las dos."
         return section(
-            f'<div class="doc" style="max-width:36rem"><img src="{ctx.a("/assets/leaf.png")}" alt="" width="72" height="62">'
-            f'<div><h1>{e(item[1])}</h1><p>{e(role)}</p>{office_bit}{p(note)}</div></div>'
+            f'<article class="bio-card"><div class="doc">{doctor_leaf(ctx)}'
+            f'<div><h1>{e(item["name"])}</h1><p>{e(role)}</p>{office_bit}</div></div>'
+            f'<div class="prose">{doctor_body(ctx, item)}</div></article>'
         )
     return _render
 
@@ -1881,9 +1992,9 @@ def build_pages():
                "Los dentistas de cada oficina de Cascade.",
                [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_team)
     for item in DOCTORS:
-        fn = _wrap(item[1], item[1], item[2], item[3])(render_doctor(item))
+        fn = _wrap(item["name"], item["name"], item["role_en"], item["role_es"])(render_doctor(item))
         pages.append(P(
-            f'/about/team/{item[0]}/', f'/es/nosotros/equipo/{item[0]}/', "about", fn,
+            f'/about/team/{item["slug"]}/', f'/es/nosotros/equipo/{item["slug"]}/', "about", fn,
             [("About", "/about/"), ("Our doctors", "/about/team/")],
             [("Nosotros", "/es/nosotros/"), ("Nuestros doctores", "/es/nosotros/equipo/")],
         ))

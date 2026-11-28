@@ -232,6 +232,10 @@ a.card:hover{border-color:var(--gold)}
   border:1px solid var(--line);border-radius:16px;padding:1rem;
   background:var(--bg-3);text-decoration:none;color:inherit;min-height:48px;
 }
+.bio-card{display:grid;gap:.8rem;margin:0 0 1.2rem}
+.bio-card .doc{align-items:start}
+.bio-card .placeholder{min-height:0;width:88px;padding:.7rem}
+.bios h2{margin:1.4rem 0 .6rem}
 .doc img{width:48px;height:48px}
 .doc h3{margin:0;font-size:1.3rem}
 .doc p{margin:0;color:var(--muted)}
