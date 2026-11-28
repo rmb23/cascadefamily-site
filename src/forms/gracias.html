@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>SAMPLE – Gracias | Cascade Family Dental</title>
+<link rel="stylesheet" href="assets/forms.css"></head><body>
+<div class="sample">MUESTRA · vista previa · no envía nada</div>
+<header class="site">
+ <details class="menu"><summary aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main menu"><a class="" href="https://www.cascadefamily.com/">Inicio</a><a class="" href="https://www.cascadefamily.com/about/index.html">Sobre nosotros</a><a class="" href="https://www.cascadefamily.com/services/index.html">Servicios</a><a class="" href="forms-index.html">Su visita</a><a class="sub" href="es-registro.html">Formularios para nuevos pacientes</a><a class="sub" href="membership-plan.html">Plan de membresía</a><a class="sub" href="https://www.cascadefamily.com/tools/payment.html">Hacer un pago</a><a class="sub" href="https://www.cascadefamily.com/tools/schedule.html">Hacer una cita</a><a class="" href="https://www.cascadefamily.com/feedback.html">Comentarios</a><a href="#call">Llamar</a></nav></details>
+ <a class="logo" href="https://www.cascadefamily.com/" aria-label="Cascade Family Dental home"><img src="assets/cascade-logo.png" alt="Cascade Family Dental"></a>
+ <a class="call" href="#call" aria-label="Llamar Cascade Family Dental (a real person answers)"><span class="ph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg>Llamar</span><small>Abierto hasta las 6 hoy</small></a>
+</header>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://www.cascadefamily.com/">Inicio</a><span class="sep">›</span><a href="forms-index.html">Su visita</a><span class="sep">›</span><a href="forms-index.html">Formularios para nuevos pacientes</a><span class="sep">›</span><b>Listo</b></nav>
+<div class="steps" role="list" aria-label="Progress"><span class="done"><a href="es-registro.html">1. Registro y políticas</a></span><span class="done"><a href="es-historia-de-salud.html">2. Historia de salud</a></span><span class="on"><a href="gracias.html">3. Listo</a></span></div>
+
+
+<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 class="title">¡Todo listo!</h1><p class="intro">Gracias. Tendremos todo listo antes de su visita, y conoceremos a su familia por su nombre.</p><h2 class="sub">Qué sigue</h2><ol class="next"><li>Nuestra recepción revisa sus formularios hoy.</li><li>Si tenemos una pregunta, una persona real le devolverá la llamada.</li><li>¡Hasta pronto!</li></ol><a class="btn" href="https://www.cascadefamily.com/">Volver al inicio de Cascade</a><a class="btn ghost" href="#call">Llámenos, una persona real contesta</a><a class="btn ghost" href="forms-index.html">Más formularios</a><p class="note">Página de confirmación de MUESTRA. No se envió nada.</p>
+<a class="backhome" href="https://www.cascadefamily.com/">← Volver al inicio de Cascade</a>
+<footer class="site"><div class="footlinks"><a href="https://www.cascadefamily.com/">Inicio</a><a href="forms-index.html">Formularios para nuevos pacientes</a><a href="#call">Llamar</a></div><div>Cascade Family Dental · Payson y Springville, Utah</div></footer>
+</div><div id="toast" class="toast" role="status"></div>
+<script>
+document.querySelectorAll('.q input[type=radio][value=yes],.qrow input[type=radio][value=yes]').forEach(function(r){var row=r.closest('.q,.qrow');row.querySelectorAll('input[type=radio]').forEach(function(x){x.addEventListener('change',function(){row.classList.toggle('yes',row.querySelector('input[value=yes]').checked)})})});
+document.querySelectorAll('[data-rp] input[type=radio]').forEach(function(r){r.addEventListener('change',function(){document.querySelector('[data-rp-fields]').style.display=document.querySelector('[data-rp] input[value=no]').checked?'block':'none'})});
+document.querySelectorAll('canvas.sigc').forEach(function(c){var r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;var x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#222';var on=false;function p(e){var b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+c.addEventListener('pointerdown',function(e){on=true;var a=p(e);x.beginPath();x.moveTo(a[0],a[1]);c.closest('.pad').querySelector('.hint').style.display='none';c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',function(e){if(!on)return;var a=p(e);x.lineTo(a[0],a[1]);x.stroke()});
+['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){on=false})});
+c.closest('.sig').querySelector('button').addEventListener('click',function(){x.clearRect(0,0,c.width,c.height);c.closest('.pad').querySelector('.hint').style.display='block'})});
+document.querySelectorAll('form[data-next]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();location.href=f.getAttribute('data-next')})});
+document.querySelectorAll('a[href="#call"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.getElementById('toast');t.textContent='SAMPLE: this button will ring the Cascade call center (a real person) during business hours.';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3500)})});
+</script></body></html>

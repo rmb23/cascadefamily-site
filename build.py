@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""Generate the Cascade Family Dental static site into ./site."""
+from __future__ import annotations
+
+import html
+import os
+import posixpath
+import re
+import shutil
+from pathlib import Path
+
+from PIL import Image
+
+import content
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "site"
+SRC = ROOT / "src"
+MATERIALS = Path("/tmp/cascade-materials")
+NEW_PATIENT_EN = Path("/tmp/NewPatientForm.pdf")
+
+# PAYMENT_PORTAL_URL
+# Interim: CPTeller link from the current www.cascadefamily.com site.
+# Replace this single constant with Open Dental's Payment Portal URL when it exists, then rebuild.
+PAYMENT_PORTAL_URL = "https://secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF"
+DOXY_URL = "https://Cascade.doxy.me/cascade"
+
+PHOTOS = {
+    "lobby-03": "spanish-fork/spanish-fork-lobby-03.jpg",
+    "lobby-01": "spanish-fork/spanish-fork-lobby-01.jpg",
+    "lobby-02": "spanish-fork/spanish-fork-lobby-02.jpg",
+    "reception-01": "spanish-fork/spanish-fork-reception-01.jpg",
+    "operatory-01": "spanish-fork/spanish-fork-operatory-01.jpg",
+    "hallway-01": "spanish-fork/spanish-fork-hallway-01.jpg",
+    "pendants": "general/general-detail-pendants-01.jpg",
+    "mirror": "general/general-detail-mirror-01.jpg",
+}
+
+PDFS = {
+    "NewPatientForm.pdf": NEW_PATIENT_EN,
+    "NewPatientFormSpanish.pdf": MATERIALS / "portal-new/NewPatientFormSpanish.pdf",
+    "IndividualMembershipDiscountPlan.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlan.pdf",
+    "IndividualMembershipDiscountPlanSpanish.pdf": MATERIALS / "portal-new/IndividualMembershipDiscountPlanSpanish.pdf",
+    "MedicareDiscountPlan.pdf": MATERIALS / "portal-new/MedicareDiscountPlan.pdf",
+    "OralSurgeryPacket.pdf": MATERIALS / "portal-new/OralSurgeryPacket.pdf",
+    "NewPatientMouthGuard.pdf": MATERIALS / "portal-new/NewPatientMouthGuard.pdf",
+    "AboutYourBraces.pdf": MATERIALS / "portal-new/AboutYourBraces.pdf",
+    "DentureCleaning.pdf": MATERIALS / "portal-new/DentureCleaning.pdf",
+    "ExtractionPostOpInstructions.pdf": MATERIALS / "portal-new/ExtractionPostOpInstructions.pdf",
+    "ExtractionPostOpInstructionsSpanish.pdf": MATERIALS / "portal-new/ExtractionPostOpInstructionsSpanish.pdf",
+    "FillingsPostOpInstuctions.pdf": MATERIALS / "portal-new/FillingsPostOpInstuctions.pdf",
+    "PerioPostOpInstuctions.pdf": MATERIALS / "portal-new/PerioPostOpInstuctions.pdf",
+    "TakeHomeBleachingInstructions.pdf": MATERIALS / "portal-new/TakeHomeBleachingInstructions.pdf",
+}
+
+PHOTO_META = {}
+
+
+def esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+def url_to_file(url: str) -> str:
+    path = url[1:] if url.startswith("/") else url
+    if path == "" or path.endswith("/"):
+        path += "index.html"
+    return path
+
+
+def rel_url(from_file: str, url: str) -> str:
+    if url.startswith(("http://", "https://", "tel:", "mailto:", "#")):
+        return url
+    target = url_to_file(url)
+    from_dir = posixpath.dirname(from_file)
+    rel = posixpath.relpath(target, from_dir if from_dir else ".")
+    return rel
+
+
+class Ctx:
+    def __init__(self, lang: str, outfile: str):
+        self.lang = lang
+        self.outfile = outfile
+
+    def a(self, url: str) -> str:
+        return rel_url(self.outfile, url)
+
+    def t(self, key: str) -> str:
+        return content.UI[self.lang][key]
+
+    def img(self, key: str, sizes: str, eager: bool = False) -> str:
+        meta = PHOTO_META[key]
+        alt = content.ALTS[key][self.lang]
+        srcset = ", ".join(
+            f"{self.a('/assets/photos/' + name)} {width}w" for width, name in meta["srcset"]
+        )
+        loading = "eager" if eager else "lazy"
+        extra = ' fetchpriority="high"' if eager else ""
+        return (
+            f'<img src="{self.a("/assets/photos/" + meta["src"])}" srcset="{srcset}" '
+            f'sizes="{sizes}" alt="{esc(alt)}" width="{meta["w"]}" height="{meta["h"]}" '
+            f'loading="{loading}" decoding="async"{extra}>'
+        )
+
+    def file(self, name: str) -> str:
+        return self.a(f"/files/{name}")
+
+    def hours(self) -> str:
+        return hours_table(self)
+
+    def calls(self) -> str:
+        return call_links(self)
+
+    def placeholder(self, office_name: str) -> str:
+        return placeholder(self, office_name)
+
+    def figure(self, key: str, sizes: str, eager: bool = False) -> str:
+        return figure(self, key, sizes, eager=eager)
+
+
+def prepare_assets() -> None:
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    (SITE / "assets/css").mkdir(parents=True)
+    (SITE / "assets/js").mkdir(parents=True)
+    (SITE / "assets/fonts").mkdir(parents=True)
+    (SITE / "assets/photos").mkdir(parents=True)
+    (SITE / "files").mkdir(parents=True)
+    shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
+    shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
+    shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
+    (SITE / "assets/js/payment.js").write_text(
+        "// PAYMENT_PORTAL_URL\n"
+        "// Interim processor: CPTeller, the payment link published on www.cascadefamily.com.\n"
+        "// Replace this one string with Open Dental's Payment Portal URL when it exists.\n"
+        f'var PAYMENT_PORTAL_URL = "{PAYMENT_PORTAL_URL}";\n'
+        'document.querySelectorAll("[data-payment-portal]").forEach(function (node) {\n'
+        "  node.href = PAYMENT_PORTAL_URL;\n"
+        "});\n",
+        encoding="utf-8",
+    )
+    font_src = MATERIALS / "cascade-homepage-concepts/c-dark/assets/fonts"
+    garamond = MATERIALS / "cascade-mobile-forms/assets/fonts"
+    shutil.copy(font_src / "KontoraLight.otf", SITE / "assets/fonts/KontoraLight.otf")
+    shutil.copy(font_src / "Kontora-Regular.otf", SITE / "assets/fonts/Kontora-Regular.otf")
+    shutil.copy(font_src / "KontoraMedium.otf", SITE / "assets/fonts/KontoraMedium.otf")
+    shutil.copy(font_src / "Kontora-SemiBold.otf", SITE / "assets/fonts/Kontora-SemiBold.otf")
+    shutil.copy(garamond / "EBGaramond-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond.ttf")
+    shutil.copy(garamond / "EBGaramond-Italic-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond-Italic.ttf")
+    logo_dir = MATERIALS / "cascade-homepage-concepts/c-dark/assets/logos"
+    shutil.copy(logo_dir / "w01.png", SITE / "assets/logo.png")
+    shutil.copy(logo_dir / "leaf-crop-from-w02.png", SITE / "assets/leaf.png")
+    leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
+    leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
+    zip_root = Path("/tmp/office-photos")
+    if not zip_root.exists():
+        shutil.unpack_archive(
+            "/home/ubuntu/.cursor/projects/workspace/uploads/office-photos-web_f6fa.zip",
+            zip_root,
+        )
+    for key, rel in PHOTOS.items():
+        src = zip_root / rel
+        image = Image.open(src).convert("RGB")
+        width, height = image.size
+        widths = []
+        for target in (480, 768, 1100, 1600, 2000):
+            if target >= width:
+                continue
+            widths.append(target)
+        widths.append(width)
+        srcset = []
+        for target in widths:
+            ratio = target / width
+            resized = image.resize((target, round(height * ratio)), Image.Resampling.LANCZOS)
+            filename = f"{key}-{target}.jpg"
+            resized.save(SITE / "assets/photos" / filename, "JPEG", quality=82, optimize=True)
+            srcset.append((target, filename))
+        PHOTO_META[key] = {"w": width, "h": height, "src": srcset[-1][1], "srcset": srcset}
+    for name, path in PDFS.items():
+        if not path.exists():
+            raise SystemExit(f"Missing PDF: {path}")
+        shutil.copy(path, SITE / "files" / name)
+    # Springville 2012 photos are intentionally not copied.
+
+
+def extract_form(filename: str, lang: str, ctx: Ctx) -> str:
+    raw = (SRC / "forms" / filename).read_text(encoding="utf-8")
+    raw = re.sub(r"<script[\s\S]*?</script>", "", raw, flags=re.I)
+    raw = re.sub(r"<link[^>]*>", "", raw, flags=re.I)
+    raw = re.sub(r'<div class="sample">[\s\S]*?</div>', "", raw)
+    raw = re.sub(r"<header class=\"site\">[\s\S]*?</header>", "", raw)
+    raw = re.sub(r"<footer class=\"site\">[\s\S]*?</footer>", "", raw)
+    raw = re.sub(r'<nav class="crumbs"[\s\S]*?</nav>', "", raw)
+    raw = re.sub(r'<a class="backhome"[\s\S]*?</a>', "", raw)
+    raw = re.sub(r'<div id="toast"[\s\S]*?</div>', "", raw)
+    match = re.search(r'<div class="wrap">([\s\S]*)</div>\s*</body>', raw)
+    inner = match.group(1) if match else raw
+    inner = re.sub(r"<h1 class=\"title\">[\s\S]*?</h1>", "", inner, count=1)
+    inner = re.sub(r'\s+onsubmit="return false"', "", inner)
+    mapping = content.FORM_LINKS[lang]
+    if filename == "membership-plan.html":
+        inner = inner.replace('data-next="thanks.html"', f'data-next="{ctx.a("/visit/forms/membership/done/")}"')
+    def repl_href(match: re.Match) -> str:
+        href = match.group(1)
+        if href in mapping:
+            return f'href="{ctx.a(mapping[href])}"'
+        if href.startswith("http") or href.startswith("#"):
+            return match.group(0)
+        return f'href="{href}"'
+    inner = re.sub(r'href="([^"]+)"', repl_href, inner)
+    def repl_next(match: re.Match) -> str:
+        target = match.group(1)
+        if target in mapping:
+            return f'data-next="{ctx.a(mapping[target])}"'
+        return match.group(0)
+    inner = re.sub(r'data-next="([^"]+)"', repl_next, inner)
+    replacements = {
+        "You're all set!": "Please bring this with you",
+        "Thank you. We'll have everything ready before your visit, and we'll know your family by name.": content.UI["en"]["coming_form"],
+        "Our front desk reviews your forms today. If we have a question, a real person will call you back.": "Nothing you type here is saved or sent to the office.",
+        "SAMPLE confirmation page. Nothing was sent.": content.UI["en"]["coming_form"],
+        "SAMPLE: this is a design preview. Nothing you type is saved or sent.": content.UI["en"]["coming_form"] + " Nothing you type is saved or sent.",
+        "¡Todo listo!": "Traiga este formulario",
+        "Gracias. Tendremos todo listo antes de su visita, y conoceremos a su familia por su nombre.": content.UI["es"]["coming_form"],
+        "Nuestra recepción revisa sus formularios hoy. Si tenemos una pregunta, una persona real le devolverá la llamada.": "Lo que escriba aquí no se guarda ni se envía a la oficina.",
+        "Página de confirmación de MUESTRA. No se envió nada.": content.UI["es"]["coming_form"],
+    }
+    for old, new in replacements.items():
+        inner = inner.replace(old, new)
+    banner = content.UI[lang]["coming_form"]
+    return f'<div class="paper"><p class="coming">{esc(banner)}</p>{inner}</div>'
+
+
+def hours_table(ctx: Ctx) -> str:
+    rows = content.HOURS[ctx.lang]
+    body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
+    return f'<table class="hours"><caption class="sr">{esc(ctx.t("hours_heading"))}</caption>{body}</table>'
+
+
+def call_links(ctx: Ctx) -> str:
+    parts = []
+    for office in content.OFFICES:
+        parts.append(
+            f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} {esc(office["phone"])}</a>'
+        )
+    return f'<div class="ctas">{"".join(parts)}</div>'
+
+
+def placeholder(ctx: Ctx, office_name: str) -> str:
+    if ctx.lang == "en":
+        caption = f"Photograph of our {office_name} office coming soon."
+    else:
+        caption = f"Fotografía de nuestra oficina de {office_name} próximamente."
+    return (
+        f'<div class="placeholder"><img src="{ctx.a("/assets/leaf.png")}" alt="" width="72" height="62">'
+        f"<p>{esc(caption)}</p></div>"
+    )
+
+
+def figure(ctx: Ctx, key: str, sizes: str, eager: bool = False) -> str:
+    caption = esc(content.ALTS[key][ctx.lang])
+    return (
+        f'<figure class="photo">{ctx.img(key, sizes, eager=eager)}'
+        f'<figcaption aria-hidden="true">{caption}</figcaption></figure>'
+    )
+
+
+def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
+    ctx = Ctx(lang, outfile)
+    ui = content.UI[lang]
+    other = "es" if lang == "en" else "en"
+    pair = page[other]
+    title = page["title"][lang]
+    desc = page["desc"][lang]
+    full_title = title if page["en"] == "/" and lang == "en" else f"{title} · Cascade Family Dental"
+    if page["en"] == "/" and lang == "es":
+        full_title = f"{title} · Cascade Family Dental"
+
+    def nav_link(label: str, url: str, section: str | None = None, extra_class: str = "") -> str:
+        current = url == page[lang]
+        classes = extra_class
+        attrs = ""
+        if current:
+            attrs = ' aria-current="page"'
+            classes = (classes + " is-current").strip()
+        elif section and section == page["section"]:
+            classes = (classes + " is-section").strip()
+        class_attr = f' class="{classes}"' if classes else ""
+        return f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
+
+    top_items = [
+        (ui["emergency"], page_url("emergency", lang), "emergency"),
+        (ui["contact"], page_url("contact", lang), "contact"),
+        (ui["pay"], page_url("pay", lang), "pay"),
+        (ui["lang"], pair, None),
+    ]
+    main_items = [
+        (ui["home"], "/" if lang == "en" else "/es/", "home"),
+        (ui["visit"], page_url("visit", lang), "visit"),
+        (ui["care"], page_url("care", lang), "care"),
+        (ui["learn"], page_url("learn", lang), "learn"),
+        (ui["cost"], page_url("cost", lang), "cost"),
+        (ui["about"], page_url("about", lang), "about"),
+    ]
+    top_html = "".join(nav_link(label, url, section) for label, url, section in top_items)
+    # Language link should expose the target language.
+    lang_attr = ' lang="es" hreflang="es"' if lang == "en" else ' lang="en" hreflang="en"'
+    top_html = top_html.replace(
+        f'<a href="{ctx.a(pair)}"',
+        f'<a href="{ctx.a(pair)}"{lang_attr}',
+        1,
+    )
+    main_html = "".join(nav_link(label, url, section) for label, url, section in main_items)
+    book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
+    book = nav_link(ui["book"], book_url, None, "btn gold")
+    crumbs = page["crumbs"][lang]
+    crumb_html = ""
+    if page["en"] != "/":
+        home_url = "/" if lang == "en" else "/es/"
+        items = [f'<li><a href="{ctx.a(home_url)}">{esc(ui["home"])}</a></li>']
+        for label, url in crumbs:
+            items.append(f'<li><a href="{ctx.a(url)}">{esc(label)}</a></li>')
+        items.append(f'<li><span aria-current="page">{esc(title)}</span></li>')
+        crumb_html = f'<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><ol>{"".join(items)}</ol></div></nav>'
+    offices_footer = []
+    for office in content.OFFICES:
+        office_url = f'/contact/{office["id"]}/' if lang == "en" else f'/es/contacto/{office["id"]}/'
+        offices_footer.append(
+            f'<p><a href="{ctx.a(office_url)}"><strong>{esc(office["name"])}</strong></a><br>'
+            f'{esc(office["street"])}<br>{esc(office["city"])}<br>'
+            f'<a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
+        )
+    patient_links = [
+        (ui["visit"], page_url("visit", lang)),
+        (ui["emergency"], page_url("emergency", lang)),
+        (content.LINK_LABELS[lang]["forms"], "/visit/forms/" if lang == "en" else "/es/visita/formularios/"),
+        (ui["pay"], page_url("pay", lang)),
+        (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
+    ]
+    learn_links = [
+        (ui["learn"], page_url("learn", lang)),
+        (content.LINK_LABELS[lang]["after"], "/learn/after-your-visit/" if lang == "en" else "/es/aprender/despues-de-su-visita/"),
+        (content.LINK_LABELS[lang]["faq"], "/learn/faq/" if lang == "en" else "/es/aprender/preguntas/"),
+    ]
+    about_links = [
+        (ui["about"], page_url("about", lang)),
+        (content.LINK_LABELS[lang]["team"], "/about/team/" if lang == "en" else "/es/nosotros/equipo/"),
+        (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
+        (content.LINK_LABELS[lang]["careers"], "/about/careers/" if lang == "en" else "/es/nosotros/empleo/"),
+    ]
+    def footer_list(links):
+        return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a><br>' for label, url in links)
+    translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
+    css_forms = f'<link rel="stylesheet" href="{ctx.a("/assets/css/forms.css")}">' if page.get("forms") else ""
+    payment_js = f'<script src="{ctx.a("/assets/js/payment.js")}"></script>' if page.get("payment") else ""
+    call_buttons = "".join(
+        f'<a class="btn gold" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
+        for office in content.OFFICES
+    )
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
+<link rel="stylesheet" href="{ctx.a("/assets/css/site.css")}">
+{css_forms}
+<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">
+<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">
+<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">
+</head>
+<body>
+<a class="skip" href="#main">{esc(ui["skip"])}</a>
+<header class="site-header">
+  <div class="topbar"><nav aria-label="{esc(ui["helpful"])}">{top_html}</nav></div>
+  <div class="bar">
+    <a class="logo" href="{ctx.a("/" if lang == "en" else "/es/")}"><img src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="220" height="114"></a>
+    <button class="icon-call" type="button" data-open-call>{esc(ui["call"])}</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">{esc(ui["menu"])}</button>
+    <div class="nav-panel" id="site-nav">
+      <nav class="menu-extra" aria-label="{esc(ui["helpful"])}">{top_html}</nav>
+      <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}{book}<button class="btn" type="button" data-open-call>{esc(ui["call"])}</button></nav>
+    </div>
+  </div>
+</header>
+{crumb_html}
+<main id="main">
+{translate}
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-brand"><img src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>
+    <div class="foot-grid">
+      <div><h2>{esc(ui["offices"])}</h2>{"".join(offices_footer)}<p>{esc(ui["hours_short"])}</p></div>
+      <div><h2>{esc(ui["patients"])}</h2>{footer_list(patient_links)}</div>
+      <div><h2>{esc(ui["learn"])}</h2>{footer_list(learn_links)}</div>
+      <div><h2>{esc(ui["about"])}</h2>{footer_list(about_links)}</div>
+    </div>
+    <p class="fine">© 2026 {esc(ui["rights"])}</p>
+  </div>
+</footer>
+<div class="sticky-call"><button class="btn gold" type="button" data-open-call>{esc(ui["call"])}</button></div>
+<dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
+  <h2 id="call-title">{esc(ui["call_title"])}</h2>
+  <div class="ctas" style="flex-direction:column">{call_buttons}</div>
+  <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
+</dialog>
+<script src="{ctx.a("/assets/js/site.js")}"></script>
+{payment_js}
+</body>
+</html>
+"""
+
+
+SECTION_URLS = {
+    "emergency": {"en": "/emergency/", "es": "/es/emergencia/"},
+    "contact": {"en": "/contact/", "es": "/es/contacto/"},
+    "pay": {"en": "/pay/", "es": "/es/pagar/"},
+    "visit": {"en": "/visit/", "es": "/es/visita/"},
+    "care": {"en": "/care/", "es": "/es/cuidado/"},
+    "learn": {"en": "/learn/", "es": "/es/aprender/"},
+    "cost": {"en": "/cost/", "es": "/es/costos-y-seguros/"},
+    "about": {"en": "/about/", "es": "/es/nosotros/"},
+}
+
+
+def page_url(section: str, lang: str) -> str:
+    return SECTION_URLS[section][lang]
+
+
+def render_all() -> list[dict]:
+    pages = content.build_pages()
+    seen = set()
+    for page in pages:
+        for lang in ("en", "es"):
+            outfile = url_to_file(page[lang])
+            if outfile in seen:
+                raise SystemExit(f"Duplicate output {outfile}")
+            seen.add(outfile)
+            ctx = Ctx(lang, outfile)
+            form_file = (page.get("form_file") or {}).get(lang)
+            if form_file:
+                body = extract_form(form_file, lang, ctx)
+            else:
+                body = page["render"](ctx)
+            html_out = chrome(page, lang, body, outfile)
+            dest = SITE / outfile
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(html_out, encoding="utf-8")
+    # 404 uses English chrome and points Español at the Spanish home.
+    not_found = content.not_found_page()
+    outfile = "404.html"
+    ctx = Ctx("en", outfile)
+    html_out = chrome(not_found, "en", not_found["render"](ctx), outfile)
+    (SITE / outfile).write_text(html_out, encoding="utf-8")
+    write_redirects(pages)
+    return pages
+
+
+def write_redirects(pages: list[dict]) -> None:
+    lines = []
+    for old, new in content.REDIRECTS:
+        lines.append(f"{old} {new} 301")
+        # Static HTML fallback so GitHub Pages, which ignores _redirects, still moves the old URL.
+        if old.endswith(".html") and url_to_file(old) not in {url_to_file(p["en"]) for p in pages} | {url_to_file(p["es"]) for p in pages} | {"404.html"}:
+            outfile = url_to_file(old) if not old.endswith("/") else url_to_file(old)
+            # old is a file path like /services/whitening.html
+            outfile = old[1:]
+            page = {
+                "en": old if old.endswith("/") else old,  # not used as live IA
+                "es": "/es/",
+                "section": "home",
+                "title": {"en": "This page has moved", "es": "Esta página se movió"},
+                "desc": {"en": "This Cascade Family Dental page has moved.", "es": "Esta página se movió."},
+                "crumbs": {"en": [], "es": []},
+                "render": None,
+            }
+            # Point the language switch at Spanish home; the moved page's Spanish partner is the destination's Spanish URL when we know it.
+            dest_page = next((p for p in pages if p["en"] == new or p["en"] == (new if new.endswith("/") else new)), None)
+            if dest_page:
+                page["es"] = dest_page["es"]
+                page["en"] = dest_page["en"]
+                page["section"] = dest_page["section"]
+                page["title"] = {"en": "This page has moved", "es": dest_page["title"]["es"]}
+                page["crumbs"] = {"en": [], "es": []}
+            ctx = Ctx("en", outfile)
+            target = ctx.a(new if new.endswith("/") or new.endswith(".pdf") else new)
+            body = (
+                f'<section class="section"><div class="wrap prose">'
+                f'<h1>This page has moved</h1>'
+                f'<p>The page you asked for now lives here: <a href="{target}">{esc(new)}</a>.</p>'
+                f'<p><a class="btn gold" href="{target}">Continue</a></p>'
+                f'</div></section>'
+            )
+            # Use a tiny standalone redirect head plus full chrome.
+            html_out = chrome(page if dest_page else {
+                "en": "/contact/",
+                "es": "/es/contacto/",
+                "section": "contact",
+                "title": {"en": "This page has moved", "es": "Esta página se movió"},
+                "desc": {"en": "This Cascade Family Dental page has moved.", "es": "Esta página se movió."},
+                "crumbs": {"en": [], "es": []},
+            }, "en", body, outfile)
+            html_out = html_out.replace(
+                "<meta charset=\"utf-8\">",
+                f'<meta charset="utf-8">\n<meta http-equiv="refresh" content="0;url={target}">',
+                1,
+            )
+            dest = SITE / outfile
+            if dest.exists() and dest.name == "index.html":
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest.exists():
+                # Do not overwrite a real page.
+                continue
+            dest.write_text(html_out, encoding="utf-8")
+    (SITE / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (SITE / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+
+
+def check_links(pages: list[dict]) -> None:
+    hrefs = re.compile(r'(?:href|src|srcset)="([^"]+)"')
+    missing = []
+    files = {str(p.relative_to(SITE)).replace("\\", "/") for p in SITE.rglob("*") if p.is_file()}
+    for path in SITE.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        rel = str(path.relative_to(SITE)).replace("\\", "/")
+        if 'class="skip"' not in text or 'id="site-nav"' not in text or 'class="site-footer"' not in text:
+            missing.append(f"{rel} missing shared chrome")
+        if rel != "index.html" and rel != "es/index.html" and 'class="crumbs"' not in text and "404.html" not in rel:
+            if "This page has moved" not in text and 'class="crumbs"' not in text:
+                missing.append(f"{rel} missing breadcrumbs")
+        for match in hrefs.finditer(text):
+            raw = match.group(1)
+            for part in raw.split(","):
+                url = part.strip().split(" ")[0]
+                if url.startswith(("http://", "https://", "tel:", "mailto:", "#", "data:")):
+                    continue
+                if url.endswith(".jpg") and " " in part:
+                    url = part.strip().split(" ")[0]
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), url))
+                if target.endswith("/"):
+                    target += "index.html"
+                if not target.endswith(".html") and "." not in posixpath.basename(target):
+                    candidate = target + "/index.html"
+                    if candidate in files or (SITE / candidate).exists():
+                        continue
+                if target not in files and not (SITE / target).exists():
+                    missing.append(f"{rel} -> {url} ({target})")
+    # Quotes must be complete on the English approach page.
+    approach = (SITE / "about/approach/index.html").read_text(encoding="utf-8")
+    for quote in content.VERBATIM:
+        if quote not in approach:
+            missing.append("Verbatim quote missing from about/approach")
+    # Hero is eager; other content photos are lazy.
+    home = (SITE / "index.html").read_text(encoding="utf-8")
+    if 'loading="eager"' not in home or "lobby-03" not in home:
+        missing.append("Home hero missing")
+    if "springville-" in home or "springville-lobby" in str(files):
+        missing.append("Springville 2012 photo was published")
+    es_home = (SITE / "es/index.html").read_text(encoding="utf-8")
+    if content.ALTS["lobby-03"]["es"] not in es_home:
+        missing.append("Spanish home missing Spanish alt")
+    if content.ALTS["lobby-03"]["en"] in es_home:
+        missing.append("Spanish home used English alt")
+    if "Traducción en revisión." not in es_home:
+        missing.append("Spanish review note missing")
+    if missing:
+        print("\n".join(missing[:40]))
+        raise SystemExit(f"{len(missing)} problems")
+    print(f"OK {len(list(SITE.rglob('*.html')))} html files, links resolved")
+
+
+def main() -> None:
+    if content.PAYMENT_URL != PAYMENT_PORTAL_URL:
+        raise SystemExit("PAYMENT_PORTAL_URL and content.PAYMENT_URL drifted")
+    prepare_assets()
+    pages = render_all()
+    check_links(pages)
+    print(f"Wrote {SITE}")
+
+
+if __name__ == "__main__":
+    main()
