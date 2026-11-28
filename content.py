@@ -397,9 +397,17 @@ def book(ctx, url_en="/visit/book/", url_es="/es/visita/reservar/") -> str:
 def couch(ctx) -> str:
     url = "/visit/video-visits/" if ctx.lang == "en" else "/es/visita/consulta-por-video/"
     if ctx.lang == "en":
-        title, text, btn = "See us from your couch", "Start a video visit during office hours. The visit opens in a new tab on Doxy.me.", "Start a video visit"
+        title, text, btn = (
+            "Dental emergency? Telemedicine",
+            "For urgent concerns that can't wait, talk with a dentist by video during office hours.",
+            "Start a telemedicine visit",
+        )
     else:
-        title, text, btn = "Lo atendemos desde su sofá", "Empiece una consulta por video en el horario de la oficina. La visita se abre en una pestaña nueva, en Doxy.me.", "Empezar una consulta por video"
+        title, text, btn = (
+            "¿Emergencia dental? Telemedicina",
+            "Para problemas urgentes que no pueden esperar, hable con un dentista por video durante el horario de la oficina.",
+            "Iniciar una visita de telemedicina",
+        )
     return (
         f'<aside class="banner"><div><h2>{e(title)}</h2><p>{e(text)}</p></div>'
         f'<a class="btn gold" href="{ctx.a(url)}">{e(btn)}</a></aside>'
@@ -495,13 +503,15 @@ def render_home(ctx):
     care_url = "/care/" if ctx.lang == "en" else "/es/cuidado/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     return f'''<section class="hero hero-mark">
-  <img class="hero-watermark" src="{ctx.a("/assets/leaf.png")}" alt="">
-  <div class="hero-copy"><div class="wrap">
-    <img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229">
-    <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
-    <p class="lede">{e(lead)}</p>
-    {book(ctx)}
-  </div></div>
+  <div class="hero-stage">
+    <img class="hero-watermark" src="{ctx.a("/assets/leaf.png")}" alt="">
+    <div class="hero-copy">
+      <img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229">
+      <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
+      <p class="lede">{e(lead)}</p>
+      {book(ctx)}
+    </div>
+  </div>
 </section>
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
 <section class="section panel"><div class="wrap">{couch(ctx)}</div></section>
@@ -637,22 +647,22 @@ def render_pay(ctx):
 
 def render_visit(ctx):
     if ctx.lang == "en":
-        intro = "A visit should feel calm and clear. Start here if you are new, if you need forms, or if you would rather be seen by video."
+        intro = "A visit should feel calm and clear. Start here if you are new, if you need forms, or if you have an urgent dental concern."
         cards = [
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
             ("/visit/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They do not send yet."),
-            ("/visit/video-visits/", "Video visits", "Teledentistry on Doxy.me during office hours."),
+            ("/visit/video-visits/", "Telemedicine", "For urgent dental concerns during office hours. Not for routine visits."),
             ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
     else:
-        intro = "Una visita debe sentirse tranquila y clara. Empiece aquí si es nuevo, si necesita formularios, o si prefiere una consulta por video."
+        intro = "Una visita debe sentirse tranquila y clara. Empiece aquí si es nuevo, si necesita formularios, o si tiene un problema dental urgente."
         cards = [
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
             ("/es/visita/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Todavía no se envían."),
-            ("/es/visita/consulta-por-video/", "Consultas por video", "Teleodontología en Doxy.me durante el horario."),
+            ("/es/visita/consulta-por-video/", "Telemedicina", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
             ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
@@ -762,18 +772,18 @@ def render_membership_done(ctx):
 def render_video(ctx):
     if ctx.lang == "en":
         paras = [
-            "A video visit is a way to show us a concern, ask a question, or plan care without driving in. It happens during regular office hours.",
-            "It is not a cleaning, and it is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
+            "Telemedicine is for urgent dental concerns that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
+            "It is available during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
             "The button below opens our Doxy.me room in a new tab. We do not run a chat bot on this website.",
         ]
-        btn = "Start a video visit"
+        btn = "Start a telemedicine visit"
     else:
         paras = [
-            "Una consulta por video sirve para mostrarnos una molestia, hacer una pregunta o planear el cuidado sin manejar hasta la oficina. Es durante el horario regular.",
-            "No es una limpieza, y no es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
+            "La telemedicina es para problemas dentales urgentes que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
+            "Está disponible durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
             "El botón de abajo abre nuestra sala de Doxy.me en una pestaña nueva. En este sitio no hay un chat automático.",
         ]
-        btn = "Empezar una consulta por video"
+        btn = "Iniciar una visita de telemedicina"
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
         f'<p><a class="btn gold" href="{DOXY}" target="_blank" rel="noopener noreferrer">{e(btn)}</a></p>'
@@ -946,7 +956,7 @@ def render_faq(ctx):
             ("I don’t have insurance.", "Ask about the membership plan. Preventive visits on that plan are at no charge when you stay on the six-month rhythm, and other work done here is discounted 30% on the printed sheet."),
             ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. Online sending is not on yet."),
             ("Do you see children?", "Yes. Families are the point of the practice. Little ones can come for a short happy visit around ages 2 to 4."),
-            ("Can you see me online?", "Yes, during office hours, on a Doxy.me video visit. It is for questions and a look at a problem, not for a cleaning, and not for an emergency that belongs in the ER."),
+            ("Can I use telemedicine?", "Telemedicine is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
             ("How do I pay?", "Use Pay a bill for the secure card page. At the office we also take cash, checks, and CareCredit."),
         ]
     else:
@@ -955,7 +965,7 @@ def render_faq(ctx):
             ("No tengo seguro.", "Pregunte por el plan de membresía. Las visitas preventivas de ese plan no tienen cargo si mantiene el ritmo de cada seis meses, y el otro trabajo hecho aquí tiene 30% de descuento en la hoja impresa."),
             ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. El envío en línea aún no está activo."),
             ("¿Atienden niños?", "Sí. Las familias son el centro de la práctica. Los pequeños pueden venir a una visita feliz corta alrededor de los 2 a 4 años."),
-            ("¿Pueden verme en línea?", "Sí, en el horario de la oficina, en una consulta por video de Doxy.me. Sirve para preguntas y para ver un problema, no para una limpieza, y no para una emergencia que corresponde a urgencias."),
+            ("¿Puedo usar la telemedicina?", "La telemedicina es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
             ("¿Cómo pago?", "Use Pagar una factura para la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
         ]
     blocks = "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
@@ -1188,14 +1198,14 @@ def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
             "The forms on this website do not send what you type. They stay in your browser. Please bring a printed copy, or call the office.",
-            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Video visits open Doxy.me in a new tab.",
+            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. A telemedicine visit opens Doxy.me in a new tab.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
             "Los formularios de este sitio no envían lo que usted escribe. Se quedan en su navegador. Traiga una copia impresa, o llame a la oficina.",
-            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. Las consultas por video abren Doxy.me en una pestaña nueva.",
+            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. Una visita de telemedicina abre Doxy.me en una pestaña nueva.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
@@ -1799,8 +1809,8 @@ def build_pages():
 
     add_simple("/visit/", "/es/visita/", "visit",
                "Your visit", "Su visita",
-               "New patients, forms, video visits, and what the office feels like.",
-               "Pacientes nuevos, formularios, consultas por video y cómo se siente la oficina.",
+               "New patients, forms, telemedicine for urgent concerns, and what the office feels like.",
+               "Pacientes nuevos, formularios, telemedicina para problemas urgentes y cómo se siente la oficina.",
                [], [], render_visit)
     add_simple("/visit/new-patients/", "/es/visita/pacientes-nuevos/", "visit",
                "New patients", "Pacientes nuevos",
@@ -1878,9 +1888,9 @@ def build_pages():
                render_membership_done, forms=True)
 
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
-               "Video visits", "Consultas por video",
-               "Teledentistry with Cascade Family Dental on Doxy.me during office hours.",
-               "Teleodontología con Cascade Family Dental en Doxy.me durante el horario.",
+               "Telemedicine", "Telemedicina",
+               "Telemedicine for urgent dental concerns during office hours. Not for routine visits.",
+               "Telemedicina para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_video)
     add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
                "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
@@ -1946,8 +1956,8 @@ def build_pages():
             ))
     add_simple("/learn/faq/", "/es/aprender/preguntas/", "learn",
                "Common questions", "Preguntas frecuentes",
-               "Insurance, forms, children, video visits, and how to pay.",
-               "Seguro, formularios, niños, consultas por video y cómo pagar.",
+               "Insurance, forms, children, telemedicine, and how to pay.",
+               "Seguro, formularios, niños, telemedicina y cómo pagar.",
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_faq)
 
     add_simple("/cost/", "/es/costos-y-seguros/", "cost",

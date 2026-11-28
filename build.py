@@ -287,11 +287,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         class_attr = f' class="{classes}"' if classes else ""
         return f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
 
-    top_items = [
+    contact_label = "Contact" if lang == "en" else "Contacto"
+    menu_only = [
         (ui["emergency"], page_url("emergency", lang), "emergency"),
-        (ui["contact"], page_url("contact", lang), "contact"),
         (ui["pay"], page_url("pay", lang), "pay"),
-        (ui["lang"], pair, None),
     ]
     main_items = [
         (ui["home"], "/" if lang == "en" else "/es/", "home"),
@@ -300,16 +299,12 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["learn"], page_url("learn", lang), "learn"),
         (ui["cost"], page_url("cost", lang), "cost"),
         (ui["about"], page_url("about", lang), "about"),
+        (contact_label, page_url("contact", lang), "contact"),
     ]
-    top_html = "".join(nav_link(label, url, section) for label, url, section in top_items)
-    # Language link should expose the target language.
-    lang_attr = ' lang="es" hreflang="es"' if lang == "en" else ' lang="en" hreflang="en"'
-    top_html = top_html.replace(
-        f'<a href="{ctx.a(pair)}"',
-        f'<a href="{ctx.a(pair)}"{lang_attr}',
-        1,
-    )
-    main_html = "".join(nav_link(label, url, section) for label, url, section in main_items)
+    menu_html = "".join(nav_link(label, url, section) for label, url, section in menu_only)
+    lang_attr = ' class="lang-link" lang="es" hreflang="es"' if lang == "en" else ' class="lang-link" lang="en" hreflang="en"'
+    lang_link = f'<a href="{ctx.a(pair)}"{lang_attr}>{esc(ui["lang"])}</a>'
+    main_html = "".join(nav_link(label, url, section) for label, url, section in main_items) + lang_link
     book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
     book = nav_link(ui["book"], book_url, None, "btn gold")
     crumbs = page["crumbs"][lang]
@@ -373,13 +368,12 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <body>
 <a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
-  <div class="topbar"><nav aria-label="{esc(ui["helpful"])}">{top_html}</nav></div>
   <div class="bar">
     <a class="logo" href="{ctx.a("/" if lang == "en" else "/es/")}"><img src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="220" height="114"></a>
     <button class="icon-call" type="button" data-open-call>{esc(ui["call"])}</button>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">{esc(ui["menu"])}</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{esc(ui["menu"])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>{esc(ui["menu"])}</span></button>
     <div class="nav-panel" id="site-nav">
-      <nav class="menu-extra" aria-label="{esc(ui["helpful"])}">{top_html}</nav>
+      <nav class="menu-extra" aria-label="{esc(ui["helpful"])}">{menu_html}</nav>
       <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}{book}<button class="btn" type="button" data-open-call>{esc(ui["call"])}</button></nav>
     </div>
   </div>
