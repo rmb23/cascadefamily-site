@@ -73,6 +73,7 @@
 .paper .check{width:72px;height:72px;border-radius:50%;background:#ADA679;display:flex;align-items:center;justify-content:center;margin:12px auto}
 .paper ol.next{padding-left:1.2rem}
 @media (min-width:900px){
+  .wrap .paper{max-width:980px}
   .paper .cols2{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;align-items:start}
   .paper .cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
   .paper form{max-width:980px;margin:0 auto}
