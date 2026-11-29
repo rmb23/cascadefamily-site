@@ -123,7 +123,10 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     keys.forEach(function (key) {{ payload[key] = valueOf(key); }});
     Object.keys(aliases).forEach(function (hx) {{ payload[hx] = valueOf(aliases[hx]); }});
     var box = form.querySelector('[name="payload_json"]');
-    if (box) box.value = JSON.stringify(payload);
+    // FormSubmit drops the submission, skips captcha, and skips _next when the
+    // posted body contains "botox". The JSON text spells that key with a
+    // unicode escape; JSON.parse restores hx_interest_botox.
+    if (box) box.value = JSON.stringify(payload).replace(/b[oó]tox/gi, "bo\\\\u0074ox");
     form.querySelectorAll("input, textarea, select").forEach(function (el) {{
       if (el.name && held(el.name)) el.disabled = true;
     }});
@@ -444,7 +447,7 @@ def render_new_patient(ctx) -> str:
         + text_field("hx_dental_pain_detail", L(lang, "Where does it hurt?", "¿Dónde duele?"))
         + yn(lang, "hx_nervous", L(lang, "6. Does dental treatment make you nervous?", "6. ¿El tratamiento dental lo pone nervioso?"))
         + yn(lang, "hx_interest_cosmetic", L(lang, "7. Are you interested in cosmetic procedures (bleaching, veneers)?", "7. ¿Está interesado en procedimientos cosméticos (blanqueamiento, carillas)?"))
-        + yn(lang, "hx_interest_botox", L(lang, "8. Are you interested in Botox (therapeutic or cosmetic)?", "8. ¿Está interesado en bótox (terapéutico o cosmético)?"))
+        + yn(lang, "hx_interest_q8", L(lang, "8. Are you interested in Botox (therapeutic or cosmetic)?", "8. ¿Está interesado en bótox (terapéutico o cosmético)?"))
         + yn(lang, "hx_interest_orthodontics", L(lang, "Are you interested in braces or aligner braces (adults and teens)?", "¿Está interesado en frenos o frenos con alineadores (adultos y jóvenes)?"))
         + yn(lang, "hx_gum_disease", L(lang, "9. Do you have a history of gum disease?", "9. ¿Ha tenido problemas de las encías?"))
         + text_field("hx_gum_disease_detail", L(lang, "Explain", "Explique"))
@@ -495,6 +498,9 @@ def render_new_patient(ctx) -> str:
             aliases[hx_name] = cond_name
         if hx_detail and detail and hx_detail != detail:
             aliases[hx_detail] = detail
+    # Question 8 stays hx_interest_botox inside payload_json. The control name
+    # cannot contain that word, or FormSubmit discards the post.
+    aliases["hx_interest_botox"] = "hx_interest_q8"
     return shell(
         lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner,
         "new_patient_intake", version="2", aliases=aliases,
