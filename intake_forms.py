@@ -79,9 +79,12 @@ def check(name: str, label: str) -> str:
     )
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None) -> str:
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None) -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
+    # FormSubmit skips captcha, _next, and the email when a post has far more
+    # fields than the forms that already deliver. Held fields are copied into
+    # payload_json, then disabled so they are not posted a second time.
     script = f"""
 <script>
 (function () {{
@@ -89,6 +92,8 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
   if (!form) return;
   var keys = {keys_json};
   var aliases = {json.dumps(aliases or {})};
+  var holdPrefixes = {json.dumps(hold_prefixes or [])};
+  var holdNames = {json.dumps(hold_names or [])};
   function valueOf(name) {{
     var nodes = form.querySelectorAll('[name="' + name + '"]');
     if (!nodes.length) return "";
@@ -100,6 +105,13 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     if (el.type === "checkbox") return el.checked ? (el.value || "yes") : "no";
     return el.value || "";
   }}
+  function held(name) {{
+    if (holdNames.indexOf(name) !== -1) return true;
+    for (var i = 0; i < holdPrefixes.length; i++) {{
+      if (name.indexOf(holdPrefixes[i]) === 0) return true;
+    }}
+    return false;
+  }}
   form.addEventListener("submit", function () {{
     var last = (form.last_name && form.last_name.value || "").trim();
     var first = (form.first_name && form.first_name.value || "").trim();
@@ -107,14 +119,14 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     var base = form.getAttribute("data-subject-base") || "";
     var subject = form.querySelector('[name="_subject"]');
     if (subject) subject.value = who ? base + " - [" + who + "]" : base;
-    Object.keys(aliases).forEach(function (hx) {{
-      var el = form.querySelector('[name="' + hx + '"]');
-      if (el && el.type === "hidden") el.value = valueOf(aliases[hx]);
-    }});
     var payload = {{}};
     keys.forEach(function (key) {{ payload[key] = valueOf(key); }});
+    Object.keys(aliases).forEach(function (hx) {{ payload[hx] = valueOf(aliases[hx]); }});
     var box = form.querySelector('[name="payload_json"]');
     if (box) box.value = JSON.stringify(payload);
+    form.querySelectorAll("input, textarea, select").forEach(function (el) {{
+      if (el.name && held(el.name)) el.disabled = true;
+    }});
   }});
 }})();
 </script>
@@ -232,7 +244,7 @@ def insurance_set(lang: str, which: str, title: str) -> str:
 
 
 # Printed left column, then the Spanish-only cardiac-arrest line, then the printed right column.
-# cond_* names stay. hx_* copies are filled on submit so the email also has hx_ keys.
+# cond_* names stay on the form. Matching hx_* keys are written only into payload_json.
 CONDITION_ROWS = [
     ("cond_heart_problems", "hx_heart_problems", "Heart problems", "Problemas del corazón", "cond_heart_problems_detail", "hx_heart_problems_detail"),
     ("cond_blood_disorders", "hx_blood_disorders", "Blood disorders", "Trastornos de la sangre", "cond_blood_disorders_detail", "hx_blood_disorders_detail"),
@@ -298,17 +310,12 @@ def conditions(lang: str) -> str:
             cond_name, hx_name, en, es, detail, hx_detail = by_name[name]
             label = L(lang, en, es)
             extra = text_field(detail, L(lang, "Detail", "Detalle")) if detail else ""
-            mirrors = ""
-            if hx_name != cond_name:
-                mirrors += f'<input type="hidden" name="{e(hx_name)}" value="">'
-            if hx_detail and hx_detail != detail:
-                mirrors += f'<input type="hidden" name="{e(hx_detail)}" value="">'
             parts.append(
                 f'<div class="qrow"><span class="t">{e(label)}</span>'
                 f'<div class="seg" role="radiogroup">'
                 f'<label><input type="radio" name="{e(cond_name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
                 f'<label><input type="radio" name="{e(cond_name)}" value="no"><span>No</span></label>'
-                f'</div>{extra}{mirrors}</div>'
+                f'</div>{extra}</div>'
             )
         return "".join(parts)
 
@@ -488,7 +495,11 @@ def render_new_patient(ctx) -> str:
             aliases[hx_name] = cond_name
         if hx_detail and detail and hx_detail != detail:
             aliases[hx_detail] = detail
-    return shell(lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner, "new_patient_intake", version="2", aliases=aliases)
+    return shell(
+        lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner,
+        "new_patient_intake", version="2", aliases=aliases,
+        hold_prefixes=["hx_", "cond_"], hold_names=["signature_name", "signature_date"],
+    )
 
 
 def membership_keys() -> list[str]:

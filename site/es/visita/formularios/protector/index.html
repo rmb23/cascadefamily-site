@@ -34,6 +34,8 @@
   if (!form) return;
   var keys = ["form_type", "form_version", "language", "office", "last_name", "first_name", "middle_initial", "preferred_name", "dob", "sex", "phone_mobile", "phone_home", "email", "address_street", "address_city", "address_state", "address_zip", "emergency_contact_name", "emergency_contact_relationship", "emergency_contact_phone", "responsible_party_name", "responsible_party_relationship", "responsible_party_address_street", "responsible_party_address_city", "responsible_party_address_state", "responsible_party_address_zip", "responsible_party_phone", "responsible_party_phone_secondary", "responsible_party_email", "insurance_primary_carrier", "insurance_primary_subscriber_name", "insurance_primary_subscriber_dob", "insurance_primary_relationship", "insurance_primary_member_id", "insurance_primary_group", "insurance_primary_employer", "insurance_secondary_carrier", "insurance_secondary_subscriber_name", "insurance_secondary_subscriber_dob", "insurance_secondary_relationship", "insurance_secondary_member_id", "insurance_secondary_group", "insurance_secondary_employer", "ssn", "marital_status", "parent_guardian_name", "how_heard", "signature_name", "signature_date"];
   var aliases = {};
+  var holdPrefixes = [];
+  var holdNames = [];
   function valueOf(name) {
     var nodes = form.querySelectorAll('[name="' + name + '"]');
     if (!nodes.length) return "";
@@ -45,6 +47,13 @@
     if (el.type === "checkbox") return el.checked ? (el.value || "yes") : "no";
     return el.value || "";
   }
+  function held(name) {
+    if (holdNames.indexOf(name) !== -1) return true;
+    for (var i = 0; i < holdPrefixes.length; i++) {
+      if (name.indexOf(holdPrefixes[i]) === 0) return true;
+    }
+    return false;
+  }
   form.addEventListener("submit", function () {
     var last = (form.last_name && form.last_name.value || "").trim();
     var first = (form.first_name && form.first_name.value || "").trim();
@@ -52,14 +61,14 @@
     var base = form.getAttribute("data-subject-base") || "";
     var subject = form.querySelector('[name="_subject"]');
     if (subject) subject.value = who ? base + " - [" + who + "]" : base;
-    Object.keys(aliases).forEach(function (hx) {
-      var el = form.querySelector('[name="' + hx + '"]');
-      if (el && el.type === "hidden") el.value = valueOf(aliases[hx]);
-    });
     var payload = {};
     keys.forEach(function (key) { payload[key] = valueOf(key); });
+    Object.keys(aliases).forEach(function (hx) { payload[hx] = valueOf(aliases[hx]); });
     var box = form.querySelector('[name="payload_json"]');
     if (box) box.value = JSON.stringify(payload);
+    form.querySelectorAll("input, textarea, select").forEach(function (el) {
+      if (el.name && held(el.name)) el.disabled = true;
+    });
   });
 })();
 </script>
