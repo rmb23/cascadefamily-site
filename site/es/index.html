@@ -27,7 +27,7 @@
 
 <main id="main">
 <div class="wrap"><p class="translate-note">Traducción en revisión.</p></div>
-<section class="hero hero-photo">
+<section class="hero hero-photo home-hero">
   <div class="hero-bg" role="img" aria-label="Una madre y su hija sonriendo juntas"></div>
   <div class="hero-copy">
     <a class="hero-logo" href="index.html"><img class="hero-wordmark" src="../assets/logo.png" alt="Cascade Family Dental" width="440" height="229"></a>
@@ -36,8 +36,67 @@
     <p class="ctas"><a class="btn gold" href="visita/reservar/index.html">Reservar una visita</a></p>
   </div>
 </section>
+<section class="quick-access" aria-label="¿Cómo le ayudamos?">
+  <div class="wrap">
+    <h2>¿Cómo le ayudamos?</h2>
+    <div class="quick-grid">
+      <a class="quick-tile" href="#message-emma" data-open-message>
+        <strong>Escríbale a Emma</strong>
+        <p>La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.</p>
+      </a>
+      <div class="quick-tile" data-hours-tile>
+        <strong>Telemedicina para emergencias dentales</strong>
+        <p>Solo emergencias dentales.</p>
+        <a class="btn gold" data-hours-call href="tel:+18014654490">Llamar (801) 465-4490</a>
+        <a class="btn gold" data-hours-callback data-open-message data-emergency href="index.html?emergency=yes#message-emma">Pedir que le llamemos</a>
+      </div>
+      <a class="quick-tile" href="tel:+18014654490">
+        <strong>Pagar mi cuenta</strong>
+        <span class="btn gold">Llamar para pagar</span>
+        <p>El pago en línea llegará pronto.</p>
+      </a>
+      <a class="quick-tile" href="visita/formularios/index.html">
+        <strong>Formularios</strong>
+        <p>Historia de salud y formularios de la oficina.</p>
+      </a>
+      <div class="quick-tile">
+        <strong>Pedir cita</strong>
+        <a class="btn gold" href="tel:+18014654490">Llamar (801) 465-4490</a>
+        <a href="visita/reservar/index.html">Ver opciones de cita</a>
+      </div>
+      <a class="quick-tile" href="contacto/index.html">
+        <strong>Cómo llegar</strong>
+        <p>Payson, Spanish Fork y Springville.</p>
+      </a>
+    </div>
+    <details class="message-panel" id="message-emma">
+      <summary>Escriba su mensaje</summary>
+      <form id="message-form" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d" data-subject-base="Website Message">
+        <p>Un mensaje para la oficina. Respondemos en el horario de atención.</p>
+        <input type="hidden" name="_subject" value="Website Message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_next" value="https://rmb23.github.io/cascadefamily-site/es/mensaje/listo/">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="form_type" value="message">
+        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="language" value="es">
+        <div class="message-grid">
+          <label>Nombre<input name="first_name" autocomplete="given-name" required></label>
+          <label>Apellido<input name="last_name" autocomplete="family-name" required></label>
+          <label>Teléfono<input name="phone" type="tel" autocomplete="tel" required></label>
+          <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>Oficina<select name="office" required><option value="">Elija una oficina</option><option value="Payson">Payson</option><option value="Springville">Springville</option><option value="Spanish Fork">Spanish Fork</option><option value="HQ">HQ</option></select></label>
+        <label>Mensaje<textarea name="message" required></textarea></label>
+        <label class="checkline"><input type="checkbox" name="emergency" value="yes">Esto es una emergencia dental</label>
+        <button class="btn gold" type="submit">Enviar mensaje</button>
+      </form>
+    </details>
+  </div>
+</section>
 <section class="section"><div class="wrap"><div class="promise"><article><h3>Una persona, de principio a fin</h3><p>Como un conserje, un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta.</p></article><article><h3>Opciones explicadas</h3><p>Su dentista se sienta con usted, revisa un estimado antes de empezar y no le vende un plan.</p></article><article><h3>Espacio para respirar</h3><p>Masaje en los sillones, una película si la desea, y un cuarto de niños con una casa del árbol.</p></article></div></div></section>
-<section class="section panel"><div class="wrap"><aside class="banner"><div><h2>¿Emergencia dental? Telemedicina</h2><p>Para problemas urgentes que no pueden esperar, hable con un dentista por video durante el horario de la oficina.</p></div><a class="btn gold" href="visita/consulta-por-video/index.html">Iniciar una visita de telemedicina</a></aside></div></section>
+<section class="section panel"><div class="wrap"><aside class="banner"><div><h2>¿Emergencia dental? Telemedicina</h2><p>Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina.</p></div><a class="btn gold" href="tel:+18014654490">Llamar (801) 465-4490</a></aside></div></section>
 <section class="section"><div class="wrap">
   <h2>Tres oficinas, un mismo nivel de cuidado</h2>
   <p class="lede">Payson, Spanish Fork y Springville tienen el mismo horario. Venga a la oficina que le quede más fácil.</p>

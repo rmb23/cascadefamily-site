@@ -148,4 +148,71 @@
       if (next) window.location.href = next;
     });
   });
+
+  var hoursTile = document.querySelector("[data-hours-tile]");
+  if (hoursTile) {
+    var open = officeOpen(new Date());
+    if (open === true) hoursTile.classList.add("is-open");
+    if (open === false) hoursTile.classList.add("is-closed");
+  }
+
+  function openMessage(emergency) {
+    var panel = document.getElementById("message-emma");
+    if (!panel) return;
+    var box = document.querySelector('#message-form [name="emergency"]');
+    if (box && emergency) box.checked = true;
+    panel.open = true;
+    var first = panel.querySelector("[name=first_name]");
+    if (first) first.focus();
+  }
+
+  if (new URLSearchParams(location.search).get("emergency") === "yes") openMessage(true);
+
+  document.querySelectorAll("[data-open-message]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (!document.getElementById("message-emma")) return;
+      event.preventDefault();
+      openMessage(link.hasAttribute("data-emergency"));
+    });
+  });
+
+  var messageForm = document.getElementById("message-form");
+  if (messageForm) {
+    messageForm.addEventListener("submit", function () {
+      var last = (messageForm.last_name.value || "").trim();
+      var first = (messageForm.first_name.value || "").trim();
+      var who = last && first ? last + ", " + first : (last || first);
+      var subject = messageForm.querySelector('[name="_subject"]');
+      if (subject) subject.value = who ? "Website Message - [" + who + "]" : "Website Message";
+    });
+  }
+
+  function officeOpen(date) {
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      });
+      var map = {};
+      fmt.formatToParts(date).forEach(function (part) { map[part.type] = part.value; });
+      var hour = Number(map.hour);
+      if (hour === 24) hour = 0;
+      var minutes = hour * 60 + Number(map.minute);
+      var windows = {
+        Mon: [8 * 60, 17 * 60],
+        Tue: [7 * 60, 19 * 60],
+        Wed: [7 * 60, 19 * 60],
+        Thu: [7 * 60, 19 * 60],
+        Fri: [7 * 60, 14 * 60]
+      };
+      var win = windows[map.weekday];
+      if (!win) return false;
+      return minutes >= win[0] && minutes < win[1];
+    } catch (err) {
+      return null;
+    }
+  }
 })();

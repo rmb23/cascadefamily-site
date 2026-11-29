@@ -29,7 +29,6 @@ AFTER_HOURS_NUMBERS = {
 # Interim: CPTeller link from the current www.cascadefamily.com site.
 # Replace this single constant with Open Dental's Payment Portal URL when it exists, then rebuild.
 PAYMENT_PORTAL_URL = "https://secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF"
-DOXY_URL = "https://Cascade.doxy.me/cascade"
 
 PHOTOS = {
     "lobby-03": "spanish-fork/spanish-fork-lobby-03.jpg",
@@ -575,7 +574,7 @@ def check_links(pages: list[dict]) -> None:
         for match in hrefs.finditer(text):
             raw = match.group(1)
             for part in raw.split(","):
-                url = part.strip().split(" ")[0].split("#")[0]
+                url = part.strip().split(" ")[0].split("#")[0].split("?")[0]
                 if not url or url.startswith(("http://", "https://", "tel:", "mailto:", "data:")):
                     continue
                 if url.endswith(".jpg") and " " in part:
@@ -609,6 +608,10 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish home missing Spanish headline")
     if "Traducción en revisión." not in es_home:
         missing.append("Spanish review note missing")
+    if 'class="quick-access"' not in home or 'class="quick-access"' not in es_home:
+        missing.append("Homepage quick access missing")
+    if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
+        missing.append("Homepage still describes telemedicine as video")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")

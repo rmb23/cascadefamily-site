@@ -481,28 +481,173 @@ def after_hours_line(ctx) -> str:
     return p(text)
 
 
+def quick_access(ctx) -> str:
+    """Six tiles under the homepage hero. Payson is the first number published on the site."""
+    office = OFFICES[0]
+    tel = office["tel"]
+    phone = office["phone"]
+    en = ctx.lang == "en"
+    forms = ctx.a("/visit/forms/" if en else "/es/visita/formularios/")
+    book_url = ctx.a("/visit/book/" if en else "/es/visita/reservar/")
+    places = ctx.a("/contact/" if en else "/es/contacto/")
+    home = ctx.a("/" if en else "/es/")
+    callback = home + "?emergency=yes#message-emma"
+    done = "/message/done/" if en else "/es/mensaje/listo/"
+    offices = [("Payson", "Payson"), ("Springville", "Springville"), ("Spanish Fork", "Spanish Fork"), ("HQ", "HQ")]
+    options = "".join(f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>' for value, label in offices)
+    if en:
+        heading = "How can we help?"
+        tiles = {
+            "message": "Message Emma",
+            "message_note": "The office answers during business hours. Please don’t include sensitive health details.",
+            "emergency": "Dental emergency telemedicine",
+            "emergency_note": "Dental emergencies only.",
+            "call": f"Call {phone}",
+            "callback": "Request a callback",
+            "pay": "Pay a bill",
+            "pay_btn": "Call to pay",
+            "pay_note": "Online payment coming soon.",
+            "forms": "New patient forms",
+            "forms_note": "Health history and office forms.",
+            "visit": "Request an appointment",
+            "visit_link": "See appointment options",
+            "directions": "Directions",
+            "directions_note": "Payson, Spanish Fork, and Springville.",
+            "summary": "Write your message",
+            "first": "First name",
+            "last": "Last name",
+            "phone": "Phone",
+            "email": "Email",
+            "message_label": "Message",
+            "office": "Office",
+            "choose": "Choose an office",
+            "emergency_check": "This is a dental emergency",
+            "send": "Send message",
+            "hours_note": "A message for the office. We answer during business hours.",
+        }
+    else:
+        heading = "¿Cómo le ayudamos?"
+        tiles = {
+            "message": "Escríbale a Emma",
+            "message_note": "La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.",
+            "emergency": "Telemedicina para emergencias dentales",
+            "emergency_note": "Solo emergencias dentales.",
+            "call": f"Llamar {phone}",
+            "callback": "Pedir que le llamemos",
+            "pay": "Pagar mi cuenta",
+            "pay_btn": "Llamar para pagar",
+            "pay_note": "El pago en línea llegará pronto.",
+            "forms": "Formularios",
+            "forms_note": "Historia de salud y formularios de la oficina.",
+            "visit": "Pedir cita",
+            "visit_link": "Ver opciones de cita",
+            "directions": "Cómo llegar",
+            "directions_note": "Payson, Spanish Fork y Springville.",
+            "summary": "Escriba su mensaje",
+            "first": "Nombre",
+            "last": "Apellido",
+            "phone": "Teléfono",
+            "email": "Correo electrónico",
+            "message_label": "Mensaje",
+            "office": "Oficina",
+            "choose": "Elija una oficina",
+            "emergency_check": "Esto es una emergencia dental",
+            "send": "Enviar mensaje",
+            "hours_note": "Un mensaje para la oficina. Respondemos en el horario de atención.",
+        }
+    t = {key: e(value) for key, value in tiles.items()}
+    heading_e = e(heading)
+    return f'''<section class="quick-access" aria-label="{heading_e}">
+  <div class="wrap">
+    <h2>{heading_e}</h2>
+    <div class="quick-grid">
+      <a class="quick-tile" href="#message-emma" data-open-message>
+        <strong>{t["message"]}</strong>
+        <p>{t["message_note"]}</p>
+      </a>
+      <div class="quick-tile" data-hours-tile>
+        <strong>{t["emergency"]}</strong>
+        <p>{t["emergency_note"]}</p>
+        <a class="btn gold" data-hours-call href="tel:{tel}">{t["call"]}</a>
+        <a class="btn gold" data-hours-callback data-open-message data-emergency href="{html.escape(callback, quote=True)}">{t["callback"]}</a>
+      </div>
+      <a class="quick-tile" href="tel:{tel}">
+        <strong>{t["pay"]}</strong>
+        <span class="btn gold">{t["pay_btn"]}</span>
+        <p>{t["pay_note"]}</p>
+      </a>
+      <a class="quick-tile" href="{forms}">
+        <strong>{t["forms"]}</strong>
+        <p>{t["forms_note"]}</p>
+      </a>
+      <div class="quick-tile">
+        <strong>{t["visit"]}</strong>
+        <a class="btn gold" href="tel:{tel}">{t["call"]}</a>
+        <a href="{book_url}">{t["visit_link"]}</a>
+      </div>
+      <a class="quick-tile" href="{places}">
+        <strong>{t["directions"]}</strong>
+        <p>{t["directions_note"]}</p>
+      </a>
+    </div>
+    <details class="message-panel" id="message-emma">
+      <summary>{t["summary"]}</summary>
+      <form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message">
+        <p>{t["hours_note"]}</p>
+        <input type="hidden" name="_subject" value="Website Message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_next" value="{intake_forms.ORIGIN}{done}">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="form_type" value="message">
+        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="language" value="{ctx.lang}">
+        <div class="message-grid">
+          <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
+          <label>{t["last"]}<input name="last_name" autocomplete="family-name" required></label>
+          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel" required></label>
+          <label>{t["email"]}<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>{t["office"]}<select name="office" required><option value="">{t["choose"]}</option>{options}</select></label>
+        <label>{t["message_label"]}<textarea name="message" required></textarea></label>
+        <label class="checkline"><input type="checkbox" name="emergency" value="yes">{t["emergency_check"]}</label>
+        <button class="btn gold" type="submit">{t["send"]}</button>
+      </form>
+    </details>
+  </div>
+</section>'''
+
+
+def render_message_thanks(ctx):
+    if ctx.lang == "en":
+        text = "Thank you. Your message was emailed to the office. We answer during business hours. If you need us sooner, please call."
+    else:
+        text = "Gracias. Su mensaje se envió por correo a la oficina. Respondemos en el horario de atención. Si nos necesita antes, por favor llame."
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
+
+
 def book(ctx, url_en="/visit/book/", url_es="/es/visita/reservar/") -> str:
     url = url_en if ctx.lang == "en" else url_es
     return f'<p class="ctas"><a class="btn gold" href="{ctx.a(url)}">{e(ctx.t("book"))}</a></p>'
 
 
 def couch(ctx) -> str:
-    url = "/visit/video-visits/" if ctx.lang == "en" else "/es/visita/consulta-por-video/"
+    office = OFFICES[0]
     if ctx.lang == "en":
         title, text, btn = (
             "Dental emergency? Telemedicine",
-            "For urgent concerns that can't wait, talk with a dentist by video during office hours.",
-            "Start a telemedicine visit",
+            "For dental emergencies only, call the office during business hours. This is a phone call, not a routine visit.",
+            f"Call {office['phone']}",
         )
     else:
         title, text, btn = (
             "¿Emergencia dental? Telemedicina",
-            "Para problemas urgentes que no pueden esperar, hable con un dentista por video durante el horario de la oficina.",
-            "Iniciar una visita de telemedicina",
+            "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina.",
+            f"Llamar {office['phone']}",
         )
     return (
         f'<aside class="banner"><div><h2>{e(title)}</h2><p>{e(text)}</p></div>'
-        f'<a class="btn gold" href="{ctx.a(url)}">{e(btn)}</a></aside>'
+        f'<a class="btn gold" href="tel:{office["tel"]}">{e(btn)}</a></aside>'
     )
 
 
@@ -595,7 +740,7 @@ def render_home(ctx):
     care_url = "/care/" if ctx.lang == "en" else "/es/cuidado/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
-    return f'''<section class="hero hero-photo">
+    return f'''<section class="hero hero-photo home-hero">
   <div class="hero-bg" role="img" aria-label="{e("A mother and daughter smiling together" if ctx.lang == "en" else "Una madre y su hija sonriendo juntas")}"></div>
   <div class="hero-copy">
     <a class="hero-logo" href="{home}"><img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229"></a>
@@ -604,6 +749,7 @@ def render_home(ctx):
     {book(ctx)}
   </div>
 </section>
+{quick_access(ctx)}
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
 <section class="section panel"><div class="wrap">{couch(ctx)}</div></section>
 <section class="section"><div class="wrap">
@@ -856,22 +1002,17 @@ def render_membership_done(ctx):
 def render_video(ctx):
     if ctx.lang == "en":
         paras = [
-            "Telemedicine is for urgent dental concerns that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
-            "It is available during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
-            "The button below opens our Doxy.me room in a new tab. We do not run a chat bot on this website.",
+            "Telemedicine is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It is a phone call to the office. It isn't for routine checkups or general questions; for those, book a visit.",
+            "Call during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
         ]
-        btn = "Start a telemedicine visit"
     else:
         paras = [
-            "La telemedicina es para problemas dentales urgentes que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
-            "Está disponible durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
-            "El botón de abajo abre nuestra sala de Doxy.me en una pestaña nueva. En este sitio no hay un chat automático.",
+            "La telemedicina es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. Es una llamada telefónica a la oficina. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
+            "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
-        btn = "Iniciar una visita de telemedicina"
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'<p><a class="btn gold" href="{DOXY}" target="_blank" rel="noopener noreferrer">{e(btn)}</a></p>'
-        f'</div>'
+        f'{ctx.calls()}{ctx.hours()}</div>'
     )
 
 
@@ -1303,14 +1444,14 @@ def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
             "The forms on this website do not send what you type. They stay in your browser. Please bring a printed copy, or call the office.",
-            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. A telemedicine visit opens Doxy.me in a new tab.",
+            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Telemedicine for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
             "Los formularios de este sitio no envían lo que usted escribe. Se quedan en su navegador. Traiga una copia impresa, o llame a la oficina.",
-            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. Una visita de telemedicina abre Doxy.me en una pestaña nueva.",
+            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. La telemedicina para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
@@ -1845,8 +1986,6 @@ POSTOP = [
 
 # Imported by the pay page without a circular import of the constant's value at function time.
 PAYMENT_URL = "https://secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF"
-DOXY = "https://Cascade.doxy.me/cascade"
-
 
 def _wrap(title_en, title_es, desc_en, desc_es):
     def decorator(fn):
@@ -1900,6 +2039,11 @@ def build_pages():
                "Family dentistry in Payson, Spanish Fork, and Springville, Utah. Personalized care, explained in plain words.",
                "Odontología familiar en Payson, Spanish Fork y Springville, Utah. Un cuidado personal, explicado con palabras claras.",
                [], [], render_home)
+    add_simple("/message/done/", "/es/mensaje/listo/", "home",
+               "Message sent", "Mensaje enviado",
+               "Your message was emailed to the office. We answer during business hours.",
+               "Su mensaje se envió por correo a la oficina. Respondemos en el horario de atención.",
+               [], [], render_message_thanks)
 
     add_simple("/emergency/", "/es/emergencia/", "emergency",
                "Emergency help", "Ayuda de emergencia",
