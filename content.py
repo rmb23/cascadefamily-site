@@ -481,11 +481,23 @@ def after_hours_line(ctx) -> str:
     return p(text)
 
 
+def office_picker(list_id: str, button: str, group_label: str) -> str:
+    """Three office phone links. The button is hidden until JS collapses the list."""
+    links = "".join(
+        f'<a class="btn gold" href="tel:{office["tel"]}">{e(office["name"] + " " + office["phone"])}</a>'
+        for office in OFFICES
+    )
+    return (
+        f'<div class="office-pick">'
+        f'<button type="button" class="btn gold pick-toggle" hidden '
+        f'aria-expanded="false" aria-controls="{e(list_id)}">{e(button)}</button>'
+        f'<div class="office-list" id="{e(list_id)}" role="group" aria-label="{e(group_label)}">{links}</div>'
+        f'</div>'
+    )
+
+
 def quick_access(ctx) -> str:
-    """Six tiles under the homepage hero. Payson is the first number published on the site."""
-    office = OFFICES[0]
-    tel = office["tel"]
-    phone = office["phone"]
+    """Six tiles under the homepage hero. Call tiles open the three office numbers."""
     en = ctx.lang == "en"
     forms = ctx.a("/visit/forms/" if en else "/es/visita/formularios/")
     book_url = ctx.a("/visit/book/" if en else "/es/visita/reservar/")
@@ -502,7 +514,7 @@ def quick_access(ctx) -> str:
             "message_note": "The office answers during business hours. Please don’t include sensitive health details.",
             "emergency": "Dental emergency telemedicine",
             "emergency_note": "Dental emergencies only.",
-            "call": f"Call {phone}",
+            "call_office": "Call an office",
             "callback": "Request a callback",
             "pay": "Pay a bill",
             "pay_btn": "Call to pay",
@@ -532,7 +544,7 @@ def quick_access(ctx) -> str:
             "message_note": "La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.",
             "emergency": "Telemedicina para emergencias dentales",
             "emergency_note": "Solo emergencias dentales.",
-            "call": f"Llamar {phone}",
+            "call_office": "Llamar a una oficina",
             "callback": "Pedir que le llamemos",
             "pay": "Pagar mi cuenta",
             "pay_btn": "Llamar para pagar",
@@ -568,21 +580,21 @@ def quick_access(ctx) -> str:
       <div class="quick-tile" data-hours-tile>
         <strong>{t["emergency"]}</strong>
         <p>{t["emergency_note"]}</p>
-        <a class="btn gold" data-hours-call href="tel:{tel}">{t["call"]}</a>
+        <div data-hours-call>{office_picker("emergency-offices", tiles["call_office"], tiles["choose"])}</div>
         <a class="btn gold" data-hours-callback data-open-message data-emergency href="{html.escape(callback, quote=True)}">{t["callback"]}</a>
       </div>
-      <a class="quick-tile" href="tel:{tel}">
+      <div class="quick-tile">
         <strong>{t["pay"]}</strong>
-        <span class="btn gold">{t["pay_btn"]}</span>
+        {office_picker("pay-offices", tiles["pay_btn"], tiles["choose"])}
         <p>{t["pay_note"]}</p>
-      </a>
+      </div>
       <a class="quick-tile" href="{forms}">
         <strong>{t["forms"]}</strong>
         <p>{t["forms_note"]}</p>
       </a>
       <div class="quick-tile">
         <strong>{t["visit"]}</strong>
-        <a class="btn gold" href="tel:{tel}">{t["call"]}</a>
+        {office_picker("visit-offices", tiles["call_office"], tiles["choose"])}
         <a href="{book_url}">{t["visit_link"]}</a>
       </div>
       <a class="quick-tile" href="{places}">

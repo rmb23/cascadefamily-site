@@ -312,6 +312,10 @@ a.quick-tile:hover{border-color:#ADA679}
   text-decoration:underline;text-underline-offset:.18em;
 }
 .quick-access :focus-visible{outline-color:#1a1a1a}
+.office-pick{display:flex;flex-direction:column;gap:.45rem;width:100%}
+.pick-toggle,.office-list .btn{width:100%;min-height:48px;justify-content:center;text-align:center}
+.office-list{display:flex;flex-direction:column;gap:.45rem;width:100%}
+.office-list[hidden]{display:none}
 [data-hours-tile].is-open [data-hours-callback],[data-hours-tile].is-closed [data-hours-call]{display:none}
 .message-panel{margin-top:.9rem;background:#fff;border:1.5px solid #434343;border-radius:14px;padding:.2rem 1rem 1rem}
 .message-panel summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}

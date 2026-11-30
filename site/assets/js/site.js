@@ -149,6 +149,42 @@
     });
   });
 
+  document.querySelectorAll(".office-pick").forEach(function (pick) {
+    var btn = pick.querySelector(".pick-toggle");
+    var list = pick.querySelector(".office-list");
+    if (!btn || !list) return;
+    btn.hidden = false;
+    list.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", function () {
+      var willOpen = btn.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(".office-pick").forEach(function (other) {
+        var otherBtn = other.querySelector(".pick-toggle");
+        var otherList = other.querySelector(".office-list");
+        if (!otherBtn || !otherList) return;
+        otherBtn.setAttribute("aria-expanded", "false");
+        otherList.hidden = true;
+      });
+      if (willOpen) {
+        btn.setAttribute("aria-expanded", "true");
+        list.hidden = false;
+        var first = list.querySelector("a");
+        if (first) first.focus();
+      }
+    });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    document.querySelectorAll(".office-pick").forEach(function (pick) {
+      var btn = pick.querySelector(".pick-toggle");
+      var list = pick.querySelector(".office-list");
+      if (!btn || !list || btn.getAttribute("aria-expanded") !== "true") return;
+      btn.setAttribute("aria-expanded", "false");
+      list.hidden = true;
+      btn.focus();
+    });
+  });
+
   var hoursTile = document.querySelector("[data-hours-tile]");
   if (hoursTile) {
     var open = officeOpen(new Date());
