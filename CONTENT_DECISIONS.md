@@ -36,7 +36,7 @@ The service page is one or two sentences. Do not publish a Botox after-care shee
 
 ## After hours
 
-Do not publish an after-hours phone number. The public line is: “For after-hours emergencies, call your office; the recorded message will direct you to the on-call doctor.” The Spanish line is: “Para emergencias fuera de horario, llame a su oficina; el mensaje grabado le indicará al doctor de turno.”
+Do not publish a doctor’s personal cell number. The public line is: “After hours, call your office number and you'll be connected to the doctor.” The Spanish line is: “Fuera del horario de atención, llame al número de su consultorio y lo comunicaremos con el doctor.” Follow each line with tap-to-call links for the three offices: Payson (801) 465-4490, Springville (801) 491-6920, and Spanish Fork (801) 794-5428. Do not say 24/7 or round-the-clock care.
 
 ## After a visit
 

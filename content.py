@@ -475,10 +475,143 @@ def flag(ctx) -> str:
 
 def after_hours_line(ctx) -> str:
     if ctx.lang == "en":
-        text = "For after-hours emergencies, call your office; the recorded message will direct you to the on-call doctor."
+        text = "After hours, call your office number and you'll be connected to the doctor."
     else:
-        text = "Para emergencias fuera de horario, llame a su oficina; el mensaje grabado le indicará al doctor de turno."
-    return p(text)
+        text = "Fuera del horario de atención, llame al número de su consultorio y lo comunicaremos con el doctor."
+    # Office lines only. Do not add a doctor's personal cell number.
+    order = ["payson", "springville", "spanish-fork"]
+    links = []
+    for oid in order:
+        office = office_by_id(oid)
+        links.append(
+            f'<a href="tel:{office["tel"]}">{e(office["name"])} {e(office["phone"])}</a>'
+        )
+    return p(text) + f'<p class="after-hours-phones">{"".join(links)}</p>'
+
+
+VALUE_ICON_PATHS = {
+    "value": (
+        '<path d="M14 18h20l16 14-16 14H14a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z"/>'
+        '<circle cx="22" cy="32" r="2.3" fill="#6B7344" stroke="none"/>'
+    ),
+    "integrity": (
+        '<path d="M32 8 50 16v14c0 12-7.2 20.2-18 26-10.8-5.8-18-14-18-26V16z"/>'
+        '<path d="M23 33.5 29.5 40 43 25"/>'
+    ),
+    "care": (
+        '<path d="M32 14c-7 0-12 5-12 12 0 6 2 8 2 14 0 5 2 10 5 10s3-5 5-10c2 5 2 10 5 10s5-5 5-10c0-6 2-8 2-14 0-7-5-12-12-12z"/>'
+        '<path d="M46 16c-1.5-2.2-4.6-1.4-4.6 1.5 0-2.9-3.1-3.7-4.6-1.5-2 3 4.6 5.8 4.6 5.8s6.6-2.8 4.6-5.8z"/>'
+    ),
+    "excellence": (
+        '<path d="M32 10.5 37.4 22l12.4 1.5-9.3 8.3 2.6 12.2L32 37.6 20.9 44l2.6-12.2-9.3-8.3L26.6 22z"/>'
+    ),
+}
+
+# Portal definitions, in motto order. The sentences are quoted, not rewritten.
+VALUES = [
+    ("value", "Value", "Valor", "We offer many value adding services at no additional cost to our patients."),
+    ("care", "Care", "Cuidado", "Patient comfort, efforts to reduce pain, and taking time to give personal attention with good bedside manners and professionalism."),
+    ("excellence", "Excellence", "Excelencia", "We deliver the highest quality possible using only the best materials, techniques, and equipment."),
+    ("integrity", "Integrity", "Integridad", "We take the time and effort necessary to do what is right."),
+]
+MOTTO = {
+    "en": "Consistently Serving the highest in Value, Care, Excellence, & Integrity.",
+    "es": "Servimos con constancia lo más alto en Valor, Cuidado, Excelencia e Integridad.",
+}
+
+
+def value_icon(kind: str, size: int = 96) -> str:
+    return (
+        f'<svg class="value-icon" viewBox="0 0 88 88" width="{size}" height="{size}" aria-hidden="true" focusable="false">'
+        f'<circle cx="44" cy="44" r="40" fill="#fffdf6" stroke="#ADA679" stroke-width="2"/>'
+        f'<g fill="none" stroke="#6B7344" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12)">'
+        f'{VALUE_ICON_PATHS[kind]}</g></svg>'
+    )
+
+
+def values_band(ctx) -> str:
+    en = ctx.lang == "en"
+    title = MOTTO["en" if en else "es"]
+    cards = []
+    for kind, en_word, es_word, line in VALUES:
+        word = en_word if en else es_word
+        cards.append(
+            f'<article class="value-card">{value_icon(kind)}'
+            f'<h3>{e(word)}</h3><p>{e(line)}</p></article>'
+        )
+    leaves = (
+        '<svg class="values-leaves" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+        '<g fill="none" stroke="#6B7344" stroke-width="1.4" opacity=".28">'
+        '<path d="M40 150c30-70 70-90 90-90-10 40-30 80-90 90z"/>'
+        '<path d="M70 150c10-40 40-55 55-55"/>'
+        '<path d="M1080 40c40 50 90 70 110 70-20-40-50-80-110-70z"/>'
+        '<path d="M1120 70c-10 30-30 45-45 48"/>'
+        '</g></svg>'
+    )
+    return (
+        f'<section class="values-band" aria-labelledby="values-title">'
+        f'{leaves}'
+        f'<div class="wrap"><h2 id="values-title" class="values-motto">{e(title)}</h2>'
+        f'<div class="values-grid">{"".join(cards)}</div></div></section>'
+    )
+
+
+def values_words(ctx) -> str:
+    en = ctx.lang == "en"
+    label = "Our values" if en else "Nuestros valores"
+    words = [row[1] if en else row[2] for row in VALUES]
+    items = "".join(f"<li>{e(word)}</li>" for word in words)
+    return f'<ul class="values-words" aria-label="{e(label)}">{items}</ul>'
+
+
+def values_poster_svg(lang: str) -> str:
+    en = lang == "en"
+    title = MOTTO["en" if en else "es"]
+    columns = []
+    for index, (kind, en_word, es_word, line) in enumerate(VALUES):
+        word = en_word if en else es_word
+        x = 70 + index * 360
+        icon = (
+            f'<g transform="translate({x + 86} 48) scale(1.7)">'
+            f'<circle cx="44" cy="44" r="40" fill="#fffdf6" stroke="#ADA679" stroke-width="2"/>'
+            f'<g fill="none" stroke="#6B7344" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12)">'
+            f'{VALUE_ICON_PATHS[kind]}</g></g>'
+        )
+        columns.append(
+            icon
+            + f'<text x="{x + 160}" y="268" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="32" font-weight="700" fill="#241f1a">{e(word)}</text>'
+            + f'<text x="{x + 160}" y="312" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="16" fill="#3d3a30">'
+            + _poster_lines(line, x + 160)
+            + "</text>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="560" viewBox="0 0 1480 560">'
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0" stop-color="#f4f1e2"/><stop offset=".55" stop-color="#d9d3ae"/><stop offset="1" stop-color="#b7be8a"/>'
+        '</linearGradient></defs>'
+        '<rect width="1480" height="560" fill="url(#g)"/>'
+        f'<text x="740" y="42" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="22" fill="#241f1a">{e(title)}</text>'
+        + "".join(columns)
+        + "</svg>"
+    )
+
+
+def _poster_lines(line: str, x: int) -> str:
+    words = line.split()
+    rows, current = [], ""
+    for word in words:
+        trial = (current + " " + word).strip()
+        if len(trial) > 28 and current:
+            rows.append(current)
+            current = word
+        else:
+            current = trial
+    if current:
+        rows.append(current)
+    return "".join(
+        f'<tspan x="{x}" dy="{0 if i == 0 else 20}">{e(row)}</tspan>' for i, row in enumerate(rows)
+    )
 
 
 def office_picker(list_id: str, button: str, group_label: str) -> str:
@@ -761,6 +894,7 @@ def render_home(ctx):
     {book(ctx)}
   </div>
 </section>
+{values_band(ctx)}
 {quick_access(ctx)}
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
 <section class="section panel"><div class="wrap">{couch(ctx)}</div></section>
@@ -803,16 +937,13 @@ def render_emergency(item):
 
 def render_after_hours(ctx):
     if ctx.lang == "en":
-        paras = [
-            "For after-hours emergencies, call your office; the recorded message will direct you to the on-call doctor.",
-            "If you cannot reach us and you are in danger, use the red-flag line below.",
-        ]
+        extra = "If you cannot reach us and you are in danger, use the red-flag line below."
     else:
-        paras = [
-            "Para emergencias fuera de horario, llame a su oficina; el mensaje grabado le indicará al doctor de turno.",
-            "Si no puede comunicarse con nosotros y está en peligro, use la línea de alarma de abajo.",
-        ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{flag(ctx)}{ctx.hours()}{ctx.calls()}</div>')
+        extra = "Si no puede comunicarse con nosotros y está en peligro, use la línea de alarma de abajo."
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{after_hours_line(ctx)}{p(extra)}</div>'
+        f'{flag(ctx)}{ctx.hours()}{ctx.calls()}'
+    )
 
 
 def render_contact(ctx):
@@ -1054,7 +1185,7 @@ def render_comfort(ctx):
             "Horario de tarde de martes a jueves.",
         ]
     lis = "".join(f"<li>{e(i)}</li>" for i in items)
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul></div>')
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul>{after_hours_line(ctx)}</div>')
 
 
 def render_sedation(ctx):
@@ -1352,7 +1483,7 @@ def render_about(ctx):
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
     return section(
-        f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
+        f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}{values_words(ctx)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
         f'<div class="grid cards" style="margin-top:1.5rem">{grid}</div>'
     )

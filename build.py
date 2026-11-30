@@ -18,7 +18,8 @@ SITE = ROOT / "site"
 SRC = ROOT / "src"
 SITE_ORIGIN = "https://rmb23.github.io/cascadefamily-site"
 
-# Empty on purpose. Do not print these. The public line tells people to call the office.
+# Empty on purpose. These are not office lines and must not be printed.
+# After-hours copy uses the three published office numbers instead.
 AFTER_HOURS_NUMBERS = {
     "payson": "",
     "spanish-fork": "",
@@ -160,6 +161,10 @@ def prepare_assets() -> None:
     if not hero_photo.is_file():
         raise SystemExit("Missing assets/hero-mother-daughter.jpg")
     shutil.copy(hero_photo, SITE / "assets" / "hero-mother-daughter.jpg")
+    for name in ("values-en.svg", "values-es.svg", "values-en.png", "values-es.png"):
+        graphic = ROOT / "assets" / name
+        if graphic.is_file():
+            shutil.copy(graphic, SITE / "assets" / name)
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
     leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
     zip_root = Path("/tmp/office-photos")
