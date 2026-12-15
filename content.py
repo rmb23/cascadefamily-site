@@ -1390,6 +1390,12 @@ EMMA_TASKS = {
         "en_text": "Request an appointment. The team will confirm a time.",
         "es_text": "Pedir una cita. El equipo confirmará la hora.",
     },
+    "change": {
+        "en_label": "Change or cancel an appointment",
+        "es_label": "Cambiar o cancelar una cita",
+        "en_text": "I'd like to change or cancel my appointment. The team will confirm the new time.",
+        "es_text": "Quisiera cambiar o cancelar mi cita. El equipo confirmará la nueva hora.",
+    },
     "forms": {
         "en_label": "New patient forms",
         "es_label": "Formularios de paciente nuevo",
@@ -1429,7 +1435,7 @@ def emma_home(ctx) -> str:
     intro = "Emma answers in English or Spanish, day or night." if en else "Emma responde en inglés o en español, de día o de noche."
     note = "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta."
     cards = []
-    for key in ("appointment", "forms", "insurance", "care"):
+    for key in ("appointment", "change", "forms", "insurance", "care"):
         title, text = emma_task(ctx, key)
         cards.append(
             f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(title)}</button>'
@@ -1445,8 +1451,9 @@ def emma_home(ctx) -> str:
     )
 
 
-def ask_emma(ctx, key: str) -> str:
-    label = "Or ask Emma" if ctx.lang == "en" else "O pregúntele a Emma"
+def ask_emma(ctx, key: str, label: str | None = None) -> str:
+    if not label:
+        label = "Or ask Emma" if ctx.lang == "en" else "O pregúntele a Emma"
     _title, text = emma_task(ctx, key)
     account = " data-emma-account" if key == "account" else ""
     return (
@@ -1480,7 +1487,7 @@ def message_form(ctx) -> str:
     }
     t = {key: e(value) for key, value in labels.items()}
     chips = []
-    for key in ("appointment", "forms", "insurance", "care"):
+    for key in ("appointment", "change", "forms", "insurance", "care"):
         title, text = emma_task(ctx, key)
         chips.append(
             f'<button type="button" class="emma-chip" data-emma-fill="{html.escape(text, quote=True)}" aria-pressed="false">{e(title)}</button>'
@@ -1525,7 +1532,7 @@ def render_book(ctx):
         ]
     return section(
         f'<div class="prose" id="message-emma"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'{ask_emma(ctx, "appointment")}{ctx.hours()}{ctx.calls()}'
+        f'{ask_emma(ctx, "appointment")}{ask_emma(ctx, "change", "Or ask Emma to change or cancel" if ctx.lang == "en" else "O pregúntele a Emma para cambiar o cancelar")}{ctx.hours()}{ctx.calls()}'
         f'{message_form(ctx)}</div>'
     )
 
