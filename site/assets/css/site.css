@@ -282,6 +282,15 @@ a.card:hover{border-color:var(--gold)}
   .hero-photo .ctas{justify-content:flex-start}
 }
 .ctas{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
+.promise-grid{display:grid;gap:16px;align-items:stretch;margin-top:1.2rem}
+.promise-grid .card{height:100%}
+.promise-grid .card h3{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:1.35rem;line-height:1.2;margin:0 0 8px;color:var(--ink)}
+.promise-grid .card p{margin:0;color:var(--ink);font-size:1rem;line-height:1.45}
+@media (min-width:700px){.home-promises{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.home-promises{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:800px){.promise-grid:not(.home-promises){grid-template-columns:repeat(3,1fr)}}
+.section-more{margin-top:1.2rem}
+.section-more a{display:inline-flex;align-items:center;min-height:44px}
 .promise{display:grid;gap:1rem;margin-top:1.6rem}
 @media (min-width:800px){.promise{grid-template-columns:repeat(3,1fr)}}
 .promise article{border-top:2px solid var(--gold);padding-top:.8rem}
