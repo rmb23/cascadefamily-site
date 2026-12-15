@@ -1115,6 +1115,10 @@ def tool_actions(ctx) -> str:
         )
     pay = "/pay/" if en else "/es/pagar/"
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
+    buttons.append(
+        f'<a class="card hit" href="{DOXY_URL}" target="_blank" rel="noopener" '
+        f'title="{e(DOXY_HELPER["en" if en else "es"])}">{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
+    )
     question = "I have a question." if en else "Tengo una pregunta."
     buttons.append(
         f'<button type="button" class="card hit emma-task" data-open-message data-emma-text="{html.escape(question, quote=True)}">'
@@ -1813,20 +1817,37 @@ def render_membership_done(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
+DOXY_URL = "https://cascade.doxy.me/cascade"
+DOXY_HELPER = {
+    "en": "Have questions? Visit with us online during regular business hours",
+    "es": "¿Tiene preguntas? Visítenos en línea durante el horario de atención.",
+}
+
+
+def doxy_visit(ctx) -> str:
+    en = ctx.lang == "en"
+    label = "Start a teledental visit" if en else "Iniciar una visita teledental"
+    helper = DOXY_HELPER["en" if en else "es"]
+    return (
+        f'<p class="ctas"><a class="btn" href="{DOXY_URL}" target="_blank" rel="noopener" title="{e(helper)}">{e(label)}</a></p>'
+        f'<p>{e(helper)}</p>'
+    )
+
+
 def render_video(ctx):
     if ctx.lang == "en":
         paras = [
-            "Telemedicine is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It is a phone call to the office. It isn't for routine checkups or general questions; for those, book a visit.",
+            "Telemedicine is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
             "Call during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
         ]
     else:
         paras = [
-            "La telemedicina es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. Es una llamada telefónica a la oficina. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
+            "La telemedicina es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'{ctx.calls()}{ctx.hours()}</div>'
+        f'{doxy_visit(ctx)}{ctx.calls()}{ctx.hours()}</div>'
     )
 
 
