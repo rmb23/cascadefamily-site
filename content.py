@@ -3,9 +3,25 @@
 from __future__ import annotations
 
 import html
+import json
 import unicodedata
+from pathlib import Path
 
 import intake_forms
+
+GOOGLE_REVIEWS = json.loads(
+    (Path(__file__).resolve().parent / "_data" / "google_reviews.json").read_text(encoding="utf-8")
+)
+# Payson's place id is unconfirmed, so its "read" button uses a Maps search instead of the snapshot URL.
+PAYSON_READ_REVIEWS = "https://www.google.com/maps/search/?api=1&query=Cascade+Family+Dental+822+Turf+Farm+Rd+Payson+UT"
+HOME_REVIEW_PICKS = [
+    ("spanish_fork", "Nancy S."),
+    ("spanish_fork", "Cathryn B."),
+    ("springville", "Tammy S."),
+    ("spanish_fork", "Michael B."),
+    ("springville", "Nicole D."),
+    ("springville", "Astrid A."),
+]
 
 UI = {
     "en": {
@@ -503,6 +519,82 @@ def e(text: str) -> str:
     return html.escape(text, quote=False)
 
 
+def _review_office(office_id: str) -> dict:
+    key = "spanish_fork" if office_id == "spanish-fork" else office_id
+    return GOOGLE_REVIEWS[key]
+
+
+def _stars(rating: int) -> str:
+    label = f"{rating} out of 5 stars"
+    marks = "★" * rating + "☆" * (5 - rating)
+    return f'<p class="review-stars" role="img" aria-label="{e(label)}"><span aria-hidden="true">{marks}</span></p>'
+
+
+def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None) -> str:
+    office = ""
+    if office_name and read_url:
+        office = (
+            f'<a class="review-office" href="{e(read_url)}" target="_blank" rel="noopener">{e(office_name)}</a>'
+        )
+    return (
+        f'<article class="review-card">{_stars(int(review["rating"]))}'
+        f'<p class="review-text">{e(review["text"])}</p>'
+        f'<p class="review-by"><strong>{e(review["display_name"])}</strong> <span>{e(review["date_label"])}</span></p>'
+        f'<p class="review-source">Google review</p>{office}</article>'
+    )
+
+
+def office_reviews(ctx, office) -> str:
+    data = _review_office(office["id"])
+    en = ctx.lang == "en"
+    heading = "What patients say on Google" if en else "Lo que dicen los pacientes en Google"
+    on_google = "on Google" if en else "en Google"
+    caption = "Recent reviews from Google, updated Dec 2026." if en else "Reseñas recientes de Google, actualizadas en diciembre de 2026."
+    read_label = "Read all our Google reviews" if en else "Lea todas nuestras reseñas de Google"
+    write_label = "Leave us a review" if en else "Déjenos una reseña"
+    rating = f'{float(data["rating"]):.1f}'
+    score = (
+        f'<p class="review-score"><span class="stars" role="img" aria-label="{e(rating + " out of 5 stars")}">'
+        f'<span aria-hidden="true">{rating} ★</span></span> {e(on_google)}</p>'
+    )
+    if office["id"] == "payson":
+        read_url = PAYSON_READ_REVIEWS
+        write = ""
+        cards = ""
+    else:
+        read_url = data["read_reviews_url"]
+        write = (
+            f'<a class="btn" href="{e(data["write_review_url"])}" target="_blank" rel="noopener">{e(write_label)}</a>'
+        )
+        cards = '<div class="review-list">' + "".join(_review_card(item) for item in data["reviews"]) + "</div>"
+    buttons = (
+        f'<p class="review-actions"><a class="btn gold" href="{e(read_url)}" target="_blank" rel="noopener">{e(read_label)}</a>'
+        f'{write}</p>'
+    )
+    return (
+        '<section class="google-reviews" aria-labelledby="google-reviews-heading">'
+        f'<h2 id="google-reviews-heading">{e(heading)}</h2>{score}{cards}'
+        f'<p class="review-caption">{e(caption)}</p>{buttons}</section>'
+    )
+
+
+def home_reviews(ctx) -> str:
+    en = ctx.lang == "en"
+    heading = "Loved by our patients" if en else "Nuestros pacientes nos quieren"
+    cards = []
+    for key, display_name in HOME_REVIEW_PICKS:
+        data = GOOGLE_REVIEWS[key]
+        review = next(item for item in data["reviews"] if item["display_name"] == display_name)
+        office_name = "Spanish Fork" if key == "spanish_fork" else "Springville"
+        cards.append(_review_card(review, office_name, data["read_reviews_url"]))
+    return (
+        '<section class="section" aria-labelledby="loved-heading"><div class="wrap">'
+        f'<h2 id="loved-heading">{e(heading)}</h2>'
+        f'<div class="review-strip">{"".join(cards)}</div>'
+        "</div></section>"
+    )
+
+
 def p(text: str) -> str:
     return f"<p>{e(text)}</p>"
 
@@ -838,6 +930,7 @@ def render_home(ctx):
   </div>
 </section>
 {quick_access(ctx)}
+{home_reviews(ctx)}
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
 <section class="section panel"><div class="wrap">{couch(ctx)}</div></section>
 <section class="section"><div class="wrap">
@@ -940,7 +1033,10 @@ def render_office(office):
         )
         if gallery:
             body += f"<h2>{e(gallery_h)}</h2>{gallery}"
-        return f'<section class="section"><div class="wrap">{hero}<div class="prose">{body}</div></div></section>'
+        return (
+            f'<section class="section"><div class="wrap">{hero}<div class="prose">{body}</div>'
+            f'{office_reviews(ctx, office)}</div></section>'
+        )
     return _render
 
 
