@@ -34,7 +34,7 @@ UI = {
         "translate": "",
         "call_title": "Call an office",
         "close": "Close",
-        "coming_form": "Coming soon: online submission. Please bring this form or call us.",
+        "coming_form": "This form is sent online to the office. You can also call us.",
         "hours_heading": "Hours",
         "redflag_label": "Red flag",
         "redflag": "Call 911 or go to the ER for trouble breathing or swallowing, uncontrolled bleeding, or major facial injury.",
@@ -67,7 +67,7 @@ UI = {
         "translate": "Traducción en revisión.",
         "call_title": "Llamar a una oficina",
         "close": "Cerrar",
-        "coming_form": "Pronto: envío en línea. Por favor traiga este formulario o llámenos.",
+        "coming_form": "Este formulario se envía en línea a la oficina. También puede llamarnos.",
         "hours_heading": "Horario",
         "redflag_label": "Señal de alarma",
         "redflag": "Llame al 911 o vaya a urgencias si hay dificultad para respirar o tragar, sangrado que no se controla, o una lesión grave en la cara.",
@@ -503,10 +503,13 @@ def quick_access(ctx) -> str:
     book_url = ctx.a("/visit/book/" if en else "/es/visita/reservar/")
     places = ctx.a("/contact/" if en else "/es/contacto/")
     home = ctx.a("/" if en else "/es/")
+    pay = ctx.a("/pay/" if en else "/es/pagar/")
     callback = home + "?emergency=yes#message-emma"
     done = "/message/done/" if en else "/es/mensaje/listo/"
-    offices = [("Payson", "Payson"), ("Springville", "Springville"), ("Spanish Fork", "Spanish Fork"), ("HQ", "HQ")]
-    options = "".join(f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>' for value, label in offices)
+    options = "".join(
+        f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
+        for value, label in intake_forms.OFFICES
+    )
     if en:
         heading = "How can we help?"
         tiles = {
@@ -517,8 +520,7 @@ def quick_access(ctx) -> str:
             "call_office": "Call an office",
             "callback": "Request a callback",
             "pay": "Pay a bill",
-            "pay_btn": "Call to pay",
-            "pay_note": "Online payment coming soon.",
+            "pay_note": "Pay online on our secure card page.",
             "forms": "New patient forms",
             "forms_note": "Health history and office forms.",
             "visit": "Request an appointment",
@@ -547,8 +549,7 @@ def quick_access(ctx) -> str:
             "call_office": "Llamar a una oficina",
             "callback": "Pedir que le llamemos",
             "pay": "Pagar mi cuenta",
-            "pay_btn": "Llamar para pagar",
-            "pay_note": "El pago en línea llegará pronto.",
+            "pay_note": "Pague en línea en nuestra página segura de tarjetas.",
             "forms": "Formularios",
             "forms_note": "Historia de salud y formularios de la oficina.",
             "visit": "Pedir cita",
@@ -583,11 +584,10 @@ def quick_access(ctx) -> str:
         <div data-hours-call>{office_picker("emergency-offices", tiles["call_office"], tiles["choose"])}</div>
         <a class="btn gold" data-hours-callback data-open-message data-emergency href="{html.escape(callback, quote=True)}">{t["callback"]}</a>
       </div>
-      <div class="quick-tile">
+      <a class="quick-tile" href="{pay}">
         <strong>{t["pay"]}</strong>
-        {office_picker("pay-offices", tiles["pay_btn"], tiles["choose"])}
         <p>{t["pay_note"]}</p>
-      </div>
+      </a>
       <a class="quick-tile" href="{forms}">
         <strong>{t["forms"]}</strong>
         <p>{t["forms_note"]}</p>
@@ -612,7 +612,7 @@ def quick_access(ctx) -> str:
         <input type="hidden" name="_next" value="{intake_forms.ORIGIN}{done}">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <input type="hidden" name="form_type" value="message">
-        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="form_version" value="2">
         <input type="hidden" name="language" value="{ctx.lang}">
         <div class="message-grid">
           <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
@@ -898,7 +898,7 @@ def render_visit(ctx):
         cards = [
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
             ("/visit/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
-            ("/visit/forms/", "Patient forms", "Phone-friendly forms. They do not send yet."),
+            ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Telemedicine", "For urgent dental concerns during office hours. Not for routine visits."),
             ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
@@ -908,7 +908,7 @@ def render_visit(ctx):
         cards = [
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
             ("/es/visita/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
-            ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Todavía no se envían."),
+            ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Telemedicina", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
             ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
@@ -921,14 +921,14 @@ def render_new_patients(ctx):
     if ctx.lang == "en":
         steps = [
             "Call the office you want. Online requests are not turned on yet, so a phone call is the way to hold a time.",
-            "Fill out the new-patient forms at home if you can. They stay on your phone until online sending is ready. Bring the form, or call and we will help.",
+            "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
         ]
     else:
         steps = [
             "Llame a la oficina que prefiera. Las solicitudes en línea aún no están activas, así que la llamada es la forma de apartar una hora.",
-            "Llene los formularios de paciente nuevo en casa si puede. Quedan en su teléfono hasta que el envío en línea esté listo. Traiga el formulario, o llame y le ayudamos.",
+            "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
         ]
@@ -985,7 +985,7 @@ def render_commitment_es(ctx):
     paras = [
         "Las políticas de privacidad, consentimiento y pago están escritas dentro del formulario de registro en español. Léalas en esa página antes de firmar.",
         "La versión en inglés es una página aparte y el texto no es idéntico en cada detalle. Si algo no le queda claro, llámenos y lo leemos juntos.",
-        "Nada de lo que escriba se envía todavía.",
+        "El formulario de registro se envía en línea a la oficina.",
     ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
@@ -998,17 +998,17 @@ def render_commitment_es(ctx):
 def render_membership_es(ctx):
     paras = [
         "El plan de membresía es para familias sin seguro dental que vienen a sus limpiezas. Llame a la oficina para conocer las condiciones vigentes. Esta página no publica precios de exámenes ni de radiografías.",
-        "El formulario en pantalla, por ahora, está en inglés y no envía los datos.",
+        "El formulario en español está en el sitio y se envía a la oficina.",
     ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'<p><a href="{ctx.a("/visit/forms/membership/")}">Formulario en inglés</a></p>'
-        f'<p class="coming" style="color:#241f1a;background:#fff8e8">{e(ctx.t("coming_form"))}</p></div>'
+        f'<p><a href="{ctx.a("/es/visita/formularios/membresia/")}">Abrir el formulario</a></p></div>'
     )
 
 
 def render_membership_done(ctx):
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1><p class="coming" style="color:#241f1a;background:#fff8e8">{e(ctx.t("coming_form"))}</p>{p("Nothing you type is saved or sent." if ctx.lang=="en" else "Nada de lo que escriba se guarda ni se envía.")}{ctx.calls()}</div>')
+    text = "Your form was emailed to the office." if ctx.lang == "en" else "Su formulario se envió por correo a la oficina."
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
 def render_video(ctx):
@@ -1225,7 +1225,7 @@ def render_faq(ctx):
         items = [
             ("Do you take my insurance?", "We accept most dental plans and we bill the plan for you. Call with the name on your card and we will help you understand what it says. Your plan, not our website, decides what it pays."),
             ("I don’t have insurance.", "Ask about the membership plan. Call the office for the current terms. This site does not list prices for exams or x-rays."),
-            ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. Online sending is not on yet."),
+            ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team."),
             ("Do you see children?", "Yes. Families are the point of the practice. Little ones can come for a short happy visit around ages 2 to 4."),
             ("Can I use telemedicine?", "Telemedicine is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
             ("How do I pay?", "Use Pay a bill for the secure card page. At the office we also take cash, checks, and CareCredit."),
@@ -1234,7 +1234,7 @@ def render_faq(ctx):
         items = [
             ("¿Aceptan mi seguro?", "Aceptamos la mayoría de los planes dentales y facturamos al plan por usted. Llame con el nombre de su tarjeta y le ayudamos a entender lo que dice. Su plan, no este sitio, decide lo que paga."),
             ("No tengo seguro.", "Pregunte por el plan de membresía. Llame a la oficina para conocer las condiciones vigentes. Este sitio no publica precios de exámenes ni de radiografías."),
-            ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. El envío en línea aún no está activo."),
+            ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo."),
             ("¿Atienden niños?", "Sí. Las familias son el centro de la práctica. Los pequeños pueden venir a una visita feliz corta alrededor de los 2 a 4 años."),
             ("¿Puedo usar la telemedicina?", "La telemedicina es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
             ("¿Cómo pago?", "Use Pagar una factura para la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
@@ -1455,14 +1455,14 @@ def render_careers(ctx):
 def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
-            "The forms on this website do not send what you type. They stay in your browser. Please bring a printed copy, or call the office.",
+            "When you send a form on this website, it is emailed to the office. Please don’t include more health detail than the form asks for.",
             "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Telemedicine for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
-            "Los formularios de este sitio no envían lo que usted escribe. Se quedan en su navegador. Traiga una copia impresa, o llame a la oficina.",
+            "Cuando envía un formulario en este sitio, se manda por correo a la oficina. Por favor no incluya más datos de salud de los que pide el formulario.",
             "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. La telemedicina para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
@@ -2109,8 +2109,8 @@ def build_pages():
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_book)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
                "Patient forms", "Formularios",
-               "New-patient forms and printable PDFs. Online submission is not on yet.",
-               "Formularios de paciente nuevo y PDFs. El envío en línea aún no está activo.",
+               "New-patient, membership, and mouth-guard forms. They are emailed to the office.",
+               "Formularios de paciente nuevo, membresía y protector. Se envían por correo a la oficina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_forms_hub, forms=True)
 
     def wrapped_form(ten, tes, den, des, renderer):

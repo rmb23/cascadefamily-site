@@ -9,13 +9,13 @@ ORIGIN = "https://rmb23.github.io/cascadefamily-site"
 EMAIL = "03e06ee6a3c779ac70cccf70e4fc678d"
 VERSION = "1"
 
-OFFICES = ["Payson", "Springville", "Spanish Fork", "HQ"]
-# Open Dental has no HQ clinic. New patients pick one of these three.
-NEW_PATIENT_OFFICES = [
+# Open Dental has no HQ clinic. Every form uses these three offices.
+OFFICES = [
     ("payson", "Payson"),
     ("springville", "Springville"),
     ("spanish_fork", "Spanish Fork"),
 ]
+NEW_PATIENT_OFFICES = OFFICES
 
 SHARED_KEYS = [
     "form_type", "form_version", "language", "office",
@@ -85,7 +85,17 @@ def check(name: str, label: str) -> str:
     )
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False) -> str:
+OFFICE_GUARD = """    var office = form.querySelector('[name="office"]');
+    if (office && !(office.value || "").trim()) {
+      event.preventDefault();
+      if (office.reportValidity) office.reportValidity();
+      office.focus();
+      return;
+    }
+"""
+
+
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False) -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     # FormSubmit skips captcha, _next, and the email when a post has far more
@@ -118,8 +128,8 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     }}
     return false;
   }}
-  form.addEventListener("submit", {"function (event)" if file_guard else "function ()"} {{
-{"" if not file_guard else """    var office = form.querySelector('[name="office"]');
+  form.addEventListener("submit", {"function (event)" if file_guard or office_guard else "function ()"} {{
+{OFFICE_GUARD if office_guard and not file_guard else ""}{"" if not file_guard else """    var office = form.querySelector('[name="office"]');
     if (office && !(office.value || "").trim()) {
       event.preventDefault();
       if (office.reportValidity) office.reportValidity();
@@ -165,7 +175,7 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
 }})();
 </script>
 """
-    office_pairs = offices if offices is not None else [(o, o) for o in OFFICES]
+    office_pairs = offices if offices is not None else OFFICES
     office_opts = [( "", yes_office )] + list(office_pairs)
     enc = ' enctype="multipart/form-data"' if multipart else ""
     return (
@@ -626,7 +636,7 @@ def render_membership(ctx) -> str:
         f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
     )
     next_path = "/visit/forms/membership/done/" if lang == "en" else "/es/visita/formularios/membresia/listo/"
-    return shell(lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner, "membership")
+    return shell(lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner, "membership", version="2", office_guard=True)
 
 
 def mouth_guard_keys() -> list[str]:
@@ -654,7 +664,7 @@ def render_mouth_guard(ctx) -> str:
         f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
     )
     next_path = "/visit/forms/mouth-guard/done/" if lang == "en" else "/es/visita/formularios/protector/listo/"
-    return shell(lang, "mouth-guard-form", "Sports Mouth Guard", next_path, mouth_guard_keys(), inner, "mouth_guard")
+    return shell(lang, "mouth-guard-form", "Sports Mouth Guard", next_path, mouth_guard_keys(), inner, "mouth_guard", version="2", office_guard=True)
 
 
 def render_thanks(ctx) -> str:

@@ -214,7 +214,14 @@
 
   var messageForm = document.getElementById("message-form");
   if (messageForm) {
-    messageForm.addEventListener("submit", function () {
+    messageForm.addEventListener("submit", function (event) {
+      var office = messageForm.querySelector('[name="office"]');
+      if (office && !(office.value || "").trim()) {
+        event.preventDefault();
+        if (office.reportValidity) office.reportValidity();
+        office.focus();
+        return;
+      }
       var last = (messageForm.last_name.value || "").trim();
       var first = (messageForm.first_name.value || "").trim();
       var who = last && first ? last + ", " + first : (last || first);
