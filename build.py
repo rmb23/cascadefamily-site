@@ -317,8 +317,17 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
 
     def one(node: dict) -> str:
         seq["n"] += 1
-        url = node["en_url"] if lang == "en" else node["es_url"]
         label = node["en"] if lang == "en" else node["es"]
+        if node.get("action") == "message":
+            if node.get("emma") == "question":
+                text = "I have a question." if lang == "en" else "Tengo una pregunta."
+            else:
+                _title, text = content.emma_task(ctx, node["emma"])
+            return (
+                f'<div class="nav-item"><button type="button" class="nav-action" '
+                f'data-open-message data-emma-text="{esc(text)}">{esc(label)}</button></div>'
+            )
+        url = node["en_url"] if lang == "en" else node["es_url"]
         children = node.get("children") or []
         classes = []
         attrs = ""

@@ -1,10 +1,81 @@
 (function () {
   var toggle = document.querySelector(".menu-toggle");
   var panel = document.getElementById("site-nav");
+  var OPEN_DELAY = 300;
+  var CLOSE_DELAY = 400;
+  var openTimers = new WeakMap();
+  var closeTimers = new WeakMap();
+
+  function toggleBtn(item) {
+    return item.querySelector(":scope > .nav-sub-toggle");
+  }
+
+  function clearTimer(map, item) {
+    var id = map.get(item);
+    if (id) clearTimeout(id);
+    map.delete(item);
+  }
+
+  function setExpanded(item, open) {
+    item.classList.toggle("open", open);
+    var btn = toggleBtn(item);
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) {
+      item.querySelectorAll(".nav-item.open").forEach(function (nested) {
+        nested.classList.remove("open");
+        var nestedBtn = toggleBtn(nested);
+        if (nestedBtn) nestedBtn.setAttribute("aria-expanded", "false");
+      });
+    }
+  }
+
+  function closeSiblings(item) {
+    var parent = item.parentElement;
+    if (!parent) return;
+    parent.querySelectorAll(":scope > .nav-item.open").forEach(function (sib) {
+      if (sib === item) return;
+      clearTimer(openTimers, sib);
+      clearTimer(closeTimers, sib);
+      setExpanded(sib, false);
+    });
+  }
+
+  function openItem(item) {
+    clearTimer(closeTimers, item);
+    closeSiblings(item);
+    setExpanded(item, true);
+  }
+
+  function closeItem(item, restoreFocus) {
+    clearTimer(openTimers, item);
+    clearTimer(closeTimers, item);
+    var btn = toggleBtn(item);
+    setExpanded(item, false);
+    if (restoreFocus && btn) btn.focus();
+  }
+
+  function scheduleClose(item) {
+    clearTimer(openTimers, item);
+    clearTimer(closeTimers, item);
+    closeTimers.set(item, setTimeout(function () {
+      closeItem(item, false);
+    }, CLOSE_DELAY));
+  }
+
+  function menuEntries(menu) {
+    if (!menu) return [];
+    return Array.prototype.slice.call(menu.querySelectorAll(":scope > .nav-item > a, :scope > .nav-item > button.nav-action"));
+  }
+
   if (toggle && panel) {
     toggle.addEventListener("click", function () {
       var open = panel.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open) {
+        document.querySelectorAll(".nav-item.open").forEach(function (item) {
+          closeItem(item, false);
+        });
+      }
     });
     panel.querySelectorAll("a").forEach(function (a) {
       a.addEventListener("click", function () {
@@ -12,40 +83,105 @@
         toggle.setAttribute("aria-expanded", "false");
       });
     });
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") {
+  }
+
+  document.querySelectorAll(".nav-item.has-sub").forEach(function (item) {
+    var btn = toggleBtn(item);
+    var menu = item.querySelector(":scope > .submenu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      clearTimer(openTimers, item);
+      clearTimer(closeTimers, item);
+      if (item.classList.contains("open")) closeItem(item, false);
+      else openItem(item);
+    });
+    function isPointing(ev) {
+      return ev.pointerType === "mouse" || ev.pointerType === "pen";
+    }
+    btn.addEventListener("pointerenter", function (ev) {
+      if (!isPointing(ev)) return;
+      clearTimer(closeTimers, item);
+      clearTimer(openTimers, item);
+      openTimers.set(item, setTimeout(function () {
+        openItem(item);
+      }, OPEN_DELAY));
+    });
+    item.addEventListener("pointerenter", function (ev) {
+      if (!isPointing(ev)) return;
+      clearTimer(closeTimers, item);
+    });
+    item.addEventListener("pointerleave", function (ev) {
+      if (!isPointing(ev)) return;
+      clearTimer(openTimers, item);
+      if (!item.classList.contains("open")) return;
+      if (ev.relatedTarget && item.contains(ev.relatedTarget)) return;
+      scheduleClose(item);
+    });
+    item.addEventListener("focusout", function (ev) {
+      if (item.contains(ev.relatedTarget)) return;
+      clearTimer(openTimers, item);
+      closeTimers.set(item, setTimeout(function () {
+        if (!item.contains(document.activeElement)) closeItem(item, false);
+      }, 80));
+    });
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var key = ev.key;
+    if (key === "Escape") {
+      var openItems = document.querySelectorAll(".nav-item.open");
+      if (openItems.length) {
+        var focused = document.activeElement && document.activeElement.closest(".nav-item.open");
+        closeItem(focused || openItems[openItems.length - 1], true);
+        ev.preventDefault();
+        return;
+      }
+      if (panel && panel.classList.contains("open") && toggle) {
         panel.classList.remove("open");
         toggle.setAttribute("aria-expanded", "false");
-        closeSubs();
+        toggle.focus();
       }
-    });
-  }
-
-  function closeSubs() {
-    document.querySelectorAll(".nav-item.open").forEach(function (item) {
-      item.classList.remove("open");
-      var btn = item.querySelector(":scope > .nav-sub-toggle");
-      if (btn) btn.setAttribute("aria-expanded", "false");
-    });
-  }
-
-  document.querySelectorAll(".nav-sub-toggle").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var item = btn.closest(".nav-item");
-      if (!item) return;
-      var open = !item.classList.contains("open");
-      var parent = item.parentElement;
-      if (parent) {
-        parent.querySelectorAll(":scope > .nav-item.open").forEach(function (sib) {
-          if (sib === item) return;
-          sib.classList.remove("open");
-          var sibBtn = sib.querySelector(":scope > .nav-sub-toggle");
-          if (sibBtn) sibBtn.setAttribute("aria-expanded", "false");
-        });
-      }
-      item.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+      return;
+    }
+    var nav = ev.target.closest && ev.target.closest(".main-nav");
+    if (!nav) return;
+    if (ev.target.classList && ev.target.classList.contains("nav-sub-toggle") && (key === "ArrowDown" || key === "ArrowUp")) {
+      var parentItem = ev.target.closest(".nav-item");
+      var entries = menuEntries(parentItem.querySelector(":scope > .submenu"));
+      if (!entries.length) return;
+      ev.preventDefault();
+      openItem(parentItem);
+      (key === "ArrowDown" ? entries[0] : entries[entries.length - 1]).focus();
+      return;
+    }
+    var entry = ev.target.closest && ev.target.closest(".submenu a, .submenu button.nav-action");
+    if (!entry) return;
+    var submenu = entry.closest(".submenu");
+    var entries = menuEntries(submenu);
+    var index = entries.indexOf(entry);
+    if (index < 0) return;
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      ev.preventDefault();
+      var step = key === "ArrowDown" ? 1 : -1;
+      entries[(index + step + entries.length) % entries.length].focus();
+    } else if (key === "ArrowRight") {
+      var row = entry.parentElement;
+      var nestedMenu = row.querySelector(":scope > .submenu");
+      var nested = menuEntries(nestedMenu);
+      if (!nested.length) return;
+      ev.preventDefault();
+      openItem(row);
+      nested[0].focus();
+    } else if (key === "ArrowLeft") {
+      var owner = submenu.parentElement;
+      if (!owner || !owner.parentElement || !owner.parentElement.closest(".submenu")) return;
+      ev.preventDefault();
+      closeItem(owner, false);
+      var back = owner.querySelector(":scope > a, :scope > button.nav-action");
+      if (back) back.focus();
+    }
   });
 
   var dialog = document.getElementById("call-chooser");
@@ -249,6 +385,17 @@
       emmaPanel.addEventListener("close", function () {
         var back = messageReturn;
         messageReturn = null;
+        if (back && back.closest && back.closest(".submenu")) {
+          var owner = back.closest(".submenu").parentElement;
+          var backBtn = owner && owner.querySelector(":scope > .nav-sub-toggle");
+          document.querySelectorAll(".nav-item.open").forEach(function (item) {
+            item.classList.remove("open");
+            var itemBtn = item.querySelector(":scope > .nav-sub-toggle");
+            if (itemBtn) itemBtn.setAttribute("aria-expanded", "false");
+          });
+          if (backBtn) backBtn.focus();
+          return;
+        }
         if (back && typeof back.focus === "function") back.focus();
       });
     }

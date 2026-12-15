@@ -564,25 +564,39 @@ _RAW_NAV = [
 
 def _regroup_nav(items):
     about, services, learn, tools, feedback = items[1:]
+    services = {**services, "en": "Care", "es": "Cuidado"}
     about = {
         **about,
         "en": "About",
         "es": "Nosotros",
-        "children": about["children"] + [feedback],
+        "children": [
+            {"en": "About us", "es": "Sobre nosotros", "en_url": "/about/", "es_url": "/es/nosotros/"},
+        ] + about["children"] + [feedback],
     }
-    services = {**services, "en": "Care", "es": "Cuidado"}
     learn = {
         **learn,
         "en": "Learn",
         "es": "Aprender",
         "sections": ["learn", "care"],
-        "children": learn["children"] + [services],
+        "children": [
+            {"en": "All of Learn", "es": "Todo Aprender", "en_url": "/learn/", "es_url": "/es/aprender/"},
+        ] + learn["children"] + [services],
     }
-    tools = {**tools, "en": "Patient tools", "es": "Herramientas para pacientes"}
-    for child in tools["children"]:
-        if child["en"] == "Compare Locations":
-            child["en"] = "Offices"
-            child["es"] = "Oficinas"
+    # Homepage Patient tools tiles, in the same order. Message items open the
+    # question panel with the existing prefilled text. They are not new pages.
+    tools = {
+        **tools,
+        "en": "Patient tools",
+        "es": "Herramientas para pacientes",
+        "children": [
+            {"en": "All patient tools", "es": "Todas las herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/"},
+            {"en": "Request an appointment", "es": "Pedir una cita", "action": "message", "emma": "appointment"},
+            {"en": "Change or cancel", "es": "Cambiar o cancelar", "action": "message", "emma": "change"},
+            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "action": "message", "emma": "forms"},
+            {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+            {"en": "Ask a question", "es": "Hacer una pregunta", "action": "message", "emma": "question"},
+        ],
+    }
     return [about, learn, tools]
 
 
