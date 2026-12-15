@@ -50,6 +50,10 @@ Do not promise a free replacement after a filling. The English extraction sheet 
 
 ## New patient form
 
+The guided preview at /forms/new-patient-prototype/ is English only and does not send or store answers. Sex (Male / Female) was added at Robert's request on December 15, 2026, in Patient Information immediately after Birth date. The paper form has no sex field. It is used only to hide Health History question 4 when Male is chosen. The two paper signature blocks are one step in the preview; that one signature is shown in both spots on the thumbnail.
+
+## New patient form (production)
+
 Version 3 adds optional `insurance_card_front` and `insurance_card_back` file inputs (photo, HEIC, or PDF, 10 MB total) on a multipart post. `payload_json` records `insurance_card_front_filename` and `insurance_card_back_filename`. Office is required and is only `payson`, `springville`, or `spanish_fork`. The existing `insurance_primary_*` and `insurance_secondary_*` names stay the same.
 
 ## Online forms and payment

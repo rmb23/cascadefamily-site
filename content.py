@@ -953,7 +953,7 @@ def prose_page(ctx, paragraphs, extra=""):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{body}{extra}{book(ctx)}</div>')
 
 
-def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False):
+def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False):
     return {
         "en": en,
         "es": es,
@@ -965,6 +965,7 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
         "form_file": form_file,
         "forms": forms or bool(form_file),
         "payment": payment,
+        "prototype": prototype,
     }
 
 
@@ -1267,6 +1268,7 @@ def render_home(ctx):
     <p class="eyebrow">{e("Patient tools" if ctx.lang=="en" else "Herramientas para pacientes")}</p>
     <h2>{e("Forms, visits, and payment" if ctx.lang=="en" else "Formularios, visitas y pago")}</h2>
     <div class="tool-grid">{tool_actions(ctx)}</div>
+    {"" if ctx.lang != "en" else f'<p class="tool-preview"><a class="text-link hit" href="{ctx.a("/forms/new-patient-prototype/")}">Try the new guided form (preview)</a></p>'}
   </div>
 </div></section>
 <section class="section band-ivory"><div class="wrap">
@@ -2712,9 +2714,9 @@ def _wrap(title_en, title_es, desc_en, desc_es):
     return decorator
 
 
-def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None):
+def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False):
     titles, descs = render.titles
-    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file)
+    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype)
 
 
 def render_tools(ctx):
@@ -2742,6 +2744,39 @@ def render_tools(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul class="list-links">{items}</ul></div>')
 
 
+def render_np_prototype(ctx):
+    if ctx.lang != "en":
+        return section(
+            '<div class="prose"><h1>Vista previa en inglés</h1>'
+            '<p>Esta vista previa del formulario guiado está solo en inglés por ahora.</p>'
+            f'<p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/")}">Open the English preview</a></p></div>'
+        )
+    logo = ctx.a("/assets/logo.png")
+    return section(
+        f'<div class="np-app" id="np-app" data-logo="{logo}">'
+        '<p class="np-warn">Preview: do not enter real patient information</p>'
+        '<div class="np-split">'
+        '<div class="np-left">'
+        '<p class="np-progress" id="np-progress" aria-live="polite"></p>'
+        '<div id="np-done"></div>'
+        '<div id="np-current" aria-live="polite"></div>'
+        '<div class="np-nav">'
+        '<button type="button" class="btn secondary hit" id="np-back">Back</button>'
+        '<button type="button" class="btn hit" id="np-next">Next</button>'
+        '</div>'
+        '<p class="np-result" id="np-result" hidden>Prototype only. Nothing was sent.</p>'
+        '</div>'
+        '<aside class="np-side">'
+        '<button type="button" class="btn secondary hit np-preview-open" id="np-open">Preview form</button>'
+        '<div class="np-thumb" id="np-thumb" tabindex="0" role="button" aria-label="Enlarge the form preview"></div>'
+        '</aside></div>'
+        '<dialog class="np-sheet" id="np-sheet" aria-labelledby="np-sheet-title">'
+        '<div class="np-sheet-bar"><h2 id="np-sheet-title">Form preview</h2>'
+        '<button type="button" class="btn secondary hit" id="np-close">Close</button></div>'
+        '<div id="np-sheet-host"></div></dialog></div>'
+    )
+
+
 def build_pages():
     pages = []
 
@@ -2754,6 +2789,12 @@ def build_pages():
                "Real results from our own dentists, and an honest talk about what is realistic.",
                "Resultados reales de nuestros propios dentistas, y una conversación honesta sobre lo que es realista.",
                [("Care", "/care/")], [("Cuidado", "/es/cuidado/")], render_cosmetic)
+    add_simple("/forms/new-patient-prototype/", "/es/formularios/prototipo-paciente-nuevo/", "tools",
+               "Guided new patient form (preview)", "Vista previa en inglés",
+               "An English preview of a guided new patient form. Nothing you type is sent.",
+               "Una vista previa en inglés. Nada de lo que escriba se envía.",
+               [("Patient tools", "/tools/")], [("Herramientas", "/es/herramientas/")],
+               render_np_prototype, prototype=True)
     add_simple("/", "/es/", "home",
                "Cascade Family Dental", "Cascade Family Dental",
                "Family dentistry in Payson, Spanish Fork, and Springville, Utah. Personalized care, explained in plain words.",
