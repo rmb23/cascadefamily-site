@@ -226,6 +226,7 @@ DOCTORS = [
         "offices": ["payson", "spanish-fork"],
         "initials": "JW",
         "photo": "winward.jpg",
+        "instagram": {"url": "https://www.instagram.com/drjosephwinward/", "handle": "drjosephwinward"},
         "card_en": "Dr. Winward earned his DMD at UNLV, completed a residency year at Nellis Air Force Base and served as an Air Force dentist. He's glad to be home caring for families in Utah County.",
         "card_es": "El Dr. Winward obtuvo su DMD en UNLV, completó un año de residencia en la base Nellis de la Fuerza Aérea y sirvió como dentista de la Fuerza Aérea. Le alegra estar de vuelta cuidando a las familias del condado de Utah.",
         "bio_en": [
@@ -286,6 +287,7 @@ DOCTORS = [
         "role_es": "Springville",
         "offices": ["springville"],
         "initials": "MC",
+        "instagram": {"url": "https://www.instagram.com/drmatthewclarkdds/", "handle": "drmatthewclarkdds"},
         "card_en": "Dr. Clark is a general dentist caring for families at our Springville office.",
         "card_es": "El Dr. Clark es un dentista general que cuida a las familias en nuestra oficina de Springville.",
     },
@@ -739,13 +741,30 @@ def doctor_portrait(ctx, item):
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
 
 
+def doctor_instagram(item):
+    ig = item.get("instagram")
+    if not ig:
+        return ""
+    icon = (
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+        '<circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+        '<circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/>'
+        '</svg>'
+    )
+    return (
+        f'<a class="doctor-ig" href="{e(ig["url"])}" target="_blank" rel="noopener">'
+        f'{icon}@{e(ig["handle"])}</a>'
+    )
+
+
 def doctor_card(ctx, item):
     url = f'/about/team/{item["slug"]}/' if ctx.lang == "en" else f'/es/nosotros/equipo/{item["slug"]}/'
     bio = item["card_en"] if ctx.lang == "en" else item["card_es"]
     return (
         f'<article class="doctor-card">{doctor_portrait(ctx, item)}'
         f'<div><h3><a href="{ctx.a(url)}">{e(item["name"])}</a></h3>'
-        f'<p>{e(bio)}</p></div></article>'
+        f'<p>{e(bio)}</p>{doctor_instagram(item)}</div></article>'
     )
 
 
