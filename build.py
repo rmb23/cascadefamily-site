@@ -114,6 +114,9 @@ class Ctx:
     def hours(self) -> str:
         return hours_table(self)
 
+    def office_hours(self, office) -> str:
+        return hours_table(self, office["id"])
+
     def calls(self) -> str:
         return call_links(self)
 
@@ -270,10 +273,20 @@ def extract_form(filename: str, lang: str, ctx: Ctx) -> str:
     return f'<div class="paper"><p class="coming">{esc(banner)}</p>{inner}</div>'
 
 
-def hours_table(ctx: Ctx) -> str:
-    rows = content.HOURS[ctx.lang]
-    body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
-    return f'<table class="hours"><caption class="sr">{esc(ctx.t("hours_heading"))}</caption>{body}</table>'
+def hours_table(ctx: Ctx, office_id: str | None = None) -> str:
+    if office_id:
+        rows = content.hours_rows(office_id, ctx.lang)
+        body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
+        return f'<table class="hours"><caption class="sr">{esc(ctx.t("hours_heading"))}</caption>{body}</table>'
+    blocks = []
+    for office in content.OFFICES:
+        rows = content.hours_rows(office["id"], ctx.lang)
+        body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
+        blocks.append(
+            f'<h3>{esc(office["name"])}</h3>'
+            f'<table class="hours"><caption class="sr">{esc(office["name"])}</caption>{body}</table>'
+        )
+    return "".join(blocks)
 
 
 def call_links(ctx: Ctx) -> str:
@@ -310,8 +323,10 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
         if url == page[lang]:
             attrs = ' aria-current="page"'
             classes.append("is-current")
-        elif node.get("section") and node.get("section") == page.get("section"):
-            classes.append("is-section")
+        else:
+            sections = node.get("sections") or ([node["section"]] if node.get("section") else [])
+            if page.get("section") in sections:
+                classes.append("is-section")
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
         link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
         if not children:
@@ -355,7 +370,26 @@ def office_schema(office: dict, lang: str) -> dict:
         "url": SITE_ORIGIN + path,
         "telephone": office["phone"],
         "address": postal_address(office),
+        "openingHoursSpecification": opening_hours(office),
     }
+
+
+def opening_hours(office: dict) -> list:
+    def spec(days, opens, closes):
+        day = days[0] if len(days) == 1 else days
+        return {"@type": "OpeningHoursSpecification", "dayOfWeek": day, "opens": opens, "closes": closes}
+    if office["id"] == "spanish-fork":
+        return [
+            spec(["Monday"], "08:00", "17:00"),
+            spec(["Tuesday", "Wednesday"], "08:00", "19:00"),
+            spec(["Thursday"], "07:00", "17:00"),
+            spec(["Friday"], "07:00", "14:00"),
+        ]
+    return [
+        spec(["Monday"], "08:00", "17:00"),
+        spec(["Tuesday", "Wednesday", "Thursday"], "07:00", "19:00"),
+        spec(["Friday"], "07:00", "14:00"),
+    ]
 
 
 def structured_data(page: dict, lang: str) -> str:
@@ -430,7 +464,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<p>{esc(office["street"])}<br>{esc(office["city"])}</p>'
             f'<p><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
             f'<p><a href="{esc(office["map"])}" target="_blank" rel="noopener">{esc(directions)}</a></p>'
-            f'<p>{esc(ui["hours_short"])}</p></div>'
+            f'<p>{esc(content.hours_short(office["id"], lang))}</p></div>'
         )
     patient_links = [
         (ui["visit"], page_url("visit", lang)),
@@ -461,7 +495,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     )
     message_block = "" if page["en"] == "/visit/book/" else (
         f'<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet">'
-        f'<h2 id="message-title">{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</h2>'
+        f'<h2 id="message-title">{esc("Your question" if lang == "en" else "Su pregunta")}</h2>'
         f'{content.message_form(ctx)}'
         f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
     )
@@ -511,7 +545,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">
 {json_ld}
 </head>
-<body class="{"is-book" if page["en"] == "/visit/book/" else ""}">
+<body class="{" ".join(part for part in ["is-home" if page["en"] == "/" else "", "is-book" if page["en"] == "/visit/book/" else ""] if part)}">
 <a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
   <div class="bar wrap">
@@ -522,7 +556,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         <div class="nav-mobile-actions">
           <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
           <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
-          <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</a>
+          <a class="btn secondary" href="#message-emma" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
           <a class="btn secondary" href="{ctx.a("/emergency/" if lang == "en" else "/es/emergencia/")}">{esc(ui["emergency"])}</a>
         </div>
       </nav>
@@ -557,9 +591,9 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <nav class="action-bar" aria-label="{esc("Actions" if lang == "en" else "Acciones")}">
   <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
   <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
-  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</a>
+  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
 </nav>
-<button class="message-fab" type="button" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</button>
+<button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
 {message_block}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <h2 id="call-title">{esc(ui["call_title"])}</h2>

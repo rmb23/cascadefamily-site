@@ -286,13 +286,11 @@
       var hour = Number(map.hour);
       if (hour === 24) hour = 0;
       var minutes = hour * 60 + Number(map.minute);
-      var windows = {
-        Mon: [8 * 60, 17 * 60],
-        Tue: [7 * 60, 19 * 60],
-        Wed: [7 * 60, 19 * 60],
-        Thu: [7 * 60, 19 * 60],
-        Fri: [7 * 60, 14 * 60]
+      var sets = {
+        standard: { Mon: [8 * 60, 17 * 60], Tue: [7 * 60, 19 * 60], Wed: [7 * 60, 19 * 60], Thu: [7 * 60, 19 * 60], Fri: [7 * 60, 14 * 60] },
+        "spanish-fork": { Mon: [8 * 60, 17 * 60], Tue: [8 * 60, 19 * 60], Wed: [8 * 60, 19 * 60], Thu: [7 * 60, 17 * 60], Fri: [7 * 60, 14 * 60] }
       };
+      var windows = sets[officeOpen.schedule || "standard"] || sets.standard;
       var win = windows[map.weekday];
       if (!win) return false;
       return minutes >= win[0] && minutes < win[1];
@@ -308,9 +306,25 @@
     });
   });
   document.querySelectorAll("[data-hours-chip]").forEach(function (chip) {
+    officeOpen.schedule = chip.getAttribute("data-schedule") || "standard";
     var open = officeOpen(new Date());
     if (open === null) return;
     chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
+  });
+  document.querySelectorAll("[data-unmute]").forEach(function (btn) {
+    var video = btn.parentElement.querySelector("video");
+    if (!video) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      video.removeAttribute("autoplay");
+      video.pause();
+    }
+    btn.addEventListener("click", function () {
+      video.muted = !video.muted;
+      if (!video.muted) video.play();
+      btn.setAttribute("aria-pressed", video.muted ? "false" : "true");
+      btn.textContent = video.muted ? (document.documentElement.lang === "es" ? "Activar sonido" : "Sound on") : (document.documentElement.lang === "es" ? "Silenciar" : "Sound off");
+    });
   });
   document.addEventListener("focusin", function (event) {
     if (event.target.matches && event.target.matches("input, textarea, select")) document.body.classList.add("input-focus");
