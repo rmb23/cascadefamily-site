@@ -67,10 +67,23 @@
     return Array.prototype.slice.call(menu.querySelectorAll(":scope > .nav-item > a, :scope > .nav-item > button.nav-action"));
   }
 
+  var mobileNav = window.matchMedia("(max-width: 860px)");
+  function syncNavInert() {
+    if (!panel) return;
+    var closedDrawer = mobileNav.matches && !panel.classList.contains("open");
+    if (closedDrawer) {
+      panel.setAttribute("inert", "");
+      panel.setAttribute("aria-hidden", "true");
+    } else {
+      panel.removeAttribute("inert");
+      panel.removeAttribute("aria-hidden");
+    }
+  }
   if (toggle && panel) {
     toggle.addEventListener("click", function () {
       var open = panel.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      syncNavInert();
       if (!open) {
         document.querySelectorAll(".nav-item.open").forEach(function (item) {
           closeItem(item, false);
@@ -81,8 +94,11 @@
       a.addEventListener("click", function () {
         panel.classList.remove("open");
         toggle.setAttribute("aria-expanded", "false");
+        syncNavInert();
       });
     });
+    if (mobileNav.addEventListener) mobileNav.addEventListener("change", syncNavInert);
+    syncNavInert();
   }
 
   document.querySelectorAll(".nav-item.has-sub").forEach(function (item) {
@@ -141,6 +157,7 @@
       if (panel && panel.classList.contains("open") && toggle) {
         panel.classList.remove("open");
         toggle.setAttribute("aria-expanded", "false");
+        syncNavInert();
         toggle.focus();
       }
       return;
@@ -185,10 +202,15 @@
   });
 
   var dialog = document.getElementById("call-chooser");
+  var callReturn = null;
   if (dialog && typeof dialog.showModal === "function") {
+    function openCall(opener) {
+      callReturn = opener || document.activeElement;
+      dialog.showModal();
+    }
     document.querySelectorAll("[data-open-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        dialog.showModal();
+        openCall(btn);
       });
     });
     dialog.querySelectorAll("[data-close-call]").forEach(function (btn) {
@@ -196,10 +218,15 @@
         dialog.close();
       });
     });
+    dialog.addEventListener("close", function () {
+      var back = callReturn;
+      callReturn = null;
+      if (back && typeof back.focus === "function") back.focus();
+    });
     document.querySelectorAll('a[href="#call"]').forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        dialog.showModal();
+        openCall(a);
       });
     });
   }
@@ -363,6 +390,8 @@
   }
 
   if (new URLSearchParams(location.search).get("emergency") === "yes") openMessage(true);
+  var requestTask = document.querySelector("[name=request_task]");
+  if (requestTask && new URLSearchParams(location.search).get("task") === "change") requestTask.value = "change";
 
   document.querySelectorAll("[data-open-message]").forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -510,4 +539,50 @@
       igWatch.observe(igRoot);
     }
   }
+
+  window.dataLayer = window.dataLayer || [];
+  function track(eventName, params) {
+    var payload = { event: eventName };
+    if (params) {
+      Object.keys(params).forEach(function (key) {
+        var value = params[key];
+        if (value == null || value === "") return;
+        payload[key] = String(value).slice(0, 80);
+      });
+    }
+    window.dataLayer.push(payload);
+  }
+  document.addEventListener("click", function (event) {
+    var node = event.target.closest("a, button");
+    if (!node) return;
+    var href = node.getAttribute("href") || "";
+    var label = (node.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (href.indexOf("tel:") === 0) track("click_to_call", { label: label });
+    else if (/maps|Cómo llegar|Directions/i.test(href + " " + label)) track("directions_click", { label: label });
+    else if (node.closest(".lang-pill")) track("language_toggle", { language: node.getAttribute("lang") || label });
+    else if (node.classList.contains("btn") || node.classList.contains("card")) track("cta_click", { label: label, path: href.split("?")[0] });
+  });
+  document.querySelectorAll("[data-open-message]").forEach(function (node) {
+    node.addEventListener("click", function () {
+      track("emma_open", { label: (node.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) });
+    });
+  });
+  document.querySelectorAll("[data-emma-fill]").forEach(function (node) {
+    node.addEventListener("click", function () {
+      track("emma_task_select", { label: (node.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) });
+    });
+  });
+  document.querySelectorAll("form").forEach(function (form) {
+    var started = false;
+    form.addEventListener("focusin", function () {
+      if (started) return;
+      started = true;
+      track("form_start", { form_id: form.id || "form" });
+    });
+    form.addEventListener("submit", function () {
+      var kind = (form.querySelector('[name="form_type"]') || {}).value || form.id || "form";
+      track("form_submit", { form_id: form.id || "form", form_type: kind });
+      if (kind === "appointment_request" || kind === "message") track("generate_lead", { form_type: kind });
+    });
+  });
 })();
