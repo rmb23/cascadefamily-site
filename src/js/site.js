@@ -318,4 +318,35 @@
   document.addEventListener("focusout", function () {
     document.body.classList.remove("input-focus");
   });
+
+  var igRoot = document.querySelector("[data-ig-gallery]");
+  if (igRoot) {
+    function processInstagram() {
+      if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+    }
+    function loadInstagram() {
+      var existing = document.querySelector('script[data-ig-embed="1"]');
+      if (existing) {
+        if (window.instgrm) processInstagram();
+        else existing.addEventListener("load", processInstagram);
+        return;
+      }
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.instagram.com/embed.js";
+      script.setAttribute("data-ig-embed", "1");
+      script.onload = processInstagram;
+      document.body.appendChild(script);
+    }
+    if (!("IntersectionObserver" in window)) loadInstagram();
+    else {
+      var igWatch = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          loadInstagram();
+          igWatch.disconnect();
+        }
+      }, {rootMargin: "240px"});
+      igWatch.observe(igRoot);
+    }
+  }
 })();

@@ -553,15 +553,9 @@ def office_reviews(ctx, office) -> str:
     data = _review_office(office["id"])
     en = ctx.lang == "en"
     heading = "What patients say on Google" if en else "Lo que dicen los pacientes en Google"
-    on_google = "on Google" if en else "en Google"
     caption = "Recent reviews from Google, updated Dec 2026." if en else "Reseñas recientes de Google, actualizadas en diciembre de 2026."
     read_label = "Read all our Google reviews" if en else "Lea todas nuestras reseñas de Google"
     write_label = "Leave us a review" if en else "Déjenos una reseña"
-    rating = f'{float(data["rating"]):.1f}'
-    score = (
-        f'<p class="review-score"><span class="stars" role="img" aria-label="{e(rating + " out of 5 stars")}">'
-        f'<span aria-hidden="true">{rating} ★</span></span> {e(on_google)}</p>'
-    )
     if office["id"] == "payson":
         read_url = PAYSON_READ_REVIEWS
         write = ""
@@ -578,7 +572,7 @@ def office_reviews(ctx, office) -> str:
     )
     return (
         '<section class="google-reviews" aria-labelledby="google-reviews-heading">'
-        f'<h2 id="google-reviews-heading">{e(heading)}</h2>{score}{cards}'
+        f'<h2 id="google-reviews-heading">{e(heading)}</h2>{cards}'
         f'<p class="review-caption">{e(caption)}</p>{buttons}</section>'
     )
 
@@ -641,28 +635,6 @@ def _home_media_script() -> str:
     return """
 <script>
 (function () {
-  var root = document.querySelector("[data-ig-gallery]");
-  if (root) {
-    var started = false;
-    function loadInstagram() {
-      if (started || document.querySelector('script[src="https://www.instagram.com/embed.js"]')) return;
-      started = true;
-      var script = document.createElement("script");
-      script.async = true;
-      script.src = "https://www.instagram.com/embed.js";
-      document.body.appendChild(script);
-    }
-    if (!("IntersectionObserver" in window)) loadInstagram();
-    else {
-      var watcher = new IntersectionObserver(function (entries) {
-        if (entries.some(function (entry) { return entry.isIntersecting; })) {
-          loadInstagram();
-          watcher.disconnect();
-        }
-      }, {rootMargin: "240px"});
-      watcher.observe(root);
-    }
-  }
   document.querySelectorAll("[data-yt]").forEach(function (button) {
     button.addEventListener("click", function () {
       var frame = document.createElement("iframe");
@@ -693,9 +665,8 @@ def home_reviews(ctx) -> str:
         key = office["id"].replace("-", "_")
         data = GOOGLE_REVIEWS[key]
         url = PAYSON_READ_REVIEWS if office["id"] == "payson" else data["read_reviews_url"]
-        rating = f'{float(data["rating"]):.1f}'
         summary.append(
-            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(office["name"])} · {e(rating)}</a>'
+            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(office["name"])}</a>'
         )
     return (
         '<section class="section band-ivory" aria-labelledby="loved-heading"><div class="wrap">'
@@ -1067,10 +1038,11 @@ def render_home(ctx):
     find_h = "Find your office" if ctx.lang == "en" else "Encuentre su oficina"
     directions_l = "Directions" if ctx.lang == "en" else "Cómo llegar"
     cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
-    rating = f'{float(GOOGLE_REVIEWS["payson"]["rating"]):.1f}'
-    trust_rating = f"{rating} on Google" if ctx.lang == "en" else f"{rating} en Google"
-    trust_ins = "We accept most dental plans, and we will bill the plan for you." if ctx.lang == "en" else "Aceptamos la mayoría de los seguros dentales y facturamos al plan por usted."
-    trust_year = "Founded in Payson in 2008." if ctx.lang == "en" else "Fundada en Payson en 2008."
+    trust_line = (
+        "Family-owned in Utah County · Three offices · Most insurance accepted"
+        if ctx.lang == "en"
+        else "De familia en el condado de Utah · Tres oficinas · Aceptamos la mayoría de los seguros"
+    )
     if ctx.lang == "en":
         steps = [
             "Call the office you want. Online requests are not turned on yet, so a phone call is the way to hold a time.",
@@ -1168,7 +1140,7 @@ def render_home(ctx):
   </div>
 </section>
 <section class="trust"><div class="wrap trust-row">
-  <p>{e(trust_rating)}</p><p>{e(trust_ins)}</p><p>{e(trust_year)}</p>
+  <p>{e(trust_line)}</p>
 </div></section>
 {emma_home(ctx)}
 <section class="section band-ivory"><div class="wrap">
