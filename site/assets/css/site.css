@@ -435,6 +435,17 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .site-footer h2{font-family:"Kontora",sans-serif;font-size:1rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#f3ead0}
 .site-footer a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
 .site-footer a:hover{text-decoration:underline}
+.social-row{display:flex;gap:.6rem;margin:.2rem 0 .6rem}
+.social-row a{width:44px;min-width:44px;height:44px;min-height:44px;justify-content:center;border:1px solid var(--gold);border-radius:12px;color:var(--gold)}
+.social-row svg{width:20px;height:20px}
+.ig-grid{display:grid;gap:1rem;grid-template-columns:1fr;margin:0 0 1rem}
+@media (min-width:800px){.ig-grid{grid-template-columns:1fr 1fr 1fr}}
+.ig-grid .instagram-media{margin:0!important;min-width:0!important;width:100%!important}
+.ba-grid{display:grid;gap:1rem}
+@media (min-width:760px){.ba-grid{grid-template-columns:1fr 1fr}}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:0}
+.ba img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+.ba figcaption{grid-column:1 / -1;display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
 .fine{margin-top:1.5rem;font-size:.9rem}
 
 dialog.call-dialog{
