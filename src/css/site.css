@@ -389,6 +389,29 @@ a.quick-tile:hover{border-color:#ADA679}
 }
 .doctor-ig svg{width:16px;height:16px;flex:none}
 .doctor-ig:hover{text-decoration:underline}
+.google-reviews{margin:1.6rem 0 0}
+.review-score{font-size:1.35rem;margin:0 0 .35rem}
+.review-score .stars{color:var(--gold)}
+.review-caption{color:var(--muted);font-size:.92rem;margin:.2rem 0 .8rem}
+.review-list,.review-strip{display:grid;gap:1rem;margin:1rem 0}
+.review-card{
+  display:flex;flex-direction:column;gap:.45rem;align-items:start;
+  border:1px solid var(--line);border-radius:16px;padding:1rem;background:var(--bg-3);
+}
+.review-card p{margin:0}
+.review-stars{color:var(--gold);letter-spacing:.12em;line-height:1}
+.review-text{color:var(--ink)}
+.review-by{color:var(--muted);font-size:.95rem}
+.review-by strong{color:var(--ink);font-weight:600}
+.review-source{color:var(--gold);font-size:.85rem}
+.review-office{color:var(--gold);font-size:.92rem}
+.review-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 0}
+@media (max-width:759px){
+  .review-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding-bottom:.35rem}
+  .review-strip .review-card{flex:0 0 min(86%,22rem);scroll-snap-align:start}
+}
+@media (min-width:760px){.review-strip{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.review-strip{grid-template-columns:1fr 1fr 1fr}}
 .doc p{margin:0;color:var(--muted)}
 blockquote.verbatim{
   margin:0 0 1.2rem;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--gold);
