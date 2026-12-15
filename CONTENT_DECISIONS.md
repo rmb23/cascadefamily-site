@@ -63,3 +63,17 @@ The December 15, 2026 roster is the only one to list. Payson: Robert Baird, DMD;
 ## Prices
 
 Do not publish “at no charge” exams or x-rays, a percentage off, a coupon, or round-the-clock care. Membership and Medicare pages tell people to call for current terms.
+
+## December 15, 2026 call
+
+Do not add a CNAME or point a custom domain until Robert says DNS points at GitHub Pages.
+
+Do not market “family-owned in Utah County,” and do not sell the practice as three offices. Each office is the patient’s home office. Office pages and the office picker stay.
+
+Do not call the question panel a virtual assistant on the public pages. The only disclosure is inside the panel: “Automated assistant; our team confirms every appointment.” Spanish: “Asistente automatizado; nuestro equipo confirma cada cita.” Do not claim an appointment is booked until the team confirms it.
+
+Homepage jobs are get to know us, learn, and patient tools. The question tasks are request an appointment, change or cancel, new patient forms, and ask a question. Make a payment goes to the existing payment page.
+
+Marketing may say: we don’t sell, we educate; no nickel-and-diming; nothing new after the numbing shot; we help maximize insurance benefits, and we accept most insurance, including Medicaid; if we run late, we give you $100, and patients should ask for details; if work fails from a technique or material error we replace it at no cost while six-month visits continue; payment plans of 4 and 12 months, some at 0% interest on approved credit; 3D cone-beam imaging; operatories like a classy family room with a waterfall, instruments out of sight, and massage chairs; the doctor calls after surgery. Do not market the economic engine, Saturday hours, ratings, or the missed-appointment fee.
+
+Hours confirmed December 15, 2026. Payson and Springville: Monday 8–5, Tuesday–Thursday 7–7, Friday 7–2. Spanish Fork: Monday 8–5, Tuesday 8–7, Wednesday 8–7, Thursday 7–5, Friday 7–2. Closed Saturday and Sunday. No after-hours phone number.

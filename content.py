@@ -117,25 +117,67 @@ LINK_LABELS = {
 }
 
 HOURS = {
-    "en": [
-        ("Monday", "8:00 a.m. – 5:00 p.m."),
-        ("Tuesday", "7:00 a.m. – 7:00 p.m."),
-        ("Wednesday", "7:00 a.m. – 7:00 p.m."),
-        ("Thursday", "7:00 a.m. – 7:00 p.m."),
-        ("Friday", "7:00 a.m. – 2:00 p.m."),
-        ("Saturday", "Closed"),
-        ("Sunday", "Closed"),
-    ],
-    "es": [
-        ("Lunes", "8:00 – 17:00"),
-        ("Martes", "7:00 – 19:00"),
-        ("Miércoles", "7:00 – 19:00"),
-        ("Jueves", "7:00 – 19:00"),
-        ("Viernes", "7:00 – 14:00"),
-        ("Sábado", "Cerrado"),
-        ("Domingo", "Cerrado"),
-    ],
+    "standard": {
+        "en": [
+            ("Monday", "8:00 a.m. – 5:00 p.m."),
+            ("Tuesday", "7:00 a.m. – 7:00 p.m."),
+            ("Wednesday", "7:00 a.m. – 7:00 p.m."),
+            ("Thursday", "7:00 a.m. – 7:00 p.m."),
+            ("Friday", "7:00 a.m. – 2:00 p.m."),
+            ("Saturday", "Closed"),
+            ("Sunday", "Closed"),
+        ],
+        "es": [
+            ("Lunes", "8:00 – 17:00"),
+            ("Martes", "7:00 – 19:00"),
+            ("Miércoles", "7:00 – 19:00"),
+            ("Jueves", "7:00 – 19:00"),
+            ("Viernes", "7:00 – 14:00"),
+            ("Sábado", "Cerrado"),
+            ("Domingo", "Cerrado"),
+        ],
+        "short": {
+            "en": "Mon 8–5, Tue–Thu 7–7, Fri 7–2. Sat–Sun closed.",
+            "es": "Lun 8–17, mar–jue 7–19, vie 7–14. Sáb–dom cerrado.",
+        },
+    },
+    "spanish-fork": {
+        "en": [
+            ("Monday", "8:00 a.m. – 5:00 p.m."),
+            ("Tuesday", "8:00 a.m. – 7:00 p.m."),
+            ("Wednesday", "8:00 a.m. – 7:00 p.m."),
+            ("Thursday", "7:00 a.m. – 5:00 p.m."),
+            ("Friday", "7:00 a.m. – 2:00 p.m."),
+            ("Saturday", "Closed"),
+            ("Sunday", "Closed"),
+        ],
+        "es": [
+            ("Lunes", "8:00 – 17:00"),
+            ("Martes", "8:00 – 19:00"),
+            ("Miércoles", "8:00 – 19:00"),
+            ("Jueves", "7:00 – 17:00"),
+            ("Viernes", "7:00 – 14:00"),
+            ("Sábado", "Cerrado"),
+            ("Domingo", "Cerrado"),
+        ],
+        "short": {
+            "en": "Mon 8–5, Tue–Wed 8–7, Thu 7–5, Fri 7–2. Sat–Sun closed.",
+            "es": "Lun 8–17, mar–mié 8–19, jue 7–17, vie 7–14. Sáb–dom cerrado.",
+        },
+    },
 }
+
+
+def hours_key(office_id: str | None) -> str:
+    return "spanish-fork" if office_id == "spanish-fork" else "standard"
+
+
+def hours_rows(office_id: str | None, lang: str):
+    return HOURS[hours_key(office_id)][lang]
+
+
+def hours_short(office_id: str | None, lang: str) -> str:
+    return HOURS[hours_key(office_id)]["short"][lang]
 
 OFFICES = [
     {
@@ -456,7 +498,7 @@ REDIRECTS = [
 
 # Header follows the current public site's menu order. Extra items are marked
 # suggestion=True so the report can list them for Robert.
-NAV = [
+_RAW_NAV = [
     {"en": "Home", "es": "Inicio", "en_url": "/", "es_url": "/es/", "section": "home"},
     {"en": "About Us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
         {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
@@ -518,6 +560,33 @@ NAV = [
     ]},
     {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/", "section": "about"},
 ]
+
+
+def _regroup_nav(items):
+    about, services, learn, tools, feedback = items[1:]
+    about = {
+        **about,
+        "en": "About",
+        "es": "Nosotros",
+        "children": about["children"] + [feedback],
+    }
+    services = {**services, "en": "Care", "es": "Cuidado"}
+    learn = {
+        **learn,
+        "en": "Learn",
+        "es": "Aprender",
+        "sections": ["learn", "care"],
+        "children": learn["children"] + [services],
+    }
+    tools = {**tools, "en": "Patient tools", "es": "Herramientas para pacientes"}
+    for child in tools["children"]:
+        if child["en"] == "Compare Locations":
+            child["en"] = "Offices"
+            child["es"] = "Oficinas"
+    return [about, learn, tools]
+
+
+NAV = _regroup_nav(_RAW_NAV)
 
 
 def e(text: str) -> str:
@@ -968,6 +1037,50 @@ def office_by_id(oid):
     raise KeyError(oid)
 
 
+def hero_visual(ctx) -> str:
+    en = ctx.lang == "en"
+    alt = "A mother and daughter smiling together" if en else "Una madre y su hija sonriendo juntas"
+    poster = ctx.a("/assets/hero-mother-daughter.jpg")
+    mp4 = Path(__file__).resolve().parent / "assets" / "video" / "hero.mp4"
+    picture = (
+        f'<picture><source type="image/webp" srcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" sizes="(max-width: 900px) 100vw, 50vw">'
+        f'<img class="hero-photo" src="{ctx.a("/assets/hero-1400.jpg")}" '
+        f'srcset="{ctx.a("/assets/hero-640.jpg")} 640w, {ctx.a("/assets/hero-960.jpg")} 960w, {ctx.a("/assets/hero-1400.jpg")} 1400w" '
+        f'sizes="(max-width: 900px) 100vw, 50vw" alt="{e(alt)}" width="2400" height="1600" fetchpriority="high" decoding="async"></picture>'
+    )
+    if not mp4.is_file():
+        return f'<div class="hero-media" data-hero-slot="assets/video/hero.mp4">{picture}</div>'
+    sound = "Sound on" if en else "Activar sonido"
+    return (
+        f'<div class="hero-media">'
+        f'<video class="hero-photo" poster="{poster}" muted autoplay loop playsinline preload="metadata" width="2400" height="1600" aria-label="{e(alt)}">'
+        f'<source src="{ctx.a("/assets/video/hero.mp4")}" type="video/mp4"></video>'
+        f'<button type="button" class="unmute" data-unmute aria-pressed="false">{e(sound)}</button></div>'
+    )
+
+
+def tool_actions(ctx) -> str:
+    en = ctx.lang == "en"
+    buttons = []
+    for key, label in (
+        ("appointment", "Request an appointment" if en else "Pedir una cita"),
+        ("change", "Change or cancel an appointment" if en else "Cambiar o cancelar una cita"),
+        ("forms", "New patient forms" if en else "Formularios de paciente nuevo"),
+    ):
+        _title, text = emma_task(ctx, key)
+        buttons.append(
+            f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(label)}</button>'
+        )
+    pay = "/pay/" if en else "/es/pagar/"
+    buttons.append(f'<a class="card" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
+    question = "I have a question." if en else "Tengo una pregunta."
+    buttons.append(
+        f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(question, quote=True)}">'
+        f'{e("Ask a question" if en else "Hacer una pregunta")}</button>'
+    )
+    return "".join(buttons)
+
+
 def render_cosmetic(ctx):
     import cosmetic_page
     return cosmetic_page.render(ctx, e, book, OFFICES)
@@ -975,23 +1088,35 @@ def render_cosmetic(ctx):
 
 def render_home(ctx):
     if ctx.lang == "en":
-        lead = "One person stays with you from the moment you sit down until you leave. Your dentist explains every option in plain words. The choice stays yours."
+        lead = "A classy, homey office, with modern technology. We accept most insurance, including Medicaid. We explain your options, and the choice stays yours."
         promises = [
-            ("One person, start to finish", "Like a concierge, a team member checks you in, stays through the visit, and walks you to the door."),
-            ("Options explained", "Your dentist sits with you, goes over an estimate before treatment starts, and does not sell you a plan."),
-            ("Room to exhale", "Massage in the chairs, a movie if you want one, and a kids’ room with a tree house."),
+            ("One person, start to finish", "A team member checks you in, stays through the visit, and walks you to the door."),
+            ("We don't sell, we educate", "Your dentist explains every option. The choice stays yours."),
+            ("No nickel-and-diming", "Many value-adding services are included at no extra cost."),
+            ("No surprises", "Nothing new is brought up after the numbing shot."),
+            ("Your insurance, your way", "We help you maximize your benefits. We accept most insurance, including Medicaid."),
+            ("We respect your time", "If we run late, we give you $100. Ask us for details."),
+            ("Our warranty", "If work fails from a technique or material error, we replace it at no cost while you keep your six-month visits."),
+            ("Payment plans", "Plans of 4 and 12 months. Some are at 0% interest on approved credit."),
+            ("Modern imaging", "3D cone-beam x-rays that most general dentists do not have."),
+            ("A classy family room", "Operatories with a waterfall, instruments kept out of sight, and massage chairs."),
+            ("A call after surgery", "Your doctor calls you after surgery."),
         ]
-        offices_h = "Three offices, one standard of care"
-        offices_p = "Payson, Spanish Fork, and Springville keep the same hours. Come to the office that is easiest for your family."
     else:
-        lead = "Una persona permanece con usted desde que se sienta hasta que se va. Su dentista explica cada opción con palabras claras. La decisión es suya."
+        lead = "Una oficina elegante y hogareña, con tecnología moderna. Aceptamos la mayoría de los seguros, incluido Medicaid. Explicamos sus opciones, y la decisión sigue siendo suya."
         promises = [
-            ("Una persona, de principio a fin", "Como un conserje, un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta."),
-            ("Opciones explicadas", "Su dentista se sienta con usted, revisa un estimado antes de empezar y no le vende un plan."),
-            ("Espacio para respirar", "Masaje en los sillones, una película si la desea, y un cuarto de niños con una casa del árbol."),
+            ("Una persona, de principio a fin", "Un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta."),
+            ("No vendemos, educamos", "Su dentista explica cada opción. La decisión sigue siendo suya."),
+            ("Sin cargos menores por todo", "Muchos servicios que añaden valor van incluidos, sin costo extra."),
+            ("Sin sorpresas", "No se plantea nada nuevo después de la anestesia."),
+            ("Su seguro, a su manera", "Le ayudamos a aprovechar sus beneficios. Aceptamos la mayoría de los seguros, incluido Medicaid."),
+            ("Respetamos su tiempo", "Si nos atrasamos, le damos $100. Pregúntenos los detalles."),
+            ("Nuestra garantía", "Si un trabajo falla por un error de técnica o de material, lo reponemos sin costo mientras usted mantenga sus visitas de cada seis meses."),
+            ("Planes de pago", "Planes de 4 y de 12 meses. Algunos son al 0% de interés con crédito aprobado."),
+            ("Imágenes modernas", "Radiografía 3D de haz cónico, que la mayoría de los dentistas generales no tiene."),
+            ("Una sala familiar elegante", "Consultorios con una cascada, los instrumentos fuera de la vista y sillones con masaje."),
+            ("Una llamada después de la cirugía", "Su doctor le llama después de una cirugía."),
         ]
-        offices_h = "Tres oficinas, un mismo nivel de cuidado"
-        offices_p = "Payson, Spanish Fork y Springville tienen el mismo horario. Venga a la oficina que le quede más fácil."
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
@@ -1035,14 +1160,9 @@ def render_home(ctx):
     first_h = "Your first visit" if ctx.lang == "en" else "Su primera visita"
     forms_l = "New patient forms" if ctx.lang == "en" else "Formularios de paciente nuevo"
     tools_h = "Patient tools" if ctx.lang == "en" else "Herramientas para pacientes"
-    find_h = "Find your office" if ctx.lang == "en" else "Encuentre su oficina"
+    find_h = "Your office" if ctx.lang == "en" else "Su oficina"
     directions_l = "Directions" if ctx.lang == "en" else "Cómo llegar"
     cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
-    trust_line = (
-        "Family-owned in Utah County · Three offices · Most insurance accepted"
-        if ctx.lang == "en"
-        else "De familia en el condado de Utah · Tres oficinas · Aceptamos la mayoría de los seguros"
-    )
     if ctx.lang == "en":
         steps = [
             "Call the office you want. Online requests are not turned on yet, so a phone call is the way to hold a time.",
@@ -1120,29 +1240,35 @@ def render_home(ctx):
             f'<article class="card office-card" data-office-hours>'
             f'{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
-            f'<p class="hours-chip" data-hours-chip data-open="{e("Open now" if ctx.lang=="en" else "Abierto")}" data-closed="{e("Closed" if ctx.lang=="en" else "Cerrado")}">{e(ctx.t("hours_short"))}</p>'
+            f'<p class="hours-chip" data-hours-chip data-schedule="{e(hours_key(office["id"]))}" data-open="{e("Open now" if ctx.lang=="en" else "Abierto")}" data-closed="{e("Closed" if ctx.lang=="en" else "Cerrado")}">{e(hours_short(office["id"], ctx.lang))}</p>'
             f'<p class="ctas"><button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>'
             f'<a class="btn secondary" href="{e(maps)}" target="_blank" rel="noopener">{e(directions_l)}</a></p></article>'
         )
     return f'''<section class="home-hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">{e(eyebrow)}</p>
       <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
       <p class="lede">{e(lead)}</p>
       <div class="ctas">
         <a class="btn" href="{ctx.a(book_url)}">{e(request)}</a>
         <button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>
-        <a class="text-link" href="#message-emma" data-open-message>{e(message_l)}</a>
       </div>
     </div>
-    <div class="hero-frame">{hero_img}</div>
+    <div class="hero-frame">{hero_visual(ctx)}</div>
   </div>
 </section>
-<section class="trust"><div class="wrap trust-row">
-  <p>{e(trust_line)}</p>
+<section class="section doorways" id="patient-tools"><div class="wrap door-grid">
+  <a class="door" href="{ctx.a(learn_url)}">
+    <p class="eyebrow">{e("Learn" if ctx.lang=="en" else "Aprender")}</p>
+    <h2>{e("Understand your care" if ctx.lang=="en" else "Entienda su cuidado")}</h2>
+    <p>{e("Procedures, instructions after a visit, fluoride, and common questions." if ctx.lang=="en" else "Procedimientos, instrucciones después de una visita, flúor y preguntas frecuentes.")}</p>
+  </a>
+  <div class="door quick-access">
+    <p class="eyebrow">{e("Patient tools" if ctx.lang=="en" else "Herramientas para pacientes")}</p>
+    <h2>{e("Forms, visits, and payment" if ctx.lang=="en" else "Formularios, visitas y pago")}</h2>
+    <div class="tool-grid">{tool_actions(ctx)}</div>
+  </div>
 </div></section>
-{emma_home(ctx)}
 <section class="section band-ivory"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
   <h2>{e(way_h)}</h2>
@@ -1166,10 +1292,6 @@ def render_home(ctx):
   <div class="ba-grid">{smile_html}</div>
   <p class="ctas"><a class="btn" href="{ctx.a(cosmetic)}">{e("See before-and-afters" if ctx.lang=="en" else "Ver antes y después")}</a>
   <a class="btn secondary" href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener">Instagram</a></p>
-</div></section>
-<section class="section band-ivory quick-access"><div class="wrap">
-  <h2>{e(tools_h)}</h2>
-  <div class="tool-grid">{tool_html}</div>
 </div></section>
 <section class="section band-danger"><div class="wrap">
   <h2>{e(emergency_h)}</h2>
@@ -1230,7 +1352,7 @@ def render_after_hours(ctx):
 
 
 def render_contact(ctx):
-    intro = "All three offices share these hours for now. Tap a phone number to call that office." if ctx.lang == "en" else "Las tres oficinas comparten este horario por ahora. Toque un número para llamar a esa oficina."
+    intro = "Call the office you want. Each one keeps its own hours." if ctx.lang == "en" else "Llame a la oficina que prefiera. Cada una tiene su propio horario."
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
@@ -1277,7 +1399,7 @@ def render_office(office):
             f'<a class="btn secondary" href="{office["map"]}" target="_blank" rel="noopener">{e(directions)}</a>'
             f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p></div></section>'
             f'<div class="wrap office-facts">'
-            f'<article class="card"><h2>{e(ctx.t("hours_heading"))}</h2>{ctx.hours()}</article>'
+            f'<article class="card"><h2>{e(ctx.t("hours_heading"))}</h2>{ctx.office_hours(office)}</article>'
             f'<article class="card"><h2>{e("Address" if ctx.lang=="en" else "Dirección")}</h2>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p><p>{e(near)}</p>'
             f'<p><a href="mailto:{office["email"]}">{e(office["email"])}</a></p>{fax}'
@@ -1425,7 +1547,7 @@ def emma_home(ctx) -> str:
 
 def ask_emma(ctx, key: str, label: str | None = None) -> str:
     if not label:
-        label = "Or ask Emma" if ctx.lang == "en" else "O pregúntele a Emma"
+        label = "Ask a question" if ctx.lang == "en" else "Hacer una pregunta"
     _title, text = emma_task(ctx, key)
     account = " data-emma-account" if key == "account" else ""
     return (
@@ -1452,7 +1574,7 @@ def message_form(ctx) -> str:
         "message_label": "Message" if en else "Mensaje",
         "emergency_check": "This is a dental emergency" if en else "Esto es una emergencia dental",
         "send": "Send message" if en else "Enviar mensaje",
-        "role": "Emma is a virtual assistant. A team member follows up on anything she can't finish." if en else "Emma es una asistente virtual. Un miembro del equipo da seguimiento a lo que ella no pueda terminar.",
+        "role": "Automated assistant; our team confirms every appointment." if en else "Asistente automatizado; nuestro equipo confirma cada cita.",
         "call": "Prefer to talk? Call" if en else "¿Prefiere hablar? Llamar",
         "chips": "Ways to ask Emma" if en else "Formas de preguntarle a Emma",
         "account_note": "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta.",
@@ -1464,7 +1586,7 @@ def message_form(ctx) -> str:
         chips.append(
             f'<button type="button" class="emma-chip" data-emma-fill="{html.escape(text, quote=True)}" aria-pressed="false">{e(title)}</button>'
         )
-    return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message" aria-label="{e("Message Emma" if en else "Escríbale a Emma")}">
+    return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message" aria-label="{e("Your question" if en else "Su pregunta")}">
         <p class="emma-role">{t["role"]}</p>
         <div class="emma-chips" role="group" aria-label="{t["chips"]}">{"".join(chips)}</div>
         <p><button type="button" class="text-link" data-open-call>{t["call"]}</button></p>
@@ -1504,7 +1626,9 @@ def render_book(ctx):
         ]
     return section(
         f'<div class="prose" id="message-emma"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'{ask_emma(ctx, "appointment")}{ask_emma(ctx, "change", "Or ask Emma to change or cancel" if ctx.lang == "en" else "O pregúntele a Emma para cambiar o cancelar")}{ctx.hours()}{ctx.calls()}'
+        f'{ask_emma(ctx, "appointment", "Request an appointment" if ctx.lang == "en" else "Pedir una cita")}'
+        f'{ask_emma(ctx, "change", "Change or cancel an appointment" if ctx.lang == "en" else "Cambiar o cancelar una cita")}'
+        f'{ctx.hours()}{ctx.calls()}'
         f'{message_form(ctx)}</div>'
     )
 
@@ -1736,7 +1860,7 @@ def render_topic(group, topic, kind):
                 f'<aside class="talk"><h2>{e("Talk to us" if ctx.lang=="en" else "Hable con nosotros")}</h2>'
                 f'<a class="btn" href="{ctx.a("/visit/book/" if ctx.lang=="en" else "/es/visita/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button>'
-                f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Message Emma" if ctx.lang=="en" else "Escríbale a Emma")}</a>'
+                f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
                 f'{related}</aside></div>'
             )
         return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx)}</div>')
@@ -1920,7 +2044,7 @@ def render_payment_options(ctx):
 
 def render_about(ctx):
     if ctx.lang == "en":
-        intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010. Spanish Fork is our third office. Dr. Robert Baird is the founder. The three offices share one standard: explain the options, then let the family decide."
+        intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010, and Spanish Fork opened after that. Dr. Robert Baird is the founder. Wherever you are seen, we explain the options, then let the family decide."
         cards = [
             ("/about/approach/", "Our approach", "Mission, motto, and the words we actually use."),
             ("/about/team/", "Our doctors", "The dentists at Payson, Spanish Fork, and Springville."),
@@ -1929,7 +2053,7 @@ def render_about(ctx):
             ("/about/careers/", "Join our team", "Write to cascade@cascadefamily.com."),
         ]
     else:
-        intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010. Spanish Fork es nuestra tercera oficina. El Dr. Robert Baird es el fundador. Las tres oficinas comparten un estándar: explicar las opciones y dejar que la familia decida."
+        intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. El Dr. Robert Baird es el fundador. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
         cards = [
             ("/es/nosotros/enfoque/", "Nuestro enfoque", "Misión, lema y las palabras que de verdad usamos."),
             ("/es/nosotros/equipo/", "Nuestros doctores", "Los dentistas de Payson, Spanish Fork y Springville."),
@@ -2595,7 +2719,7 @@ def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=Fal
 
 def render_tools(ctx):
     if ctx.lang == "en":
-        intro = "Forms, payment, scheduling, and the three offices."
+        intro = "Forms, payment, and a request for an appointment."
         links = [
             ("/visit/forms/", "Patient forms"),
             ("/pay/", "Make a payment"),
@@ -2605,7 +2729,7 @@ def render_tools(ctx):
             ("/cost/", "Cost and insurance"),
         ]
     else:
-        intro = "Formularios, pagos, citas y las tres oficinas."
+        intro = "Formularios, pago y una solicitud de cita."
         links = [
             ("/es/visita/formularios/", "Formularios"),
             ("/es/pagar/", "Hacer un pago"),
@@ -2868,8 +2992,8 @@ def build_pages():
     add_simple(
         "/tools/", "/es/herramientas/", "tools",
         "Tools", "Herramientas",
-        "Forms, payment, scheduling, and the three offices.",
-        "Formularios, pagos, citas y las tres oficinas.",
+        "Forms, payment, and a request for an appointment.",
+        "Formularios, pago y una solicitud de cita.",
         [], [], render_tools,
     )
 
