@@ -505,7 +505,9 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <meta name="twitter:card" content="summary_large_image">
 {hero_preload}
 <link rel="preload" href="{ctx.a("/assets/fonts/ebgaramond-latin.woff2")}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{ctx.a("/assets/fonts/figtree-latin.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{ctx.a("/assets/fonts/figtree-latin.woff2")}" as="font" type="font/woff2" media="(max-width: 899px)" crossorigin>
+<link rel="preload" href="{ctx.a("/assets/fonts/kontora-light.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
+<link rel="preload" href="{ctx.a("/assets/fonts/kontora-regular.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
 <link rel="stylesheet" href="{ctx.a("/assets/css/site.css")}">
 {css_forms}
