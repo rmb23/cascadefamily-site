@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rmb23.github.io/cascadefamily-site/sitemap.xml
+Sitemap: https://cascadefamily.com/sitemap.xml
