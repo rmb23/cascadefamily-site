@@ -608,7 +608,7 @@ def _review_card(review: dict, office_name: str | None = None, read_url: str | N
     office = ""
     if office_name and read_url:
         office = (
-            f'<a class="review-office" href="{e(read_url)}" target="_blank" rel="noopener">{e(office_name)}</a>'
+            f'<a class="review-office hit" href="{e(read_url)}" target="_blank" rel="noopener">{e(office_name)}</a>'
         )
     return (
         f'<article class="review-card">{_stars(int(review["rating"]))}'
@@ -996,7 +996,7 @@ def doctor_instagram(item):
         '</svg>'
     )
     return (
-        f'<a class="doctor-ig" href="{e(ig["url"])}" target="_blank" rel="noopener">'
+        f'<a class="doctor-ig hit" href="{e(ig["url"])}" target="_blank" rel="noopener">'
         f'{icon}@{e(ig["handle"])}</a>'
     )
 
@@ -1006,7 +1006,7 @@ def doctor_card(ctx, item):
     bio = item["card_en"] if ctx.lang == "en" else item["card_es"]
     return (
         f'<article class="doctor-card">{doctor_portrait(ctx, item)}'
-        f'<div><h3><a href="{ctx.a(url)}">{e(item["name"])}</a></h3>'
+        f'<div><h3><a class="hit" href="{ctx.a(url)}">{e(item["name"])}</a></h3>'
         f'<p>{e(bio)}</p>{doctor_instagram(item)}</div></article>'
     )
 
@@ -1069,13 +1069,13 @@ def tool_actions(ctx) -> str:
     ):
         _title, text = emma_task(ctx, key)
         buttons.append(
-            f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(label)}</button>'
+            f'<button type="button" class="card hit emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(label)}</button>'
         )
     pay = "/pay/" if en else "/es/pagar/"
-    buttons.append(f'<a class="card" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
+    buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     question = "I have a question." if en else "Tengo una pregunta."
     buttons.append(
-        f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(question, quote=True)}">'
+        f'<button type="button" class="card hit emma-task" data-open-message data-emma-text="{html.escape(question, quote=True)}">'
         f'{e("Ask a question" if en else "Hacer una pregunta")}</button>'
     )
     return "".join(buttons)
@@ -1258,7 +1258,7 @@ def render_home(ctx):
   </div>
 </section>
 <section class="section doorways" id="patient-tools"><div class="wrap door-grid">
-  <a class="door" href="{ctx.a(learn_url)}">
+  <a class="door hit" href="{ctx.a(learn_url)}">
     <p class="eyebrow">{e("Learn" if ctx.lang=="en" else "Aprender")}</p>
     <h2>{e("Understand your care" if ctx.lang=="en" else "Entienda su cuidado")}</h2>
     <p>{e("Procedures, instructions after a visit, fluoride, and common questions." if ctx.lang=="en" else "Procedimientos, instrucciones después de una visita, flúor y preguntas frecuentes.")}</p>
@@ -1551,7 +1551,7 @@ def ask_emma(ctx, key: str, label: str | None = None) -> str:
     _title, text = emma_task(ctx, key)
     account = " data-emma-account" if key == "account" else ""
     return (
-        f'<p class="ctas"><button type="button" class="btn secondary" data-open-message '
+        f'<p class="ctas"><button type="button" class="btn secondary hit" data-open-message '
         f'data-emma-text="{html.escape(text, quote=True)}"{account}>{e(label)}</button></p>'
     )
 
