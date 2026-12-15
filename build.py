@@ -17,7 +17,7 @@ import content
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 SRC = ROOT / "src"
-SITE_ORIGIN = "https://rmb23.github.io/cascadefamily-site"
+SITE_ORIGIN = "https://cascadefamily.com"
 
 # Empty on purpose. Do not print these. The public line tells people to call the office.
 AFTER_HOURS_NUMBERS = {
