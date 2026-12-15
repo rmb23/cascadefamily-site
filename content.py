@@ -1170,6 +1170,7 @@ def render_home(ctx):
 <section class="trust"><div class="wrap trust-row">
   <p>{e(trust_rating)}</p><p>{e(trust_ins)}</p><p>{e(trust_year)}</p>
 </div></section>
+{emma_home(ctx)}
 <section class="section band-ivory"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
   <h2>{e(way_h)}</h2>
@@ -1273,7 +1274,7 @@ def render_contact(ctx):
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
             f'<p>{e(near)}</p></article>'
         )
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ctx.hours()}<div class="grid cards">{"".join(cards)}</div>')
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}{ctx.hours()}<div class="grid cards">{"".join(cards)}</div>')
 
 
 def render_office(office):
@@ -1376,7 +1377,82 @@ def render_new_patients(ctx):
     lis = "".join(f"<li>{e(s)}</li>" for s in steps)
     forms = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
     label = "Patient forms" if ctx.lang == "en" else "Formularios para pacientes"
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1><ol>{lis}</ol><p><a href="{ctx.a(forms)}">{e(label)}</a></p>{book(ctx)}</div>')
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1><ol>{lis}</ol><p><a href="{ctx.a(forms)}">{e(label)}</a></p>'
+        f'{book(ctx)}{ask_emma(ctx, "forms")}</div>'
+    )
+
+
+EMMA_TASKS = {
+    "appointment": {
+        "en_label": "Request an appointment",
+        "es_label": "Pedir una cita",
+        "en_text": "Request an appointment. The team will confirm a time.",
+        "es_text": "Pedir una cita. El equipo confirmará la hora.",
+    },
+    "forms": {
+        "en_label": "New patient forms",
+        "es_label": "Formularios de paciente nuevo",
+        "en_text": "New patient forms",
+        "es_text": "Formularios de paciente nuevo",
+    },
+    "insurance": {
+        "en_label": "Insurance and payment questions",
+        "es_label": "Preguntas de seguro y de pago",
+        "en_text": "Insurance and payment questions",
+        "es_text": "Preguntas de seguro y de pago",
+    },
+    "care": {
+        "en_label": "Ask a question about your care or our offices",
+        "es_label": "Preguntar sobre su cuidado o nuestras oficinas",
+        "en_text": "Ask a question about your care or our offices",
+        "es_text": "Preguntar sobre su cuidado o nuestras oficinas",
+    },
+    "account": {
+        "en_label": "Check on a family member's account",
+        "es_label": "Consultar la cuenta de un familiar",
+        "en_text": "Check on a family member's account",
+        "es_text": "Consultar la cuenta de un familiar",
+    },
+}
+
+
+def emma_task(ctx, key: str) -> tuple[str, str]:
+    item = EMMA_TASKS[key]
+    lang = ctx.lang
+    return item[f"{lang}_label"], item[f"{lang}_text"]
+
+
+def emma_home(ctx) -> str:
+    en = ctx.lang == "en"
+    heading = "Ask Emma, our virtual assistant" if en else "Pregúntele a Emma, nuestra asistente virtual"
+    intro = "Emma answers in English or Spanish, day or night." if en else "Emma responde en inglés o en español, de día o de noche."
+    note = "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta."
+    cards = []
+    for key in ("appointment", "forms", "insurance", "care"):
+        title, text = emma_task(ctx, key)
+        cards.append(
+            f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(title)}</button>'
+        )
+    account_label, account_text = emma_task(ctx, "account")
+    return (
+        f'<section class="section emma-ask" aria-labelledby="emma-heading"><div class="wrap">'
+        f'<h2 id="emma-heading">{e(heading)}</h2><p>{e(intro)}</p>'
+        f'<div class="emma-tasks">{"".join(cards)}</div>'
+        f'<p><button type="button" class="text-link" data-open-message data-emma-account data-emma-text="{html.escape(account_text, quote=True)}">{e(account_label)}</button></p>'
+        f'<p class="emma-account-note">{e(note)}</p>'
+        f'</div></section>'
+    )
+
+
+def ask_emma(ctx, key: str) -> str:
+    label = "Or ask Emma" if ctx.lang == "en" else "O pregúntele a Emma"
+    _title, text = emma_task(ctx, key)
+    account = " data-emma-account" if key == "account" else ""
+    return (
+        f'<p class="ctas"><button type="button" class="btn secondary" data-open-message '
+        f'data-emma-text="{html.escape(text, quote=True)}"{account}>{e(label)}</button></p>'
+    )
 
 
 def message_form(ctx) -> str:
@@ -1397,9 +1473,23 @@ def message_form(ctx) -> str:
         "message_label": "Message" if en else "Mensaje",
         "emergency_check": "This is a dental emergency" if en else "Esto es una emergencia dental",
         "send": "Send message" if en else "Enviar mensaje",
+        "role": "Emma is a virtual assistant. A team member follows up on anything she can't finish." if en else "Emma es una asistente virtual. Un miembro del equipo da seguimiento a lo que ella no pueda terminar.",
+        "call": "Prefer to talk? Call" if en else "¿Prefiere hablar? Llamar",
+        "chips": "Ways to ask Emma" if en else "Formas de preguntarle a Emma",
+        "account_note": "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta.",
     }
     t = {key: e(value) for key, value in labels.items()}
-    return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message">
+    chips = []
+    for key in ("appointment", "forms", "insurance", "care"):
+        title, text = emma_task(ctx, key)
+        chips.append(
+            f'<button type="button" class="emma-chip" data-emma-fill="{html.escape(text, quote=True)}" aria-pressed="false">{e(title)}</button>'
+        )
+    return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message" aria-label="{e("Message Emma" if en else "Escríbale a Emma")}">
+        <p class="emma-role">{t["role"]}</p>
+        <div class="emma-chips" role="group" aria-label="{t["chips"]}">{"".join(chips)}</div>
+        <p><button type="button" class="text-link" data-open-call>{t["call"]}</button></p>
+        <p class="emma-account-note" data-emma-account-note hidden>{t["account_note"]}</p>
         <p>{t["hours_note"]}</p>
         <input type="hidden" name="_subject" value="Website Message">
         <input type="hidden" name="_template" value="table">
@@ -1434,7 +1524,8 @@ def render_book(ctx):
             "Nada en esta página envía su nombre ni su información de salud a ningún lugar.",
         ]
     return section(
-        f'<div class="prose" id="message-emma"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.hours()}{ctx.calls()}'
+        f'<div class="prose" id="message-emma"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
+        f'{ask_emma(ctx, "appointment")}{ctx.hours()}{ctx.calls()}'
         f'{message_form(ctx)}</div>'
     )
 
@@ -1793,7 +1884,10 @@ def render_insurance(ctx):
             "Un estimado es una lectura de buena fe de sus beneficios. Su plan toma la decisión final de pago. Preferimos explicar eso antes del tratamiento que sorprenderlo después.",
         ],
     }
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras[ctx.lang])}{ctx.calls()}</div>')
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras[ctx.lang])}'
+        f'{ask_emma(ctx, "insurance")}{ctx.calls()}</div>'
+    )
 
 
 def render_membership(ctx):
