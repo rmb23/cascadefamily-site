@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form delivery check</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Temporary FormSubmit delivery check. Not linked from the site.">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/forms.css">
+</head>
+<body>
+<main id="main">
+<section class="section"><div class="wrap prose">
+<h1>Form delivery check</h1>
+<p>Temporary page. It is not linked from the site. Each form posts to the same FormSubmit address with <code>_captcha</code> on and the table template.</p>
+<p id="back" hidden></p>
+
+<h2>D1. URL-encoded, three text fields</h2>
+<form id="d1" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d">
+<input type="hidden" name="_subject" value="DIAG D1 TEST">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="true">
+<input type="hidden" name="_next" value="https://rmb23.github.io/cascadefamily-site/visit/forms/_diag/?ok=1">
+<label class="f"><span>Name</span><input type="text" name="name"></label>
+<label class="f"><span>Phone</span><input type="text" name="phone"></label>
+<label class="f"><span>Note</span><input type="text" name="note"></label>
+<button class="btn" type="submit">Send D1</button>
+</form>
+
+<h2>D2. Multipart, three text fields and one optional file</h2>
+<form id="d2" method="POST" enctype="multipart/form-data" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d">
+<input type="hidden" name="_subject" value="DIAG D2 TEST">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="true">
+<input type="hidden" name="_next" value="https://rmb23.github.io/cascadefamily-site/visit/forms/_diag/?ok=2">
+<label class="f"><span>Name</span><input type="text" name="name"></label>
+<label class="f"><span>Phone</span><input type="text" name="phone"></label>
+<label class="f"><span>Note</span><input type="text" name="note"></label>
+<label class="f photo"><span>Attachment</span><input type="file" name="attachment" accept="image/*,.heic,.pdf"></label>
+<button class="btn" type="submit">Send D2</button>
+</form>
+
+<h2>D3. fetch() of FormData, including a file</h2>
+<form id="d3" method="POST" enctype="multipart/form-data" action="https://formsubmit.co/ajax/03e06ee6a3c779ac70cccf70e4fc678d">
+<input type="hidden" name="_subject" value="DIAG D3 TEST">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="true">
+<input type="hidden" name="_next" value="https://rmb23.github.io/cascadefamily-site/visit/forms/_diag/?ok=3">
+<label class="f"><span>Name</span><input type="text" name="name"></label>
+<label class="f"><span>Phone</span><input type="text" name="phone"></label>
+<label class="f"><span>Note</span><input type="text" name="note"></label>
+<label class="f photo"><span>Attachment</span><input type="file" name="attachment" accept="image/*,.heic,.pdf"></label>
+<button class="btn" type="submit">Send D3</button>
+</form>
+<pre id="d3-out"></pre>
+</div></section>
+</main>
+<script>
+(function () {
+  var ok = new URLSearchParams(location.search).get("ok");
+  var back = document.getElementById("back");
+  if (ok && back) {
+    back.hidden = false;
+    back.textContent = "Came back from FormSubmit with ok=" + ok + ".";
+  }
+  var d3 = document.getElementById("d3");
+  var out = document.getElementById("d3-out");
+  if (!d3 || !out) return;
+  d3.addEventListener("submit", function (event) {
+    event.preventDefault();
+    out.textContent = "Waiting for FormSubmit…";
+    fetch("https://formsubmit.co/ajax/03e06ee6a3c779ac70cccf70e4fc678d", {
+      method: "POST",
+      body: new FormData(d3),
+      headers: { Accept: "application/json" }
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        out.textContent = "HTTP " + res.status + "\n" + text;
+      });
+    }).catch(function (err) {
+      out.textContent = String(err);
+    });
+  });
+})();
+</script>
+</body>
+</html>
