@@ -52,6 +52,10 @@ Do not promise a free replacement after a filling. The English extraction sheet 
 
 Version 3 adds optional `insurance_card_front` and `insurance_card_back` file inputs (photo, HEIC, or PDF, 10 MB total) on a multipart post. `payload_json` records `insurance_card_front_filename` and `insurance_card_back_filename`. Office is required and is only `payson`, `springville`, or `spanish_fork`. The existing `insurance_primary_*` and `insurance_secondary_*` names stay the same.
 
+## Online forms and payment
+
+The homepage Pay a bill tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma, the membership form, and the mouth-guard form are version 2. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
+
 ## Prices
 
 Do not publish “at no charge” exams or x-rays, a percentage off, a coupon, or round-the-clock care. Membership and Medicare pages tell people to call for current terms.

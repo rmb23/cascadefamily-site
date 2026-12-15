@@ -50,11 +50,10 @@
         <div data-hours-call><div class="office-pick"><button type="button" class="btn gold pick-toggle" hidden aria-expanded="false" aria-controls="emergency-offices">Llamar a una oficina</button><div class="office-list" id="emergency-offices" role="group" aria-label="Elija una oficina"><a class="btn gold" href="tel:+18014654490">Payson (801) 465-4490</a><a class="btn gold" href="tel:+18017945428">Spanish Fork (801) 794-5428</a><a class="btn gold" href="tel:+18014916920">Springville (801) 491-6920</a></div></div></div>
         <a class="btn gold" data-hours-callback data-open-message data-emergency href="index.html?emergency=yes#message-emma">Pedir que le llamemos</a>
       </div>
-      <div class="quick-tile">
+      <a class="quick-tile" href="pagar/index.html">
         <strong>Pagar mi cuenta</strong>
-        <div class="office-pick"><button type="button" class="btn gold pick-toggle" hidden aria-expanded="false" aria-controls="pay-offices">Llamar para pagar</button><div class="office-list" id="pay-offices" role="group" aria-label="Elija una oficina"><a class="btn gold" href="tel:+18014654490">Payson (801) 465-4490</a><a class="btn gold" href="tel:+18017945428">Spanish Fork (801) 794-5428</a><a class="btn gold" href="tel:+18014916920">Springville (801) 491-6920</a></div></div>
-        <p>El pago en línea llegará pronto.</p>
-      </div>
+        <p>Pague en línea en nuestra página segura de tarjetas.</p>
+      </a>
       <a class="quick-tile" href="visita/formularios/index.html">
         <strong>Formularios</strong>
         <p>Historia de salud y formularios de la oficina.</p>
@@ -79,7 +78,7 @@
         <input type="hidden" name="_next" value="https://rmb23.github.io/cascadefamily-site/es/mensaje/listo/">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <input type="hidden" name="form_type" value="message">
-        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="form_version" value="2">
         <input type="hidden" name="language" value="es">
         <div class="message-grid">
           <label>Nombre<input name="first_name" autocomplete="given-name" required></label>
@@ -87,7 +86,7 @@
           <label>Teléfono<input name="phone" type="tel" autocomplete="tel" required></label>
           <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
         </div>
-        <label>Oficina<select name="office" required><option value="">Elija una oficina</option><option value="Payson">Payson</option><option value="Springville">Springville</option><option value="Spanish Fork">Spanish Fork</option><option value="HQ">HQ</option></select></label>
+        <label>Oficina<select name="office" required><option value="">Elija una oficina</option><option value="payson">Payson</option><option value="springville">Springville</option><option value="spanish_fork">Spanish Fork</option></select></label>
         <label>Mensaje<textarea name="message" required></textarea></label>
         <label class="checkline"><input type="checkbox" name="emergency" value="yes">Esto es una emergencia dental</label>
         <button class="btn gold" type="submit">Enviar mensaje</button>
