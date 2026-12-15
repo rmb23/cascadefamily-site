@@ -12,7 +12,7 @@
 .paper label.f>span{display:block;font-size:1rem;margin-bottom:2px}
 .paper label.f>span i{color:#5c5648}
 .paper input[type=text],.paper input[type=tel],.paper input[type=email],.paper input[type=date],.paper input[type=number],.paper select,.paper textarea{
-  width:100%;min-height:48px;font:inherit;font-size:1rem;color:#111;background:#f6f4ea;
+  width:100%;min-height:52px;font:inherit;font-size:16px;color:#111;background:#f6f4ea;
   border:0;border-bottom:2px solid #434343;border-radius:6px 6px 0 0;padding:10px 12px;
 }
 .paper textarea{min-height:90px}

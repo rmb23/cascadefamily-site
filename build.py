@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import os
 import posixpath
 import re
@@ -147,12 +148,8 @@ def prepare_assets() -> None:
     materials = materials_dir()
     font_src = materials / "cascade-homepage-concepts/c-dark/assets/fonts"
     garamond = materials / "cascade-mobile-forms/assets/fonts"
-    shutil.copy(font_src / "KontoraLight.otf", SITE / "assets/fonts/KontoraLight.otf")
-    shutil.copy(font_src / "Kontora-Regular.otf", SITE / "assets/fonts/Kontora-Regular.otf")
-    shutil.copy(font_src / "KontoraMedium.otf", SITE / "assets/fonts/KontoraMedium.otf")
-    shutil.copy(font_src / "Kontora-SemiBold.otf", SITE / "assets/fonts/Kontora-SemiBold.otf")
-    shutil.copy(garamond / "EBGaramond-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond.ttf")
-    shutil.copy(garamond / "EBGaramond-Italic-VariableFont_wght.ttf", SITE / "assets/fonts/EBGaramond-Italic.ttf")
+    for font in (ROOT / "assets" / "fonts").glob("*.woff2"):
+        shutil.copy(font, SITE / "assets/fonts" / font.name)
     logo_dir = materials / "cascade-homepage-concepts/c-dark/assets/logos"
     shutil.copy(logo_dir / "w01.png", SITE / "assets/logo.png")
     shutil.copy(logo_dir / "leaf-crop-from-w02.png", SITE / "assets/leaf.png")
@@ -160,6 +157,17 @@ def prepare_assets() -> None:
     if not hero_photo.is_file():
         raise SystemExit("Missing assets/hero-mother-daughter.jpg")
     shutil.copy(hero_photo, SITE / "assets" / "hero-mother-daughter.jpg")
+    hero = Image.open(hero_photo).convert("RGB")
+    for width in (640, 960, 1400):
+        copy = hero.copy()
+        copy.thumbnail((width, 1600), Image.Resampling.LANCZOS)
+        copy.save(SITE / "assets" / f"hero-{width}.webp", "WEBP", quality=78)
+        copy.save(SITE / "assets" / f"hero-{width}.jpg", "JPEG", quality=82, optimize=True)
+    og = hero.copy()
+    og.thumbnail((1200, 1600), Image.Resampling.LANCZOS)
+    width, height = og.size
+    top = max(0, (height - 630) // 3)
+    og.crop((0, top, width, min(height, top + 630))).save(SITE / "assets" / "og.jpg", "JPEG", quality=80, optimize=True)
     doctor_src = ROOT / "assets" / "doctors"
     if doctor_src.is_dir():
         doctor_dest = SITE / "assets" / "doctors"
@@ -278,14 +286,7 @@ def call_links(ctx: Ctx) -> str:
 
 
 def placeholder(ctx: Ctx, office_name: str) -> str:
-    if ctx.lang == "en":
-        caption = f"Photograph of our {office_name} office coming soon."
-    else:
-        caption = f"Fotografía de nuestra oficina de {office_name} próximamente."
-    return (
-        f'<div class="placeholder"><img src="{ctx.a("/assets/leaf.png")}" alt="" width="72" height="62">'
-        f"<p>{esc(caption)}</p></div>"
-    )
+    return f'<div class="leaf-panel office-hero" role="img" aria-label="{esc(office_name)}"></div>'
 
 
 def figure(ctx: Ctx, key: str, sizes: str, eager: bool = False) -> str:
@@ -331,6 +332,59 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
     return "".join(one(node) for node in content.NAV)
 
 
+def structured_data(page: dict, lang: str) -> str:
+    if page["en"] == "/":
+        dentists = []
+        for office in content.OFFICES:
+            dentists.append({
+                "@type": "Dentist",
+                "name": "Cascade Family Dental",
+                "telephone": office["phone"],
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": office["street"],
+                    "addressLocality": office["city"].split(",")[0],
+                    "addressRegion": "UT",
+                    "addressCountry": "US",
+                },
+            })
+        graph = {
+            "@context": "https://schema.org",
+            "@graph": [{
+                "@type": "Dentist",
+                "name": "Cascade Family Dental",
+                "url": SITE_ORIGIN + "/",
+                "sameAs": [
+                    "https://www.facebook.com/CascadeFamily",
+                    "https://www.instagram.com/cascadefamily/",
+                ],
+            }, *dentists],
+        }
+        return f'<script type="application/ld+json">{html.escape(json.dumps(graph), quote=False)}</script>'
+    office = next((item for item in content.OFFICES if page["en"] == f'/contact/{item["id"]}/'), None)
+    if not office:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Dentist",
+        "name": f"Cascade Family Dental {office['name']}",
+        "telephone": office["phone"],
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": office["street"],
+            "addressLocality": office["city"].split(",")[0],
+            "addressRegion": "UT",
+            "addressCountry": "US",
+        },
+        "openingHoursSpecification": [
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": "Monday", "opens": "08:00", "closes": "17:00"},
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday"], "opens": "07:00", "closes": "19:00"},
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "07:00", "closes": "14:00"},
+        ],
+    }
+    return f'<script type="application/ld+json">{html.escape(json.dumps(data), quote=False)}</script>'
+
+
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ctx = Ctx(lang, outfile)
     ui = content.UI[lang]
@@ -354,9 +408,13 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         class_attr = f' class="{classes}"' if classes else ""
         return f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
 
-    lang_attr = ' class="lang-link" lang="es" hreflang="es"' if lang == "en" else ' class="lang-link" lang="en" hreflang="en"'
-    lang_link = f'<a href="{ctx.a(pair)}"{lang_attr}>{esc(ui["lang"])}</a>'
-    main_html = f'<div class="nav-links">{render_nav_links(ctx, page, lang)}</div>{lang_link}'
+    en_current = ' aria-current="true"' if lang == "en" else ""
+    es_current = ' aria-current="true"' if lang == "es" else ""
+    lang_pill = (
+        f'<a href="{ctx.a(page["en"])}" lang="en" hreflang="en"{en_current}>EN</a>'
+        f'<a href="{ctx.a(page["es"])}" lang="es" hreflang="es"{es_current}>ES</a>'
+    )
+    main_html = f'<div class="nav-links">{render_nav_links(ctx, page, lang)}</div>'
     book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
     book = nav_link(ui["book"], book_url, None, "btn gold")
     crumbs = page["crumbs"][lang]
@@ -369,12 +427,15 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         items.append(f'<li><span aria-current="page">{esc(title)}</span></li>')
         crumb_html = f'<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><ol>{"".join(items)}</ol></div></nav>'
     offices_footer = []
+    directions = "Directions" if lang == "en" else "Cómo llegar"
     for office in content.OFFICES:
         office_url = f'/contact/{office["id"]}/' if lang == "en" else f'/es/contacto/{office["id"]}/'
         offices_footer.append(
-            f'<p><a href="{ctx.a(office_url)}"><strong>{esc(office["name"])}</strong></a><br>'
-            f'{esc(office["street"])}<br>{esc(office["city"])}<br>'
-            f'<a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
+            f'<div class="foot-office"><p><a href="{ctx.a(office_url)}"><strong>{esc(office["name"])}</strong></a></p>'
+            f'<p>{esc(office["street"])}<br>{esc(office["city"])}</p>'
+            f'<p><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
+            f'<p><a href="{esc(office["map"])}" target="_blank" rel="noopener">{esc(directions)}</a></p>'
+            f'<p>{esc(ui["hours_short"])}</p></div>'
         )
     patient_links = [
         (ui["visit"], page_url("visit", lang)),
@@ -400,9 +461,32 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     css_forms = f'<link rel="stylesheet" href="{ctx.a("/assets/css/forms.css")}">' if page.get("forms") else ""
     payment_js = f'<script src="{ctx.a("/assets/js/payment.js")}"></script>' if page.get("payment") else ""
     call_buttons = "".join(
-        f'<a class="btn gold" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
+        f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
         for office in content.OFFICES
     )
+    message_block = "" if page["en"] == "/visit/book/" else (
+        f'<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet">'
+        f'<h2 id="message-title">{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</h2>'
+        f'{content.message_form(ctx)}'
+        f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
+    )
+    json_ld = structured_data(page, lang)
+    hero_preload = ""
+    if page["en"] == "/":
+        hero_preload = (
+            f'<link rel="preload" as="image" href="{ctx.a("/assets/hero-1400.webp")}" '
+            f'imagesrcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" '
+            f'imagesizes="(max-width: 900px) 100vw, 50vw" type="image/webp">'
+        )
+    page_cta = ""
+    if page["en"] != "/":
+        cta_h = "We'd love to meet your family." if lang == "en" else "Nos encantaría conocer a su familia."
+        page_cta = (
+            f'<section class="cta-band"><div class="wrap"><h2>{esc(cta_h)}</h2>'
+            f'<p class="ctas"><a class="btn ink" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>'
+            f'<button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button></p></div></section>'
+        )
+    privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -410,22 +494,46 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{SITE_ORIGIN + ("/" if page[lang] == "/" else page[lang])}">
+<meta name="theme-color" content="#2E2B28">
+<meta property="og:title" content="{esc(full_title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{SITE_ORIGIN + ("/" if page[lang] == "/" else page[lang])}">
+<meta property="og:image" content="{SITE_ORIGIN}/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{hero_preload}
+<link rel="preload" href="{ctx.a("/assets/fonts/ebgaramond-latin.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{ctx.a("/assets/fonts/figtree-latin.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
 <link rel="stylesheet" href="{ctx.a("/assets/css/site.css")}">
 {css_forms}
 <link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">
 <link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">
 <link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">
+{json_ld}
 </head>
-<body>
+<body class="{"is-book" if page["en"] == "/visit/book/" else ""}">
 <a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
-  <div class="bar">
+  <div class="bar wrap">
     <a class="logo" href="{ctx.a("/" if lang == "en" else "/es/")}"><img src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="220" height="114"></a>
-    <button class="icon-call" type="button" data-open-call>{esc(ui["call"])}</button>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{esc(ui["menu"])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>{esc(ui["menu"])}</span></button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{esc(ui["menu"])}"><span>{esc(ui["menu"])}</span></button>
     <div class="nav-panel" id="site-nav">
-      <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}{book}<button class="btn" type="button" data-open-call>{esc(ui["call"])}</button></nav>
+      <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}
+        <div class="nav-mobile-actions">
+          <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
+          <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
+          <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</a>
+          <a class="btn secondary" href="{ctx.a("/emergency/" if lang == "en" else "/es/emergencia/")}">{esc(ui["emergency"])}</a>
+        </div>
+      </nav>
+    </div>
+    <div class="header-tools">
+      <div class="lang-pill" aria-label="Language">{lang_pill}</div>
+      <button class="btn secondary desktop-only" type="button" data-open-call>{esc(ui["call"])}</button>
+      <a class="btn desktop-only" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
     </div>
   </div>
 </header>
@@ -434,26 +542,34 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 {translate}
 {body}
 </main>
+{page_cta}
 <footer class="site-footer">
   <div class="wrap">
     <div class="foot-brand"><img src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>
+    <div class="foot-offices">{"".join(offices_footer)}</div>
     <div class="foot-grid">
-      <div><h2>{esc(ui["offices"])}</h2>{"".join(offices_footer)}<p>{esc(ui["hours_short"])}</p></div>
       <div><h2>{esc(ui["patients"])}</h2>{footer_list(patient_links)}</div>
       <div><h2>{esc(ui["learn"])}</h2>{footer_list(learn_links)}</div>
       <div><h2>{esc(ui["about"])}</h2>{footer_list(about_links)}</div>
     </div>
     <p class="social-row"><a href="https://www.facebook.com/CascadeFamily" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg></a><a href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></p>
-    <p class="fine">© 2026 {esc(ui["rights"])}</p>
+    <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a></p>
+    <div class="lang-pill" aria-label="Language">{lang_pill}</div>
   </div>
 </footer>
-<div class="sticky-call"><button class="btn gold" type="button" data-open-call>{esc(ui["call"])}</button></div>
+<nav class="action-bar" aria-label="{esc("Actions" if lang == "en" else "Acciones")}">
+  <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
+  <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
+  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message" if lang == "en" else "Mensaje")}</a>
+</nav>
+<button class="message-fab" type="button" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</button>
+{message_block}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
   <div class="ctas" style="flex-direction:column">{call_buttons}</div>
   <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
 </dialog>
-<script src="{ctx.a("/assets/js/site.js")}"></script>
+<script src="{ctx.a("/assets/js/site.js")}" defer></script>
 {payment_js}
 </body>
 </html>
@@ -503,7 +619,17 @@ def render_all() -> list[dict]:
     (SITE / outfile).write_text(html_out, encoding="utf-8")
     write_redirects(pages)
     write_sitemap(pages)
+    restore_diag()
     return pages
+
+
+def restore_diag() -> None:
+    src = ROOT / "src" / "forms" / "formsubmit-diag.html"
+    if not src.is_file():
+        return
+    dest = SITE / "visit" / "forms" / "_diag" / "index.html"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(src, dest)
 
 
 def write_redirects(pages: list[dict]) -> None:
@@ -588,9 +714,10 @@ def check_links(pages: list[dict]) -> None:
     for path in SITE.rglob("*.html"):
         text = path.read_text(encoding="utf-8")
         rel = str(path.relative_to(SITE)).replace("\\", "/")
-        if 'class="skip"' not in text or 'id="site-nav"' not in text or 'class="site-footer"' not in text:
+        frozen = rel == "visit/forms/_diag/index.html"
+        if not frozen and ('class="skip"' not in text or 'id="site-nav"' not in text or 'class="site-footer"' not in text):
             missing.append(f"{rel} missing shared chrome")
-        if rel != "index.html" and rel != "es/index.html" and 'class="crumbs"' not in text and "404.html" not in rel:
+        if not frozen and rel != "index.html" and rel != "es/index.html" and 'class="crumbs"' not in text and "404.html" not in rel:
             if "This page has moved" not in text and 'class="crumbs"' not in text:
                 missing.append(f"{rel} missing breadcrumbs")
         for match in hrefs.finditer(text):
@@ -617,20 +744,20 @@ def check_links(pages: list[dict]) -> None:
             missing.append("Verbatim quote missing from about/approach")
     # Hero is eager; other content photos are lazy.
     home = (SITE / "index.html").read_text(encoding="utf-8")
-    if "hero-photo" not in home or "hero-wordmark" not in home or "hero-watermark" in home or "lobby-03" in home:
+    if "hero-photo" not in home or "hero-1400.webp" not in home or "hero-watermark" in home or "lobby-03" in home:
         missing.append("Home hero missing")
-    if "hero-mother-daughter.jpg" not in (SITE / "assets/css/site.css").read_text(encoding="utf-8"):
+    if not (SITE / "assets/hero-mother-daughter.jpg").is_file():
         missing.append("Home hero photo missing")
     if "springville-" in home or "springville-lobby" in str(files):
         missing.append("Springville 2012 photo was published")
     es_home = (SITE / "es/index.html").read_text(encoding="utf-8")
-    if "hero-photo" not in es_home or "hero-wordmark" not in es_home or "hero-watermark" in es_home or "lobby-03" in es_home:
+    if "hero-photo" not in es_home or "hero-1400.webp" not in es_home or "hero-watermark" in es_home or "lobby-03" in es_home:
         missing.append("Spanish home missing logo hero")
     if "Un cuidado que conoce a su familia por su nombre" not in es_home:
         missing.append("Spanish home missing Spanish headline")
     if "Traducción en revisión." not in es_home:
         missing.append("Spanish review note missing")
-    if 'class="quick-access"' not in home or 'class="quick-access"' not in es_home:
+    if "quick-access" not in home or "quick-access" not in es_home:
         missing.append("Homepage quick access missing")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes telemedicine as video")

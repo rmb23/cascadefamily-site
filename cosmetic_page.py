@@ -83,6 +83,7 @@ def render(ctx, e, book, offices) -> str:
         gallery_p = "Real smiles from our own dentists. Every smile is different and your results will be your own."
         more = "See more on Instagram"
         view = "View on Instagram"
+        watch = "Watch on Instagram"
         smiles_h = "Smiles from our offices"
         before, after = "Before", "After"
         follow_h = "Follow along"
@@ -106,6 +107,7 @@ def render(ctx, e, book, offices) -> str:
         gallery_p = "Sonrisas reales de nuestros propios dentistas. Cada sonrisa es distinta y su resultado será el suyo."
         more = "Ver más en Instagram"
         view = "Ver en Instagram"
+        watch = "Ver en Instagram"
         smiles_h = "Sonrisas de nuestras oficinas"
         before, after = "Antes", "Después"
         follow_h = "Síganos"
@@ -136,11 +138,15 @@ def render(ctx, e, book, offices) -> str:
     ]
     blocks = []
     for name, profile, credit, posts in doctors:
-        grid = "".join(_embed(e, url, view) for url in posts)
+        grid = "".join(
+            f'<article class="meet-clip">{_embed(e, url, view)}'
+            f'<a class="btn secondary" href="{e(url)}" target="_blank" rel="noopener">{e(watch)}</a></article>'
+            for url in posts
+        )
         blocks.append(
             f'<h3>{e(name)}</h3>'
             f'<p>{e(credit)} <a href="{e(profile)}" target="_blank" rel="noopener">{e(profile)}</a></p>'
-            f'<div class="ig-grid">{grid}</div>'
+            f'<div class="meet-row">{grid}</div>'
             f'<p class="ctas"><a class="btn" href="{e(profile)}" target="_blank" rel="noopener">{e(more)}</a></p>'
         )
     pairs = []
