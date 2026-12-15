@@ -56,6 +56,10 @@ Version 3 adds optional `insurance_card_front` and `insurance_card_back` file in
 
 The homepage Pay a bill tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma, the membership form, and the mouth-guard form are version 2. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
 
+## Doctors
+
+The December 15, 2026 roster is the only one to list. Payson: Robert Baird, DMD; Joshua Bateman, DDS; Cameron Black, DDS; Joe Winward, DMD; Donny Allred, DDS. Spanish Fork: Kenny Dorner, DMD; Joe Winward; Donny Allred. Springville: Renn Flinders, DMD; Matt Clark, DDS; Mark Jensen, DMD. A doctor who sees patients at two offices is listed on both. Dave Hadley is not on the site. No doctor is listed at an HQ clinic.
+
 ## Prices
 
 Do not publish “at no charge” exams or x-rays, a percentage off, a coupon, or round-the-clock care. Membership and Medicare pages tell people to call for current terms.
