@@ -187,6 +187,13 @@ def prepare_assets() -> None:
         for path in sorted(video_src.iterdir()):
             if path.is_file():
                 shutil.copy(path, video_dest / path.name)
+    img_src = ROOT / "assets" / "img"
+    if img_src.is_dir():
+        img_dest = SITE / "assets" / "img"
+        img_dest.mkdir(parents=True, exist_ok=True)
+        for path in sorted(img_src.iterdir()):
+            if path.is_file():
+                shutil.copy(path, img_dest / path.name)
     smiles_src = ROOT / "assets" / "smiles"
     if smiles_src.is_dir():
         smiles_dest = SITE / "assets" / "smiles"

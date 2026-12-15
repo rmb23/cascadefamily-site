@@ -487,6 +487,83 @@
     if (open === null) return;
     chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
   });
+  document.querySelectorAll(".clip-player").forEach(function (box) {
+    var video = box.querySelector("video");
+    var sound = box.querySelector(".clip-sound");
+    var start = box.querySelector(".clip-start");
+    var bar = box.querySelector(".clip-progress > span");
+    if (!video || !sound || !bar) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var playLabel = video.getAttribute("data-play-label") || "Play";
+    var pauseLabel = video.getAttribute("data-pause-label") || "Pause";
+    function setPlayState() {
+      var playing = !video.paused && !video.ended;
+      video.setAttribute("aria-label", playing ? pauseLabel : playLabel);
+      if (start) start.hidden = !reduce || playing;
+    }
+    function togglePlay() {
+      if (video.paused || video.ended) {
+        var pending = video.play();
+        if (pending && pending.catch) pending.catch(function () {});
+      } else {
+        video.pause();
+      }
+    }
+    if (reduce) {
+      video.removeAttribute("autoplay");
+      video.pause();
+      if (start) start.hidden = false;
+    } else {
+      video.pause();
+      if ("IntersectionObserver" in window) {
+        var watch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var pending = video.play();
+              if (pending && pending.catch) pending.catch(function () {});
+            } else {
+              video.pause();
+            }
+          });
+        }, { threshold: 0.45 });
+        watch.observe(box);
+      }
+    }
+    video.addEventListener("click", function (event) {
+      event.preventDefault();
+      togglePlay();
+    });
+    video.addEventListener("keydown", function (event) {
+      if (event.key !== " " && event.key !== "Enter") return;
+      event.preventDefault();
+      togglePlay();
+    });
+    if (start) {
+      start.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var pending = video.play();
+        if (pending && pending.catch) pending.catch(function () {});
+      });
+    }
+    video.addEventListener("play", setPlayState);
+    video.addEventListener("pause", setPlayState);
+    sound.addEventListener("click", function (event) {
+      event.stopPropagation();
+      video.muted = !video.muted;
+      var spanish = document.documentElement.lang === "es";
+      sound.setAttribute("aria-label", video.muted ? (spanish ? "Activar sonido" : "Unmute") : (spanish ? "Silenciar" : "Mute"));
+      sound.setAttribute("aria-pressed", video.muted ? "false" : "true");
+      if (!video.muted && video.paused) {
+        var pending = video.play();
+        if (pending && pending.catch) pending.catch(function () {});
+      }
+    });
+    video.addEventListener("timeupdate", function () {
+      if (!video.duration) return;
+      bar.style.width = ((video.currentTime / video.duration) * 100) + "%";
+    });
+    setPlayState();
+  });
   document.querySelectorAll("[data-unmute]").forEach(function (btn) {
     var video = btn.parentElement.querySelector("video");
     if (!video) return;

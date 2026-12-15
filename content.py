@@ -673,15 +673,31 @@ def home_videos(ctx) -> str:
     watch_yt = "Watch on YouTube" if en else "Ver en YouTube"
     more = "See more smiles" if en else "Ver más sonrisas"
     more_url = "/cosmetic/" if en else "/es/cosmetic/"
+    unmute = "Unmute" if en else "Activar sonido"
+    play = "Play" if en else "Reproducir"
+    pause = "Pause" if en else "Pausa"
+    clark = "Dr. Matt Clark, cosmetic dentistry" if en else "Dr. Matt Clark, odontología estética"
+    cards = [
+        f'<article class="meet-clip">'
+        f'<div class="clip-player">'
+        f'<video class="clip-video" muted autoplay loop playsinline preload="metadata" tabindex="0" '
+        f'poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" width="720" height="1280" '
+        f'data-play-label="{e(play)}" data-pause-label="{e(pause)}" aria-label="{e(pause)}">'
+        f'<source src="{ctx.a("/assets/video/dr-clark.mp4")}" type="video/mp4"></video>'
+        f'<button type="button" class="clip-sound" aria-label="{e(unmute)}" aria-pressed="false">'
+        f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9h3.2L12 5.2v13.6L7.2 15H4V9zm11.2 3a3.2 3.2 0 0 0-1.7-2.8v5.6a3.2 3.2 0 0 0 1.7-2.8z"/></svg>'
+        f'</button>'
+        f'<button type="button" class="clip-start" hidden>{e(play)}</button>'
+        f'<div class="clip-progress" aria-hidden="true"><span></span></div>'
+        f'</div>'
+        f'<p>{e(clark)}</p>'
+        f'</article>'
+    ]
     clips = [
-        ("https://www.instagram.com/reel/Desmi3HtUQD/",
-         "Dr. Matt Clark, cosmetic dentistry" if en else "Dr. Matt Clark, odontología estética",
-         "ig"),
         ("https://www.instagram.com/reel/CzHk_y5yCRw/",
          "Dr. Joe Winward, chairside veneers" if en else "Dr. Joe Winward, carillas en el sillón",
          "ig"),
     ]
-    cards = []
     for url, caption, _kind in clips:
         cards.append(
             f'<article class="meet-clip">'
