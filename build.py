@@ -375,12 +375,23 @@ def postal_address(office: dict) -> dict:
 
 def office_schema(office: dict, lang: str) -> dict:
     path = f'/contact/{office["id"]}/' if lang == "en" else f'/es/contacto/{office["id"]}/'
+    url = SITE_ORIGIN + path
+    image = SITE_ORIGIN + "/assets/og.jpg"
+    if office["id"] == "spanish-fork":
+        image = SITE_ORIGIN + "/assets/photos/spanish-fork/spanish-fork-lobby-01.jpg"
     return {
-        "@type": ["Dentist", "LocalBusiness"],
+        "@type": ["Dentist", "MedicalBusiness"],
+        "@id": url + "#dentist",
         "name": f"Cascade Family Dental {office['name']}",
-        "url": SITE_ORIGIN + path,
+        "url": url,
+        "image": image,
         "telephone": office["phone"],
         "address": postal_address(office),
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": office["lat"],
+            "longitude": office["lng"],
+        },
         "openingHoursSpecification": opening_hours(office),
     }
 
@@ -403,26 +414,70 @@ def opening_hours(office: dict) -> list:
     ]
 
 
+def breadcrumb_schema(page: dict, lang: str) -> dict:
+    home = "/" if lang == "en" else "/es/"
+    home_name = "Home" if lang == "en" else "Inicio"
+    page_path = page[lang]
+    page_url = SITE_ORIGIN + ("/" if page_path == "/" else page_path)
+    items = [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": home_name,
+        "item": SITE_ORIGIN + ("/" if home == "/" else home),
+    }]
+    for index, (label, url) in enumerate(page["crumbs"][lang], start=2):
+        items.append({
+            "@type": "ListItem",
+            "position": index,
+            "name": label,
+            "item": SITE_ORIGIN + url,
+        })
+    if page_path != home:
+        items.append({
+            "@type": "ListItem",
+            "position": len(items) + 1,
+            "name": page["title"][lang],
+            "item": page_url,
+        })
+    return {
+        "@type": "BreadcrumbList",
+        "@id": page_url + "#breadcrumb",
+        "itemListElement": items,
+    }
+
+
 def structured_data(page: dict, lang: str) -> str:
+    page_path = page[lang]
+    page_url = SITE_ORIGIN + ("/" if page_path == "/" else page_path)
+    graph = [breadcrumb_schema(page, lang)]
     if page["en"] == "/":
-        graph = {
-            "@context": "https://schema.org",
-            "@graph": [{
-                "@type": ["Dentist", "LocalBusiness"],
-                "name": "Cascade Family Dental",
-                "url": SITE_ORIGIN + "/",
-                "sameAs": [
-                    "https://www.facebook.com/CascadeFamily",
-                    "https://www.instagram.com/cascadefamily/",
-                ],
-            }, *[office_schema(office, lang) for office in content.OFFICES]],
-        }
-        return f'<script type="application/ld+json">{html.escape(json.dumps(graph), quote=False)}</script>'
-    office = next((item for item in content.OFFICES if page["en"] == f'/contact/{item["id"]}/'), None)
-    if not office:
-        return ""
-    data = {"@context": "https://schema.org", **office_schema(office, lang)}
-    return f'<script type="application/ld+json">{html.escape(json.dumps(data), quote=False)}</script>'
+        graph.insert(0, {
+            "@type": ["Dentist", "MedicalBusiness"],
+            "@id": SITE_ORIGIN + "/#practice",
+            "name": "Cascade Family Dental",
+            "url": SITE_ORIGIN + "/",
+            "image": SITE_ORIGIN + "/assets/og.jpg",
+            "sameAs": [
+                "https://www.facebook.com/CascadeFamily",
+                "https://www.instagram.com/cascadefamily/",
+            ],
+        })
+        graph.extend(office_schema(office, lang) for office in content.OFFICES)
+    else:
+        office = next((item for item in content.OFFICES if page["en"] == f'/contact/{item["id"]}/'), None)
+        if office:
+            graph.insert(0, office_schema(office, lang))
+        else:
+            graph.insert(0, {
+                "@type": "WebPage",
+                "@id": page_url + "#webpage",
+                "url": page_url,
+                "name": page["title"][lang],
+                "description": page["desc"][lang],
+                "isPartOf": {"@id": SITE_ORIGIN + "/#practice"},
+            })
+    payload = {"@context": "https://schema.org", "@graph": graph}
+    return f'<script type="application/ld+json">{html.escape(json.dumps(payload), quote=False)}</script>'
 
 
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
@@ -432,9 +487,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     pair = page[other]
     title = page["title"][lang]
     desc = page["desc"][lang]
-    full_title = title if page["en"] == "/" and lang == "en" else f"{title} · Cascade Family Dental"
-    if page["en"] == "/" and lang == "es":
-        full_title = f"{title} · Cascade Family Dental"
+    brand = "Cascade Family Dental"
+    full_title = title if brand.lower() in title.lower() else f"{title} · {brand}"
+    if lang == "es" and page["title"]["en"].strip().lower() == title.strip().lower():
+        full_title = f"{full_title} (español)"
 
     def nav_link(label: str, url: str, section: str | None = None, extra_class: str = "") -> str:
         current = url == page[lang]

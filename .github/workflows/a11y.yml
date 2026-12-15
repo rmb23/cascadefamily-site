@@ -1,0 +1,19 @@
+name: Axe and keyboard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser tools
+        run: npm install --no-save playwright-core axe-core && npx playwright-core install --with-deps chromium
+      - name: Run axe and keyboard smoke
+        run: node scripts/a11y.mjs
