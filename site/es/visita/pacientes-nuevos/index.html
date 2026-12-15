@@ -51,7 +51,7 @@
 <nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a href="../../index.html">Inicio</a></li><li><a href="../index.html">Su visita</a></li><li><span aria-current="page">Pacientes nuevos</span></li></ol></div></nav>
 <main id="main">
 <div class="wrap"><p class="translate-note">Traducción en revisión.</p></div>
-<section class="section"><div class="wrap"><div class="prose"><h1>Pacientes nuevos</h1><ol><li>Llame a la oficina que prefiera. Las solicitudes en línea aún no están activas, así que la llamada es la forma de apartar una hora.</li><li>Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.</li><li>Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.</li><li>La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.</li></ol><p><a href="../formularios/index.html">Formularios para pacientes</a></p><p class="ctas"><a class="btn gold" href="../reservar/index.html">Reservar una visita</a></p></div></div></section>
+<section class="section"><div class="wrap"><div class="prose"><h1>Pacientes nuevos</h1><ol><li>Llame a la oficina que prefiera. Las solicitudes en línea aún no están activas, así que la llamada es la forma de apartar una hora.</li><li>Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.</li><li>Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.</li><li>La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.</li></ol><p><a href="../formularios/index.html">Formularios para pacientes</a></p><p class="ctas"><a class="btn gold" href="../reservar/index.html">Reservar una visita</a></p><p class="ctas"><button type="button" class="btn secondary" data-open-message data-emma-text="Formularios de paciente nuevo">O pregúntele a Emma</button></p></div></div></section>
 </main>
 <section class="cta-band"><div class="wrap"><h2>Nos encantaría conocer a su familia.</h2><p class="ctas"><a class="btn ink" href="../reservar/index.html">Pedir cita</a><button class="btn secondary" type="button" data-open-call>Llamar</button></p></div></section>
 <footer class="site-footer">
@@ -71,10 +71,14 @@
 <nav class="action-bar" aria-label="Acciones">
   <button class="btn secondary" type="button" data-open-call>Llamar</button>
   <a class="btn" href="../reservar/index.html">Pedir cita</a>
-  <a class="btn secondary" href="#message-emma" data-open-message>Mensaje</a>
+  <a class="btn secondary" href="#message-emma" data-open-message>Escríbale a Emma</a>
 </nav>
 <button class="message-fab" type="button" data-open-message>Escríbale a Emma</button>
-<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet"><h2 id="message-title">Escríbale a Emma</h2><form id="message-form" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d" data-subject-base="Website Message">
+<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet"><h2 id="message-title">Escríbale a Emma</h2><form id="message-form" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d" data-subject-base="Website Message" aria-label="Escríbale a Emma">
+        <p class="emma-role">Emma es una asistente virtual. Un miembro del equipo da seguimiento a lo que ella no pueda terminar.</p>
+        <div class="emma-chips" role="group" aria-label="Formas de preguntarle a Emma"><button type="button" class="emma-chip" data-emma-fill="Pedir una cita. El equipo confirmará la hora." aria-pressed="false">Pedir una cita</button><button type="button" class="emma-chip" data-emma-fill="Formularios de paciente nuevo" aria-pressed="false">Formularios de paciente nuevo</button><button type="button" class="emma-chip" data-emma-fill="Preguntas de seguro y de pago" aria-pressed="false">Preguntas de seguro y de pago</button><button type="button" class="emma-chip" data-emma-fill="Preguntar sobre su cuidado o nuestras oficinas" aria-pressed="false">Preguntar sobre su cuidado o nuestras oficinas</button></div>
+        <p><button type="button" class="text-link" data-open-call>¿Prefiere hablar? Llamar</button></p>
+        <p class="emma-account-note" data-emma-account-note hidden>Emma envía primero un código de verificación a un padre o madre de la cuenta.</p>
         <p>Un mensaje para la oficina. Respondemos en el horario de atención.</p>
         <input type="hidden" name="_subject" value="Website Message">
         <input type="hidden" name="_template" value="table">

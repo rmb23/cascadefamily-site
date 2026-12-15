@@ -560,7 +560,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <nav class="action-bar" aria-label="{esc("Actions" if lang == "en" else "Acciones")}">
   <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
   <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
-  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message" if lang == "en" else "Mensaje")}</a>
+  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</a>
 </nav>
 <button class="message-fab" type="button" data-open-message>{esc("Message Emma" if lang == "en" else "Escríbale a Emma")}</button>
 {message_block}

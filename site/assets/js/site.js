@@ -192,15 +192,38 @@
     if (open === false) hoursTile.classList.add("is-closed");
   }
 
-  function openMessage(emergency) {
+  var messageReturn = null;
+
+  function applyEmmaTask(panel, text, account) {
+    var message = panel.querySelector('[name="message"]');
+    if (message && text) message.value = text;
+    panel.querySelectorAll("[data-emma-fill]").forEach(function (chip) {
+      var on = !!text && chip.getAttribute("data-emma-fill") === text;
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var note = panel.querySelector("[data-emma-account-note]");
+    if (note) note.hidden = !account;
+  }
+
+  function openMessage(emergency, opener) {
     var panel = document.getElementById("message-emma");
     if (!panel) return;
+    messageReturn = opener || document.activeElement;
+    var text = opener && opener.getAttribute("data-emma-text");
+    applyEmmaTask(panel, text, !!(opener && opener.hasAttribute("data-emma-account")));
     var box = panel.querySelector('[name="emergency"]');
     if (box && emergency) box.checked = true;
-    if (typeof panel.showModal === "function" && !panel.open) panel.showModal();
-    else panel.open = true;
-    var first = panel.querySelector("[name=first_name]");
-    if (first) first.focus();
+    if (typeof panel.showModal === "function") {
+      if (!panel.open) panel.showModal();
+    } else if (panel.tagName === "DIALOG") {
+      panel.open = true;
+    } else {
+      panel.scrollIntoView({ block: "nearest" });
+    }
+    var message = panel.querySelector('[name="message"]');
+    var chip = panel.querySelector(".emma-chip");
+    var focusTarget = text ? message : chip;
+    if (focusTarget) focusTarget.focus();
   }
 
   if (new URLSearchParams(location.search).get("emergency") === "yes") openMessage(true);
@@ -209,9 +232,27 @@
     link.addEventListener("click", function (event) {
       if (!document.getElementById("message-emma")) return;
       event.preventDefault();
-      openMessage(link.hasAttribute("data-emergency"));
+      openMessage(link.hasAttribute("data-emergency"), link);
     });
   });
+
+  var emmaPanel = document.getElementById("message-emma");
+  if (emmaPanel) {
+    emmaPanel.querySelectorAll("[data-emma-fill]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        applyEmmaTask(emmaPanel, chip.getAttribute("data-emma-fill"), false);
+        var message = emmaPanel.querySelector('[name="message"]');
+        if (message) message.focus();
+      });
+    });
+    if (emmaPanel.tagName === "DIALOG") {
+      emmaPanel.addEventListener("close", function () {
+        var back = messageReturn;
+        messageReturn = null;
+        if (back && typeof back.focus === "function") back.focus();
+      });
+    }
+  }
 
   var messageForm = document.getElementById("message-form");
   if (messageForm) {

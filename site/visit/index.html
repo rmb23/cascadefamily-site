@@ -71,10 +71,14 @@
 <nav class="action-bar" aria-label="Actions">
   <button class="btn secondary" type="button" data-open-call>Call</button>
   <a class="btn" href="book/index.html">Request an appointment</a>
-  <a class="btn secondary" href="#message-emma" data-open-message>Message</a>
+  <a class="btn secondary" href="#message-emma" data-open-message>Message Emma</a>
 </nav>
 <button class="message-fab" type="button" data-open-message>Message Emma</button>
-<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet"><h2 id="message-title">Message Emma</h2><form id="message-form" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d" data-subject-base="Website Message">
+<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet"><h2 id="message-title">Message Emma</h2><form id="message-form" method="POST" action="https://formsubmit.co/03e06ee6a3c779ac70cccf70e4fc678d" data-subject-base="Website Message" aria-label="Message Emma">
+        <p class="emma-role">Emma is a virtual assistant. A team member follows up on anything she can't finish.</p>
+        <div class="emma-chips" role="group" aria-label="Ways to ask Emma"><button type="button" class="emma-chip" data-emma-fill="Request an appointment. The team will confirm a time." aria-pressed="false">Request an appointment</button><button type="button" class="emma-chip" data-emma-fill="New patient forms" aria-pressed="false">New patient forms</button><button type="button" class="emma-chip" data-emma-fill="Insurance and payment questions" aria-pressed="false">Insurance and payment questions</button><button type="button" class="emma-chip" data-emma-fill="Ask a question about your care or our offices" aria-pressed="false">Ask a question about your care or our offices</button></div>
+        <p><button type="button" class="text-link" data-open-call>Prefer to talk? Call</button></p>
+        <p class="emma-account-note" data-emma-account-note hidden>Emma sends a verification code to a parent on the account first.</p>
         <p>A message for the office. We answer during business hours.</p>
         <input type="hidden" name="_subject" value="Website Message">
         <input type="hidden" name="_template" value="table">

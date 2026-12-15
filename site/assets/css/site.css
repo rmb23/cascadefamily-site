@@ -547,7 +547,7 @@ h3{font-size:1.5rem}h4{font-size:1.25rem}
 .home-hero .hero-copy{text-align:left;align-items:flex-start;width:auto;margin:0;padding:8px 0 0;background:transparent;min-height:0}
 .home-hero h1,.home-hero .lede{max-width:22ch;margin-left:0}
 .home-hero .lede{max-width:36ch}
-.text-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-300)}
+.text-link,button.text-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-300);background:transparent;border:0;padding:0 2px;font:inherit;cursor:pointer;text-align:left}
 .line-icon{width:24px;height:24px;color:var(--gold-300)}
 .band-ivory{background:var(--ivory);color:var(--ink-dark)}
 .band-ivory h2,.band-ivory h3,.band-ivory p{color:var(--ink-dark)}
@@ -591,6 +591,16 @@ footer.site-footer{background:var(--darkest)}
   .nav-mobile-actions{display:grid;gap:8px;margin-top:16px}
 }
 @media (min-width:861px){.nav-panel{position:static;transform:none;background:transparent;overflow:visible;flex:1}}
+.emma-tasks{display:grid;gap:16px}
+@media (min-width:600px){.emma-tasks{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.emma-tasks{grid-template-columns:1fr 1fr 1fr 1fr}}
+button.emma-task{width:100%;min-height:44px;font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--bg-3)}
+.emma-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.emma-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--gold-300);background:transparent;color:var(--gold-300);font:600 1rem/1.2 "Figtree",system-ui,sans-serif;cursor:pointer}
+.emma-chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-dark);border-color:var(--gold)}
+.emma-role,.emma-account-note{font-size:.875rem}
+dialog#message-emma{width:min(420px,100%);max-height:100dvh;overflow:auto}
+.action-bar .btn{padding:0 8px;line-height:1.15;text-align:center}
 .crumbs ol{flex-wrap:nowrap;overflow-x:auto}
 .crumbs li,.crumbs a,.crumbs [aria-current="page"]{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 .related{display:grid;gap:4px;margin-top:12px}
