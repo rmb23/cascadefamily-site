@@ -10,6 +10,12 @@ EMAIL = "03e06ee6a3c779ac70cccf70e4fc678d"
 VERSION = "1"
 
 OFFICES = ["Payson", "Springville", "Spanish Fork", "HQ"]
+# Open Dental has no HQ clinic. New patients pick one of these three.
+NEW_PATIENT_OFFICES = [
+    ("payson", "Payson"),
+    ("springville", "Springville"),
+    ("spanish_fork", "Spanish Fork"),
+]
 
 SHARED_KEYS = [
     "form_type", "form_version", "language", "office",
@@ -79,7 +85,7 @@ def check(name: str, label: str) -> str:
     )
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None) -> str:
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False) -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     # FormSubmit skips captcha, _next, and the email when a post has far more
@@ -112,8 +118,28 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     }}
     return false;
   }}
-  form.addEventListener("submit", function () {{
-    var last = (form.last_name && form.last_name.value || "").trim();
+  form.addEventListener("submit", {"function (event)" if file_guard else "function ()"} {{
+{"" if not file_guard else """    var office = form.querySelector('[name="office"]');
+    if (office && !(office.value || "").trim()) {
+      event.preventDefault();
+      if (office.reportValidity) office.reportValidity();
+      office.focus();
+      return;
+    }
+    var total = 0;
+    form.querySelectorAll('input[type="file"]').forEach(function (input) {
+      var files = input.files || [];
+      for (var i = 0; i < files.length; i++) total += files[i].size || 0;
+    });
+    var note = form.querySelector("[data-file-note]");
+    if (total > 10 * 1024 * 1024) {
+      event.preventDefault();
+      if (note) note.hidden = false;
+      if (note && note.scrollIntoView) note.scrollIntoView({block: "nearest"});
+      return;
+    }
+    if (note) note.hidden = true;
+"""}    var last = (form.last_name && form.last_name.value || "").trim();
     var first = (form.first_name && form.first_name.value || "").trim();
     var who = last && first ? last + ", " + first : (last || first);
     var base = form.getAttribute("data-subject-base") || "";
@@ -122,7 +148,12 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     var payload = {{}};
     keys.forEach(function (key) {{ payload[key] = valueOf(key); }});
     Object.keys(aliases).forEach(function (hx) {{ payload[hx] = valueOf(aliases[hx]); }});
-    var box = form.querySelector('[name="payload_json"]');
+{"" if not file_guard else """    ["insurance_card_front", "insurance_card_back"].forEach(function (name) {
+      var input = form.querySelector('[name="' + name + '"]');
+      var file = input && input.files && input.files[0];
+      payload[name + "_filename"] = file ? file.name : "";
+    });
+"""}    var box = form.querySelector('[name="payload_json"]');
     // FormSubmit drops the submission, skips captcha, and skips _next when the
     // posted body contains "botox". The JSON text spells that key with a
     // unicode escape; JSON.parse restores hx_interest_botox.
@@ -134,9 +165,11 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
 }})();
 </script>
 """
-    office_opts = [( "", yes_office )] + [(o, o) for o in OFFICES]
+    office_pairs = offices if offices is not None else [(o, o) for o in OFFICES]
+    office_opts = [( "", yes_office )] + list(office_pairs)
+    enc = ' enctype="multipart/form-data"' if multipart else ""
     return (
-        f'<div class="paper"><form id="{e(form_id)}" method="POST" '
+        f'<div class="paper"><form id="{e(form_id)}" method="POST"{enc} '
         f'action="https://formsubmit.co/{EMAIL}" data-subject-base="{e(subject_base)}">'
         f'{hidden("_subject", subject_base)}'
         f'{hidden("_template", "table")}'
@@ -243,6 +276,25 @@ def insurance_set(lang: str, which: str, title: str) -> str:
         f'{text_field(p + "group", L(lang, "Group number", "Número de grupo"))}'
         f'</div>'
         f'{text_field(p + "employer", L(lang, "Employer", "Empleador"))}'
+    )
+
+
+def card_uploads(lang: str) -> str:
+    def one(name: str, en: str, es: str) -> str:
+        return (
+            f'<label class="photo"><b>{e(L(lang, en, es))}</b>'
+            f'<small>{e(L(lang, "Photo or PDF. Optional.", "Foto o PDF. Opcional."))}</small>'
+            f'<input type="file" name="{e(name)}" accept="image/*,.heic,.pdf"></label>'
+        )
+    note = L(
+        lang,
+        "These files are over 10 MB together. Please use smaller photos or a PDF.",
+        "Estos archivos juntos pasan de 10 MB. Use fotos más pequeñas o un PDF.",
+    )
+    return (
+        one("insurance_card_front", "Insurance card, front", "Tarjeta del seguro, frente")
+        + one("insurance_card_back", "Insurance card, back", "Tarjeta del seguro, reverso")
+        + f'<p class="file-note" data-file-note hidden>{e(note)}</p>'
     )
 
 
@@ -374,6 +426,7 @@ def new_patient_keys() -> list[str]:
         "cond_other", "cond_other_detail", "hx_other", "hx_other_detail",
         "consent_policies", "guarantor_signature_name", "guarantor_signature_date", "guarantor_relationship",
         "hx_certified", "signature_name", "signature_date",
+        "insurance_card_front_filename", "insurance_card_back_filename",
     ]
     return SHARED_KEYS + extra
 
@@ -473,6 +526,7 @@ def render_new_patient(ctx) -> str:
         f'<p>{e(L(lang, "Only fill this out if you do not have a card we can scan. Secondary insurance is optional.", "Complételo si no trae la tarjeta. El seguro secundario es opcional."))}</p>'
         f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
         f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
+        f'{card_uploads(lang)}'
         f'<h2 class="sec" id="policies">{e(L(lang, "Our commitment to each other", "Políticas de oficina"))}</h2>'
         f'{policies(lang)}'
         f'{check("consent_policies", L(lang, "I have read the warranty, privacy, consent, and payment policies above.", "He leído la garantía, la privacidad, el consentimiento y la política de pago."))}'
@@ -503,8 +557,9 @@ def render_new_patient(ctx) -> str:
     aliases["hx_interest_botox"] = "hx_interest_q8"
     return shell(
         lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner,
-        "new_patient_intake", version="2", aliases=aliases,
+        "new_patient_intake", version="3", aliases=aliases,
         hold_prefixes=["hx_", "cond_"], hold_names=["signature_name", "signature_date"],
+        multipart=True, offices=NEW_PATIENT_OFFICES, file_guard=True,
     )
 
 

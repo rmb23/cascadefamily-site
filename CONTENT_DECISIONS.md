@@ -48,6 +48,10 @@ Implants and bone grafts: take it easy the first day, then avoid chewing on that
 
 Do not promise a free replacement after a filling. The English extraction sheet that mentioned a personal cell phone is not published. The 2011 oral surgery packet is not published.
 
+## New patient form
+
+Version 3 adds optional `insurance_card_front` and `insurance_card_back` file inputs (photo, HEIC, or PDF, 10 MB total) on a multipart post. `payload_json` records `insurance_card_front_filename` and `insurance_card_back_filename`. Office is required and is only `payson`, `springville`, or `spanish_fork`. The existing `insurance_primary_*` and `insurance_secondary_*` names stay the same.
+
 ## Prices
 
 Do not publish “at no charge” exams or x-rays, a percentage off, a coupon, or round-the-clock care. Membership and Medicare pages tell people to call for current terms.
