@@ -167,6 +167,13 @@ def prepare_assets() -> None:
         for path in sorted(doctor_src.iterdir()):
             if path.is_file():
                 shutil.copy(path, doctor_dest / path.name)
+    smiles_src = ROOT / "assets" / "smiles"
+    if smiles_src.is_dir():
+        smiles_dest = SITE / "assets" / "smiles"
+        smiles_dest.mkdir(parents=True, exist_ok=True)
+        for path in sorted(smiles_src.iterdir()):
+            if path.is_file():
+                shutil.copy(path, smiles_dest / path.name)
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
     leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
     zip_root = Path("/tmp/office-photos")
@@ -429,6 +436,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
       <div><h2>{esc(ui["learn"])}</h2>{footer_list(learn_links)}</div>
       <div><h2>{esc(ui["about"])}</h2>{footer_list(about_links)}</div>
     </div>
+    <p class="social-row"><a href="https://www.facebook.com/CascadeFamily" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg></a><a href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></p>
     <p class="fine">© 2026 {esc(ui["rights"])}</p>
   </div>
 </footer>

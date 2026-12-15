@@ -464,7 +464,7 @@ NAV = [
     {"en": "Services", "es": "Servicios", "en_url": "/care/", "es_url": "/es/cuidado/", "section": "care", "children": [
         {"en": "Comprehensive Exam", "es": "Examen completo", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
         {"en": "Cleanings", "es": "Limpiezas", "en_url": "/care/prevention-kids/cleanings/", "es_url": "/es/cuidado/prevencion-y-ninos/limpiezas/", "suggestion": True},
-        {"en": "Cosmetic Dentistry", "es": "Odontología cosmética", "en_url": "/care/cosmetic-dentistry/", "es_url": "/es/cuidado/odontologia-cosmetica/", "children": [
+        {"en": "Cosmetic Dentistry", "es": "Odontología cosmética", "en_url": "/cosmetic/", "es_url": "/es/cosmetic/", "children": [
             {"en": "Whitening", "es": "Blanqueamiento", "en_url": "/care/cosmetic/whitening/", "es_url": "/es/cuidado/estetica/blanqueamiento/"},
             {"en": "Gum lift", "es": "Contorno de encía", "en_url": "/care/gums/gum-lift/", "es_url": "/es/cuidado/encias/contorno/", "conflict": True},
             {"en": "Bonding", "es": "Adhesión dental", "en_url": "/care/cosmetic/bonding/", "es_url": "/es/cuidado/estetica/adhesion/"},
@@ -886,6 +886,11 @@ def office_by_id(oid):
     raise KeyError(oid)
 
 
+def render_cosmetic(ctx):
+    import cosmetic_page
+    return cosmetic_page.render(ctx, e, book, OFFICES)
+
+
 def render_home(ctx):
     if ctx.lang == "en":
         lead = "One person stays with you from the moment you sit down until you leave. Your dentist explains every option in plain words. The choice stays yours."
@@ -937,7 +942,7 @@ def render_home(ctx):
   <h2>{e(offices_h)}</h2>
   <p class="lede">{e(offices_p)}</p>
   <div class="grid cards">{"".join(cards)}</div>
-  <p class="ctas"><a class="btn" href="{ctx.a(care_url)}">{e(ctx.t("care"))}</a> <a class="btn" href="{ctx.a(learn_url)}">{e(ctx.t("learn"))}</a></p>
+  <p class="ctas"><a class="btn" href="{ctx.a(care_url)}">{e(ctx.t("care"))}</a> <a class="btn" href="{ctx.a("/cosmetic/" if ctx.lang == "en" else "/es/cosmetic/")}">{e("Cosmetic dentistry" if ctx.lang == "en" else "Odontología cosmética")}</a> <a class="btn" href="{ctx.a(learn_url)}">{e(ctx.t("learn"))}</a></p>
 </div></section>'''
 
 
@@ -1253,7 +1258,7 @@ CARE_LIST = [
     {"en": "Bonding", "es": "Adhesión dental", "en_url": "/care/cosmetic/bonding/", "es_url": "/es/cuidado/estetica/adhesion/"},
     {"en": "Botox and fillers", "es": "Bótox y rellenos", "en_url": "/care/cosmetic/botox/", "es_url": "/es/cuidado/estetica/botox/"},
     {"en": "Cleanings", "es": "Limpiezas", "en_url": "/care/prevention-kids/cleanings/", "es_url": "/es/cuidado/prevencion-y-ninos/limpiezas/"},
-    {"en": "Cosmetic dentistry", "es": "Odontología cosmética", "en_url": "/care/cosmetic-dentistry/", "es_url": "/es/cuidado/odontologia-cosmetica/"},
+    {"en": "Cosmetic dentistry", "es": "Odontología cosmética", "en_url": "/cosmetic/", "es_url": "/es/cosmetic/"},
     {"en": "Dental implants", "es": "Implantes dentales", "en_url": "/care/missing-teeth/implants/", "es_url": "/es/cuidado/dientes-ausentes/implantes/"},
     {"en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/"},
     {"en": "Migraine and TMJ treatment", "es": "Tratamiento de migrañas y de la ATM", "en_url": "/care/migraine-tmj/", "es_url": "/es/cuidado/migranas-y-atm/"},
@@ -2204,6 +2209,11 @@ def build_pages():
         wrapped = _wrap(ten, tes, den, des)(fn)
         pages.append(P(en, es, section_id, wrapped, cen, ces, **kw))
 
+    add_simple("/cosmetic/", "/es/cosmetic/", "care",
+               "Cosmetic dentistry", "Odontología cosmética",
+               "Real results from our own dentists, and an honest talk about what is realistic.",
+               "Resultados reales de nuestros propios dentistas, y una conversación honesta sobre lo que es realista.",
+               [("Care", "/care/")], [("Cuidado", "/es/cuidado/")], render_cosmetic)
     add_simple("/", "/es/", "home",
                "Cascade Family Dental", "Cascade Family Dental",
                "Family dentistry in Payson, Spanish Fork, and Springville, Utah. Personalized care, explained in plain words.",
@@ -2431,12 +2441,12 @@ def build_pages():
     add_simple(
         "/care/gums/gum-lift/", "/es/cuidado/encias/contorno/", "care",
         "Gum lift", "Contorno de encía",
-        "Listed because the previous menu included it. This website does not describe that procedure.",
-        "Está en el menú porque el sitio anterior lo incluía. Este sitio no describe ese procedimiento.",
+        "Gum contouring is offered. We look at the smile and explain the change before you choose.",
+        "Ofrecemos el contorno de encía. Miramos la sonrisa y explicamos el cambio antes de que usted elija.",
         [("Care", "/care/")], [("Cuidado", "/es/cuidado/")],
         render_short((
-            ["This listing is here because the previous website menu included a gum lift. This website does not describe that procedure. Book a visit if you want to talk about your gums."],
-            ["Esta entrada está aquí porque el menú del sitio anterior incluía un contorno de encía. Este sitio no describe ese procedimiento. Reserve una visita si quiere hablar de sus encías."],
+            ["We offer gum contouring. At a visit we look at how the gums frame the teeth and explain what a change would involve. There is no promise of a particular shape."],
+            ["Ofrecemos el contorno de encía. En una visita miramos cómo las encías enmarcan los dientes y explicamos en qué consistiría un cambio. No prometemos una forma en particular."],
         )),
     )
     add_simple(
