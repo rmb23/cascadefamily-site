@@ -36,6 +36,44 @@
     <p class="ctas"><a class="btn gold" href="visita/reservar/index.html">Reservar una visita</a></p>
   </div>
 </section>
+<section class="section" data-ig-gallery aria-labelledby="meet-heading"><div class="wrap"><h2 id="meet-heading">Conozca a nuestros dentistas</h2><div class="meet-row"><article class="meet-clip"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Desmi3HtUQD/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/Desmi3HtUQD/" target="_blank" rel="noopener">Ver en Instagram</a></blockquote><p>Dr. Matt Clark, odontología estética</p><a href="https://www.instagram.com/reel/Desmi3HtUQD/" target="_blank" rel="noopener">Ver en Instagram</a></article><article class="meet-clip"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/CzHk_y5yCRw/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/CzHk_y5yCRw/" target="_blank" rel="noopener">Ver en Instagram</a></blockquote><p>Dr. Joe Winward, carillas en el sillón</p><a href="https://www.instagram.com/reel/CzHk_y5yCRw/" target="_blank" rel="noopener">Ver en Instagram</a></article><article class="meet-clip"><button type="button" class="yt-play" data-yt="NpMUQcGe2cg" aria-label="Reproducir la inauguración de la oficina de Spanish Fork"><img src="../assets/video/spanish-fork-opening.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 7.5v9l8-4.5-8-4.5z"/></svg></button><p>La inauguración de nuestra oficina de Spanish Fork</p><a href="https://www.youtube.com/watch?v=NpMUQcGe2cg" target="_blank" rel="noopener">Ver en YouTube</a></article></div><p class="meet-more"><a href="cosmetic/index.html">Ver más sonrisas</a></p></div></section>
+<script>
+(function () {
+  var root = document.querySelector("[data-ig-gallery]");
+  if (root) {
+    var started = false;
+    function loadInstagram() {
+      if (started || document.querySelector('script[src="https://www.instagram.com/embed.js"]')) return;
+      started = true;
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.instagram.com/embed.js";
+      document.body.appendChild(script);
+    }
+    if (!("IntersectionObserver" in window)) loadInstagram();
+    else {
+      var watcher = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          loadInstagram();
+          watcher.disconnect();
+        }
+      }, {rootMargin: "240px"});
+      watcher.observe(root);
+    }
+  }
+  document.querySelectorAll("[data-yt]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.className = "yt-frame";
+      frame.src = "https://www.youtube-nocookie.com/embed/" + button.getAttribute("data-yt") + "?autoplay=1";
+      frame.title = button.getAttribute("aria-label") || "YouTube";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      frame.allowFullscreen = true;
+      button.replaceWith(frame);
+    });
+  });
+})();
+</script>
 <section class="quick-access" aria-label="¿Cómo le ayudamos?">
   <div class="wrap">
     <h2>¿Cómo le ayudamos?</h2>
