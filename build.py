@@ -138,6 +138,8 @@ def prepare_assets() -> None:
     shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
     shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
+    shutil.copy(SRC / "css/np-prototype.css", SITE / "assets/css/np-prototype.css")
+    shutil.copy(SRC / "js/np-prototype.js", SITE / "assets/js/np-prototype.js")
     (SITE / "assets/js/payment.js").write_text(
         "// PAYMENT_PORTAL_URL\n"
         "// Interim processor: CPTeller, the payment link published on www.cascadefamily.com.\n"
@@ -488,7 +490,11 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a><br>' for label, url in links)
     translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
     css_forms = f'<link rel="stylesheet" href="{ctx.a("/assets/css/forms.css")}">' if page.get("forms") else ""
+    if page.get("prototype"):
+        css_forms += f'<link rel="stylesheet" href="{ctx.a("/assets/css/np-prototype.css")}">'
     payment_js = f'<script src="{ctx.a("/assets/js/payment.js")}"></script>' if page.get("payment") else ""
+    if page.get("prototype"):
+        payment_js += f'<script src="{ctx.a("/assets/js/np-prototype.js")}" defer></script>'
     call_buttons = "".join(
         f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
         for office in content.OFFICES
