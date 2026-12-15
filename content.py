@@ -578,6 +578,95 @@ def office_reviews(ctx, office) -> str:
     )
 
 
+def home_videos(ctx) -> str:
+    en = ctx.lang == "en"
+    heading = "Meet our dentists" if en else "Conozca a nuestros dentistas"
+    watch_ig = "Watch on Instagram" if en else "Ver en Instagram"
+    watch_yt = "Watch on YouTube" if en else "Ver en YouTube"
+    more = "See more smiles" if en else "Ver más sonrisas"
+    more_url = "/cosmetic/" if en else "/es/cosmetic/"
+    clips = [
+        ("https://www.instagram.com/reel/Desmi3HtUQD/",
+         "Dr. Matt Clark, cosmetic dentistry" if en else "Dr. Matt Clark, odontología estética",
+         "ig"),
+        ("https://www.instagram.com/reel/CzHk_y5yCRw/",
+         "Dr. Joe Winward, chairside veneers" if en else "Dr. Joe Winward, carillas en el sillón",
+         "ig"),
+    ]
+    cards = []
+    for url, caption, _kind in clips:
+        cards.append(
+            f'<article class="meet-clip">'
+            f'<blockquote class="instagram-media" data-instgrm-permalink="{e(url)}" data-instgrm-version="14">'
+            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a></blockquote>'
+            f'<p>{e(caption)}</p>'
+            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a>'
+            f'</article>'
+        )
+    play = "Play the Spanish Fork office opening" if en else "Reproducir la inauguración de la oficina de Spanish Fork"
+    yt_caption = "Our Spanish Fork office opening" if en else "La inauguración de nuestra oficina de Spanish Fork"
+    yt_page = "https://www.youtube.com/watch?v=NpMUQcGe2cg"
+    cards.append(
+        f'<article class="meet-clip">'
+        f'<button type="button" class="yt-play" data-yt="NpMUQcGe2cg" aria-label="{e(play)}">'
+        f'<img src="{ctx.a("/assets/video/spanish-fork-opening.jpg")}" alt="" width="480" height="360" loading="lazy" decoding="async">'
+        f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 7.5v9l8-4.5-8-4.5z"/></svg>'
+        f'</button>'
+        f'<p>{e(yt_caption)}</p>'
+        f'<a href="{e(yt_page)}" target="_blank" rel="noopener">{e(watch_yt)}</a>'
+        f'</article>'
+    )
+    return (
+        '<section class="section" data-ig-gallery aria-labelledby="meet-heading"><div class="wrap">'
+        f'<h2 id="meet-heading">{e(heading)}</h2>'
+        f'<div class="meet-row">{"".join(cards)}</div>'
+        f'<p class="meet-more"><a href="{ctx.a(more_url)}">{e(more)}</a></p>'
+        f'</div></section>{_home_media_script()}'
+    )
+
+
+def _home_media_script() -> str:
+    return """
+<script>
+(function () {
+  var root = document.querySelector("[data-ig-gallery]");
+  if (root) {
+    var started = false;
+    function loadInstagram() {
+      if (started || document.querySelector('script[src="https://www.instagram.com/embed.js"]')) return;
+      started = true;
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.instagram.com/embed.js";
+      document.body.appendChild(script);
+    }
+    if (!("IntersectionObserver" in window)) loadInstagram();
+    else {
+      var watcher = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          loadInstagram();
+          watcher.disconnect();
+        }
+      }, {rootMargin: "240px"});
+      watcher.observe(root);
+    }
+  }
+  document.querySelectorAll("[data-yt]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.className = "yt-frame";
+      frame.src = "https://www.youtube-nocookie.com/embed/" + button.getAttribute("data-yt") + "?autoplay=1";
+      frame.title = button.getAttribute("aria-label") || "YouTube";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      frame.allowFullscreen = true;
+      button.replaceWith(frame);
+    });
+  });
+})();
+</script>
+"""
+
+
 def home_reviews(ctx) -> str:
     en = ctx.lang == "en"
     heading = "Loved by our patients" if en else "Nuestros pacientes nos quieren"
@@ -934,6 +1023,7 @@ def render_home(ctx):
     {book(ctx)}
   </div>
 </section>
+{home_videos(ctx)}
 {quick_access(ctx)}
 {home_reviews(ctx)}
 <section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>

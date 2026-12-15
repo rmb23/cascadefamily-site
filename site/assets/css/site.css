@@ -438,6 +438,19 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .social-row{display:flex;gap:.6rem;margin:.2rem 0 .6rem}
 .social-row a{width:44px;min-width:44px;height:44px;min-height:44px;justify-content:center;border:1px solid var(--gold);border-radius:12px;color:var(--gold)}
 .social-row svg{width:20px;height:20px}
+.meet-row{display:grid;gap:1rem;margin:1rem 0}
+.meet-clip{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.meet-clip p{margin:0}
+.meet-more{margin:.2rem 0 0}
+.yt-play{position:relative;display:block;padding:0;border:0;background:#3c3c3c;border-radius:16px;overflow:hidden;cursor:pointer;width:100%}
+.yt-play img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.yt-play svg{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);background:rgba(36,31,26,.72);color:#f7f4ec;border-radius:50%;padding:14px}
+.yt-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+@media (max-width:759px){
+  .meet-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding-bottom:.35rem}
+  .meet-row .meet-clip{flex:0 0 min(86%,22rem);scroll-snap-align:start}
+}
+@media (min-width:760px){.meet-row{grid-template-columns:1fr 1fr 1fr}}
 .ig-grid{display:grid;gap:1rem;grid-template-columns:1fr;margin:0 0 1rem}
 @media (min-width:800px){.ig-grid{grid-template-columns:1fr 1fr 1fr}}
 .ig-grid .instagram-media{margin:0!important;min-width:0!important;width:100%!important}
