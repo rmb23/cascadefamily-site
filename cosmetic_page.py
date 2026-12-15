@@ -19,7 +19,6 @@ CLARK_POSTS = [
     "https://www.instagram.com/reel/De2bBWGSg9w/",
     "https://www.instagram.com/reel/C8ZzS0IsAns/",
     "https://www.instagram.com/reel/DFdzNkWBdOH/",
-    "https://www.instagram.com/reel/DKfE25rsJp6/",
     "https://www.instagram.com/p/DWKBqjdmPJZ/",
     "https://www.instagram.com/reel/DeQOrMkxJVK/",
 ]
@@ -176,7 +175,6 @@ def render(ctx, e, book, offices) -> str:
         f'<section class="section"><div class="wrap"><div class="prose"><h2>{e(faq_h)}</h2>{faq}</div></div></section>'
         f'<section class="section"><div class="wrap"><div class="prose"><h2>{e(cta_h)}</h2><p>{e(cta_p)}</p>{book(ctx)}'
         f'<div class="ctas">{phones}</div></div></div></section>'
-        f'{_ig_loader()}'
     )
 
 
@@ -187,33 +185,3 @@ def _embed(e, url: str, view: str) -> str:
         f'</blockquote>'
     )
 
-
-def _ig_loader() -> str:
-    return """
-<script>
-(function () {
-  var root = document.querySelector("[data-ig-gallery]");
-  if (!root) return;
-  var started = false;
-  function load() {
-    if (started) return;
-    started = true;
-    var script = document.createElement("script");
-    script.async = true;
-    script.src = "https://www.instagram.com/embed.js";
-    document.body.appendChild(script);
-  }
-  if (!("IntersectionObserver" in window)) {
-    load();
-    return;
-  }
-  var watcher = new IntersectionObserver(function (entries) {
-    if (entries.some(function (entry) { return entry.isIntersecting; })) {
-      load();
-      watcher.disconnect();
-    }
-  }, {rootMargin: "240px"});
-  watcher.observe(root);
-})();
-</script>
-"""

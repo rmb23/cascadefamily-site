@@ -332,56 +332,51 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
     return "".join(one(node) for node in content.NAV)
 
 
+def postal_address(office: dict) -> dict:
+    locality, rest = [part.strip() for part in office["city"].split(",", 1)]
+    region_zip = rest.split()
+    address = {
+        "@type": "PostalAddress",
+        "streetAddress": office["street"],
+        "addressLocality": locality,
+        "addressRegion": region_zip[0] if region_zip else "UT",
+        "addressCountry": "US",
+    }
+    if len(region_zip) > 1:
+        address["postalCode"] = region_zip[1]
+    return address
+
+
+def office_schema(office: dict, lang: str) -> dict:
+    path = f'/contact/{office["id"]}/' if lang == "en" else f'/es/contacto/{office["id"]}/'
+    return {
+        "@type": ["Dentist", "LocalBusiness"],
+        "name": f"Cascade Family Dental {office['name']}",
+        "url": SITE_ORIGIN + path,
+        "telephone": office["phone"],
+        "address": postal_address(office),
+    }
+
+
 def structured_data(page: dict, lang: str) -> str:
     if page["en"] == "/":
-        dentists = []
-        for office in content.OFFICES:
-            dentists.append({
-                "@type": "Dentist",
-                "name": "Cascade Family Dental",
-                "telephone": office["phone"],
-                "address": {
-                    "@type": "PostalAddress",
-                    "streetAddress": office["street"],
-                    "addressLocality": office["city"].split(",")[0],
-                    "addressRegion": "UT",
-                    "addressCountry": "US",
-                },
-            })
         graph = {
             "@context": "https://schema.org",
             "@graph": [{
-                "@type": "Dentist",
+                "@type": ["Dentist", "LocalBusiness"],
                 "name": "Cascade Family Dental",
                 "url": SITE_ORIGIN + "/",
                 "sameAs": [
                     "https://www.facebook.com/CascadeFamily",
                     "https://www.instagram.com/cascadefamily/",
                 ],
-            }, *dentists],
+            }, *[office_schema(office, lang) for office in content.OFFICES]],
         }
         return f'<script type="application/ld+json">{html.escape(json.dumps(graph), quote=False)}</script>'
     office = next((item for item in content.OFFICES if page["en"] == f'/contact/{item["id"]}/'), None)
     if not office:
         return ""
-    data = {
-        "@context": "https://schema.org",
-        "@type": "Dentist",
-        "name": f"Cascade Family Dental {office['name']}",
-        "telephone": office["phone"],
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": office["street"],
-            "addressLocality": office["city"].split(",")[0],
-            "addressRegion": "UT",
-            "addressCountry": "US",
-        },
-        "openingHoursSpecification": [
-            {"@type": "OpeningHoursSpecification", "dayOfWeek": "Monday", "opens": "08:00", "closes": "17:00"},
-            {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday"], "opens": "07:00", "closes": "19:00"},
-            {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "07:00", "closes": "14:00"},
-        ],
-    }
+    data = {"@context": "https://schema.org", **office_schema(office, lang)}
     return f'<script type="application/ld+json">{html.escape(json.dumps(data), quote=False)}</script>'
 
 
