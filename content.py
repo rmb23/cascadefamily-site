@@ -576,6 +576,7 @@ def _regroup_nav(items):
         "en": "About",
         "es": "Nosotros",
         "children": [
+            {"en": "Our promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
             {"en": "About us", "es": "Sobre nosotros", "en_url": "/about/", "es_url": "/es/nosotros/"},
         ] + about["children"] + [feedback],
     }
@@ -1127,37 +1128,68 @@ def render_cosmetic(ctx):
     return cosmetic_page.render(ctx, e, book, OFFICES)
 
 
+PROMISES = {
+    "en": [
+        ("One person, start to finish", "A team member checks you in, stays through the visit, and walks you to the door."),
+        ("We don't sell, we educate", "Your dentist explains every option. The choice stays yours."),
+        ("No nickel-and-diming", "Many value-adding services are included at no extra cost."),
+        ("No surprises", "Nothing new is brought up after the numbing shot."),
+        ("Your insurance, your way", "We help you maximize your benefits. We accept most insurance, including Medicaid."),
+        ("We respect your time", "If we run late, we give you $100. Ask us for details."),
+        ("Our warranty", "If work fails from a technique or material error, we replace it at no cost while you keep your six-month visits."),
+        ("Payment plans", "Plans of 4 and 12 months. Some are at 0% interest on approved credit."),
+        ("Modern imaging", "3D cone-beam x-rays that most general dentists do not have."),
+        ("A classy family room", "Operatories with a waterfall, instruments kept out of sight, and massage chairs."),
+        ("A call after surgery", "Your doctor calls you after surgery."),
+    ],
+    "es": [
+        ("Una persona, de principio a fin", "Un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta."),
+        ("No vendemos, educamos", "Su dentista explica cada opción. La decisión sigue siendo suya."),
+        ("Sin cargos menores por todo", "Muchos servicios que añaden valor van incluidos, sin costo extra."),
+        ("Sin sorpresas", "No se plantea nada nuevo después de la anestesia."),
+        ("Su seguro, a su manera", "Le ayudamos a aprovechar sus beneficios. Aceptamos la mayoría de los seguros, incluido Medicaid."),
+        ("Respetamos su tiempo", "Si nos atrasamos, le damos $100. Pregúntenos los detalles."),
+        ("Nuestra garantía", "Si un trabajo falla por un error de técnica o de material, lo reponemos sin costo mientras usted mantenga sus visitas de cada seis meses."),
+        ("Planes de pago", "Planes de 4 y de 12 meses. Algunos son al 0% de interés con crédito aprobado."),
+        ("Imágenes modernas", "Radiografía 3D de haz cónico, que la mayoría de los dentistas generales no tiene."),
+        ("Una sala familiar elegante", "Consultorios con una cascada, los instrumentos fuera de la vista y sillones con masaje."),
+        ("Una llamada después de la cirugía", "Su doctor le llama después de una cirugía."),
+    ],
+}
+# Homepage strip: the four lines that read most directly as a promise.
+HOME_PROMISE_INDEXES = (1, 2, 5, 6)
+
+
+def promise_cards(items) -> str:
+    return "".join(
+        f'<article class="card promise-card"><h3>{e(title)}</h3><p>{e(text)}</p></article>'
+        for title, text in items
+    )
+
+
+def render_our_promise(ctx):
+    en = ctx.lang == "en"
+    items = PROMISES["en" if en else "es"]
+    intro = "These are the promises we make to every family." if en else "Estas son las promesas que hacemos a cada familia."
+    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
+    difference = "/visit/comfort/" if en else "/es/visita/comodidad/"
+    approach_l = "Our approach" if en else "Nuestro enfoque"
+    difference_l = "Our difference" if en else "Nuestra diferencia"
+    return (
+        f'<section class="section"><div class="wrap">'
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1><p>{e(intro)}</p>'
+        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p>'
+        f'<p><a href="{ctx.a(difference)}">{e(difference_l)}</a></p></div>'
+        f'<div class="promise-grid">{promise_cards(items)}</div>'
+        f'</div></section>'
+    )
+
+
 def render_home(ctx):
     if ctx.lang == "en":
         lead = "A classy, homey office, with modern technology. We accept most insurance, including Medicaid. We explain your options, and the choice stays yours."
-        promises = [
-            ("One person, start to finish", "A team member checks you in, stays through the visit, and walks you to the door."),
-            ("We don't sell, we educate", "Your dentist explains every option. The choice stays yours."),
-            ("No nickel-and-diming", "Many value-adding services are included at no extra cost."),
-            ("No surprises", "Nothing new is brought up after the numbing shot."),
-            ("Your insurance, your way", "We help you maximize your benefits. We accept most insurance, including Medicaid."),
-            ("We respect your time", "If we run late, we give you $100. Ask us for details."),
-            ("Our warranty", "If work fails from a technique or material error, we replace it at no cost while you keep your six-month visits."),
-            ("Payment plans", "Plans of 4 and 12 months. Some are at 0% interest on approved credit."),
-            ("Modern imaging", "3D cone-beam x-rays that most general dentists do not have."),
-            ("A classy family room", "Operatories with a waterfall, instruments kept out of sight, and massage chairs."),
-            ("A call after surgery", "Your doctor calls you after surgery."),
-        ]
     else:
         lead = "Una oficina elegante y hogareña, con tecnología moderna. Aceptamos la mayoría de los seguros, incluido Medicaid. Explicamos sus opciones, y la decisión sigue siendo suya."
-        promises = [
-            ("Una persona, de principio a fin", "Un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta."),
-            ("No vendemos, educamos", "Su dentista explica cada opción. La decisión sigue siendo suya."),
-            ("Sin cargos menores por todo", "Muchos servicios que añaden valor van incluidos, sin costo extra."),
-            ("Sin sorpresas", "No se plantea nada nuevo después de la anestesia."),
-            ("Su seguro, a su manera", "Le ayudamos a aprovechar sus beneficios. Aceptamos la mayoría de los seguros, incluido Medicaid."),
-            ("Respetamos su tiempo", "Si nos atrasamos, le damos $100. Pregúntenos los detalles."),
-            ("Nuestra garantía", "Si un trabajo falla por un error de técnica o de material, lo reponemos sin costo mientras usted mantenga sus visitas de cada seis meses."),
-            ("Planes de pago", "Planes de 4 y de 12 meses. Algunos son al 0% de interés con crédito aprobado."),
-            ("Imágenes modernas", "Radiografía 3D de haz cónico, que la mayoría de los dentistas generales no tiene."),
-            ("Una sala familiar elegante", "Consultorios con una cascada, los instrumentos fuera de la vista y sillones con masaje."),
-            ("Una llamada después de la cirugía", "Su doctor le llama después de una cirugía."),
-        ]
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
@@ -1169,7 +1201,10 @@ def render_home(ctx):
             f'<a class="card office-card" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
             f'<p>{e(office["phone"])}</p></a>'
         )
-    promise_html = "".join(f"<article><h3>{e(h)}</h3><p>{e(t)}</p></article>" for h, t in promises)
+    promise_items = [PROMISES[ctx.lang][index] for index in HOME_PROMISE_INDEXES]
+    promise_html = promise_cards(promise_items)
+    promise_url = "/about/our-promise/" if ctx.lang == "en" else "/es/nosotros/nuestra-promesa/"
+    promise_link = "See our full promise" if ctx.lang == "en" else "Ver nuestra promesa completa"
     care_url = "/care/" if ctx.lang == "en" else "/es/cuidado/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
@@ -1194,7 +1229,6 @@ def render_home(ctx):
     message_l = "Message Emma" if ctx.lang == "en" else "Escríbale a Emma"
     way_eye = "Our promise" if ctx.lang == "en" else "Nuestra promesa"
     way_h = "We don't sell, we educate" if ctx.lang == "en" else "No vendemos, educamos"
-    way_link = "How a visit works" if ctx.lang == "en" else "Cómo es una visita"
     care_h = "Care for every smile in your family" if ctx.lang == "en" else "Cuidado para cada sonrisa de su familia"
     see_care = "See all care" if ctx.lang == "en" else "Ver todo el cuidado"
     cosmetic_l = "Cosmetic dentistry" if ctx.lang == "en" else "Odontología cosmética"
@@ -1311,11 +1345,11 @@ def render_home(ctx):
     {"" if ctx.lang != "en" else f'<p class="tool-preview"><a class="text-link hit" href="{ctx.a("/forms/new-patient-prototype/")}">Try the new guided form (preview)</a></p>'}
   </div>
 </div></section>
-<section class="section band-ivory"><div class="wrap">
+<section class="section"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
   <h2>{e(way_h)}</h2>
-  <div class="promise">{promise_html}</div>
-  <p><a href="{ctx.a(visit_url)}">{e(way_link)}</a></p>
+  <div class="promise-grid home-promises">{promise_html}</div>
+  <p class="section-more"><a href="{ctx.a(promise_url)}">{e(promise_link)}</a></p>
 </div></section>
 <section class="section"><div class="wrap">
   <h2>{e(care_h)}</h2>
@@ -3196,6 +3230,11 @@ def build_pages():
                "Cascade Family Dental, founded in Payson in 2008.",
                "Cascade Family Dental, fundada en Payson en 2008.",
                [], [], render_about)
+    add_simple("/about/our-promise/", "/es/nosotros/nuestra-promesa/", "about",
+               "Our promise", "Nuestra promesa",
+               "The promises Cascade Family Dental makes to every family, in the same words as the homepage.",
+               "Las promesas que Cascade Family Dental hace a cada familia, con las mismas palabras de la página de inicio.",
+               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_our_promise)
     add_simple("/about/approach/", "/es/nosotros/enfoque/", "about",
                "Our approach", "Nuestro enfoque",
                "The mission, motto, concierge principle, and the words “we don’t sell, we educate,” quoted in full.",
