@@ -160,6 +160,13 @@ def prepare_assets() -> None:
     if not hero_photo.is_file():
         raise SystemExit("Missing assets/hero-mother-daughter.jpg")
     shutil.copy(hero_photo, SITE / "assets" / "hero-mother-daughter.jpg")
+    doctor_src = ROOT / "assets" / "doctors"
+    if doctor_src.is_dir():
+        doctor_dest = SITE / "assets" / "doctors"
+        doctor_dest.mkdir(parents=True, exist_ok=True)
+        for path in sorted(doctor_src.iterdir()):
+            if path.is_file():
+                shutil.copy(path, doctor_dest / path.name)
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
     leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
     zip_root = Path("/tmp/office-photos")
