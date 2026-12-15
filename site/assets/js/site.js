@@ -195,9 +195,10 @@
   function openMessage(emergency) {
     var panel = document.getElementById("message-emma");
     if (!panel) return;
-    var box = document.querySelector('#message-form [name="emergency"]');
+    var box = panel.querySelector('[name="emergency"]');
     if (box && emergency) box.checked = true;
-    panel.open = true;
+    if (typeof panel.showModal === "function" && !panel.open) panel.showModal();
+    else panel.open = true;
     var first = panel.querySelector("[name=first_name]");
     if (first) first.focus();
   }
@@ -258,4 +259,22 @@
       return null;
     }
   }
+
+  document.querySelectorAll("[data-close-message]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var panel = document.getElementById("message-emma");
+      if (panel && panel.close) panel.close();
+    });
+  });
+  document.querySelectorAll("[data-hours-chip]").forEach(function (chip) {
+    var open = officeOpen(new Date());
+    if (open === null) return;
+    chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
+  });
+  document.addEventListener("focusin", function (event) {
+    if (event.target.matches && event.target.matches("input, textarea, select")) document.body.classList.add("input-focus");
+  });
+  document.addEventListener("focusout", function () {
+    document.body.classList.remove("input-focus");
+  });
 })();

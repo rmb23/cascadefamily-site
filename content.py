@@ -14,6 +14,11 @@ GOOGLE_REVIEWS = json.loads(
 )
 # Payson's place id is unconfirmed, so its "read" button uses a Maps search instead of the snapshot URL.
 PAYSON_READ_REVIEWS = "https://www.google.com/maps/search/?api=1&query=Cascade+Family+Dental+822+Turf+Farm+Rd+Payson+UT"
+LINE_ICON = (
+    '<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path d="M12 3.5c1.8 2.6 5.2 3.6 5.2 8.1a5.2 5.2 0 0 1-10.4 0c0-4.5 3.4-5.5 5.2-8.1z" '
+    'fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+)
 HOME_REVIEW_PICKS = [
     ("spanish_fork", "Nancy S."),
     ("spanish_fork", "Cathryn B."),
@@ -600,7 +605,7 @@ def home_videos(ctx) -> str:
             f'<blockquote class="instagram-media" data-instgrm-permalink="{e(url)}" data-instgrm-version="14">'
             f'<a href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a></blockquote>'
             f'<p>{e(caption)}</p>'
-            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a>'
+            f'<a class="btn secondary" href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a>'
             f'</article>'
         )
     play = "Play the Spanish Fork office opening" if en else "Reproducir la inauguración de la oficina de Spanish Fork"
@@ -613,12 +618,19 @@ def home_videos(ctx) -> str:
         f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 7.5v9l8-4.5-8-4.5z"/></svg>'
         f'</button>'
         f'<p>{e(yt_caption)}</p>'
-        f'<a href="{e(yt_page)}" target="_blank" rel="noopener">{e(watch_yt)}</a>'
+        f'<a class="btn secondary" href="{e(yt_page)}" target="_blank" rel="noopener">{e(watch_yt)}</a>'
         f'</article>'
     )
+    portraits = "".join(
+        doctor_card(ctx, item) for item in DOCTORS if item.get("photo")
+    )
+    team = "/about/team/" if en else "/es/nosotros/equipo/"
+    team_label = "Our doctors" if en else "Nuestros doctores"
     return (
         '<section class="section" data-ig-gallery aria-labelledby="meet-heading"><div class="wrap">'
         f'<h2 id="meet-heading">{e(heading)}</h2>'
+        f'<div class="doctor-grid">{portraits}</div>'
+        f'<p><a href="{ctx.a(team)}">{e(team_label)}</a></p>'
         f'<div class="meet-row">{"".join(cards)}</div>'
         f'<p class="meet-more"><a href="{ctx.a(more_url)}">{e(more)}</a></p>'
         f'</div></section>{_home_media_script()}'
@@ -676,9 +688,19 @@ def home_reviews(ctx) -> str:
         review = next(item for item in data["reviews"] if item["display_name"] == display_name)
         office_name = "Spanish Fork" if key == "spanish_fork" else "Springville"
         cards.append(_review_card(review, office_name, data["read_reviews_url"]))
+    summary = []
+    for office in OFFICES:
+        key = office["id"].replace("-", "_")
+        data = GOOGLE_REVIEWS[key]
+        url = PAYSON_READ_REVIEWS if office["id"] == "payson" else data["read_reviews_url"]
+        rating = f'{float(data["rating"]):.1f}'
+        summary.append(
+            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(office["name"])} · {e(rating)}</a>'
+        )
     return (
-        '<section class="section" aria-labelledby="loved-heading"><div class="wrap">'
+        '<section class="section band-ivory" aria-labelledby="loved-heading"><div class="wrap">'
         f'<h2 id="loved-heading">{e(heading)}</h2>'
+        f'<p class="review-summary">{"".join(summary)}</p>'
         f'<div class="review-strip">{"".join(cards)}</div>'
         "</div></section>"
     )
@@ -1014,25 +1036,180 @@ def render_home(ctx):
     care_url = "/care/" if ctx.lang == "en" else "/es/cuidado/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
-    return f'''<section class="hero hero-photo home-hero">
-  <div class="hero-bg" role="img" aria-label="{e("A mother and daughter smiling together" if ctx.lang == "en" else "Una madre y su hija sonriendo juntas")}"></div>
-  <div class="hero-copy">
-    <a class="hero-logo" href="{home}"><img class="hero-wordmark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="440" height="229"></a>
-    <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
-    <p class="lede">{e(lead)}</p>
-    {book(ctx)}
+    alt = "A mother and daughter smiling together" if ctx.lang == "en" else "Una madre y su hija sonriendo juntas"
+    hero_img = (
+        f'<picture><source type="image/webp" srcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" sizes="(max-width: 900px) 100vw, 50vw">'
+        f'<img class="hero-photo" src="{ctx.a("/assets/hero-1400.jpg")}" '
+        f'srcset="{ctx.a("/assets/hero-640.jpg")} 640w, {ctx.a("/assets/hero-960.jpg")} 960w, {ctx.a("/assets/hero-1400.jpg")} 1400w" '
+        f'sizes="(max-width: 900px) 100vw, 50vw" alt="{e(alt)}" width="2400" height="1600" fetchpriority="high" decoding="async"></picture>'
+    )
+    book_url = "/visit/book/" if ctx.lang == "en" else "/es/visita/reservar/"
+    visit_url = "/visit/" if ctx.lang == "en" else "/es/visita/"
+    forms_url = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
+    new_url = "/visit/new-patients/" if ctx.lang == "en" else "/es/visita/pacientes-nuevos/"
+    pay_url = "/pay/" if ctx.lang == "en" else "/es/pagar/"
+    video_url = "/visit/video-visits/" if ctx.lang == "en" else "/es/visita/consulta-por-video/"
+    places = "/contact/" if ctx.lang == "en" else "/es/contacto/"
+    cosmetic = "/cosmetic/" if ctx.lang == "en" else "/es/cosmetic/"
+    eyebrow = "Cascade Family Dental"
+    request = "Request an appointment" if ctx.lang == "en" else "Pedir cita"
+    call_l = "Call" if ctx.lang == "en" else "Llamar"
+    message_l = "Message Emma" if ctx.lang == "en" else "Escríbale a Emma"
+    way_eye = "Our promise" if ctx.lang == "en" else "Nuestra promesa"
+    way_h = "We don't sell, we educate" if ctx.lang == "en" else "No vendemos, educamos"
+    way_link = "How a visit works" if ctx.lang == "en" else "Cómo es una visita"
+    care_h = "Care for every smile in your family" if ctx.lang == "en" else "Cuidado para cada sonrisa de su familia"
+    see_care = "See all care" if ctx.lang == "en" else "Ver todo el cuidado"
+    cosmetic_l = "Cosmetic dentistry" if ctx.lang == "en" else "Odontología cosmética"
+    first_h = "Your first visit" if ctx.lang == "en" else "Su primera visita"
+    forms_l = "New patient forms" if ctx.lang == "en" else "Formularios de paciente nuevo"
+    tools_h = "Patient tools" if ctx.lang == "en" else "Herramientas para pacientes"
+    find_h = "Find your office" if ctx.lang == "en" else "Encuentre su oficina"
+    directions_l = "Directions" if ctx.lang == "en" else "Cómo llegar"
+    cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
+    rating = f'{float(GOOGLE_REVIEWS["payson"]["rating"]):.1f}'
+    trust_rating = f"{rating} on Google" if ctx.lang == "en" else f"{rating} en Google"
+    trust_ins = "We accept most dental plans, and we will bill the plan for you." if ctx.lang == "en" else "Aceptamos la mayoría de los seguros dentales y facturamos al plan por usted."
+    trust_year = "Founded in Payson in 2008." if ctx.lang == "en" else "Fundada en Payson en 2008."
+    if ctx.lang == "en":
+        steps = [
+            "Call the office you want. Online requests are not turned on yet, so a phone call is the way to hold a time.",
+            "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
+            "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
+            "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
+        ]
+        care_cards = [
+            ("/care/prevention-kids/cleanings/", "Cleanings", "The buildup a toothbrush leaves behind."),
+            ("/care/prevention-kids/children/", "Pediatric dentistry", "Happy visits, and parents close by."),
+            ("/care/cosmetic/whitening/", "Whitening", "Trays at home, or a visit in the office."),
+            ("/care/cosmetic/veneers/", "Veneers", "A thin cover on the front of a tooth."),
+            ("/care/missing-teeth/implants/", "Dental implants", "A post in the bone, then a tooth."),
+            ("/care/orthodontics/aligners/", "Aligner braces", "A series of clear trays, if the bite allows it."),
+            ("/care/restorative/root-canals/", "Root canals", "Treat the inside of a tooth so you can keep it."),
+            ("/visit/video-visits/", "Telemedicine and emergency care", "For urgent dental concerns during office hours. Not for routine visits."),
+        ]
+        emergency = "For dental emergencies only, call the office during business hours. This is a phone call, not a routine visit."
+        emergency_h = "Dental emergency? Telemedicine"
+        call_office = "Call your office"
+    else:
+        steps = [
+            "Llame a la oficina que prefiera. Las solicitudes en línea aún no están activas, así que la llamada es la forma de apartar una hora.",
+            "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
+            "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
+            "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
+        ]
+        care_cards = [
+            ("/es/cuidado/prevencion-y-ninos/limpiezas/", "Limpiezas", "Lo que el cepillo no alcanza a quitar."),
+            ("/es/cuidado/prevencion-y-ninos/ninos/", "Odontología pediátrica", "Visitas felices, con los padres cerca."),
+            ("/es/cuidado/estetica/blanqueamiento/", "Blanqueamiento", "Férulas en casa, o una visita en la oficina."),
+            ("/es/cuidado/estetica/carillas/", "Carillas", "Una cubierta delgada en el frente de un diente."),
+            ("/es/cuidado/dientes-ausentes/implantes/", "Implantes dentales", "Un poste en el hueso, y después un diente."),
+            ("/es/cuidado/ortodoncia/alineadores/", "Frenos con alineadores", "Una serie de férulas transparentes, si la mordida lo permite."),
+            ("/es/cuidado/restauracion/endodoncia/", "Tratamientos de conducto", "Tratar el interior de un diente para poder conservarlo."),
+            ("/es/visita/consulta-por-video/", "Telemedicina y atención de emergencia", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
+        ]
+        emergency = "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina."
+        emergency_h = "¿Emergencia dental? Telemedicina"
+        call_office = "Llame a su oficina"
+    care_html = "".join(
+        f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4><p>{e(text)}</p></a>'
+        for url, title, text in care_cards
+    )
+    step_html = "".join(f"<li>{e(step)}</li>" for step in steps)
+    smiles = [
+        ("veneer0a.jpg", "veneer0b.jpg"),
+        ("whiten1a.jpg", "whiten1b.jpg"),
+    ]
+    before = "Before" if ctx.lang == "en" else "Antes"
+    after = "After" if ctx.lang == "en" else "Después"
+    smile_html = "".join(
+        f'<figure class="ba"><img src="{ctx.a("/assets/smiles/"+a)}" alt="{e(before)}" width="500" height="281" loading="lazy">'
+        f'<img src="{ctx.a("/assets/smiles/"+b)}" alt="{e(after)}" width="500" height="281" loading="lazy">'
+        f'<figcaption><span>{e(before)}</span><span>{e(after)}</span></figcaption></figure>'
+        for a, b in smiles
+    )
+    tools = [
+        (pay_url, "Pay a bill" if ctx.lang == "en" else "Pagar una factura"),
+        (forms_url, forms_l),
+        (video_url, "Telemedicine" if ctx.lang == "en" else "Telemedicina"),
+        ("#message-emma", message_l),
+        (places, "Directions" if ctx.lang == "en" else "Cómo llegar"),
+    ]
+    tool_html = "".join(
+        f'<a class="card tool-card{" " if url != "#message-emma" else ""}" {"data-open-message href=\"#message-emma\"" if url=="#message-emma" else f"href=\"{ctx.a(url)}\""}><h3>{e(label)}</h3></a>'
+        for url, label in tools
+    )
+    office_html = []
+    for office in OFFICES:
+        url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
+        media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px") if office["id"] == "spanish-fork" else f'<div class="leaf-panel" aria-hidden="true"></div>'
+        maps = office["map"]
+        office_html.append(
+            f'<article class="card office-card" data-office-hours>'
+            f'{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
+            f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
+            f'<p class="hours-chip" data-hours-chip data-open="{e("Open now" if ctx.lang=="en" else "Abierto")}" data-closed="{e("Closed" if ctx.lang=="en" else "Cerrado")}">{e(ctx.t("hours_short"))}</p>'
+            f'<p class="ctas"><button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>'
+            f'<a class="btn secondary" href="{e(maps)}" target="_blank" rel="noopener">{e(directions_l)}</a></p></article>'
+        )
+    return f'''<section class="home-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">{e(eyebrow)}</p>
+      <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
+      <p class="lede">{e(lead)}</p>
+      <div class="ctas">
+        <a class="btn" href="{ctx.a(book_url)}">{e(request)}</a>
+        <button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>
+        <a class="text-link" href="#message-emma" data-open-message>{e(message_l)}</a>
+      </div>
+    </div>
+    <div class="hero-frame">{hero_img}</div>
   </div>
 </section>
-{home_videos(ctx)}
-{quick_access(ctx)}
-{home_reviews(ctx)}
-<section class="section"><div class="wrap"><div class="promise">{promise_html}</div></div></section>
-<section class="section panel"><div class="wrap">{couch(ctx)}</div></section>
+<section class="trust"><div class="wrap trust-row">
+  <p>{e(trust_rating)}</p><p>{e(trust_ins)}</p><p>{e(trust_year)}</p>
+</div></section>
+<section class="section band-ivory"><div class="wrap">
+  <p class="eyebrow">{e(way_eye)}</p>
+  <h2>{e(way_h)}</h2>
+  <div class="promise">{promise_html}</div>
+  <p><a href="{ctx.a(visit_url)}">{e(way_link)}</a></p>
+</div></section>
 <section class="section"><div class="wrap">
-  <h2>{e(offices_h)}</h2>
-  <p class="lede">{e(offices_p)}</p>
-  <div class="grid cards">{"".join(cards)}</div>
-  <p class="ctas"><a class="btn" href="{ctx.a(care_url)}">{e(ctx.t("care"))}</a> <a class="btn" href="{ctx.a("/cosmetic/" if ctx.lang == "en" else "/es/cosmetic/")}">{e("Cosmetic dentistry" if ctx.lang == "en" else "Odontología cosmética")}</a> <a class="btn" href="{ctx.a(learn_url)}">{e(ctx.t("learn"))}</a></p>
+  <h2>{e(care_h)}</h2>
+  <div class="care-grid">{care_html}</div>
+  <p class="ctas"><a class="btn secondary" href="{ctx.a(care_url)}">{e(see_care)}</a> <a class="btn" href="{ctx.a(cosmetic)}">{e(cosmetic_l)}</a></p>
+</div></section>
+{home_videos(ctx)}
+{home_reviews(ctx)}
+<section class="section"><div class="wrap">
+  <h2>{e(first_h)}</h2>
+  <ol class="steps">{step_html}</ol>
+  <p class="ctas"><a class="btn secondary" href="{ctx.a(forms_url)}">{e(forms_l)}</a> <a class="btn" href="{ctx.a(book_url)}">{e(request)}</a></p>
+</div></section>
+<section class="section band-ivory"><div class="wrap">
+  <h2>{e("Cosmetic dentistry" if ctx.lang=="en" else "Odontología cosmética")}</h2>
+  <div class="ba-grid">{smile_html}</div>
+  <p class="ctas"><a class="btn" href="{ctx.a(cosmetic)}">{e("See before-and-afters" if ctx.lang=="en" else "Ver antes y después")}</a>
+  <a class="btn secondary" href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener">Instagram</a></p>
+</div></section>
+<section class="section band-ivory quick-access"><div class="wrap">
+  <h2>{e(tools_h)}</h2>
+  <div class="tool-grid">{tool_html}</div>
+</div></section>
+<section class="section band-danger"><div class="wrap">
+  <h2>{e(emergency_h)}</h2>
+  <p>{e(emergency)}</p>
+  <p><button type="button" class="btn" data-open-call>{e(call_office)}</button></p>
+</div></section>
+<section class="section"><div class="wrap">
+  <h2>{e(find_h)}</h2>
+  <div class="grid cards">{"".join(office_html)}</div>
+</div></section>
+<section class="cta-band"><div class="wrap">
+  <h2>{e(cta_h)}</h2>
+  <p class="ctas"><a class="btn ink" href="{ctx.a(book_url)}">{e(request)}</a> <button type="button" class="btn secondary dark" data-open-call>{e(call_l)}</button></p>
 </div></section>'''
 
 
@@ -1102,6 +1279,8 @@ def render_contact(ctx):
 def render_office(office):
     def _render(ctx):
         near = office["near_en"] if ctx.lang == "en" else office["near_es"]
+        directions = "Directions" if ctx.lang == "en" else "Cómo llegar"
+        email_l = "Email" if ctx.lang == "en" else "Correo"
         if office["id"] == "spanish-fork":
             hero = f'<div class="page-hero">{ctx.img("lobby-01", "(max-width: 900px) 100vw, 1120px", eager=True)}</div>'
             gallery_keys = ["lobby-02", "reception-01", "operatory-01", "hallway-01"]
@@ -1116,20 +1295,21 @@ def render_office(office):
             label = "Fax" if ctx.lang == "en" else "Fax"
             fax = f"<p>{label}: {e(office['fax'])}</p>"
         maps = "Open in maps" if ctx.lang == "en" else "Abrir en el mapa"
-        body = (
+        gallery_html = f"<h2>{e(gallery_h)}</h2>{gallery}" if gallery else ""
+        return (
+            f'<section class="office-top"><div class="wrap">{hero}'
             f'<h1>{e(office["name"])}</h1>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
-            f'<p>{e(near)}</p>'
-            f'<p><a class="btn gold" href="tel:{office["tel"]}">{e(ctx.t("call"))} {e(office["phone"])}</a></p>'
+            f'<p class="ctas"><a class="btn" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
+            f'<a class="btn secondary" href="{office["map"]}" target="_blank" rel="noopener">{e(directions)}</a>'
+            f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p></div></section>'
+            f'<div class="wrap office-facts">'
+            f'<article class="card"><h2>{e(ctx.t("hours_heading"))}</h2>{ctx.hours()}</article>'
+            f'<article class="card"><h2>{e("Address" if ctx.lang=="en" else "Dirección")}</h2>'
+            f'<p>{e(office["street"])}<br>{e(office["city"])}</p><p>{e(near)}</p>'
             f'<p><a href="mailto:{office["email"]}">{e(office["email"])}</a></p>{fax}'
-            f'<p><a href="{office["map"]}" target="_blank" rel="noopener noreferrer">{e(maps)}</a></p>'
-            f'<h2>{e(ctx.t("hours_heading"))}</h2>{ctx.hours()}'
-            f'{office_doctors(ctx, office)}'
-        )
-        if gallery:
-            body += f"<h2>{e(gallery_h)}</h2>{gallery}"
-        return (
-            f'<section class="section"><div class="wrap">{hero}<div class="prose">{body}</div>'
+            f'<p><a href="{office["map"]}" target="_blank" rel="noopener noreferrer">{e(maps)}</a></p></article></div>'
+            f'<section class="section"><div class="wrap">{office_doctors(ctx, office)}{gallery_html}'
             f'{office_reviews(ctx, office)}</div></section>'
         )
     return _render
@@ -1199,6 +1379,49 @@ def render_new_patients(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1><ol>{lis}</ol><p><a href="{ctx.a(forms)}">{e(label)}</a></p>{book(ctx)}</div>')
 
 
+def message_form(ctx) -> str:
+    en = ctx.lang == "en"
+    done = "/message/done/" if en else "/es/mensaje/listo/"
+    options = "".join(
+        f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
+        for value, label in intake_forms.OFFICES
+    )
+    labels = {
+        "hours_note": "A message for the office. We answer during business hours." if en else "Un mensaje para la oficina. Respondemos en el horario de atención.",
+        "first": "First name" if en else "Nombre",
+        "last": "Last name" if en else "Apellido",
+        "phone": "Phone" if en else "Teléfono",
+        "email": "Email" if en else "Correo electrónico",
+        "office": "Office" if en else "Oficina",
+        "choose": "Choose an office" if en else "Elija una oficina",
+        "message_label": "Message" if en else "Mensaje",
+        "emergency_check": "This is a dental emergency" if en else "Esto es una emergencia dental",
+        "send": "Send message" if en else "Enviar mensaje",
+    }
+    t = {key: e(value) for key, value in labels.items()}
+    return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message">
+        <p>{t["hours_note"]}</p>
+        <input type="hidden" name="_subject" value="Website Message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_next" value="{intake_forms.ORIGIN}{done}">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="form_type" value="message">
+        <input type="hidden" name="form_version" value="2">
+        <input type="hidden" name="language" value="{ctx.lang}">
+        <div class="message-grid">
+          <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
+          <label>{t["last"]}<input name="last_name" autocomplete="family-name" required></label>
+          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel" required></label>
+          <label>{t["email"]}<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>{t["office"]}<select name="office" required><option value="">{t["choose"]}</option>{options}</select></label>
+        <label>{t["message_label"]}<textarea name="message" required></textarea></label>
+        <label class="checkline"><input type="checkbox" name="emergency" value="yes">{t["emergency_check"]}</label>
+        <button class="btn" type="submit">{t["send"]}</button>
+      </form>'''
+
+
 def render_book(ctx):
     if ctx.lang == "en":
         paras = [
@@ -1210,7 +1433,10 @@ def render_book(ctx):
             "La reserva en línea estará pronto. Por favor llame a la oficina que prefiera y buscaremos una hora.",
             "Nada en esta página envía su nombre ni su información de salud a ningún lugar.",
         ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.hours()}{ctx.calls()}</div>')
+    return section(
+        f'<div class="prose" id="message-emma"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.hours()}{ctx.calls()}'
+        f'{message_form(ctx)}</div>'
+    )
 
 
 def render_forms_hub(ctx):
@@ -1382,10 +1608,13 @@ def render_care_hub(ctx):
         intro = "Cuidado en Cascade Family Dental."
         label_key, url_key = "es", "es_url"
     items = sorted(CARE_LIST, key=lambda item: _sort_key(item[label_key]))
-    lis = "".join(f'<li><a href="{ctx.a(item[url_key])}">{e(item[label_key])}</a></li>' for item in items)
+    cards = "".join(
+        f'<a class="card service-card" href="{ctx.a(item[url_key])}">{LINE_ICON}<h3>{e(item[label_key])}</h3></a>'
+        for item in items
+    )
     return section(
-        f'<div class="split"><div><h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}<ul class="list-links">{lis}</ul>{book(ctx)}</div></div>'
-        f'{ctx.figure("pendants", "(max-width: 800px) 100vw, 440px")}</div>'
+        f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>'
+        f'<div class="care-index">{cards}</div>{ctx.figure("pendants", "(max-width: 800px) 100vw, 440px")}'
     )
 
 
@@ -1416,7 +1645,31 @@ def render_topic(group, topic, kind):
             extra = f'<p><a href="{ctx.a(url)}">{e(label)}</a></p>'
         else:
             extra = ""
-        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1>{paras}{extra}{book(ctx)}</div>')
+        lede = topic["card"][lang]
+        related = ""
+        if kind == "care":
+            others = [t for t in group["topics"] if t["slug"] != topic["slug"]][:3]
+            base = "/care/" if kind == "care" else "/learn/"
+            es_base = "/es/cuidado/" if kind == "care" else "/es/aprender/"
+            links = []
+            for other in others:
+                url = f'{base}{group["slug"]}/{other["slug"]}/' if ctx.lang == "en" else f'{es_base}{group["es"]}/{other["es"]}/'
+                links.append(f'<a href="{ctx.a(url)}">{e(other["title"][lang])}</a>')
+            related = f'<div class="related">{"".join(links)}</div>'
+            return (
+                f'<section class="page-hero"><div class="wrap"><div><h1>{e(topic["title"][lang])}</h1>'
+                f'<p class="lede">{e(lede)}</p>'
+                f'<div class="ctas"><a class="btn" href="{ctx.a("/visit/book/" if ctx.lang=="en" else "/es/visita/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button></div></div>'
+                f'<div class="leaf-panel page-icon" aria-hidden="true"></div></div></section>'
+                f'<div class="wrap service-layout"><div class="prose">{paras}{extra}</div>'
+                f'<aside class="talk"><h2>{e("Talk to us" if ctx.lang=="en" else "Hable con nosotros")}</h2>'
+                f'<a class="btn" href="{ctx.a("/visit/book/" if ctx.lang=="en" else "/es/visita/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button>'
+                f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Message Emma" if ctx.lang=="en" else "Escríbale a Emma")}</a>'
+                f'{related}</aside></div>'
+            )
+        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx)}</div>')
     return _render
 
 
