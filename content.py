@@ -2164,6 +2164,41 @@ def render_topic(group, topic, kind):
     return _render
 
 
+# "old" names had their own page on the previous site's /services/ menu.
+LEARN_SERVICES = [
+    {"source": "old", "en": "Checkups and exams", "es": "Revisiones y exámenes", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
+    {"source": "current", "en": "Cleanings", "es": "Limpiezas", "en_url": "/care/prevention-kids/cleanings/", "es_url": "/es/cuidado/prevencion-y-ninos/limpiezas/"},
+    {"source": "current", "en": "Sealants", "es": "Selladores", "en_url": "/care/prevention-kids/sealants/", "es_url": "/es/cuidado/prevencion-y-ninos/selladores/"},
+    {"source": "current", "en": "Night guards", "es": "Protectores nocturnos", "en_url": "/care/prevention-kids/night-guards/", "es_url": "/es/cuidado/prevencion-y-ninos/protectores/"},
+    {"source": "old", "en": "Pediatric dentistry", "es": "Odontología pediátrica", "en_url": "/care/prevention-kids/children/", "es_url": "/es/cuidado/prevencion-y-ninos/ninos/"},
+    {"source": "old", "en": "Tooth-colored fillings", "es": "Empastes del color del diente", "en_url": "/care/restorative/fillings/", "es_url": "/es/cuidado/restauracion/empastes/"},
+    {"source": "old", "en": "Chipped and broken teeth", "es": "Dientes astillados y rotos", "en_url": "/care/restorative/chipped-teeth/", "es_url": "/es/cuidado/restauracion/dientes-astillados/"},
+    {"source": "current", "en": "Crowns and onlays", "es": "Coronas y onlays", "en_url": "/care/restorative/crowns/", "es_url": "/es/cuidado/restauracion/coronas/"},
+    {"source": "old", "en": "Root canals", "es": "Tratamientos de conducto", "en_url": "/care/restorative/root-canals/", "es_url": "/es/cuidado/restauracion/endodoncia/"},
+    {"source": "old", "en": "Gum disease treatment", "es": "Tratamiento de las encías", "en_url": "/care/gums/gum-disease/", "es_url": "/es/cuidado/encias/enfermedad/"},
+    {"source": "old", "en": "Gum lift", "es": "Contorno de encía", "en_url": "/care/gums/gum-lift/", "es_url": "/es/cuidado/encias/contorno/"},
+    {"source": "old", "en": "Dental implants", "es": "Implantes dentales", "en_url": "/care/missing-teeth/implants/", "es_url": "/es/cuidado/dientes-ausentes/implantes/"},
+    {"source": "old", "en": "Dentures", "es": "Dentaduras", "en_url": "/care/missing-teeth/dentures/", "es_url": "/es/cuidado/dientes-ausentes/dentaduras/"},
+    {"source": "current", "en": "Bridges", "es": "Puentes", "en_url": "/care/missing-teeth/bridges/", "es_url": "/es/cuidado/dientes-ausentes/puentes/"},
+    {"source": "old", "en": "Extractions", "es": "Extracciones", "en_url": "/care/missing-teeth/extractions/", "es_url": "/es/cuidado/dientes-ausentes/extracciones/"},
+    {"source": "current", "en": "Wisdom teeth removal", "es": "Extracción de muelas del juicio", "en_url": "/care/missing-teeth/wisdom-teeth/", "es_url": "/es/cuidado/dientes-ausentes/muelas-del-juicio/"},
+    {"source": "old", "en": "Whitening", "es": "Blanqueamiento", "en_url": "/care/cosmetic/whitening/", "es_url": "/es/cuidado/estetica/blanqueamiento/"},
+    {"source": "old", "en": "Veneers", "es": "Carillas", "en_url": "/care/cosmetic/veneers/", "es_url": "/es/cuidado/estetica/carillas/"},
+    {"source": "old", "en": "Bonding", "es": "Adhesión dental", "en_url": "/care/cosmetic/bonding/", "es_url": "/es/cuidado/estetica/adhesion/"},
+    {"source": "old", "en": "White spots", "es": "Manchas blancas", "en_url": "/care/cosmetic/white-spots/", "es_url": "/es/cuidado/estetica/manchas-blancas/"},
+    {"source": "current", "en": "Botox and fillers", "es": "Bótox y rellenos", "en_url": "/care/cosmetic/botox/", "es_url": "/es/cuidado/estetica/botox/"},
+    {"source": "old", "en": "Aligner braces", "es": "Frenos con alineadores", "en_url": "/care/orthodontics/aligners/", "es_url": "/es/cuidado/ortodoncia/alineadores/"},
+    {"source": "current", "en": "Braces", "es": "Frenos", "en_url": "/care/orthodontics/braces/", "es_url": "/es/cuidado/ortodoncia/frenos/"},
+    {"source": "old", "en": "Adult 6-month braces", "es": "Frenos para adultos de 6 meses", "en_url": "/care/adult-braces/", "es_url": "/es/cuidado/frenos-adultos/"},
+    {"source": "old", "en": "Cosmetic dentistry", "es": "Odontología cosmética", "en_url": "/cosmetic/", "es_url": "/es/cosmetic/"},
+    {"source": "old", "en": "Restorative procedures", "es": "Procedimientos restaurativos", "en_url": "/care/restorative-procedures/", "es_url": "/es/cuidado/procedimientos-restaurativos/"},
+    {"source": "current", "en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/"},
+    {"source": "old", "en": "Migraine and TMJ treatment", "es": "Tratamiento de migrañas y de la ATM", "en_url": "/care/migraine-tmj/", "es_url": "/es/cuidado/migranas-y-atm/"},
+    {"source": "current", "en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/"},
+    {"source": "current", "en": "Telemedicine and emergency care", "es": "Telemedicina y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+]
+
+
 def render_learn_hub(ctx):
     intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if ctx.lang == "en" else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
     cards = []
@@ -2176,7 +2211,17 @@ def render_learn_hub(ctx):
     faq_l = "Common questions" if ctx.lang == "en" else "Preguntas frecuentes"
     cards.insert(0, f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_l)}</h3><p>{e("Printed sheets for after a procedure." if ctx.lang=="en" else "Hojas impresas para después de un procedimiento.")}</p></a>')
     cards.append(f'<a class="card" href="{ctx.a(faq)}"><h3>{e(faq_l)}</h3></a>')
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(cards)}</div>')
+    lang = ctx.lang
+    services = "".join(
+        f'<a class="card" href="{ctx.a(item["en_url"] if lang=="en" else item["es_url"])}"><h3>{e(item["en"] if lang=="en" else item["es"])}</h3></a>'
+        for item in LEARN_SERVICES
+    )
+    services_h = "Services" if lang == "en" else "Servicios"
+    services_p = "Every service our offices provide, with a page for each one." if lang == "en" else "Cada servicio que ofrecen nuestras oficinas, con una página para cada uno."
+    return section(
+        f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(cards)}</div>'
+        f'<h2>{e(services_h)}</h2><div class="prose">{p(services_p)}</div><div class="postop-list">{services}</div>'
+    )
 
 
 def render_postop_hub(ctx):
