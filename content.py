@@ -1160,8 +1160,9 @@ def doctor_portrait(ctx, item):
     photo = item.get("photo")
     if photo:
         alt = item.get("photo_alt") or ""
+        family = " doctor-family" if photo == "winward.jpg" else ""
         return (
-            f'<img class="doctor-photo" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96">'
+            f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96">'
         )
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
 
