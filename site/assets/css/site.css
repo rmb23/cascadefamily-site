@@ -86,7 +86,7 @@ p{margin:0 0 1rem}
 .menu-extra a,.main-nav a{
   display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.35rem .45rem;
   text-decoration:none;font-family:var(--font-body);font-weight:400;font-size:15px;color:var(--muted);
-  border-radius:999px;white-space:nowrap;line-height:1;
+  border-radius:4px;white-space:nowrap;line-height:1;
 }
 .menu-extra a:hover,.main-nav a:not(.btn):hover,.menu-extra a:focus-visible,.main-nav a:not(.btn):focus-visible{color:var(--gold-300)}
 .menu-extra a[aria-current="page"],.main-nav a[aria-current="page"],
@@ -111,7 +111,7 @@ p{margin:0 0 1rem}
 .nav-item{display:flex;align-items:center;position:relative}
 .nav-sub-toggle{
   display:inline-flex;align-items:center;justify-content:center;
-  width:32px;min-height:48px;padding:0;margin:0 0 0 -6px;border:0;border-radius:999px;
+  width:32px;min-height:48px;padding:0;margin:0 0 0 -6px;border:0;border-radius:4px;
   background:transparent;color:inherit;cursor:pointer;
 }
 .nav-sub-toggle svg{width:11px;height:8px;display:block}
@@ -182,7 +182,7 @@ p{margin:0 0 1rem}
     display:flex;position:static;min-width:0;max-height:none;overflow:visible;
     width:100%;border:0;box-shadow:none;background:transparent;padding:0 0 .2rem .65rem;
   }
-  .main-nav a,.menu-extra a{border-radius:10px}
+  .main-nav a,.menu-extra a{border-radius:4px}
   .main-nav .btn{margin:.25rem 0 0}
   .nav-panel.open{display:block}
   .menu-extra{display:flex;flex-direction:column;padding:.25rem 1rem 0}
@@ -961,7 +961,7 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 .main-nav a.btn:not(.secondary){color:var(--ink-dark);background:var(--gold)}
 .main-nav a.btn.secondary{color:var(--gold-300);background:transparent}
 .hero-frame::before{content:none}
-.btn,.card,.service-card,.tool-card,.emma-chip,.lang-pill,.message-fab,.menu-toggle,.hero-photo,.page-hero img,.office-hero,.leaf-panel,.ba img,.doctor-photo,.doctor-initials,dialog,.talk,.hours-chip,.social-row a,.nav-sub-toggle{border-radius:4px!important}
+.btn,.card,.service-card,.tool-card,.emma-chip,.lang-pill,.message-fab,.menu-toggle,.hero-photo,.page-hero img,.office-hero,.leaf-panel,.ba img,.doctor-photo,.doctor-initials,dialog,.talk,.hours-chip,.social-row a,.nav-sub-toggle,.main-nav a:not(.btn),.menu-extra a{border-radius:4px!important}
 .door-grid{display:grid;gap:16px}
 @media (min-width:900px){.door-grid{grid-template-columns:1fr 1.2fr}}
 .door{display:block;min-height:180px;padding:32px;border:1px solid var(--line);border-radius:4px;background:var(--bg-2);color:inherit;text-decoration:none}
@@ -1058,6 +1058,9 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 }
 @media (max-width:860px){
   .nav-panel .nav-links,.nav-panel .nav-item{width:100%}
+  .nav-links > .nav-item.has-sub{flex-wrap:nowrap;align-items:stretch}
+  .nav-panel .nav-links > .nav-item > a:not(.btn){width:auto;flex:1 1 auto}
+  .nav-panel .nav-links > .nav-item > .nav-sub-toggle{flex:none;align-self:stretch;height:auto;margin-left:0}
   .nav-panel .main-nav a:not(.btn),
   .nav-panel .main-nav button.nav-action{
     width:100%;justify-content:flex-start;border-radius:4px;cursor:pointer;color:#F7F4EC;
