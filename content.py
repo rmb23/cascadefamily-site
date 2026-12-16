@@ -626,43 +626,47 @@ def _stars(rating: int) -> str:
 
 
 def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None) -> str:
-    office = ""
-    if office_name and read_url:
-        office = (
-            f'<a class="review-office hit" href="{e(read_url)}" target="_blank" rel="noopener">{e(office_name)}</a>'
-        )
+    author = e(review["display_name"])
+    author_url = review.get("author_url") or ""
+    if author_url:
+        author = f'<a href="{e(author_url)}" target="_blank" rel="noopener">{author}</a>'
+    source = "Google"
+    if read_url:
+        source = f'<a href="{e(read_url)}" target="_blank" rel="noopener">Google</a>'
     return (
         f'<article class="review-card">{_stars(int(review["rating"]))}'
         f'<p class="review-text">{e(review["text"])}</p>'
-        f'<p class="review-by"><strong>{e(review["display_name"])}</strong> <span>{e(review["date_label"])}</span></p>'
-        f'<p class="review-source">Google review</p>{office}</article>'
+        f'<p class="review-by"><strong>{author}</strong> <span>{e(review["date_label"])}</span></p>'
+        f'<p class="review-source">Review on {source}</p></article>'
     )
 
 
 def office_reviews(ctx, office) -> str:
     data = _review_office(office["id"])
     en = ctx.lang == "en"
-    heading = "What patients say on Google" if en else "Lo que dicen los pacientes en Google"
-    caption = "Recent reviews from Google, updated Dec 2026." if en else "Reseñas recientes de Google, actualizadas en diciembre de 2026."
-    read_label = "Read all our Google reviews" if en else "Lea todas nuestras reseñas de Google"
-    write_label = "Leave us a review" if en else "Déjenos una reseña"
-    if office["id"] == "payson":
-        read_url = PAYSON_READ_REVIEWS
-        write = ""
-        cards = ""
-    else:
-        read_url = data["read_reviews_url"]
-        write = (
-            f'<a class="btn" href="{e(data["write_review_url"])}" target="_blank" rel="noopener">{e(write_label)}</a>'
-        )
-        cards = '<div class="review-list">' + "".join(_review_card(item) for item in data["reviews"]) + "</div>"
+    name = office["name"]
+    heading = f"What patients say about {name}" if en else f"Lo que dicen los pacientes de {name}"
+    read_label = f"Read all {name} reviews on Google" if en else f"Lea todas las reseñas de {name} en Google"
+    write_label = "Leave a review" if en else "Dejar una reseña"
+    read_url = data.get("read_reviews_url") or PAYSON_READ_REVIEWS
+    shown = [item for item in data.get("reviews") or [] if int(item.get("rating") or 0) == 5 and item.get("text")][:3]
+    cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url) for item in shown) + "</div>"
+    write = ""
+    if data.get("write_review_url"):
+        write = f'<a class="btn" href="{e(data["write_review_url"])}" target="_blank" rel="noopener">{e(write_label)}</a>'
+    updated = GOOGLE_REVIEWS.get("generated") or ""
+    caption = (
+        f"Up to three of the newest 5-star Google reviews we have on file. Updated {updated}."
+        if en else
+        f"Hasta tres de las reseñas de Google de 5 estrellas más recientes que tenemos. Actualizado {updated}."
+    )
     buttons = (
         f'<p class="review-actions"><a class="btn gold" href="{e(read_url)}" target="_blank" rel="noopener">{e(read_label)}</a>'
         f'{write}</p>'
     )
     return (
-        '<section class="google-reviews" aria-labelledby="google-reviews-heading">'
-        f'<h2 id="google-reviews-heading">{e(heading)}</h2>{cards}'
+        f'<section class="google-reviews" aria-labelledby="reviews-{office["id"]}">'
+        f'<h2 id="reviews-{office["id"]}">{e(heading)}</h2>{cards}'
         f'<p class="review-caption">{e(caption)}</p>{buttons}</section>'
     )
 
@@ -763,7 +767,9 @@ def home_reviews(ctx) -> str:
     cards = []
     for key, display_name in HOME_REVIEW_PICKS:
         data = GOOGLE_REVIEWS[key]
-        review = next(item for item in data["reviews"] if item["display_name"] == display_name)
+        review = next((item for item in data["reviews"] if item["display_name"] == display_name), None)
+        if review is None:
+            continue
         office_name = "Spanish Fork" if key == "spanish_fork" else "Springville"
         cards.append(_review_card(review, office_name, data["read_reviews_url"]))
     summary = []

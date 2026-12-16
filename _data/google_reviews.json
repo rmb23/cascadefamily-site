@@ -12,8 +12,19 @@
     "write_review_url": "https://search.google.com/local/writereview?placeid=ChIJ7eL47CikTYcRk7wlKfJYB4M",
     "rating": 4.8,
     "review_count": "conflicting: 780 (Exa, Nov 2026), 652 (utahdentistfinder), 606 (Dentillo)",
-    "reviews": [],
-    "gap": "No usable recent 5-star text found. Birdeye Payson listing has 0 reviews; meetmydentist shows 140 five-star-ish reviews but with bogus date 'Jan 20, 1970'; utahdentistfinder shows 3 truncated reviews from Jan-Feb 2026."
+    "reviews": [
+      {
+        "reviewer_name_as_shown": "Jessica Wilson",
+        "display_name": "Jessica W.",
+        "rating": 5,
+        "date": "2026-01",
+        "date_label": "Jan 2026",
+        "text": "Been going here for over 6 years now I believe and they are amazing",
+        "source": "Public Google review text on Utah Dentist Finder",
+        "source_url": "https://utahdentistfinder.com/listing/cascade-family-dental-payson"
+      }
+    ],
+    "gap": "Utah Dentist Finder also shows Rebecca Gabbitas and Gregory Mouritsen in Feb 2026, but those sentences are cut off on the public page, so they are not stored."
   },
   "springville": {
     "name": "Cascade Family Dental",
