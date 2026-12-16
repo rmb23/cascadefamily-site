@@ -607,7 +607,9 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .foot-office{line-height:1.3}
 .foot-office p{margin:.15rem 0}
 .foot-hours{font-size:13px;line-height:1.35;color:var(--muted)}
-.doxy-frame{width:100%;min-height:70vh;border:1px solid var(--line);border-radius:4px;background:#111}
+.doxy-frame{display:block;width:100%;height:560px;border:1px solid var(--line);border-radius:4px;background:#111}
+@media (min-width:900px){.doxy-frame{height:600px}}
+.prose.telemed-copy{max-width:65ch}
 @media (prefers-reduced-motion:reduce){
   .hero-slide{transition:none}
   .hero-slide:not(.is-on){display:none}
@@ -1142,8 +1144,8 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 body.is-home .site-header .bar{flex-wrap:wrap;justify-content:center}
 body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 @media (min-width:861px){
-  body.is-home .logo{margin:8px 0 0}
-  body.is-home .logo img{width:min(360px,46vw);height:auto}
+  body.is-home .logo{margin:8px 0 16px;padding-bottom:0}
+  body.is-home .logo img{width:min(460px,32vw);height:auto}
   body.is-home .nav-panel{flex:0 1 auto}
   body.is-home .header-tools{margin-left:12px}
   body.is-home .main-nav{justify-content:center}
