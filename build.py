@@ -301,15 +301,7 @@ def hours_table(ctx: Ctx, office_id: str | None = None) -> str:
         rows = content.hours_rows(office_id, ctx.lang)
         body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
         return f'<table class="hours"><caption class="sr">{esc(ctx.t("hours_heading"))}</caption>{body}</table>'
-    blocks = []
-    for office in content.OFFICES:
-        rows = content.hours_rows(office["id"], ctx.lang)
-        body = "".join(f"<tr><th scope=\"row\">{esc(day)}</th><td>{esc(hours)}</td></tr>" for day, hours in rows)
-        blocks.append(
-            f'<h3>{esc(office["name"])}</h3>'
-            f'<table class="hours"><caption class="sr">{esc(office["name"])}</caption>{body}</table>'
-        )
-    return "".join(blocks)
+    return content.hours_glance(ctx)
 
 
 def call_links(ctx: Ctx) -> str:

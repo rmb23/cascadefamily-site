@@ -628,6 +628,24 @@
     if (open === null) return;
     chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
   });
+  document.querySelectorAll("[data-hours-glance]").forEach(function (panel) {
+    var weekday = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Denver",
+      weekday: "long",
+    }).format(new Date()).toLowerCase();
+    var label = panel.getAttribute("data-today-label") || "Today";
+    panel.querySelectorAll("tr[data-days]").forEach(function (row) {
+      var days = (row.getAttribute("data-days") || "").split(/\s+/);
+      if (days.indexOf(weekday) === -1) return;
+      row.classList.add("is-today");
+      var cell = row.querySelector("th");
+      if (!cell || cell.querySelector(".today-pill")) return;
+      var pill = document.createElement("span");
+      pill.className = "today-pill";
+      pill.textContent = label;
+      cell.appendChild(pill);
+    });
+  });
   document.querySelectorAll(".clip-player").forEach(function (box) {
     var video = box.querySelector("video");
     var sound = box.querySelector(".clip-sound");
