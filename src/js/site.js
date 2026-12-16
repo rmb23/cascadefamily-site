@@ -388,6 +388,102 @@
         openCall(btn);
       });
     });
+    function officePersonal(text) {
+      var list = (typeof OFFICE_TOPICS === "object" && OFFICE_TOPICS && OFFICE_TOPICS.personal) || [];
+      var folded = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return list.some(function (word) {
+        var needle = String(word).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return new RegExp("(^|[^a-z])" + needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(folded);
+      });
+    }
+    var officePanel = document.getElementById("office-chat");
+    if (officePanel) {
+      officePanel.querySelectorAll("[data-office-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () { officePanel.close(); });
+      });
+      officePanel.addEventListener("close", function () {
+        if (typeof CascadeChat !== "undefined") CascadeChat.stop();
+      });
+      officePanel.addEventListener("click", function (event) {
+        if (event.target === officePanel) officePanel.close();
+      });
+      var officeForm = officePanel.querySelector("[data-office-chat]");
+      if (officeForm) {
+        officeForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var message = (officeForm.message.value || "").trim();
+          var first = (officeForm.first_name.value || "").trim();
+          var last = (officeForm.last_name.value || "").trim();
+          var name = [first, last].filter(Boolean).join(" ");
+          if (!name) {
+            officeForm.first_name.focus();
+            return;
+          }
+          if (!message) {
+            officeForm.message.focus();
+            return;
+          }
+          if (officePersonal(message)) {
+            var accountForm = document.querySelector("#account-chat [data-account-chat]");
+            if (accountForm) {
+              if (accountForm.first_name) accountForm.first_name.value = first;
+              if (accountForm.last_name) accountForm.last_name.value = last;
+              if (accountForm.message) accountForm.message.value = message;
+            }
+            officePanel.close();
+            openAccount(officeForm);
+            return;
+          }
+          var es = document.documentElement.lang === "es";
+          var log = officePanel.querySelector("[data-office-log]");
+          if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
+          officeForm.message.value = "";
+          var typing = (log && typeof CascadeChat !== "undefined")
+            ? CascadeChat.typing(log, es ? "Emma está escribiendo" : "Emma is typing")
+            : null;
+          var text = "[topic: office | lang: " + (es ? "es" : "en") + "] " + message;
+          if (typeof CascadeChat === "undefined") return;
+          CascadeChat.send("new", name, text).then(function () {
+            CascadeChat.setSink(function (reply) {
+              if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+              typing = null;
+              if (log) CascadeChat.bubble(log, "emma", reply.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            officePanel.close();
+            openMessage(false, officeForm);
+          });
+        });
+      }
+    }
+    document.querySelectorAll("[data-open-office-chat]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        function offline() {
+          openMessage(false, btn);
+        }
+        if (!officePanel || typeof CascadeChat === "undefined") {
+          offline();
+          return;
+        }
+        CascadeChat.online().then(function (ok) {
+          if (!ok) {
+            offline();
+            return;
+          }
+          if (officePanel.showModal && !officePanel.open) officePanel.showModal();
+          var log = officePanel.querySelector("[data-office-log]");
+          if (log) {
+            log.textContent = "";
+            CascadeChat.bubble(log, "emma", officePanel.getAttribute("data-emma-greeting") || "");
+          }
+          var box = officePanel.querySelector("[name=first_name]");
+          if (box) box.focus();
+        });
+      });
+    });
     if (previewAccount()) openAccount(null);
     dialog.querySelectorAll("[data-close-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {

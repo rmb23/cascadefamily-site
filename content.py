@@ -779,6 +779,7 @@ def _regroup_nav(items):
             {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
+            {"en": "Chat with Office", "es": "Chatear con la oficina", "action": "office-chat"},
             {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/"},
             {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/"},
         ],
@@ -1563,6 +1564,12 @@ def home_menu_columns(ctx) -> str:
             if item.get("action") == "chat":
                 rows.append(
                     f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
+                    f'{e(item["en"] if en else item["es"])}</button></li>'
+                )
+                continue
+            if item.get("action") == "office-chat":
+                rows.append(
+                    f'<li><button type="button" data-open-office-chat>'
                     f'{e(item["en"] if en else item["es"])}</button></li>'
                 )
                 continue
@@ -3074,6 +3081,11 @@ def nav_sheet(ctx, nodes, here, label):
             topic = node.get("topic") or "account"
             links.append(
                 f'<button type="button" class="about-nav-link" data-open-chat data-chat-topic="{e(topic)}">{e(text)}</button>'
+            )
+            continue
+        if node.get("action") == "office-chat":
+            links.append(
+                f'<button type="button" class="about-nav-link" data-open-office-chat>{e(text)}</button>'
             )
             continue
         url = node["en_url"] if en else node["es_url"]
