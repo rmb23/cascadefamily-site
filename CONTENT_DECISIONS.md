@@ -28,7 +28,7 @@ The Care page is one alphabetical list of 18 services, sorted by the language of
 
 ## Teledental
 
-Teledental care is for urgent dental concerns that cannot wait for an in-person visit. It is not for routine checkups or general questions. The visit opens on Doxy.me during office hours. The public URL stays /visit/video-visits/.
+Cascade Teledental is for urgent dental concerns that cannot wait for an in-person visit. It is not for routine checkups or general questions. The room opens at https://cascade.doxy.me/cascade during headquarters hours. The public page stays /visit/video-visits/.
 
 ## Botox and fillers
 

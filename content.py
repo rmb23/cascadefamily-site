@@ -696,7 +696,7 @@ _RAW_NAV = [
             {"en": "Chipped Teeth", "es": "Dientes astillados", "en_url": "/care/restorative/chipped-teeth/", "es_url": "/es/cuidado/restauracion/dientes-astillados/"},
             {"en": "Crowns", "es": "Coronas", "en_url": "/care/restorative/crowns/", "es_url": "/es/cuidado/restauracion/coronas/", "suggestion": True},
         ]},
-        {"en": "Teledental", "es": "Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/", "suggestion": True},
+        {"en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/", "suggestion": True},
         {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/", "suggestion": True},
         {"en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/", "suggestion": True},
         {"en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/", "suggestion": True},
@@ -765,7 +765,7 @@ def _regroup_nav(items):
             {"en": "New Patient Forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
             {"en": "Membership Plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
             {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
-            {"en": "Start a Teledental Visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+            {"en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a Question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
         ],
     }
@@ -1460,7 +1460,7 @@ def tool_actions(ctx) -> str:
     video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
     buttons.append(
         f'<a class="card hit teledental-entry" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
-        f'<span>{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</span>'
+        f'<span>{e("Cascade Teledental")}</span>'
         f'{teledental_status(ctx.lang)}</a>'
     )
     ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
@@ -1600,7 +1600,7 @@ def render_home(ctx):
             ("/care/missing-teeth/implants/", "Dental implants", "A post in the bone, then a tooth."),
             ("/care/orthodontics/aligners/", "Aligner braces", "A series of clear trays, if the bite allows it."),
             ("/care/restorative/root-canals/", "Root canals", "Treat the inside of a tooth so you can keep it."),
-            ("/visit/video-visits/", "Teledental and emergency care", "For urgent dental concerns during office hours. Not for routine visits."),
+            ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
         ]
         emergency = "For dental emergencies only, call the office during business hours. This is a phone call, not a routine visit."
         emergency_h = "Dental emergency? Teledental"
@@ -1620,7 +1620,7 @@ def render_home(ctx):
             ("/es/cuidado/dientes-ausentes/implantes/", "Implantes dentales", "Un poste en el hueso, y después un diente."),
             ("/es/cuidado/ortodoncia/alineadores/", "Frenos con alineadores", "Una serie de férulas transparentes, si la mordida lo permite."),
             ("/es/cuidado/restauracion/endodoncia/", "Tratamientos de conducto", "Tratar el interior de un diente para poder conservarlo."),
-            ("/es/visita/consulta-por-video/", "Teledental y atención de emergencia", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
+            ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
         ]
         emergency = "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina."
         emergency_h = "¿Emergencia dental? Teledental"
@@ -1645,7 +1645,7 @@ def render_home(ctx):
     tools = [
         (pay_url, "Pay a bill" if ctx.lang == "en" else "Pagar una factura"),
         (forms_url, forms_l),
-        (video_url, "Teledental" if ctx.lang == "en" else "Teledental"),
+        (video_url, "Cascade Teledental"),
         ("#message-emma", message_l),
         (places, "Directions" if ctx.lang == "en" else "Cómo llegar"),
     ]
@@ -1899,7 +1899,7 @@ def render_visit(ctx):
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
             ("/visit/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
-            ("/visit/video-visits/", "Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
+            ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
             ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
@@ -1909,7 +1909,7 @@ def render_visit(ctx):
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
             ("/es/visita/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
-            ("/es/visita/consulta-por-video/", "Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
+            ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
             ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
@@ -2500,9 +2500,9 @@ DOXY_HELPER = {
 
 def doxy_visit(ctx) -> str:
     en = ctx.lang == "en"
-    label = "Start a teledental visit" if en else "Iniciar una visita teledental"
+    label = "Cascade Teledental"
     helper = DOXY_HELPER["en" if en else "es"]
-    same = "Open the visit on this tab" if en else "Abrir la visita en esta pestaña"
+    same = "Open Cascade Teledental" if en else "Abrir Cascade Teledental"
     return (
         f'<iframe class="doxy-frame" title="{e(label)}" src="{DOXY_URL}" allow="camera; microphone; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
         f'<div class="prose telemed-copy"><p><a href="{DOXY_URL}">{e(same)}</a></p>'
@@ -2513,12 +2513,12 @@ def doxy_visit(ctx) -> str:
 def render_video(ctx):
     if ctx.lang == "en":
         paras = [
-            "Teledental is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
+            "Cascade Teledental is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
             "Call during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
         ]
     else:
         paras = [
-            "La visita teledental es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
+            "Cascade Teledental es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
@@ -2597,7 +2597,7 @@ CARE_LIST = [
     {"en": "Restorative procedures", "es": "Procedimientos restaurativos", "en_url": "/care/restorative-procedures/", "es_url": "/es/cuidado/procedimientos-restaurativos/"},
     {"en": "Root canals", "es": "Tratamientos de conducto", "en_url": "/care/restorative/root-canals/", "es_url": "/es/cuidado/restauracion/endodoncia/"},
     {"en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/"},
-    {"en": "Teledental and emergency care", "es": "Teledental y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+    {"en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
     {"en": "Veneers", "es": "Carillas", "en_url": "/care/cosmetic/veneers/", "es_url": "/es/cuidado/estetica/carillas/"},
     {"en": "Whitening", "es": "Blanqueamiento", "en_url": "/care/cosmetic/whitening/", "es_url": "/es/cuidado/estetica/blanqueamiento/"},
     {"en": "Wisdom teeth removal", "es": "Extracción de muelas del juicio", "en_url": "/care/missing-teeth/wisdom-teeth/", "es_url": "/es/cuidado/dientes-ausentes/muelas-del-juicio/"},
@@ -2797,7 +2797,7 @@ LEARN_SERVICES = [
     {"source": "current", "en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/"},
     {"source": "old", "en": "Migraine and TMJ treatment", "es": "Tratamiento de migrañas y de la ATM", "en_url": "/care/migraine-tmj/", "es_url": "/es/cuidado/migranas-y-atm/"},
     {"source": "current", "en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/"},
-    {"source": "current", "en": "Teledental and emergency care", "es": "Teledental y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+    {"source": "current", "en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
 ]
 
 
@@ -2876,7 +2876,7 @@ def render_faq(ctx):
             ("I don’t have insurance.", "Ask about the membership plan. Call the office for the current terms. This site does not list prices for exams or x-rays."),
             ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team."),
             ("Do you see children?", "Yes. Families are the point of the practice. Little ones can come for a short happy visit around ages 2 to 4."),
-            ("Can I use a teledental visit?", "A teledental visit is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
+            ("Can I use Cascade Teledental?", "Cascade Teledental is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
             ("How do I pay?", "Use Pay a bill for the secure card page. At the office we also take cash, checks, and CareCredit."),
         ]
     else:
@@ -2885,7 +2885,7 @@ def render_faq(ctx):
             ("No tengo seguro.", "Pregunte por el plan de membresía. Llame a la oficina para conocer las condiciones vigentes. Este sitio no publica precios de exámenes ni de radiografías."),
             ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo."),
             ("¿Atienden niños?", "Sí. Las familias son el centro de la práctica. Los pequeños pueden venir a una visita feliz corta alrededor de los 2 a 4 años."),
-            ("¿Puedo usar una visita teledental?", "La visita teledental es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
+            ("¿Puedo usar Cascade Teledental?", "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
             ("¿Cómo pago?", "Use Pagar una factura para la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
         ]
     blocks = "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
@@ -3854,8 +3854,8 @@ def build_pages():
 
     add_simple("/visit/", "/es/visita/", "visit",
                "Your visit", "Su visita",
-               "New patients, forms, teledental for urgent concerns, and what the office feels like.",
-               "Pacientes nuevos, formularios, visita teledental para problemas urgentes y cómo se siente la oficina.",
+               "New patients, forms, Cascade Teledental for urgent concerns, and what the office feels like.",
+               "Pacientes nuevos, formularios, Cascade Teledental para problemas urgentes y cómo se siente la oficina.",
                [], [], render_visit)
     add_simple("/visit/new-patients/", "/es/visita/pacientes-nuevos/", "visit",
                "New patients", "Pacientes nuevos",
@@ -3957,9 +3957,9 @@ def build_pages():
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
     ))
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
-               "Teledental", "Teledental",
-               "Teledental for urgent dental concerns during office hours. Not for routine visits.",
-               "Teledental para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
+               "Cascade Teledental", "Cascade Teledental",
+               "Cascade Teledental is for urgent dental concerns during office hours. Not for routine visits.",
+               "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_video)
     add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
                "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
@@ -4090,8 +4090,8 @@ def build_pages():
             ))
     add_simple("/learn/faq/", "/es/aprender/preguntas/", "learn",
                "Common questions", "Preguntas frecuentes",
-               "Insurance, forms, children, teledental, and how to pay.",
-               "Seguro, formularios, niños, visita teledental y cómo pagar.",
+               "Insurance, forms, children, Cascade Teledental, and how to pay.",
+               "Seguro, formularios, niños, Cascade Teledental y cómo pagar.",
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_faq)
 
     add_simple("/cost/", "/es/costos-y-seguros/", "cost",
