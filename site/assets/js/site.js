@@ -355,7 +355,7 @@
           accountBubble("user", message);
           accountForm.message.value = "";
           var typing = (typeof CascadeChat !== "undefined")
-            ? CascadeChat.typing(accountPanel.querySelector(".account-log"), es ? "Emma está escribiendo" : "Emma is typing")
+            ? CascadeChat.typing(accountPanel.querySelector(".account-log"), es ? "La oficina está escribiendo" : "The office is typing")
             : null;
           var text = "[topic: account | lang: " + (es ? "es" : "en") + "] " + message;
           if (typeof CascadeChat === "undefined") {
@@ -439,7 +439,7 @@
           if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
           officeForm.message.value = "";
           var typing = (log && typeof CascadeChat !== "undefined")
-            ? CascadeChat.typing(log, es ? "Emma está escribiendo" : "Emma is typing")
+            ? CascadeChat.typing(log, es ? "La oficina está escribiendo" : "The office is typing")
             : null;
           var text = "[topic: office | lang: " + (es ? "es" : "en") + "] " + message;
           if (typeof CascadeChat === "undefined") return;
@@ -1253,7 +1253,7 @@
         var text = "[topic: " + topic + " | lang: " + lang + "] " + spoken;
         if (log) CascadeChat.bubble(log, "user", spoken);
         if (messageInput) messageInput.value = "";
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
           CascadeChat.setSink(function (reply) {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
@@ -1293,7 +1293,7 @@
         }
         var log = bookChat.querySelector(".ask-log");
         if (log) CascadeChat.bubble(log, "user", note);
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
           CascadeChat.setSink(function (reply) {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);

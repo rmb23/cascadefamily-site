@@ -779,7 +779,7 @@ def _regroup_nav(items):
             {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
-            {"en": "Chat with Office", "es": "Chatear con la oficina", "action": "office-chat"},
+            {"en": "Chat with our office", "es": "Chatea con nuestra oficina", "action": "office-chat"},
             {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/"},
             {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/"},
         ],
@@ -1117,7 +1117,7 @@ def quick_access(ctx) -> str:
     if en:
         heading = "How can we help?"
         tiles = {
-            "message": "Message Emma",
+            "message": "Chat with our office",
             "message_note": "The office answers during business hours. Please don’t include sensitive health details.",
             "emergency": "Teledental for emergencies",
             "emergency_note": "Dental emergencies only.",
@@ -1146,7 +1146,7 @@ def quick_access(ctx) -> str:
     else:
         heading = "¿Cómo le ayudamos?"
         tiles = {
-            "message": "Escríbale a Emma",
+            "message": "Chatea con nuestra oficina",
             "message_note": "La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.",
             "emergency": "Teledental para emergencias dentales",
             "emergency_note": "Solo emergencias dentales.",
@@ -1626,7 +1626,7 @@ def render_home(ctx):
     eyebrow = "Cascade Family Dental"
     request = "Request an appointment" if ctx.lang == "en" else "Pedir cita"
     call_l = "Call" if ctx.lang == "en" else "Llamar"
-    message_l = "Message Emma" if ctx.lang == "en" else "Escríbale a Emma"
+    message_l = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
     way_eye = "Our promise" if ctx.lang == "en" else "Nuestra promesa"
     way_h = "We don't sell, we educate" if ctx.lang == "en" else "No vendemos, educamos"
     care_h = "Care for every smile in your family" if ctx.lang == "en" else "Cuidado para cada sonrisa de su familia"
@@ -2017,9 +2017,9 @@ def emma_task(ctx, key: str) -> tuple[str, str]:
 
 def emma_home(ctx) -> str:
     en = ctx.lang == "en"
-    heading = "Ask Emma, our virtual assistant" if en else "Pregúntele a Emma, nuestra asistente virtual"
-    intro = "Emma answers in English or Spanish, day or night." if en else "Emma responde en inglés o en español, de día o de noche."
-    note = "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta."
+    heading = "Chat with our office" if en else "Chatea con nuestra oficina"
+    intro = "The office answers in English or Spanish, day or night." if en else "La oficina responde en inglés o en español, de día o de noche."
+    note = "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta."
     cards = []
     for key in ("appointment", "change", "forms", "insurance", "care"):
         title, text = emma_task(ctx, key)
@@ -2068,8 +2068,8 @@ def message_form(ctx) -> str:
         "send": "Send message" if en else "Enviar mensaje",
         "role": "Automated assistant; our team confirms every appointment." if en else "Asistente automatizado; nuestro equipo confirma cada cita.",
         "call": "Prefer to talk? Call" if en else "¿Prefiere hablar? Llamar",
-        "chips": "Ways to ask Emma" if en else "Formas de preguntarle a Emma",
-        "account_note": "Emma sends a verification code to a parent on the account first." if en else "Emma envía primero un código de verificación a un padre o madre de la cuenta.",
+        "chips": "Ways to reach the office" if en else "Formas de contactar a la oficina",
+        "account_note": "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta.",
     }
     t = {key: e(value) for key, value in labels.items()}
     chips = []
@@ -2266,13 +2266,13 @@ def slots_box(ctx) -> str:
         loading = "Looking for next available appointment times"
         empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
-        tell = "Tell Emma which office and time you'd like."
+        tell = "Tell us which office and time you'd like."
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
         empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
-        tell = "Dígale a Emma qué oficina y horario prefiere."
+        tell = "Díganos qué oficina y horario prefiere."
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
@@ -2322,9 +2322,9 @@ def render_emma_change(ctx):
         "Díganos qué hay que cambiar. Nuestro equipo se comunica con usted para confirmar. Enviar el formulario no cambia la visita por sí solo."
     )
     note = (
-        "Emma verifies your identity before she changes or cancels an appointment."
+        "We verify your identity before we change or cancel an appointment."
         if en else
-        "Emma verifica su identidad antes de cambiar o cancelar una cita."
+        "Verificamos su identidad antes de cambiar o cancelar una cita."
     )
     return _emma_request(ctx, "EXISTING PATIENT", "change/cancel", intro, "change", note)
 
@@ -2343,18 +2343,28 @@ def emma_chat(ctx, with_message=False) -> str:
     en = ctx.lang == "en"
     name = "Name" if en else "Nombre"
     send = "Send" if en else "Enviar"
+    title = "Chat with our office" if en else "Chatea con nuestra oficina"
+    who = "Office" if en else "Oficina"
+    greet = (
+        "Hi! Thanks for reaching out to Cascade Family Dental. How can we help?"
+        if en else
+        "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
+    )
     question = ""
     if with_message:
         label = "Your question" if en else "Su pregunta"
         question = f'<label>{e(label)}<textarea name="message" required></textarea></label>'
     return (
         f'<div class="emma-chat" data-emma-chat hidden>'
+        f'<h2>{e(title)}</h2>'
+        f'<div class="task-log" data-emma-log role="log" aria-live="polite">'
+        f'<p class="ask-bubble emma"><span class="emma-name">{e(who)}</span>{e(greet)}</p>'
+        f'</div>'
         f'<form data-emma-send>'
         f'<label>{e(name)}<input name="name" autocomplete="name" required></label>'
         f'{question}'
         f'<button class="btn" type="submit">{e(send)}</button>'
         f'</form>'
-        f'<div class="task-log" data-emma-log role="log" aria-live="polite"></div>'
         f'</div>'
     )
 
@@ -2365,7 +2375,7 @@ def emma_call(ctx) -> str:
 
 
 def emma_launch(ctx, patient_type: str, context: str) -> str:
-    label = "Chat with Emma" if ctx.lang == "en" else "Hablar con Emma"
+    label = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
     return (
         f'<p class="emma-launch"><button type="button" class="btn" hidden data-open-emma '
         f'data-patient-type="{e(patient_type)}" data-context="{e(context)}">{e(label)}</button></p>'
@@ -2443,7 +2453,7 @@ def render_ask(ctx):
     en = ctx.lang == "en"
     if en:
         intro = "Ask about an appointment, a form, your insurance or a bill, your care, or one of our offices."
-        note = "Choose new or existing first. If you already come here, Emma verifies your identity before she looks at an account."
+        note = "Choose new or existing first. If you already come here, we verify your identity before we look at an account."
         first_l, last_l = "First name", "Last name"
         phone_l, email_l = "Phone", "Email"
         office_l, choose_l = "Office", "Choose an office"
@@ -2454,7 +2464,7 @@ def render_ask(ctx):
         subject = "Ask a question"
     else:
         intro = "Pregunte por una cita, un formulario, su seguro o una factura, su cuidado, o una de nuestras oficinas."
-        note = "Elija primero paciente nuevo o actual. Si ya viene aquí, Emma verifica su identidad antes de ver una cuenta."
+        note = "Elija primero paciente nuevo o actual. Si ya viene aquí, verificamos su identidad antes de ver una cuenta."
         first_l, last_l = "Nombre", "Apellido"
         phone_l, email_l = "Teléfono", "Correo electrónico"
         office_l, choose_l = "Oficina", "Elija una oficina"
@@ -3937,8 +3947,8 @@ def build_pages():
                render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
                "Change or cancel an appointment", "Cambiar o cancelar una cita",
-               "Ask to change or cancel a visit. Emma verifies identity first. Chat is not connected yet.",
-               "Pida cambiar o cancelar una visita. Emma verifica la identidad primero. El chat todavía no está conectado.",
+               "Ask to change or cancel a visit. We verify identity first. Chat is not connected yet.",
+               "Pida cambiar o cancelar una visita. Verificamos la identidad primero. El chat todavía no está conectado.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",

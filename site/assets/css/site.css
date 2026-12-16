@@ -727,6 +727,8 @@ dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
 .account-optional{color:var(--muted);font-weight:400}
 .account-message textarea{min-height:120px;width:100%}
 .account-chat .ask-names{margin-bottom:12px}
+.account-chat .ask-names label,.account-chat .account-message{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.account-chat .ask-names input,.account-chat .account-message textarea{min-height:52px;width:100%;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
 .account-log{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .account-log:empty{display:none}
 .account-log .ask-bubble{white-space:pre-wrap}

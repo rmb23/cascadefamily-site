@@ -205,7 +205,7 @@ var CascadeChat = (function () {
     if (kind === "emma") {
       var who = document.createElement("span");
       who.className = "emma-name";
-      who.textContent = "Emma";
+      who.textContent = document.documentElement.lang === "es" ? "Oficina" : "Office";
       item.appendChild(who);
     }
     item.appendChild(document.createTextNode(text));

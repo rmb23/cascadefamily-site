@@ -14,7 +14,7 @@ Then the box lists **Payson, Springville, and Spanish Fork**. Each office has tw
 
 The office picker in the form still chooses where the request goes. Until an office is chosen, the box shows all three. Choosing an office filters the already-loaded list to that office’s Adults and Kids lines. Changing the picker filters again. Clearing the picker shows all three again. None of that starts a new fetch.
 
-The box sits on the right, below the form. On a narrow screen it stacks under the form. Under the times: `Tell Emma which office and time you'd like.` / `Dígale a Emma qué oficina y horario prefiere.`
+The box sits on the right, below the form. On a narrow screen it stacks under the form. Under the times: `Tell us which office and time you'd like.` / `Díganos qué oficina y horario prefiere.`
 
 If `SLOTS_ENDPOINT` is empty, the request fails, or it does not return within about 10 seconds, the box shows only:
 

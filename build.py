@@ -604,12 +604,12 @@ def account_chat(lang: str) -> str:
 
 def office_chat(lang: str) -> str:
     es = lang == "es"
-    title = "Chatear con la oficina" if es else "Chat with Office"
+    title = "Chatea con nuestra oficina" if es else "Chat with our office"
     close = "Cerrar" if es else "Close"
     greeting = (
-        "Hola, soy Emma de Cascade Family Dental. ¿En qué le puedo ayudar?"
+        "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
         if es else
-        "Hi, I'm Emma with Cascade Family Dental. How can I help?"
+        "Hi! Thanks for reaching out to Cascade Family Dental. How can we help?"
     )
     first_l, last_l = ("Nombre", "Apellido") if es else ("First name", "Last name")
     message_l = "Su mensaje" if es else "Your message"
@@ -1116,7 +1116,7 @@ def check_links(pages: list[dict]) -> None:
         if talk not in text:
             missing.append(f"{rel} missing call link")
     change_page = (SITE / "visit/chat/change/index.html").read_text(encoding="utf-8")
-    if "Emma verifies your identity" not in change_page:
+    if "We verify your identity" not in change_page:
         missing.append("Change page missing identity note")
     if '<iframe' in (SITE / "pay/index.html").read_text(encoding="utf-8"):
         missing.append("Payment page must not embed the processor")
