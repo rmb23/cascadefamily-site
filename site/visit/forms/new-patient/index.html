@@ -197,8 +197,13 @@
 <dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
   <button type="button" class="dialog-x" data-account-close aria-label="Close"><span aria-hidden="true">×</span></button>
   <h2 id="account-chat-title">Questions about my chart or account</h2>
+  <p class="chat-notice">General questions only. Please don’t include personal health details.</p>
+  <div class="chat-offline" data-chat-offline role="status">
+    <p>Live chat is offline right now.</p>
+    <p><button type="button" class="btn secondary" data-open-call>Call the office</button></p>
+  </div>
+  <form data-account-chat data-chat-composer hidden>
   <p class="account-privacy">To protect your privacy, we&#x27;ll verify it&#x27;s you first. Choose how we reach you: Text or Email</p>
-  <form data-account-chat>
     <fieldset class="account-choice">
       <legend class="sr">Text / Email</legend>
       <label><input type="radio" name="verify_method" value="sms" checked> Text</label>

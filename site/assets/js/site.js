@@ -1,4 +1,60 @@
 (function () {
+  function relayBase() {
+    return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
+  }
+  var chatProbe = null;
+  function probeChat() {
+    var base = relayBase();
+    if (!base) return Promise.resolve(false);
+    if (chatProbe) return chatProbe;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8000);
+    chatProbe = fetch(base + "/start", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal
+    }).then(function (response) {
+      clearTimeout(timer);
+      return response.ok;
+    }).catch(function () {
+      clearTimeout(timer);
+      return false;
+    });
+    return chatProbe;
+  }
+  function applyChatAvailability(ok) {
+    document.querySelectorAll("[data-chat-offline]").forEach(function (node) {
+      node.hidden = !!ok;
+    });
+    document.querySelectorAll("[data-chat-composer]").forEach(function (node) {
+      node.hidden = !ok;
+    });
+    if (!ok) {
+      document.querySelectorAll("[data-emma-chat]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll("[data-open-emma]").forEach(function (btn) {
+        if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
+      });
+    }
+  }
+  function postChat(url, body) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8000);
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    }).then(function (response) {
+      clearTimeout(timer);
+      if (!response.ok) throw new Error("status");
+      return response.json().catch(function () { return {}; });
+    }).catch(function (error) {
+      clearTimeout(timer);
+      applyChatAvailability(false);
+      throw error;
+    });
+  }
+
   var toggle = document.querySelector(".menu-toggle");
   var panel = document.getElementById("site-nav");
   var OPEN_DELAY = 300;
@@ -216,6 +272,7 @@
     }
     document.querySelectorAll("[data-open-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (accountPanel && accountPanel.open) accountPanel.close();
         openCall(btn);
       });
     });
@@ -223,7 +280,7 @@
     var accountReturn = null;
     var accountStarted = false;
     function chatEndpoint() {
-      return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
+      return relayBase();
     }
     function previewAccount() {
       var params = new URLSearchParams(location.search);
@@ -282,53 +339,37 @@
           var endpoint = chatEndpoint();
           if (!accountStarted) {
             accountStarted = true;
-            if (!endpoint) return;
-            fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Accept": "application/json" },
-              body: JSON.stringify({
-                topic: "account",
-                verify_method: method === "email" ? "email" : "sms",
-                first_name: first,
-                last_name: last,
-                message: message,
-                page: location.pathname,
-                lang: es ? "es" : "en"
-              })
-            }).then(function (response) {
-              if (!response.ok) throw new Error("status");
-              return response.json();
-            }).then(function (data) {
-              if (!data || typeof data.reply !== "string") throw new Error("shape");
-              accountBubble("emma", data.reply);
-            }).catch(function () {
-              accountBubble("emma", es
-                ? "Emma no pudo responder. Por favor llame a la oficina."
-                : "Emma could not answer. Please call the office.");
-            });
-            return;
-          }
-          if (!endpoint) return;
-          fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
+            if (!endpoint) {
+              applyChatAvailability(false);
+              return;
+            }
+            postChat(endpoint + "/message", {
               topic: "account",
+              verify_method: method === "email" ? "email" : "sms",
+              first_name: first,
+              last_name: last,
               message: message,
               page: location.pathname,
               lang: es ? "es" : "en"
-            })
-          }).then(function (response) {
-            if (!response.ok) throw new Error("status");
-            return response.json();
+            }).then(function (data) {
+              if (!data || typeof data.reply !== "string") return;
+              accountBubble("emma", data.reply);
+            }).catch(function () {});
+            return;
+          }
+          if (!endpoint) {
+            applyChatAvailability(false);
+            return;
+          }
+          postChat(endpoint + "/message", {
+            topic: "account",
+            message: message,
+            page: location.pathname,
+            lang: es ? "es" : "en"
           }).then(function (data) {
-            if (!data || typeof data.reply !== "string") throw new Error("shape");
+            if (!data || typeof data.reply !== "string") return;
             accountBubble("emma", data.reply);
-          }).catch(function () {
-            accountBubble("emma", es
-              ? "Emma no pudo responder. Por favor llame a la oficina."
-              : "Emma could not answer. Please call the office.");
-          });
+          }).catch(function () {});
         });
       }
     }
@@ -984,10 +1025,11 @@
       });
     }
   }
+  probeChat().then(applyChatAvailability);
   document.querySelectorAll("[data-emma]").forEach(function (root) {
-    var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
+    var endpoint = relayBase();
     var preview = new URLSearchParams(location.search).get("chat") === "preview";
-    var live = Boolean(endpoint) || preview;
+    var live = preview && !endpoint;
     var chat = root.querySelector("[data-emma-chat]");
     var launchers = root.querySelectorAll("[data-open-emma]");
     var typeField = root.querySelector("[data-emma-type-field]");
@@ -1014,6 +1056,13 @@
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = false;
       });
     }
+    probeChat().then(function (ok) {
+      if (!ok) return;
+      live = true;
+      launchers.forEach(function (btn) {
+        if (!btn.hasAttribute("data-emma-pick")) btn.hidden = false;
+      });
+    });
     var send = root.querySelector("[data-emma-send]");
     if (send) {
       send.addEventListener("submit", function (event) {
@@ -1040,16 +1089,10 @@
           say(lang === "es" ? "Esto es una vista previa. Nada se envió." : "This is a preview. Nothing was sent.");
           return;
         }
-        fetch(endpoint, {
-          method: "POST",
-          headers: {"Content-Type": "application/json", "Accept": "application/json"},
-          body: JSON.stringify(body)
-        }).then(function (response) {
-          if (!response.ok) throw new Error("status");
-          say(lang === "es" ? "Enviado." : "Sent.");
-        }).catch(function () {
-          say(lang === "es" ? "Emma no pudo responder. Por favor llame a la oficina." : "Emma could not answer. Please call the office.");
-        });
+        postChat(endpoint + "/message", body).then(function (data) {
+          if (data && typeof data.reply === "string") say(data.reply);
+          else say(lang === "es" ? "Enviado." : "Sent.");
+        }).catch(function () {});
       });
     }
     var bookChat = root.querySelector("[data-book-chat]");
@@ -1074,19 +1117,13 @@
           office: bookChat.office.value
         };
         if (!endpoint) {
-          say(lang === "es" ? "El chat no está conectado. Nada se envió." : "Chat is not connected. Nothing was sent.");
+          applyChatAvailability(false);
           return;
         }
-        fetch(endpoint, {
-          method: "POST",
-          headers: {"Content-Type": "application/json", "Accept": "application/json"},
-          body: JSON.stringify(payload)
-        }).then(function (response) {
-          if (!response.ok) throw new Error("status");
-          say(lang === "es" ? "Enviado." : "Sent.");
-        }).catch(function () {
-          say(lang === "es" ? "Emma no pudo responder. Por favor llame a la oficina." : "Emma could not answer. Please call the office.");
-        });
+        postChat(endpoint + "/message", payload).then(function (data) {
+          if (data && typeof data.reply === "string") say(data.reply);
+          else say(lang === "es" ? "Enviado." : "Sent.");
+        }).catch(function () {});
       });
     }
     var officeForm = root.querySelector("[data-emma-office-form]");

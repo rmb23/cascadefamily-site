@@ -515,11 +515,27 @@ def account_chat(lang: str) -> str:
     send = "Enviar" if es else "Send"
     talk = "¿Prefiere hablar?" if es else "Prefer to talk"
     close = "Cerrar" if es else "Close"
+    notice = (
+        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+        if es else
+        "General questions only. Please don’t include personal health details."
+    )
+    offline = (
+        "El chat en vivo no está disponible en este momento."
+        if es else
+        "Live chat is offline right now."
+    )
+    call = "Llamar a la oficina" if es else "Call the office"
     return f'''<dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
   <button type="button" class="dialog-x" data-account-close aria-label="{esc(close)}"><span aria-hidden="true">×</span></button>
   <h2 id="account-chat-title">{esc(title)}</h2>
+  <p class="chat-notice">{esc(notice)}</p>
+  <div class="chat-offline" data-chat-offline role="status">
+    <p>{esc(offline)}</p>
+    <p><button type="button" class="btn secondary" data-open-call>{esc(call)}</button></p>
+  </div>
+  <form data-account-chat data-chat-composer hidden>
   <p class="account-privacy">{esc(privacy)}</p>
-  <form data-account-chat>
     <fieldset class="account-choice">
       <legend class="sr">{esc(text_l)} / {esc(email_l)}</legend>
       <label><input type="radio" name="verify_method" value="sms" checked> {esc(text_l)}</label>
@@ -956,12 +972,19 @@ def check_links(pages: list[dict]) -> None:
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
-    if 'var CHAT_ENDPOINT = "";' not in chat_config:
-        missing.append("CHAT_ENDPOINT must stay empty until the live chat URL exists")
+    relay = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/relay"
+    if f'var CHAT_ENDPOINT = "{relay}";' not in chat_config:
+        missing.append("CHAT_ENDPOINT must be the live relay URL")
     if 'var SLOTS_ENDPOINT = "";' not in chat_config:
         missing.append("SLOTS_ENDPOINT must stay empty until the slots URL exists")
     book_slots = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
     book_slots_es = (SITE / "es/visita/chat/reservar/index.html").read_text(encoding="utf-8")
+    if "Live chat is offline right now." not in book_slots or "General questions only." not in book_slots:
+        missing.append("English booking chat missing the offline fallback")
+    if "El chat en vivo no está disponible en este momento." not in book_slots_es or "Solo preguntas generales." not in book_slots_es:
+        missing.append("Spanish booking chat missing the offline fallback")
+    if 'data-chat-composer hidden' not in book_slots:
+        missing.append("Booking chat composer must stay hidden until the relay is healthy")
     if "Looking for next available appointment times" not in book_slots or 'data-adults="Adults"' not in book_slots:
         missing.append("English booking page missing the open-times box")
     if "Buscando los próximos horarios disponibles" not in book_slots_es or 'data-kids="Niños"' not in book_slots_es:

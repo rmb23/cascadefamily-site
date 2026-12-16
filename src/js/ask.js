@@ -5,14 +5,15 @@
   if (!root || !chat || !phones) return;
   var hinted = new URLSearchParams(location.search).get("topic");
   if (hinted) chat.setAttribute("data-topic", hinted);
-  var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
-  if (!endpoint) {
+  var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
+  function showOffline() {
     chat.hidden = true;
     phones.hidden = false;
+  }
+  if (!endpoint) {
+    showOffline();
     return;
   }
-  phones.hidden = true;
-  chat.hidden = false;
   var log = chat.querySelector(".ask-log");
   var sessionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("s-" + Date.now());
   function add(kind, text) {
@@ -21,6 +22,22 @@
     item.textContent = text;
     log.appendChild(item);
   }
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 8000);
+  fetch(endpoint + "/start", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal: controller.signal
+  }).then(function (response) {
+    clearTimeout(timer);
+    if (!response.ok) throw new Error("status");
+  }).then(function () {
+    phones.hidden = true;
+    chat.hidden = false;
+  }).catch(function () {
+    clearTimeout(timer);
+    showOffline();
+  });
   chat.addEventListener("submit", function (event) {
     event.preventDefault();
     var message = (chat.message.value || "").trim();
@@ -40,20 +57,23 @@
       topic: chat.getAttribute("data-topic") || "ask",
       contact: contact
     };
-    fetch(endpoint, {
+    var sendController = new AbortController();
+    var sendTimer = setTimeout(function () { sendController.abort(); }, 8000);
+    fetch(endpoint + "/message", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(body)
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: sendController.signal
     }).then(function (response) {
+      clearTimeout(sendTimer);
       if (!response.ok) throw new Error("status");
-      return response.json();
+      return response.json().catch(function () { return {}; });
     }).then(function (data) {
-      if (!data || typeof data.reply !== "string") throw new Error("shape");
-      add("emma", data.reply);
+      if (data && typeof data.reply === "string") add("emma", data.reply);
     }).catch(function () {
-      add("emma", document.documentElement.lang === "es"
-        ? "Emma no pudo responder. Por favor llame a la oficina."
-        : "Emma could not answer. Please call the office.");
+      clearTimeout(sendTimer);
+      if (log) log.textContent = "";
+      showOffline();
     });
   });
 })();

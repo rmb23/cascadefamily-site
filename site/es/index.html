@@ -213,8 +213,13 @@
 <dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
   <button type="button" class="dialog-x" data-account-close aria-label="Cerrar"><span aria-hidden="true">×</span></button>
   <h2 id="account-chat-title">Preguntas sobre mi expediente o cuenta</h2>
+  <p class="chat-notice">Solo preguntas generales. Por favor no incluya datos personales de salud.</p>
+  <div class="chat-offline" data-chat-offline role="status">
+    <p>El chat en vivo no está disponible en este momento.</p>
+    <p><button type="button" class="btn secondary" data-open-call>Llamar a la oficina</button></p>
+  </div>
+  <form data-account-chat data-chat-composer hidden>
   <p class="account-privacy">Para proteger su privacidad, primero verificamos que sea usted. Elija cómo le contactamos: Texto o Correo.</p>
-  <form data-account-chat>
     <fieldset class="account-choice">
       <legend class="sr">Texto / Correo</legend>
       <label><input type="radio" name="verify_method" value="sms" checked> Texto</label>

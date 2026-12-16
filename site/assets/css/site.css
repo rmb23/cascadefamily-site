@@ -691,6 +691,9 @@ button.about-nav-link{
 }
 .about-nav-link[aria-current="page"]{background:rgba(216,210,168,.12)}
 .ask-phones .ctas,.ask-chat{display:flex;flex-direction:column;gap:10px;max-width:40rem}
+.chat-notice{margin:0 0 12px}
+.chat-offline p{margin:0 0 12px}
+[data-chat-composer][hidden],[data-chat-offline][hidden],[data-ask-phones][hidden]{display:none}
 .ask-choice{border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;gap:16px}
 dialog.account-chat{
   border:1px solid var(--line);border-radius:8px;background:var(--bg-2);color:var(--ink);
