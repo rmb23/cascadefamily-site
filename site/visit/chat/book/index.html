@@ -58,10 +58,9 @@
         <p class="chat-notice">General questions only. Please don’t include personal health details.</p>
         <div class="chat-offline" data-chat-offline role="status"><p>Live chat is offline right now.</p><p><button type="button" class="btn secondary" data-open-call>Call the office</button></p></div>
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
+        <div class="ask-log" role="log" aria-live="polite"></div>
         <label>First name<input name="first_name" autocomplete="given-name" required></label>
         <label>Last name<input name="last_name" autocomplete="family-name" required></label>
-        <label>Phone number <span class="field-hint">(This is for confirmation purposes)</span><input name="phone" type="tel" autocomplete="tel" required></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required></label>
         <label>Office<select name="office" required><option value="">Choose an office</option><option value="payson">Payson</option><option value="springville">Springville</option><option value="spanish_fork">Spanish Fork</option></select></label>
         <button class="btn" type="submit">Begin a chat</button>
         <p class="book-status" data-book-status role="status"></p>

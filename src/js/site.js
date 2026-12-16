@@ -285,7 +285,6 @@
     });
     var accountPanel = document.getElementById("account-chat");
     var accountReturn = null;
-    var accountStarted = false;
     function chatEndpoint() {
       return relayBase();
     }
@@ -305,21 +304,29 @@
       accountReturn = opener || document.activeElement;
       closeDrawer();
       if (!accountPanel.open) accountPanel.showModal();
+      if (typeof CascadeChat !== "undefined") {
+        CascadeChat.setSink(function (reply) {
+          accountBubble("emma", reply.text);
+        });
+      }
       var box = accountPanel.querySelector("textarea");
       if (box) box.focus();
     }
     function accountBubble(kind, text) {
       var log = accountPanel.querySelector(".account-log");
+      if (typeof CascadeChat !== "undefined") return CascadeChat.bubble(log, kind, text);
       var item = document.createElement("p");
       item.className = "ask-bubble " + kind;
       item.textContent = text;
       log.appendChild(item);
+      return item;
     }
     if (accountPanel) {
       accountPanel.querySelectorAll("[data-account-close]").forEach(function (btn) {
         btn.addEventListener("click", function () { accountPanel.close(); });
       });
       accountPanel.addEventListener("close", function () {
+        if (typeof CascadeChat !== "undefined") CascadeChat.stop();
         var back = accountReturn;
         accountReturn = null;
         if (back && typeof back.focus === "function") back.focus();
@@ -338,45 +345,33 @@
           }
           var first = (accountForm.first_name.value || "").trim();
           var last = (accountForm.last_name.value || "").trim();
-          var method = (accountForm.verify_method.value || "sms");
           var es = document.documentElement.lang === "es";
-          var lead = [first, last].filter(Boolean).join(" ");
-          accountBubble("user", lead ? (lead + "\n" + message) : message);
-          accountForm.message.value = "";
-          var endpoint = chatEndpoint();
-          if (!accountStarted) {
-            accountStarted = true;
-            if (!endpoint) {
-              applyChatAvailability(false);
-              return;
-            }
-            postChat(endpoint + "/message", {
-              topic: "account",
-              verify_method: method === "email" ? "email" : "sms",
-              first_name: first,
-              last_name: last,
-              message: message,
-              page: location.pathname,
-              lang: es ? "es" : "en"
-            }).then(function (data) {
-              if (!data || typeof data.reply !== "string") return;
-              accountBubble("emma", data.reply);
-            }).catch(function () {});
+          var name = [first, last].filter(Boolean).join(" ");
+          if (!name) {
+            accountForm.first_name.focus();
             return;
           }
-          if (!endpoint) {
+          accountBubble("user", message);
+          accountForm.message.value = "";
+          var typing = (typeof CascadeChat !== "undefined")
+            ? CascadeChat.typing(accountPanel.querySelector(".account-log"), es ? "Emma está escribiendo" : "Emma is typing")
+            : null;
+          var text = "[topic: account | lang: " + (es ? "es" : "en") + "] " + message;
+          if (typeof CascadeChat === "undefined") {
             applyChatAvailability(false);
             return;
           }
-          postChat(endpoint + "/message", {
-            topic: "account",
-            message: message,
-            page: location.pathname,
-            lang: es ? "es" : "en"
-          }).then(function (data) {
-            if (!data || typeof data.reply !== "string") return;
-            accountBubble("emma", data.reply);
-          }).catch(function () {});
+          CascadeChat.send("existing", name, text).then(function () {
+            CascadeChat.setSink(function (reply) {
+              if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+              typing = null;
+              accountBubble("emma", reply.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            applyChatAvailability(false);
+          });
         });
       }
     }
@@ -729,8 +724,7 @@
     var officeVerify = officeDialog.querySelector("[data-office-verify]");
     var officeOffline = officeDialog.querySelector("[data-office-offline]");
     var officeLog = officeDialog.querySelector("[data-office-log]");
-    var officeSession = null;
-    var officeStarting = null;
+    var officeTyping = null;
     var es = document.documentElement.lang === "es";
 
     function foldOfficeText(value) {
@@ -751,10 +745,6 @@
       if (officeListHit(folded, lists.personal)) return "personal";
       if (officeListHit(folded, lists.routine)) return "routine";
       return "personal";
-    }
-    function officeMethod() {
-      var chosen = officeForm.querySelector('input[name="verify_method"]:checked');
-      return chosen && chosen.value === "email" ? "email" : "sms";
     }
     function paintOfficeMode() {
       var personal = officeCategory(officeForm.message.value, officeForm.about_account.checked) === "personal";
@@ -781,28 +771,27 @@
       if (officeLive) officeLive.hidden = true;
       if (officeOffline) officeOffline.hidden = false;
     }
-    function ensureOfficeSession() {
-      if (officeSession) return Promise.resolve(officeSession);
-      if (typeof beginChatSession !== "function") return Promise.reject(new Error("offline"));
-      if (!officeStarting) {
-        officeStarting = beginChatSession().then(function (session) {
-          officeSession = session;
-          return session;
-        }).catch(function (error) {
-          officeStarting = null;
-          throw error;
-        });
-      }
-      return officeStarting;
-    }
     function openOffice(opener) {
       officeReturn = opener || document.activeElement;
       greetOffice();
       paintOfficeMode();
       if (!officeDialog.open) officeDialog.showModal();
+      if (typeof CascadeChat !== "undefined") {
+        CascadeChat.setSink(function (reply) {
+          if (officeTyping && officeTyping.parentNode) officeTyping.parentNode.removeChild(officeTyping);
+          officeTyping = null;
+          addOfficeBubble("emma", reply.text);
+        });
+      }
       var first = officeForm.querySelector('[name="first_name"]');
       if (first && officeLive && !officeLive.hidden) first.focus();
-      ensureOfficeSession().catch(function () { showOfficeOffline(); });
+      if (typeof CascadeChat !== "undefined") {
+        CascadeChat.online().then(function (ok) {
+          if (!ok) showOfficeOffline();
+        });
+      } else {
+        showOfficeOffline();
+      }
     }
     document.querySelectorAll("[data-open-office-message]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
@@ -814,6 +803,7 @@
       btn.addEventListener("click", function () { officeDialog.close(); });
     });
     officeDialog.addEventListener("close", function () {
+      if (typeof CascadeChat !== "undefined") CascadeChat.stop();
       var back = officeReturn;
       officeReturn = null;
       if (back && typeof back.focus === "function") back.focus();
@@ -829,30 +819,28 @@
       var message = (officeForm.message.value || "").trim();
       var mode = officeCategory(message, officeForm.about_account.checked);
       var name = [officeForm.first_name.value.trim(), officeForm.last_name.value.trim()].filter(Boolean).join(" ");
-      ensureOfficeSession().then(function (session) {
-        addOfficeBubble("user", message);
-        officeForm.message.value = "";
-        paintOfficeMode();
-        var body = {
-          name: name,
-          first_name: officeForm.first_name.value.trim(),
-          last_name: officeForm.last_name.value.trim(),
-          office: officeForm.office.value,
-          message: message,
-          page: location.pathname,
-          lang: es ? "es" : "en",
-          session_id: session.sessionId
-        };
-        if (mode === "personal") {
-          body.topic = "account";
-          body.verify_method = officeMethod();
-        } else {
-          body.topic = "office";
-        }
-        return postChat(session.endpoint + "/message", body);
-      }).then(function (data) {
-        if (data && typeof data.reply === "string" && data.reply) addOfficeBubble("emma", data.reply);
+      if (typeof CascadeChat === "undefined") {
+        showOfficeOffline();
+        return;
+      }
+      var topic = mode === "personal" ? "account" : "office";
+      var kind = mode === "personal" ? "existing" : "new";
+      addOfficeBubble("user", message);
+      officeForm.message.value = "";
+      paintOfficeMode();
+      if (officeTyping && officeTyping.parentNode) officeTyping.parentNode.removeChild(officeTyping);
+      officeTyping = CascadeChat.typing(officeLog, es ? "Emma está escribiendo" : "Emma is typing");
+      var text = "[topic: " + topic + " | lang: " + (es ? "es" : "en") + "] " + message;
+      CascadeChat.send(kind, name, text).then(function () {
+        CascadeChat.setSink(function (reply) {
+          if (officeTyping && officeTyping.parentNode) officeTyping.parentNode.removeChild(officeTyping);
+          officeTyping = null;
+          addOfficeBubble("emma", reply.text);
+        });
+        CascadeChat.startPolling();
       }).catch(function () {
+        if (officeTyping && officeTyping.parentNode) officeTyping.parentNode.removeChild(officeTyping);
+        officeTyping = null;
         showOfficeOffline();
       });
     });
@@ -1273,26 +1261,23 @@
           if (nameInput) nameInput.focus();
           return;
         }
-        var body = {
-          patient_type: root.getAttribute("data-patient-type") || "",
-          name: name,
-          page: location.pathname
-        };
         var log = root.querySelector("[data-emma-log]");
-        function say(text) {
-          if (!log) return;
-          var item = document.createElement("p");
-          item.textContent = text;
-          log.appendChild(item);
-        }
-        if (!endpoint) {
-          say(lang === "es" ? "Esto es una vista previa. Nada se envió." : "This is a preview. Nothing was sent.");
-          return;
-        }
-        postChat(endpoint + "/message", body).then(function (data) {
-          if (data && typeof data.reply === "string") say(data.reply);
-          else say(lang === "es" ? "Enviado." : "Sent.");
-        }).catch(function () {});
+        var kind = root.getAttribute("data-patient-type") === "EXISTING PATIENT" ? "existing" : "new";
+        if (typeof CascadeChat === "undefined") return;
+        if (log) CascadeChat.bubble(log, "user", name);
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        var text = "[topic: ask | lang: " + lang + "] " + name;
+        CascadeChat.send(kind, name, text).then(function () {
+          CascadeChat.setSink(function (reply) {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            typing = null;
+            if (log) CascadeChat.bubble(log, "emma", reply.text);
+          });
+          CascadeChat.startPolling();
+        }).catch(function () {
+          if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+          applyChatAvailability(false);
+        });
       });
     }
     var bookChat = root.querySelector("[data-book-chat]");
@@ -1306,24 +1291,33 @@
         }
         var first = (bookChat.first_name.value || "").trim();
         var last = (bookChat.last_name.value || "").trim();
-        var payload = {
-          patient_type: root.getAttribute("data-patient-type") || "NEW PATIENT",
-          name: [first, last].filter(Boolean).join(" "),
-          page: location.pathname,
-          first_name: first,
-          last_name: last,
-          phone: (bookChat.phone.value || "").trim(),
-          email: (bookChat.email.value || "").trim(),
-          office: bookChat.office.value
-        };
-        if (!endpoint) {
+        var name = [first, last].filter(Boolean).join(" ");
+        if (!name) {
+          bookChat.first_name.focus();
+          return;
+        }
+        var kind = root.getAttribute("data-patient-type") === "EXISTING PATIENT" ? "existing" : "new";
+        var office = bookChat.office ? bookChat.office.value : "";
+        var note = (lang === "es" ? "Quiero pedir una cita" : "I would like to request an appointment") + (office ? " (" + office + ")." : ".");
+        var text = "[topic: book | lang: " + lang + "] " + note;
+        if (typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;
         }
-        postChat(endpoint + "/message", payload).then(function (data) {
-          if (data && typeof data.reply === "string") say(data.reply);
-          else say(lang === "es" ? "Enviado." : "Sent.");
-        }).catch(function () {});
+        var log = bookChat.querySelector(".ask-log");
+        if (log) CascadeChat.bubble(log, "user", note);
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        CascadeChat.send(kind, name, text).then(function () {
+          CascadeChat.setSink(function (reply) {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            if (log) CascadeChat.bubble(log, "emma", reply.text);
+            else say(reply.text);
+          });
+          CascadeChat.startPolling();
+        }).catch(function () {
+          if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+          applyChatAvailability(false);
+        });
       });
     }
     var officeForm = root.querySelector("[data-emma-office-form]");

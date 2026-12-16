@@ -58,10 +58,9 @@
         <p class="chat-notice">Solo preguntas generales. Por favor no incluya datos personales de salud.</p>
         <div class="chat-offline" data-chat-offline role="status"><p>El chat en vivo no está disponible en este momento.</p><p><button type="button" class="btn secondary" data-open-call>Llamar a la oficina</button></p></div>
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
+        <div class="ask-log" role="log" aria-live="polite"></div>
         <label>Nombre<input name="first_name" autocomplete="given-name" required></label>
         <label>Apellido<input name="last_name" autocomplete="family-name" required></label>
-        <label>Teléfono <span class="field-hint">(Esto es para fines de confirmación)</span><input name="phone" type="tel" autocomplete="tel" required></label>
-        <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
         <label>Oficina<select name="office" required><option value="">Elija una oficina</option><option value="payson">Payson</option><option value="springville">Springville</option><option value="spanish_fork">Spanish Fork</option></select></label>
         <button class="btn" type="submit">Iniciar un chat</button>
         <p class="book-status" data-book-status role="status"></p>
