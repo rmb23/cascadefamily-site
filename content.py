@@ -227,6 +227,73 @@ def hours_compact(office_id: str | None, lang: str) -> list[tuple[str, str]]:
         rows.append((label, _compact_clock(hours)))
     return rows
 
+
+def hours_glance(ctx) -> str:
+    """One table for all three offices, grouped from HOURS so it matches the footer."""
+    en = ctx.lang == "en"
+    lang = ctx.lang
+    office_days = [hours_rows(office["id"], lang) for office in OFFICES]
+    weekdays = [name.lower() for name in _DAY_SHORT["en"]]
+    grouped = []
+    for index in range(len(office_days[0])):
+        day_name = office_days[0][index][0]
+        clocks = tuple(_compact_clock(rows[index][1]) for rows in office_days)
+        short = _DAY_SHORT[lang][day_name]
+        if grouped and grouped[-1]["clocks"] == clocks:
+            grouped[-1]["shorts"].append(short)
+            grouped[-1]["weekdays"].append(weekdays[index])
+        else:
+            grouped.append({
+                "shorts": [short],
+                "weekdays": [weekdays[index]],
+                "clocks": clocks,
+            })
+    body = []
+    for group in grouped:
+        days = group["shorts"]
+        label = days[0] if len(days) == 1 else f"{days[0]}–{days[-1]}"
+        cells = []
+        for clock in group["clocks"]:
+            closed = clock in ("Closed", "Cerrado")
+            cls = ' class="is-closed"' if closed else ""
+            cells.append(f"<td{cls}>{e(clock)}</td>")
+        body.append(
+            f'<tr data-days="{" ".join(group["weekdays"])}">'
+            f'<th scope="row">{e(label)}</th>{"".join(cells)}</tr>'
+        )
+    heads = "".join(f'<th scope="col">{e(office["name"])}</th>' for office in OFFICES)
+    directions = "Directions" if en else "Cómo llegar"
+    links = []
+    for office in OFFICES:
+        links.append(
+            f'<td><p class="glance-links">'
+            f'<a href="tel:{office["tel"]}">{e(office["phone"])}</a>'
+            f'<a href="{e(office["map"])}" target="_blank" rel="noopener">{e(directions)}</a>'
+            f'</p></td>'
+        )
+    eyebrow = "Office hours" if en else "Horario"
+    title = "All three offices at a glance" if en else "Las tres oficinas de un vistazo"
+    today = "Today" if en else "Hoy"
+    note = (
+        "Opening times a.m., closing times p.m."
+        if en else
+        "Apertura y cierre en horario de 24 horas."
+    )
+    return (
+        f'<article class="hours-glance" data-hours-glance data-today-label="{e(today)}">'
+        f'<p class="eyebrow">{e(eyebrow)}</p>'
+        f'<h2>{e(title)}</h2>'
+        f'<table>'
+        f'<colgroup><col class="glance-day"><col><col><col></colgroup>'
+        f'<thead><tr><th scope="col"><span class="sr">{e("Day" if en else "Día")}</span></th>{heads}</tr></thead>'
+        f'<tbody>{"".join(body)}</tbody>'
+        f'<tfoot><tr><th scope="row"><span class="sr">{e("Phone" if en else "Teléfono")}</span></th>{"".join(links)}</tr></tfoot>'
+        f'</table>'
+        f'<p class="glance-note">{e(note)}</p>'
+        f'</article>'
+    )
+
+
 OFFICES = [
     {
         "id": "payson",
@@ -1460,7 +1527,6 @@ def render_home(ctx):
             f'<article class="card office-card" data-office-hours>'
             f'{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
-            f'<p class="hours-chip" data-hours-chip data-schedule="{e(hours_key(office["id"]))}" data-open="{e("Open now" if ctx.lang=="en" else "Abierto")}" data-closed="{e("Closed" if ctx.lang=="en" else "Cerrado")}">{e(hours_short(office["id"], ctx.lang))}</p>'
             f'<p class="ctas"><button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>'
             f'<a class="btn secondary" href="{e(maps)}" target="_blank" rel="noopener">{e(directions_l)}</a></p></article>'
         )
@@ -1558,6 +1624,7 @@ def render_home(ctx):
 </div></section>
 <section class="section"><div class="wrap">
   <h2>{e(find_h)}</h2>
+  {hours_glance(ctx)}
   <div class="grid cards">{"".join(office_html)}</div>
 </div></section>
 <section class="cta-band"><div class="wrap">
@@ -1934,9 +2001,11 @@ def request_form(ctx, preset="request") -> str:
 def render_book(ctx):
     title = "Request an appointment" if ctx.lang == "en" else "Pedir una cita"
     return section(
-        f'<div class="prose"><h1>{e(title)}</h1>'
-        f'{request_form(ctx)}'
-        f'{ctx.hours()}{ctx.calls()}</div>'
+        f'<h1>{e(title)}</h1>'
+        f'<div class="visit-with-hours">'
+        f'<div class="prose">{request_form(ctx)}{ctx.calls()}</div>'
+        f'{ctx.hours()}'
+        f'</div>'
     )
 
 
@@ -1959,9 +2028,11 @@ def render_schedule(ctx, preset):
         f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
     )
     return section(
-        f'<div data-chat-topic="{topic}">'
+        f'<div class="visit-with-hours" data-chat-topic="{topic}">'
         f'<div class="chat-fallback"><div class="prose">{p(note)}</div>{request_form(ctx, preset)}'
-        f'<div class="ctas">{phones}</div></div>{chat}</div>'
+        f'<div class="ctas">{phones}</div></div>{chat}'
+        f'{hours_glance(ctx)}'
+        f'</div>'
     )
 
 
