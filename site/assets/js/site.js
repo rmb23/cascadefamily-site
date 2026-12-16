@@ -812,28 +812,41 @@
     var index = 0;
     var timer = null;
     var paused = false;
-    var videoReady = false;
+    var INTERVAL = 4000;
     function videoEl() {
       return show.querySelector("video[data-src]");
     }
     function armVideo() {
-      if (videoReady || reduce) return;
       var video = videoEl();
-      if (!video) return;
-      videoReady = true;
+      if (!video || video.getAttribute("src")) return;
       video.src = video.getAttribute("data-src");
+      video.muted = true;
       video.load();
     }
+    function preload() {
+      slides.forEach(function (slide) {
+        slide.querySelectorAll("img").forEach(function (img) {
+          var src = img.currentSrc || img.getAttribute("src");
+          if (!src) return;
+          var pre = new Image();
+          pre.src = src;
+        });
+      });
+      armVideo();
+    }
     function go(next) {
-      index = (next + slides.length) % slides.length;
+      index = ((next % slides.length) + slides.length) % slides.length;
       slides.forEach(function (slide, i) { slide.classList.toggle("is-on", i === index); });
       dots.forEach(function (dot, i) {
-        dot.setAttribute("aria-selected", i === index ? "true" : "false");
+        var on = i === index;
+        dot.setAttribute("aria-selected", on ? "true" : "false");
+        dot.tabIndex = on ? 0 : -1;
       });
       var video = videoEl();
       if (video) {
         if (index === 3) {
           armVideo();
+          video.muted = true;
           var pending = video.play();
           if (pending && pending.catch) pending.catch(function () {});
         } else {
@@ -841,25 +854,58 @@
         }
       }
     }
-    function queue() {
-      if (timer) clearTimeout(timer);
-      if (reduce || paused) return;
-      timer = setTimeout(function () { go(index + 1); queue(); }, 5000);
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
     }
+    function start() {
+      stop();
+      if (reduce || paused || slides.length < 2) return;
+      timer = setInterval(function () { go(index + 1); }, INTERVAL);
+    }
+    function manual(next) {
+      go(next);
+      if (!reduce) start();
+    }
+    preload();
     if (!reduce) {
       dots.forEach(function (dot) {
         dot.addEventListener("click", function () {
-          go(Number(dot.getAttribute("data-hero-dot")));
-          queue();
+          manual(Number(dot.getAttribute("data-hero-dot")));
         });
       });
-      show.addEventListener("mouseenter", function () { paused = true; if (timer) clearTimeout(timer); });
-      show.addEventListener("mouseleave", function () { paused = false; queue(); });
-      show.addEventListener("focusin", function () { paused = true; if (timer) clearTimeout(timer); });
-      show.addEventListener("focusout", function () { paused = false; queue(); });
-      if ("requestIdleCallback" in window) requestIdleCallback(armVideo);
-      else window.addEventListener("load", function () { setTimeout(armVideo, 1200); });
-      queue();
+      var prevBtn = show.querySelector("[data-hero-prev]");
+      var nextBtn = show.querySelector("[data-hero-next]");
+      if (prevBtn) prevBtn.addEventListener("click", function () { manual(index - 1); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { manual(index + 1); });
+      show.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          manual(index - 1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          manual(index + 1);
+        }
+      });
+      show.addEventListener("mouseenter", function () { paused = true; stop(); });
+      show.addEventListener("mouseleave", function () { paused = false; start(); });
+      var touchX = 0;
+      var touchY = 0;
+      show.addEventListener("touchstart", function (event) {
+        var t = event.changedTouches[0];
+        touchX = t.clientX;
+        touchY = t.clientY;
+      }, { passive: true });
+      show.addEventListener("touchend", function (event) {
+        var t = event.changedTouches[0];
+        var dx = t.clientX - touchX;
+        var dy = t.clientY - touchY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+        manual(dx < 0 ? index + 1 : index - 1);
+      }, { passive: true });
+      start();
     }
     var box = document.getElementById("hero-lightbox");
     var full = box && box.querySelector("video");
@@ -896,4 +942,17 @@
       });
     }
   }
+  document.addEventListener("click", function (event) {
+    var btn = event.target.closest && event.target.closest(".yt-facade");
+    if (!btn) return;
+    var id = btn.getAttribute("data-yt");
+    if (!id) return;
+    var frame = document.createElement("iframe");
+    frame.className = "yt-frame";
+    frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    frame.title = btn.getAttribute("aria-label") || "Video";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.setAttribute("allowfullscreen", "");
+    btn.replaceWith(frame);
+  });
 })();
