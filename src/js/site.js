@@ -1200,9 +1200,11 @@
     var locale = lang === "es" ? "es-US" : "en-US";
     var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
     var loading = box.querySelector("[data-slots-loading]");
+    var skel = box.querySelector("[data-slots-skel]");
     var viewport = box.querySelector("[data-slots-viewport]");
     var staticList = box.querySelector("[data-slots-static]");
     var empty = box.querySelector("[data-slots-empty]");
+    var none = box.querySelector("[data-slots-none]");
     var live = box.querySelector("[data-slots-live]");
     var sampleEl = box.querySelector("[data-slots-sample]");
     var updatedEl = box.querySelector("[data-slots-updated]");
@@ -1219,20 +1221,24 @@
     var focused = false;
     var CYCLE_MS = 3500;
     var REFRESH_MS = 60000;
+    var FETCH_MS = 25000;
+    var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
 
-    // Shape adapter. Expected feed: {slots:[{office,start,provider_type}], updated}.
-    // This is the only place that reads the payload, so Ned's confirmed shape is a one-function change.
+    // Shape adapter. Confirmed feed:
+    // {slots:[{office:"Payson"|"Springville"|"Spanish Fork", start:ISO, provider_type:"hygienist"}], updated:ISO}
+    // Each start is a 60-minute new-patient cleaning. No headquarters office.
     function adaptSlots(payload) {
       if (!payload || typeof payload !== "object" || !Array.isArray(payload.slots)) return null;
+      var now = Date.now();
       var next = [];
       payload.slots.forEach(function (item) {
         if (!item || typeof item !== "object") return;
-        var office = String(item.office || "").trim();
+        var office = OFFICES[String(item.office || "").trim().toLowerCase()];
         var start = String(item.start || "").trim();
-        if (!office || !start) return;
-        if (item.provider_type && item.provider_type !== "hygiene") return;
-        if (isNaN(new Date(start).getTime())) return;
-        next.push({office: office, start: start, provider_type: "hygiene"});
+        var when = new Date(start).getTime();
+        if (!office || !start || isNaN(when) || when <= now) return;
+        if (item.provider_type !== "hygienist") return;
+        next.push({office: office, start: start, provider_type: "hygienist"});
       });
       next.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
       return {slots: next, updated: payload.updated ? String(payload.updated) : ""};
@@ -1251,15 +1257,30 @@
       return location.pathname + "?" + next.toString();
     }
 
-    function formatWhen(start) {
-      return new Intl.DateTimeFormat(locale, {
+    function formatLine(slot) {
+      var parsed = new Date(slot.start);
+      if (lang !== "en") {
+        return slot.office + ", " + new Intl.DateTimeFormat(locale, {
+          timeZone: "America/Denver",
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(parsed);
+      }
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Denver",
         weekday: "short",
         month: "short",
         day: "numeric",
         hour: "numeric",
         minute: "2-digit"
-      }).format(new Date(start));
+      }).formatToParts(parsed).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return slot.office + ", " + map.weekday + " " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
     }
 
     function paintUpdated(iso) {
@@ -1282,24 +1303,13 @@
       var link = document.createElement("a");
       link.className = "slots-card";
       link.href = slotHref(slot);
-      var office = document.createElement("span");
-      office.className = "slots-office";
-      office.textContent = slot.office;
-      var when = document.createElement("span");
-      when.className = "slots-when";
-      when.textContent = formatWhen(slot.start);
-      var kind = document.createElement("span");
-      kind.className = "slots-kind";
-      kind.textContent = lang === "es" ? "Limpieza" : "Cleaning";
-      link.appendChild(office);
-      link.appendChild(when);
-      link.appendChild(kind);
+      link.textContent = formatLine(slot);
       return link;
     }
 
-    function showEmpty() {
-      slots = [];
+    function hideMotion() {
       if (loading) loading.hidden = true;
+      if (skel) skel.hidden = true;
       if (viewport) {
         viewport.hidden = true;
         viewport.textContent = "";
@@ -1308,13 +1318,40 @@
         staticList.hidden = true;
         staticList.textContent = "";
       }
+    }
+
+    function showEmpty() {
+      slots = [];
+      hideMotion();
       if (live) live.hidden = true;
+      if (none) none.hidden = true;
       if (empty) empty.hidden = false;
+    }
+
+    function showNone() {
+      slots = [];
+      index = 0;
+      hideMotion();
+      if (empty) empty.hidden = true;
+      if (none) none.hidden = false;
+      if (live) live.hidden = false;
+      if (sampleEl) sampleEl.hidden = !mocking;
+    }
+
+    function showLoading() {
+      if (slots.length) return;
+      if (empty) empty.hidden = true;
+      if (none) none.hidden = true;
+      if (live) live.hidden = true;
+      if (loading) loading.hidden = false;
+      if (skel) skel.hidden = false;
     }
 
     function showFeed() {
       if (loading) loading.hidden = true;
+      if (skel) skel.hidden = true;
       if (empty) empty.hidden = true;
+      if (none) none.hidden = true;
       if (live) live.hidden = false;
       if (sampleEl) sampleEl.hidden = !mocking;
       if (reduced) {
@@ -1358,9 +1395,38 @@
       return list.map(function (slot) { return slot.office + "|" + slot.start; }).join("\n");
     }
 
+    function dropPassed() {
+      var now = Date.now();
+      var removedBefore = 0;
+      var kept = [];
+      var showing = slots[index];
+      slots.forEach(function (slot, i) {
+        if (new Date(slot.start).getTime() > now) kept.push(slot);
+        else if (i < index) removedBefore += 1;
+      });
+      if (kept.length === slots.length) return false;
+      slots = kept;
+      if (!slots.length) {
+        showNone();
+        return true;
+      }
+      var showingKey = showing ? showing.office + "|" + showing.start : "";
+      var still = -1;
+      slots.forEach(function (slot, i) {
+        if (still < 0 && slot.office + "|" + slot.start === showingKey) still = i;
+      });
+      index = still >= 0 ? still : Math.max(0, Math.min(index - removedBefore, slots.length - 1));
+      return true;
+    }
+
     function apply(feed) {
-      if (!feed || !feed.slots.length) {
+      if (!feed) {
         showEmpty();
+        return;
+      }
+      paintUpdated(feed.updated);
+      if (!feed.slots.length) {
+        showNone();
         return;
       }
       var prev = signature(slots);
@@ -1381,19 +1447,47 @@
       if (fresh >= 0) index = fresh;
       else if (index >= slots.length) index = 0;
       showFeed();
-      paintUpdated(feed.updated);
       if (reduced) renderStatic();
       else paint(!!changed || !prev);
+    }
+
+    function shiftFuture(iso) {
+      var start = new Date(iso);
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var guard = 0;
+      while (start.getTime() <= Date.now() && guard < 520) {
+        start = new Date(start.getTime() + week);
+        guard += 1;
+      }
+      if (start.getTime() === new Date(iso).getTime()) return iso;
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(start).forEach(function (part) { map[part.type] = part.value; });
+      var hour = map.hour === "24" ? "00" : map.hour;
+      var wall = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day), Number(hour), Number(map.minute), Number(map.second));
+      var offsetMin = Math.round((wall - start.getTime()) / 60000);
+      var sign = offsetMin <= 0 ? "-" : "+";
+      var abs = Math.abs(offsetMin);
+      var off = sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+      return map.year + "-" + map.month + "-" + map.day + "T" + hour + ":" + map.minute + ":" + map.second + off;
     }
 
     function mockPayload() {
       return {
         slots: [
-          {office: "Payson", start: "2027-03-02T15:00:00-07:00", provider_type: "hygiene"},
-          {office: "Springville", start: "2027-03-03T09:30:00-07:00", provider_type: "hygiene"},
-          {office: "Spanish Fork", start: "2027-03-04T13:15:00-07:00", provider_type: "hygiene"}
+          {office: "Payson", start: shiftFuture("2026-12-17T08:00:00-07:00"), provider_type: "hygienist"},
+          {office: "Springville", start: shiftFuture("2026-12-17T09:00:00-07:00"), provider_type: "hygienist"},
+          {office: "Spanish Fork", start: shiftFuture("2026-12-18T08:00:00-07:00"), provider_type: "hygienist"}
         ],
-        updated: "2027-03-01T12:05:00-07:00"
+        updated: shiftFuture("2026-12-16T12:05:00-07:00")
       };
     }
 
@@ -1410,8 +1504,9 @@
         if (!endpoint) showEmpty();
         return;
       }
+      showLoading();
       var controller = new AbortController();
-      var timer = window.setTimeout(function () { controller.abort(); }, 10000);
+      var timer = window.setTimeout(function () { controller.abort(); }, FETCH_MS);
       fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
         .then(function (response) {
           if (!response.ok) throw new Error("status");
@@ -1458,9 +1553,18 @@
         if (!document.hidden) pull();
       });
       window.setInterval(function () {
-        if (paused() || slots.length < 2) return;
-        index = (index + 1) % slots.length;
-        paint(true);
+        if (!slots.length) return;
+        var dropped = dropPassed();
+        if (!slots.length || reduced) {
+          if (dropped && reduced && slots.length) renderStatic();
+          return;
+        }
+        if (paused()) {
+          if (dropped) paint(true);
+          return;
+        }
+        if (!dropped && slots.length > 1) index = (index + 1) % slots.length;
+        if (dropped || slots.length > 1) paint(true);
       }, CYCLE_MS);
     }
     pull();

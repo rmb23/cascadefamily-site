@@ -2237,11 +2237,13 @@ def slots_box(ctx) -> str:
         title = "Next open new patient cleanings"
         loading = "Looking for next available appointment times"
         empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
+        none = "No open new-patient cleanings this week, call us"
         tell = "Tell Emma which office and time you'd like."
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
         empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
+        none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Dígale a Emma qué oficina y horario prefiere."
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
@@ -2256,11 +2258,13 @@ def slots_box(ctx) -> str:
         f'<span class="slots-sample" data-slots-sample hidden>{e(sample)}</span>'
         f'<span data-slots-updated>{e(updated)}</span>'
         f'</p></div>'
-        f'<p class="slots-loading" data-slots-loading>{e(loading)}'
+        f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
+        f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
         f'<div class="slots-viewport" data-slots-viewport hidden></div>'
         f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
+        f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
         f'<p class="slots-tell">{e(tell)}</p>'
         f'</section>'
     )
