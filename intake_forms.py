@@ -108,7 +108,22 @@ def mark_sections(inner: str) -> str:
     return "".join(out)
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False, guided: bool = False, leaf: str = "") -> str:
+def form_preview_pages(ctx, kind: str, title: str, sizes: list) -> list:
+    """Page images rendered from the office PDFs. kind is new-patient or membership."""
+    code = "en" if ctx.lang == "en" else "es"
+    pages = []
+    total = len(sizes)
+    for index, (width, height) in enumerate(sizes, start=1):
+        src = ctx.a(f"/assets/forms/{kind}-{code}-{index}.webp")
+        if ctx.lang == "en":
+            alt = f"{title}, page {index} of {total}"
+        else:
+            alt = f"{title}, página {index} de {total}"
+        pages.append((src, alt, width, height))
+    return pages
+
+
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False, guided: bool = False, leaf: str = "", preview_pages: list | None = None) -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     # FormSubmit skips captcha, _next, and the email when a post has far more
@@ -216,31 +231,38 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     )
     if not guided:
         return form
-    lead = L(
-        lang,
-        "Answer the questions below and you'll see it fill in the form on the right. That we'll capture.",
-        "Responda las preguntas de abajo y verá cómo se llena el formulario a la derecha. Ese es el que guardaremos.",
-    )
     back = L(lang, "Back", "Atrás")
     nxt = L(lang, "Next", "Siguiente")
     preview = L(lang, "Form preview", "Vista del formulario")
+    if preview_pages:
+        sheets = "".join(
+            f'<img class="pdf-page" src="{e(src)}" alt="{e(alt)}" width="{width}" height="{height}">'
+            for src, alt, width, height in preview_pages
+        )
+        panel = f'<div class="pdf-pages">{sheets}</div>'
+    else:
+        panel = (
+            f'<div class="sheet" data-sheet aria-hidden="true">'
+            f'<header class="sheet-head"><img src="{e(leaf)}" alt=""><p>Cascade Family Dental</p></header>'
+            f'<div data-sheet-sections></div>'
+            f'</div>'
+        )
+    aside = (
+        f'<aside class="guided-preview" aria-label="{e(preview)}">'
+        f'<details class="sheet-fold" data-sheet-fold open>'
+        f'<summary>{e(preview)}</summary>'
+        f'{panel}</details></aside>'
+    )
     return (
         f'<div class="guided" data-guided>'
         f'<div class="guided-ask">'
-        f'<p class="guided-lead">{e(lead)}</p>'
         f'{form}'
         f'<div class="guided-moves">'
         f'<button type="button" class="btn secondary" data-section-back>{e(back)}</button>'
         f'<button type="button" class="btn secondary" data-section-next>{e(nxt)}</button>'
         f'</div>'
         f'</div>'
-        f'<aside class="guided-preview">'
-        f'<details class="sheet-fold" data-sheet-fold>'
-        f'<summary>{e(preview)}</summary>'
-        f'<div class="sheet" data-sheet aria-hidden="true">'
-        f'<header class="sheet-head"><img src="{e(leaf)}" alt=""><p>Cascade Family Dental</p></header>'
-        f'<div data-sheet-sections></div>'
-        f'</div></details></aside></div>'
+        f'{aside}</div>'
     )
 
 
@@ -617,6 +639,7 @@ def render_new_patient(ctx) -> str:
         hold_prefixes=["hx_", "cond_"], hold_names=["signature_name", "signature_date"],
         multipart=True, offices=NEW_PATIENT_OFFICES, file_guard=True,
         guided=True, leaf=ctx.a("/assets/leaf.png"),
+        preview_pages=form_preview_pages(ctx, "new-patient", "New patient form" if lang == "en" else "Formulario de paciente nuevo", [(1224, 1584), (1224, 1584)]),
     )
 
 
@@ -687,6 +710,7 @@ def render_membership(ctx) -> str:
     return shell(
         lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner,
         "membership", version="2", office_guard=True, guided=True, leaf=ctx.a("/assets/leaf.png"),
+        preview_pages=form_preview_pages(ctx, "membership", "Membership plan" if lang == "en" else "Plan de membresía", [(1224, 1584), (1584, 1224)]),
     )
 
 

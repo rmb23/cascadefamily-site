@@ -136,6 +136,9 @@ def prepare_assets() -> None:
     (SITE / "files").mkdir(parents=True)
     shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
     shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
+    forms_src = ROOT / "assets" / "forms"
+    if forms_src.is_dir():
+        shutil.copytree(forms_src, SITE / "assets" / "forms")
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
     windows = content.hours_windows()
     (SITE / "assets/js/office-hours.js").write_text(
@@ -144,6 +147,7 @@ def prepare_assets() -> None:
     )
     shutil.copy(SRC / "js/chat-config.js", SITE / "assets/js/chat-config.js")
     shutil.copy(SRC / "js/ask.js", SITE / "assets/js/ask.js")
+    shutil.copy(SRC / "js/form-preview-map.js", SITE / "assets/js/form-preview-map.js")
     shutil.copy(SRC / "js/form-guide.js", SITE / "assets/js/form-guide.js")
     shutil.copy(SRC / "css/np-prototype.css", SITE / "assets/css/np-prototype.css")
     shutil.copy(SRC / "js/np-prototype.js", SITE / "assets/js/np-prototype.js")
@@ -661,7 +665,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'{content.message_form(ctx)}'
         f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
     )
-    ask_js = f'<script src="{ctx.a("/assets/js/form-guide.js")}" defer></script>' if page.get("forms") else ""
+    ask_js = (
+        f'<script src="{ctx.a("/assets/js/form-preview-map.js")}" defer></script>'
+        f'<script src="{ctx.a("/assets/js/form-guide.js")}" defer></script>'
+    ) if page.get("forms") else ""
     if page.get("ask"):
         ask_js = (
             f'<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>'
