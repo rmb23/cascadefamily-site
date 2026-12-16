@@ -138,6 +138,8 @@ def prepare_assets() -> None:
     shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
     shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
+    shutil.copy(SRC / "js/chat-config.js", SITE / "assets/js/chat-config.js")
+    shutil.copy(SRC / "js/ask.js", SITE / "assets/js/ask.js")
     shutil.copy(SRC / "css/np-prototype.css", SITE / "assets/css/np-prototype.css")
     shutil.copy(SRC / "js/np-prototype.js", SITE / "assets/js/np-prototype.js")
     (SITE / "assets/js/payment.js").write_text(
@@ -576,12 +578,22 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
         for office in content.OFFICES
     )
+    close_x = (
+        f'<button type="button" class="dialog-x" data-close-message aria-label="{esc(ui["close"])}">'
+        f'<span aria-hidden="true">×</span></button>'
+    )
     message_block = "" if page["en"] == "/visit/book/" else (
-        f'<dialog id="message-emma" aria-labelledby="message-title"><div class="sheet">'
+        f'<dialog id="message-emma" aria-labelledby="message-title">{close_x}<div class="sheet">'
         f'<h2 id="message-title">{esc("Your question" if lang == "en" else "Su pregunta")}</h2>'
         f'{content.message_form(ctx)}'
         f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
     )
+    ask_js = ""
+    if page.get("ask"):
+        ask_js = (
+            f'<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>'
+            f'<script src="{ctx.a("/assets/js/ask.js")}" defer></script>'
+        )
     json_ld = structured_data(page, lang)
     hero_preload = ""
     if page["en"] == "/":
@@ -678,11 +690,13 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
 {message_block}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
+  <button type="button" class="dialog-x" data-close-call aria-label="{esc(ui["close"])}"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
   <div class="ctas" style="flex-direction:column">{call_buttons}</div>
   <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
 </dialog>
 <script src="{ctx.a("/assets/js/site.js")}" defer></script>
+{ask_js}
 {payment_js}
 </body>
 </html>
@@ -876,6 +890,21 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Homepage quick access missing")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes telemedicine as video")
+    if 'href="visit/forms/index.html">New patient forms</a>' not in home:
+        missing.append("New patient forms must link to the forms page")
+    if 'href="patients/ask/index.html">Ask a question</a>' not in home:
+        missing.append("Ask a question must link to its page")
+    if 'href="pacientes/preguntar/index.html">Hacer una pregunta</a>' not in es_home:
+        missing.append("Spanish ask link missing")
+    if 'class="dialog-x"' not in home:
+        missing.append("Question dialog missing close control")
+    ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
+    if 'data-ask-phones' not in ask_page or 'tel:+18014654490' not in ask_page:
+        missing.append("Ask page missing phone fallback")
+    if '<iframe' in (SITE / "pay/index.html").read_text(encoding="utf-8"):
+        missing.append("Payment page must not embed the processor")
+    if "secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF" not in (SITE / "pay/index.html").read_text(encoding="utf-8"):
+        missing.append("Payment URL changed")
     careers = (SITE / "about/careers/index.html").read_text(encoding="utf-8")
     empleo = (SITE / "es/nosotros/empleo/index.html").read_text(encoding="utf-8")
     if 'name="robots" content="noindex"' not in careers or 'name="robots" content="noindex"' not in empleo:

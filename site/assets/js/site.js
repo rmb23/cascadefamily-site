@@ -147,6 +147,12 @@
   document.addEventListener("keydown", function (ev) {
     var key = ev.key;
     if (key === "Escape") {
+      var openDialog = document.querySelector("dialog[open]");
+      if (openDialog && openDialog.close) {
+        openDialog.close();
+        ev.preventDefault();
+        return;
+      }
       var openItems = document.querySelectorAll(".nav-item.open");
       if (openItems.length) {
         var focused = document.activeElement && document.activeElement.closest(".nav-item.open");
@@ -222,6 +228,9 @@
       var back = callReturn;
       callReturn = null;
       if (back && typeof back.focus === "function") back.focus();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
     });
     document.querySelectorAll('a[href="#call"]').forEach(function (a) {
       a.addEventListener("click", function (e) {
@@ -481,6 +490,12 @@
       if (panel && panel.close) panel.close();
     });
   });
+  var messageDialog = document.getElementById("message-emma");
+  if (messageDialog) {
+    messageDialog.addEventListener("click", function (event) {
+      if (event.target === messageDialog) messageDialog.close();
+    });
+  }
   document.querySelectorAll("[data-hours-chip]").forEach(function (chip) {
     officeOpen.schedule = chip.getAttribute("data-schedule") || "standard";
     var open = officeOpen(new Date());
