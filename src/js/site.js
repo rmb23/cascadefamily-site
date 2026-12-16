@@ -675,15 +675,28 @@
       return null;
     }
   }
+  function statusNow() {
+    var now = new Date();
+    var host = location.hostname;
+    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    if (local) {
+      var stamped = new URLSearchParams(location.search).get("now");
+      if (stamped) {
+        var parsed = new Date(stamped);
+        if (!isNaN(parsed.getTime())) now = parsed;
+      }
+    }
+    return now;
+  }
   function paintTeledentalStatus() {
     var badges = document.querySelectorAll("[data-teledental-status]");
     if (!badges.length) return;
-    var open = teledentalOpen(new Date());
+    var open = teledentalOpen(statusNow());
     if (open === null) return;
     badges.forEach(function (badge) {
       var word = badge.querySelector(".status-word");
       var label = open ? (badge.getAttribute("data-online") || "Online") : (badge.getAttribute("data-offline") || "Offline");
-      badge.classList.toggle("is-online", open);
+      badge.classList.toggle("is-online", !!open);
       badge.classList.toggle("is-offline", !open);
       if (word) word.textContent = label;
     });
