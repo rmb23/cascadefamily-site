@@ -23,6 +23,8 @@
 /services/comprehensive-exam.html /care/prevention-kids/checkups/ 301
 /services/migraine-prevention.html /care/migraine-tmj/ 301
 /tools/patient-forms.html /visit/forms/ 301
+/patients/forms/ /visit/forms/ 301
+/es/pacientes/formularios/ /es/visita/formularios/ 301
 /tools/payment.html /pay/ 301
 /tools/schedule.html /visit/book/ 301
 /tools/compare-locations.html /contact/ 301

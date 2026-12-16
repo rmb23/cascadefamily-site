@@ -962,6 +962,40 @@ def check_links(pages: list[dict]) -> None:
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
     if 'data-ask-phones' not in ask_page or 'tel:+18014654490' not in ask_page:
         missing.append("Ask page missing phone fallback")
+    book_page = (SITE / "visit/book/index.html").read_text(encoding="utf-8")
+    if 'id="request-form"' not in book_page:
+        missing.append("Live booking form was removed")
+    emma_pages = {
+        "visit/chat/book/index.html": ("NEW PATIENT", "request appointment", "NEW PATIENT"),
+        "es/visita/chat/reservar/index.html": ("NEW PATIENT", "request appointment", "PACIENTE NUEVO"),
+        "visit/chat/change/index.html": ("EXISTING PATIENT", "change/cancel", "EXISTING PATIENT"),
+        "es/visita/chat/cambiar/index.html": ("EXISTING PATIENT", "change/cancel", "PACIENTE ACTUAL"),
+        "visit/forms/index.html": ("NEW PATIENT", "new patient forms", "NEW PATIENT"),
+        "es/visita/formularios/index.html": ("NEW PATIENT", "new patient forms", "PACIENTE NUEVO"),
+        "patients/ask/index.html": ("BOTH", "ask us", "NEW PATIENT"),
+        "es/pacientes/preguntar/index.html": ("BOTH", "ask us", "PACIENTE NUEVO"),
+        "visit/forms/membership/index.html": ("NEW PATIENT", "membership plan", "NEW PATIENT"),
+        "es/visita/formularios/membresia/index.html": ("NEW PATIENT", "membership plan", "PACIENTE NUEVO"),
+        "visit/forms/mouth-guard/index.html": ("NEW PATIENT", "sports mouth guard", "NEW PATIENT"),
+        "es/visita/formularios/protector/index.html": ("NEW PATIENT", "sports mouth guard", "PACIENTE NUEVO"),
+    }
+    for rel, (kind, context, visible) in emma_pages.items():
+        text = (SITE / rel).read_text(encoding="utf-8")
+        if kind == "BOTH":
+            if 'data-patient-type="NEW PATIENT"' not in text or 'data-patient-type="EXISTING PATIENT"' not in text:
+                missing.append(f"{rel} missing patient type handoff")
+        elif f'data-patient-type="{kind}"' not in text:
+            missing.append(f"{rel} missing patient type handoff")
+        if visible not in text or f'data-context="{context}"' not in text:
+            missing.append(f"{rel} missing Emma context")
+        if "data-emma-chat hidden" not in text:
+            missing.append(f"{rel} chat must stay hidden until CHAT_ENDPOINT is set")
+        talk = "¿Prefiere hablar? Llamar" if rel.startswith("es/") else "Prefer to talk? Call"
+        if talk not in text:
+            missing.append(f"{rel} missing call link")
+    change_page = (SITE / "visit/chat/change/index.html").read_text(encoding="utf-8")
+    if "Emma verifies your identity" not in change_page:
+        missing.append("Change page missing identity note")
     if '<iframe' in (SITE / "pay/index.html").read_text(encoding="utf-8"):
         missing.append("Payment page must not embed the processor")
     if "secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF" not in (SITE / "pay/index.html").read_text(encoding="utf-8"):

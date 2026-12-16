@@ -823,9 +823,9 @@ footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
   .foot-offices{gap:14px}
 }
 .site-footer .lang-pill{margin-top:8px;width:max-content}
-#message-form label,#request-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
-#message-form input,#message-form select,#message-form textarea,#request-form input,#request-form select,#request-form textarea{min-height:52px;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
-#message-form textarea,#request-form textarea{min-height:120px}
+#message-form label,#request-form label,#ask-office-form label,.emma-chat label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
+#message-form input,#message-form select,#message-form textarea,#request-form input,#request-form select,#request-form textarea,#ask-office-form input,#ask-office-form select,#ask-office-form textarea,.emma-chat input,.emma-chat textarea{min-height:52px;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
+#message-form textarea,#request-form textarea,#ask-office-form textarea,.emma-chat textarea{min-height:120px}
 #message-form .checkline{flex-direction:row;align-items:center;min-height:44px}
 #message-form .checkline input{width:24px;height:24px;min-height:24px}
 .call-dialog .ctas .btn{min-height:64px;width:100%}
@@ -856,11 +856,18 @@ button.emma-task{width:100%;min-height:44px;font:inherit;color:inherit;text-alig
 .emma-chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-dark);border-color:var(--gold)}
 .emma-role,.emma-account-note{font-size:.875rem}
 dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-height:100dvh;overflow:auto}
-#message-form,#request-form,#message-form .message-grid,#request-form .message-grid,#message-form label,#request-form label,#message-form input,#request-form input,#message-form select,#request-form select,#message-form textarea,#request-form textarea{max-width:100%}
-#message-form .message-grid,#request-form .message-grid{grid-template-columns:1fr 1fr}
-#message-form .message-grid>label,#request-form .message-grid>label{min-width:0}
+#message-form,#request-form,#ask-office-form,.emma-chat,#message-form .message-grid,#request-form .message-grid,#ask-office-form .message-grid,#message-form label,#request-form label,#ask-office-form label,.emma-chat label,#message-form input,#request-form input,#ask-office-form input,.emma-chat input,#message-form select,#request-form select,#ask-office-form select,#message-form textarea,#request-form textarea,#ask-office-form textarea,.emma-chat textarea{max-width:100%}
+#message-form .message-grid,#request-form .message-grid,#ask-office-form .message-grid{grid-template-columns:1fr 1fr}
+#message-form .message-grid>label,#request-form .message-grid>label,#ask-office-form .message-grid>label{min-width:0}
 #message-form input,#request-form input,#message-form select,#request-form select,#message-form textarea,#request-form textarea{width:100%}
-@media (max-width:520px){#message-form .message-grid,#request-form .message-grid{grid-template-columns:1fr}}
+@media (max-width:520px){#message-form .message-grid,#request-form .message-grid,#ask-office-form .message-grid{grid-template-columns:1fr}}
+.emma-page{display:grid;gap:16px}
+.emma-launch,.emma-pick{margin:0}
+.emma-launch .btn[hidden],[data-emma-chat][hidden]{display:none}
+.emma-pick{display:flex;flex-wrap:wrap;gap:12px}
+.emma-pick .btn{flex:1 1 14rem;justify-content:center}
+.emma-pick .btn[aria-pressed="true"]{outline:2px solid var(--gold-300);outline-offset:3px}
+.emma-chat{padding:16px;border:1px solid var(--line);background:var(--bg-2);max-width:40rem}
 .action-bar .btn{padding:0 8px;line-height:1.15;text-align:center}
 .crumbs ol{flex-wrap:nowrap;overflow-x:auto}
 .crumbs li,.crumbs a,.crumbs [aria-current="page"]{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
