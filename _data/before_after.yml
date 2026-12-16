@@ -1,0 +1,474 @@
+# Empty before/after slots. Set before and after to a file in assets/gallery/
+# when a photo is ready. Leave them blank to keep the placeholder.
+# doctor is the group name. The old-site photos below have no doctor because
+# those pages did not name one.
+slots:
+- doctor: Dr. Winward
+  doctor_es: Dr. Winward
+  pairs:
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+- doctor: Dr. Clark
+  doctor_es: Dr. Clark
+  pairs:
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+  - service: ''
+    service_es: ''
+    before: ''
+    after: ''
+    caption: ''
+    caption_es: ''
+archived:
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer0a.jpg
+  after: veneer0b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer0a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer0b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer2a.jpg
+  after: veneer2b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer2a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer2b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer3a.jpg
+  after: veneer3b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer3a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer3b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer4a.jpg
+  after: veneer4b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer4a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer4b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer6a.jpg
+  after: veneer6b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer6a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer6b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer7a.jpg
+  after: veneer7b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer7a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer7b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer8a.jpg
+  after: veneer8b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer8a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer8b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer9a.jpg
+  after: veneer9b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer9a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer9b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer10a.jpg
+  after: veneer10b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer10a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer10b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer11a.jpg
+  after: veneer11b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer11a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer11b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer12a.jpg
+  after: veneer12b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer12a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer12b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer13a.jpg
+  after: veneer13b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer13a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer13b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer14a.jpg
+  after: veneer14b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer14a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer14b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer15a.jpg
+  after: veneer15b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer15a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer15b.jpg
+- service: Veneers
+  service_es: Carillas
+  doctor: ''
+  before: veneer1a.jpg
+  after: veneer1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/veneers/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer1b.jpg
+- service: Chipped and broken teeth
+  service_es: Dientes astillados y rotos
+  doctor: ''
+  before: veneer1a.jpg
+  after: veneer1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/restorative/chipped-teeth/
+  source_before: http://www.cascadefamily.com/images/gallery/veneer1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/veneer1b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten1a.jpg
+  after: whiten1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten1b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten2a.jpg
+  after: whiten2b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  - /care/restorative/fillings/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten2a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten2b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten3a.jpg
+  after: whiten3b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten3a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten3b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten4a.jpg
+  after: whiten4b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten4a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten4b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten6a.jpg
+  after: whiten6b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten6a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten6b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten7a.jpg
+  after: whiten7b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten7a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten7b.jpg
+- service: Whitening
+  service_es: Blanqueamiento
+  doctor: ''
+  before: whiten8a.jpg
+  after: whiten8b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/whitening/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whiten8a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whiten8b.jpg
+- service: Bonding
+  service_es: Adhesión dental
+  doctor: ''
+  before: bondinga.jpg
+  after: bondingb.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/bonding/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/bondinga.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/bondingb.jpg
+- service: White spots
+  service_es: Manchas blancas
+  doctor: ''
+  before: whitespota.jpg
+  after: whitespotb.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/cosmetic/white-spots/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/whitespota.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whitespotb.jpg
+- service: Gum lift
+  service_es: Contorno de encía
+  doctor: ''
+  before: gums1a.jpg
+  after: gums1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/gums/gum-lift/
+  - /cosmetic/
+  source_before: http://www.cascadefamily.com/images/gallery/gums1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/gums1b.jpg
+- service: Tooth-colored fillings
+  service_es: Empastes del color del diente
+  doctor: ''
+  before: whitefilling1a.jpg
+  after: whitefilling1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/restorative/fillings/
+  source_before: http://www.cascadefamily.com/images/gallery/whitefilling1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/whitefilling1b.jpg
+- service: Implants
+  service_es: Implantes
+  doctor: ''
+  before: implant0.jpg
+  after: implant0b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/missing-teeth/implants/
+  source_before: http://www.cascadefamily.com/images/gallery/implant0.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/implant0b.jpg
+- service: Implants
+  service_es: Implantes
+  doctor: ''
+  before: implant1a.jpg
+  after: implant1b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/missing-teeth/implants/
+  source_before: http://www.cascadefamily.com/images/gallery/implant1a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/implant1b.jpg
+- service: Implants
+  service_es: Implantes
+  doctor: ''
+  before: implant2a.jpg
+  after: ''
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/missing-teeth/implants/
+  source_before: http://www.cascadefamily.com/images/gallery/implant2a.jpg
+  source_after: ''
+  single: both
+- service: Aligner braces
+  service_es: Frenos con alineadores
+  doctor: ''
+  before: invisalign2a.jpg
+  after: invisalign2b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/orthodontics/aligners/
+  source_before: http://www.cascadefamily.com/images/gallery/invisalign2a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/invisalign2b.jpg
+- service: Aligner braces
+  service_es: Frenos con alineadores
+  doctor: ''
+  before: invisalign3a.jpg
+  after: invisalign3b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/orthodontics/aligners/
+  source_before: http://www.cascadefamily.com/images/gallery/invisalign3a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/invisalign3b.jpg
+- service: Aligner braces
+  service_es: Frenos con alineadores
+  doctor: ''
+  before: invisalign4a.jpg
+  after: invisalign4b.jpg
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/orthodontics/aligners/
+  source_before: http://www.cascadefamily.com/images/gallery/invisalign4a.jpg
+  source_after: http://www.cascadefamily.com/images/gallery/invisalign4b.jpg
+- service: Aligner braces
+  service_es: Frenos con alineadores
+  doctor: ''
+  before: invisalign1.jpg
+  after: ''
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/orthodontics/aligners/
+  source_before: http://www.cascadefamily.com/images/gallery/invisalign1.jpg
+  source_after: ''
+  single: before
+- service: Aligner braces
+  service_es: Frenos con alineadores
+  doctor: ''
+  before: invisalign2.jpg
+  after: ''
+  caption: ''
+  caption_es: ''
+  pages:
+  - /care/orthodontics/aligners/
+  source_before: http://www.cascadefamily.com/images/gallery/invisalign2.jpg
+  source_after: ''
+  single: before

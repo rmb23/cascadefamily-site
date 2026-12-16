@@ -480,6 +480,15 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:0}
 .ba img{width:100%;height:160px;object-fit:cover;border-radius:12px}
 .ba figcaption{grid-column:1 / -1;display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+.ba-group{margin:0 0 1.75rem}
+.ba-group h3{margin:0 0 .7rem}
+.ba-ph{
+  min-height:148px;display:flex;align-items:center;justify-content:center;
+  padding:1rem;text-align:center;border:1px dashed var(--line);border-radius:4px;color:var(--muted);
+}
+.ba-ph p{margin:0}
+.ba.ba-archive img{height:200px;object-fit:contain;background:#241f1c}
+.ba.ba-single{grid-template-columns:1fr;max-width:22rem}
 .fine{margin-top:1.5rem;font-size:.9rem}
 .wrap{width:min(var(--max),calc(100% - 40px));margin:0 auto}
 @media (min-width:600px){.wrap{width:min(var(--max),calc(100% - 48px))}}

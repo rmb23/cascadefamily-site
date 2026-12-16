@@ -2,6 +2,8 @@
 """Cosmetic dentistry landing page. Review and smile photos are not promises."""
 from __future__ import annotations
 
+import before_after
+
 WINWARD = "https://www.instagram.com/drjosephwinward/"
 CLARK = "https://www.instagram.com/drmatthewclarkdds/"
 PRACTICE_IG = "https://www.instagram.com/cascadefamily/"
@@ -22,16 +24,6 @@ CLARK_POSTS = [
     "https://www.instagram.com/p/DWKBqjdmPJZ/",
     "https://www.instagram.com/reel/DeQOrMkxJVK/",
 ]
-SMILES = [
-    ("veneer0a.jpg", "veneer0b.jpg"),
-    ("veneer1a.jpg", "veneer1b.jpg"),
-    ("veneer2a.jpg", "veneer2b.jpg"),
-    ("bondinga.jpg", "bondingb.jpg"),
-    ("whiten1a.jpg", "whiten1b.jpg"),
-    ("whitespota.jpg", "whitespotb.jpg"),
-]
-
-
 def render(ctx, e, book, offices) -> str:
     en = ctx.lang == "en"
     services = [
@@ -87,8 +79,6 @@ def render(ctx, e, book, offices) -> str:
         more = "See more on Instagram"
         view = "View on Instagram"
         watch = "Watch on Instagram"
-        smiles_h = "Smiles from our offices"
-        before, after = "Before", "After"
         follow_h = "Follow along"
         follow_p = "See more of the work, and the offices, on Instagram and Facebook."
         faq_h = "Common questions"
@@ -111,8 +101,6 @@ def render(ctx, e, book, offices) -> str:
         more = "Ver más en Instagram"
         view = "Ver en Instagram"
         watch = "Ver en Instagram"
-        smiles_h = "Sonrisas de nuestras oficinas"
-        before, after = "Antes", "Después"
         follow_h = "Síganos"
         follow_p = "Vea más del trabajo, y de las oficinas, en Instagram y en Facebook."
         faq_h = "Preguntas frecuentes"
@@ -152,15 +140,6 @@ def render(ctx, e, book, offices) -> str:
             f'<div class="meet-row">{grid}</div>'
             f'<p class="ctas"><a class="btn" href="{e(profile)}" target="_blank" rel="noopener">{e(more)}</a></p>'
         )
-    pairs = []
-    for left, right in SMILES:
-        pairs.append(
-            f'<figure class="ba">'
-            f'<img src="{ctx.a("/assets/smiles/" + left)}" alt="{e(before)}" width="500" height="281" loading="lazy" decoding="async">'
-            f'<img src="{ctx.a("/assets/smiles/" + right)}" alt="{e(after)}" width="500" height="281" loading="lazy" decoding="async">'
-            f'<figcaption><span>{e(before)}</span><span>{e(after)}</span></figcaption>'
-            f'</figure>'
-        )
     follow = (
         f'<p class="ctas">'
         f'<a class="btn gold" href="{PRACTICE_IG}" target="_blank" rel="noopener">Instagram</a>'
@@ -172,9 +151,9 @@ def render(ctx, e, book, offices) -> str:
     return (
         f'<section class="section"><div class="wrap"><div class="prose"><h1>{e(hero_h)}</h1><p>{e(hero_p)}</p></div>'
         f'<div class="grid cards">{"".join(cards)}</div></div></section>'
+        f'{before_after.render_cosmetic(ctx, e)}'
         f'<section class="section" data-ig-gallery><div class="wrap"><div class="prose"><h2>{e(gallery_h)}</h2><p>{e(gallery_p)}</p></div>'
         f'{"".join(blocks)}</div></section>'
-        f'<section class="section"><div class="wrap"><h2>{e(smiles_h)}</h2><div class="ba-grid">{"".join(pairs)}</div></div></section>'
         f'<section class="section"><div class="wrap"><div class="prose"><h2>{e(follow_h)}</h2><p>{e(follow_p)}</p>{follow}</div></div></section>'
         f'<section class="section"><div class="wrap"><div class="prose"><h2>{e(faq_h)}</h2>{faq}</div></div></section>'
         f'<section class="section"><div class="wrap"><div class="prose"><h2>{e(cta_h)}</h2><p>{e(cta_p)}</p>{book(ctx)}'

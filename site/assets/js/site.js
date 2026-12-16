@@ -702,8 +702,7 @@
       index = (next + slides.length) % slides.length;
       slides.forEach(function (slide, i) { slide.classList.toggle("is-on", i === index); });
       dots.forEach(function (dot, i) {
-        if (i === index) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
+        dot.setAttribute("aria-selected", i === index ? "true" : "false");
       });
       var video = videoEl();
       if (video) {

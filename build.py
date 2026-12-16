@@ -208,6 +208,13 @@ def prepare_assets() -> None:
         for path in sorted(smiles_src.iterdir()):
             if path.is_file():
                 shutil.copy(path, smiles_dest / path.name)
+    gallery_src = ROOT / "assets" / "gallery"
+    if gallery_src.is_dir():
+        gallery_dest = SITE / "assets" / "gallery"
+        gallery_dest.mkdir(parents=True, exist_ok=True)
+        for path in sorted(gallery_src.iterdir()):
+            if path.is_file():
+                shutil.copy(path, gallery_dest / path.name)
     leaf = Image.open(logo_dir / "leaf-crop-from-w02.png").convert("RGBA")
     leaf.resize((64, 55), Image.Resampling.LANCZOS).save(SITE / "assets/favicon.png")
     zip_root = Path("/tmp/office-photos")

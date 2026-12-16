@@ -7,6 +7,7 @@ import json
 import unicodedata
 from pathlib import Path
 
+import before_after
 import intake_forms
 
 GOOGLE_REVIEWS = json.loads(
@@ -1131,13 +1132,16 @@ def hero_visual(ctx) -> str:
     dots = []
     for i, alt in enumerate(alts):
         label = (f"Slide {i + 1}" if en else f"Diapositiva {i + 1}") + f": {alt}"
-        current = ' aria-current="true"' if i == 0 else ""
-        dots.append(f'<button type="button" class="hero-dot" data-hero-dot="{i}" aria-label="{e(label)}"{current}></button>')
+        selected = "true" if i == 0 else "false"
+        dots.append(
+            f'<button type="button" class="hero-dot" role="tab" data-hero-dot="{i}" '
+            f'aria-label="{e(label)}" aria-selected="{selected}"></button>'
+        )
     close = "Close" if en else "Cerrar"
     return (
         f'<div class="hero-show" data-hero-show>'
         f'{"".join(slides)}'
-        f'<div class="hero-dots" role="tablist">{"".join(dots)}</div>'
+        f'<div class="hero-dots" role="tablist" aria-label="{e("Slides" if en else "Diapositivas")}">{"".join(dots)}</div>'
         f'</div>'
         f'<dialog class="hero-lightbox" id="hero-lightbox" aria-labelledby="hero-lightbox-title">'
         f'<button type="button" class="dialog-x" data-hero-close aria-label="{e(close)}"><span aria-hidden="true">×</span></button>'
@@ -2153,6 +2157,8 @@ def render_topic(group, topic, kind):
                 url = f'{base}{group["slug"]}/{other["slug"]}/' if ctx.lang == "en" else f'{es_base}{group["es"]}/{other["es"]}/'
                 links.append(f'<a href="{ctx.a(url)}">{e(other["title"][lang])}</a>')
             related = f'<div class="related">{"".join(links)}</div>'
+            en_url = f'/care/{group["slug"]}/{topic["slug"]}/'
+            gallery = before_after.render_archived(ctx, e, en_url)
             return (
                 f'<section class="page-hero"><div class="wrap"><div><h1>{e(topic["title"][lang])}</h1>'
                 f'<p class="lede">{e(lede)}</p>'
@@ -2165,6 +2171,7 @@ def render_topic(group, topic, kind):
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button>'
                 f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
                 f'{related}</aside></div>'
+                f'{gallery}'
             )
         return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx)}</div>')
     return _render
