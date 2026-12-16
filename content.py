@@ -767,6 +767,7 @@ def _regroup_nav(items):
             {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a Question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
+            {"en": "Chat with Office", "es": "Chatear con la oficina", "action": "office-message"},
         ],
     }
     services = {
@@ -1467,6 +1468,9 @@ def tool_actions(ctx) -> str:
     buttons.append(
         f'<a class="card hit" href="{ctx.a(ask)}">{e("Ask a question" if en else "Hacer una pregunta")}</a>'
     )
+    buttons.append(
+        f'<button type="button" class="card hit" data-open-office-message>{e("Chat with Office" if en else "Chatear con la oficina")}</button>'
+    )
     return "".join(buttons)
 
 
@@ -2159,6 +2163,10 @@ def render_schedule(ctx, preset):
     chat = (
         f'<form class="ask-chat" data-ask-chat data-chat-composer hidden data-topic="{topic}">'
         f'<div class="ask-log" role="log" aria-live="polite"></div>'
+        f'<div class="ask-names">'
+        f'<label>{e("First name" if en else "Nombre")}<input name="first_name" autocomplete="given-name" required></label>'
+        f'<label>{e("Last name" if en else "Apellido")}<input name="last_name" autocomplete="family-name" required></label>'
+        f'</div>'
         f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
         f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
     )
@@ -2209,22 +2217,19 @@ def book_chat_form(ctx) -> str:
     )
     if en:
         first, last = "First name", "Last name"
-        phone, hint = "Phone number", "(This is for confirmation purposes)"
-        email, office, choose = "Email", "Office", "Choose an office"
+        office, choose = "Office", "Choose an office"
         send = "Begin a chat"
     else:
         first, last = "Nombre", "Apellido"
-        phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
-        email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
+        office, choose = "Oficina", "Elija una oficina"
         send = "Iniciar un chat"
     return f'''<div class="chat-widget" data-chat-widget>
         {chat_notice(en)}
         {chat_offline(en)}
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
+        <div class="ask-log" role="log" aria-live="polite"></div>
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
-        <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
-        <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
         <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
@@ -3009,6 +3014,11 @@ def nav_sheet(ctx, nodes, here, label):
             topic = node.get("topic") or "account"
             links.append(
                 f'<button type="button" class="about-nav-link" data-open-chat data-chat-topic="{e(topic)}">{e(text)}</button>'
+            )
+            continue
+        if node.get("action") == "office-message":
+            links.append(
+                f'<button type="button" class="about-nav-link" data-open-office-message>{e(text)}</button>'
             )
             continue
         url = node["en_url"] if en else node["es_url"]
