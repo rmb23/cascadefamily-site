@@ -231,11 +231,6 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     )
     if not guided:
         return form
-    lead = L(
-        lang,
-        "Answer the questions below. What you type shows on the form to the right. We'll capture your answers.",
-        "Responda las preguntas de abajo. Lo que escriba aparece en el formulario de la derecha. Guardaremos sus respuestas.",
-    )
     back = L(lang, "Back", "Atrás")
     nxt = L(lang, "Next", "Siguiente")
     preview = L(lang, "Form preview", "Vista del formulario")
@@ -244,24 +239,23 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
             f'<img class="pdf-page" src="{e(src)}" alt="{e(alt)}" width="{width}" height="{height}">'
             for src, alt, width, height in preview_pages
         )
-        aside = (
-            f'<aside class="guided-preview" aria-label="{e(preview)}">'
-            f'<div class="pdf-pages">{sheets}</div></aside>'
-        )
+        panel = f'<div class="pdf-pages">{sheets}</div>'
     else:
-        aside = (
-            f'<aside class="guided-preview">'
-            f'<details class="sheet-fold" data-sheet-fold>'
-            f'<summary>{e(preview)}</summary>'
+        panel = (
             f'<div class="sheet" data-sheet aria-hidden="true">'
             f'<header class="sheet-head"><img src="{e(leaf)}" alt=""><p>Cascade Family Dental</p></header>'
             f'<div data-sheet-sections></div>'
-            f'</div></details></aside>'
+            f'</div>'
         )
+    aside = (
+        f'<aside class="guided-preview" aria-label="{e(preview)}">'
+        f'<details class="sheet-fold" data-sheet-fold open>'
+        f'<summary>{e(preview)}</summary>'
+        f'{panel}</details></aside>'
+    )
     return (
         f'<div class="guided" data-guided>'
         f'<div class="guided-ask">'
-        f'<p class="guided-lead">{e(lead)}</p>'
         f'{form}'
         f'<div class="guided-moves">'
         f'<button type="button" class="btn secondary" data-section-back>{e(back)}</button>'
