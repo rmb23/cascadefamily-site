@@ -1262,9 +1262,16 @@
     var index = 0;
     var hovered = false;
     var focused = false;
+    var haveData = false;
+    var pulling = false;
     var CYCLE_MS = 3500;
     var REFRESH_MS = 60000;
-    var FETCH_MS = 25000;
+    var FETCH_MS = 45000;
+    var RETRY_LIMIT = 3;
+    var RETRY_DEFAULT = 5;
+    var RETRY_CAP = 15;
+    var CACHE_MS = 30 * 60 * 1000;
+    var CACHE_KEY = "cascade-open-slots";
     var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
 
     // Shape adapter. Confirmed feed:
@@ -1364,6 +1371,7 @@
     }
 
     function showEmpty() {
+      haveData = false;
       slots = [];
       hideMotion();
       if (live) live.hidden = true;
@@ -1382,7 +1390,7 @@
     }
 
     function showLoading() {
-      if (slots.length) return;
+      if (haveData) return;
       if (empty) empty.hidden = true;
       if (none) none.hidden = true;
       if (live) live.hidden = true;
@@ -1462,11 +1470,37 @@
       return true;
     }
 
+    function readCache() {
+      try {
+        var data = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (!data || !data.saved || !Array.isArray(data.slots)) return null;
+        if (Date.now() - data.saved > CACHE_MS) {
+          localStorage.removeItem(CACHE_KEY);
+          return null;
+        }
+        return adaptSlots({slots: data.slots, updated: data.updated || ""});
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function writeCache(feed) {
+      if (mocking) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          saved: Date.now(),
+          updated: feed.updated || "",
+          slots: feed.slots
+        }));
+      } catch (error) {}
+    }
+
     function apply(feed) {
       if (!feed) {
-        showEmpty();
+        if (!haveData) showEmpty();
         return;
       }
+      haveData = true;
       paintUpdated(feed.updated);
       if (!feed.slots.length) {
         showNone();
@@ -1538,33 +1572,88 @@
       return hovered || focused || document.hidden || reduced;
     }
 
-    function pull() {
-      if (mocking) {
-        apply(adaptSlots(mockPayload()));
-        return;
+    function retryWait(response) {
+      var seconds = RETRY_DEFAULT;
+      var raw = response && response.headers ? response.headers.get("Retry-After") : "";
+      if (raw) {
+        var asNumber = parseInt(raw, 10);
+        if (String(asNumber) === String(raw).trim()) seconds = asNumber;
+        else {
+          var when = Date.parse(raw);
+          if (!isNaN(when)) seconds = Math.ceil((when - Date.now()) / 1000);
+        }
       }
-      if (!endpoint || document.hidden) {
-        if (!endpoint) showEmpty();
-        return;
-      }
-      showLoading();
+      if (isNaN(seconds) || seconds < 0) seconds = RETRY_DEFAULT;
+      if (seconds > RETRY_CAP) seconds = RETRY_CAP;
+      return seconds * 1000;
+    }
+
+    function fetchOnce() {
       var controller = new AbortController();
       var timer = window.setTimeout(function () { controller.abort(); }, FETCH_MS);
-      fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+      return fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
         .then(function (response) {
-          if (!response.ok) throw new Error("status");
+          window.clearTimeout(timer);
+          if (!response.ok) {
+            var error = new Error("status");
+            error.wait = retryWait(response);
+            throw error;
+          }
           return response.json();
         })
         .then(function (data) {
-          window.clearTimeout(timer);
           var feed = adaptSlots(data);
-          if (!feed) throw new Error("shape");
-          apply(feed);
+          if (!feed) {
+            var shape = new Error("shape");
+            shape.wait = RETRY_DEFAULT * 1000;
+            throw shape;
+          }
+          return feed;
         })
-        .catch(function () {
+        .catch(function (error) {
           window.clearTimeout(timer);
-          showEmpty();
+          if (!error.wait) error.wait = RETRY_DEFAULT * 1000;
+          throw error;
         });
+    }
+
+    function accept(feed) {
+      writeCache(feed);
+      apply(feed);
+    }
+
+    function pull() {
+      if (mocking) {
+        var sample = adaptSlots(mockPayload());
+        if (sample) apply(sample);
+        return;
+      }
+      if (!endpoint) {
+        if (!haveData) showEmpty();
+        return;
+      }
+      if (document.hidden || pulling) return;
+      pulling = true;
+      showLoading();
+      var failures = 0;
+      function giveUp() {
+        pulling = false;
+        if (!haveData) showEmpty();
+      }
+      function attempt() {
+        fetchOnce().then(function (feed) {
+          pulling = false;
+          accept(feed);
+        }).catch(function (error) {
+          failures += 1;
+          if (failures > RETRY_LIMIT) {
+            giveUp();
+            return;
+          }
+          window.setTimeout(attempt, error.wait || (RETRY_DEFAULT * 1000));
+        });
+      }
+      attempt();
     }
 
     if (officePick && params.get("office")) {
@@ -1610,6 +1699,8 @@
         if (dropped || slots.length > 1) paint(true);
       }, CYCLE_MS);
     }
+    var remembered = readCache();
+    if (remembered) apply(remembered);
     pull();
   })();
   document.addEventListener("click", function (event) {
