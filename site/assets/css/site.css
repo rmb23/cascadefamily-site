@@ -714,13 +714,41 @@ h3{font-size:1.5rem}h4{font-size:1.25rem}
 .doctor-photo,.doctor-initials{border-radius:50%}
 .review-summary{display:flex;flex-wrap:wrap;gap:8px 16px}
 .review-summary a{min-height:44px;display:inline-flex;align-items:center}
-footer.site-footer{background:var(--darkest)}
-.foot-offices,.foot-grid{display:grid;gap:16px;margin-top:24px}
-@media (min-width:900px){
-  .foot-offices{grid-template-columns:1fr 1fr 1fr}
-  .foot-grid{grid-template-columns:1fr 1fr 1fr}
+footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
+.foot-offices,.foot-grid{display:grid;gap:10px;margin-top:12px}
+.foot-office{font-size:14px;line-height:1.25}
+.foot-office p{margin:0 0 2px}
+.foot-name{font-weight:600}
+.foot-address{font-size:14px}
+.site-footer .foot-office,
+.site-footer .foot-office p{font-size:14px;line-height:1.25}
+.site-footer .foot-hours,.site-footer .foot-hours th,.site-footer .foot-hours td{font-size:13px;line-height:1.15}
+.site-footer .foot-office a,.site-footer .foot-grid a{
+  min-height:0;display:block;padding:1px 0;font-size:14px;line-height:1.25;
 }
-.site-footer .lang-pill{margin-top:16px;width:max-content}
+.site-footer .foot-grid h2{margin:0 0 4px;font-size:15px}
+.site-footer .fine a,.site-footer .social-row a{min-height:32px}
+.foot-brand p{margin:.2rem 0 0}
+.site-footer .foot-phone a{display:inline-flex;align-items:center;min-height:44px}
+.foot-hours{
+  width:auto;margin:4px 0 0;border-collapse:collapse;
+  font-size:13px;line-height:1.2;color:var(--muted);
+}
+.foot-hours th,.foot-hours td{
+  padding:1px 0;text-align:left;font-weight:400;color:var(--muted);vertical-align:top;
+}
+.foot-hours td{padding-left:12px}
+@media (min-width:900px){
+  .foot-main{display:grid;grid-template-columns:1.5fr .9fr;gap:28px;align-items:start;margin-top:12px}
+  .foot-main .foot-offices,.foot-main .foot-grid{margin-top:0}
+  .foot-offices{grid-template-columns:1fr 1fr 1fr;align-items:start}
+  .foot-grid{grid-template-columns:1fr 1fr 1fr}
+  .site-footer .foot-phone a{min-height:0}
+}
+@media (max-width:899px){
+  .foot-offices{gap:14px}
+}
+.site-footer .lang-pill{margin-top:8px;width:max-content}
 #message-form label,#request-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
 #message-form input,#message-form select,#message-form textarea,#request-form input,#request-form select,#request-form textarea{min-height:52px;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
 #message-form textarea,#request-form textarea{min-height:120px}

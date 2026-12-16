@@ -593,15 +593,19 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         items.append(f'<li><span aria-current="page">{esc(title)}</span></li>')
         crumb_html = f'<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><ol>{"".join(items)}</ol></div></nav>'
     offices_footer = []
-    directions = "Directions" if lang == "en" else "Cómo llegar"
     for office in content.OFFICES:
         office_url = f'/contact/{office["id"]}/' if lang == "en" else f'/es/contacto/{office["id"]}/'
+        hour_rows = "".join(
+            f'<tr><th scope="row">{esc(day)}</th><td>{esc(when)}</td></tr>'
+            for day, when in content.hours_compact(office["id"], lang)
+        )
         offices_footer.append(
-            f'<div class="foot-office"><p><a href="{ctx.a(office_url)}"><strong>{esc(office["name"])}</strong></a></p>'
-            f'<p>{esc(office["street"])}<br>{esc(office["city"])}</p>'
-            f'<p><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
-            f'<p><a href="{esc(office["map"])}" target="_blank" rel="noopener">{esc(directions)}</a></p>'
-            f'<p class="foot-hours">{esc(content.hours_short(office["id"], lang))}</p></div>'
+            f'<div class="foot-office">'
+            f'<p class="foot-name"><a href="{ctx.a(office_url)}">{esc(office["name"])}</a></p>'
+            f'<p class="foot-address">{esc(office["street"])}<br>{esc(office["city"])}</p>'
+            f'<p class="foot-phone"><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
+            f'<table class="foot-hours"><tbody>{hour_rows}</tbody></table>'
+            f'</div>'
         )
     patient_links = [
         (ui["visit"], page_url("visit", lang)),
@@ -621,7 +625,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
     ]
     def footer_list(links):
-        return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a><br>' for label, url in links)
+        return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
     translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
     css_forms = f'<link rel="stylesheet" href="{ctx.a("/assets/css/forms.css")}">' if page.get("forms") else ""
     if page.get("prototype"):
@@ -726,11 +730,13 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <footer class="site-footer">
   <div class="wrap">
     <div class="foot-brand"><img src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>
-    <div class="foot-offices">{"".join(offices_footer)}</div>
-    <div class="foot-grid">
-      <div><h2>{esc(ui["patients"])}</h2>{footer_list(patient_links)}</div>
-      <div><h2>{esc(ui["learn"])}</h2>{footer_list(learn_links)}</div>
-      <div><h2>{esc(ui["about"])}</h2>{footer_list(about_links)}</div>
+    <div class="foot-main">
+      <div class="foot-offices">{"".join(offices_footer)}</div>
+      <div class="foot-grid">
+        <div><h2>{esc(ui["patients"])}</h2>{footer_list(patient_links)}</div>
+        <div><h2>{esc(ui["learn"])}</h2>{footer_list(learn_links)}</div>
+        <div><h2>{esc(ui["about"])}</h2>{footer_list(about_links)}</div>
+      </div>
     </div>
     <p class="social-row"><a href="https://www.facebook.com/CascadeFamily" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg></a><a href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></p>
     <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a></p>

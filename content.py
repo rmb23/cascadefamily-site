@@ -180,6 +180,53 @@ def hours_rows(office_id: str | None, lang: str):
 def hours_short(office_id: str | None, lang: str) -> str:
     return HOURS[hours_key(office_id)]["short"][lang]
 
+
+_DAY_SHORT = {
+    "en": {
+        "Monday": "Mon", "Tuesday": "Tue", "Wednesday": "Wed", "Thursday": "Thu",
+        "Friday": "Fri", "Saturday": "Sat", "Sunday": "Sun",
+    },
+    "es": {
+        "Lunes": "Lun", "Martes": "Mar", "Miércoles": "Mié", "Jueves": "Jue",
+        "Viernes": "Vie", "Sábado": "Sáb", "Domingo": "Dom",
+    },
+}
+
+
+def _compact_clock(hours: str) -> str:
+    if hours in ("Closed", "Cerrado"):
+        return hours
+    numbers = []
+    token = ""
+    for ch in hours:
+        if ch.isdigit():
+            token += ch
+        elif token:
+            numbers.append(int(token))
+            token = ""
+    if token:
+        numbers.append(int(token))
+    # "8:00 a.m. – 5:00 p.m." and "8:00 – 17:00" both start with hour, minutes, hour.
+    if len(numbers) >= 3:
+        return f"{numbers[0]}–{numbers[2]}"
+    return hours
+
+
+def hours_compact(office_id: str | None, lang: str) -> list[tuple[str, str]]:
+    """Group only consecutive days that share the exact same hours string."""
+    groups: list[list] = []
+    for day, hours in hours_rows(office_id, lang):
+        short = _DAY_SHORT[lang][day]
+        if groups and groups[-1][1] == hours:
+            groups[-1][0].append(short)
+        else:
+            groups.append([[short], hours])
+    rows = []
+    for days, hours in groups:
+        label = days[0] if len(days) == 1 else f"{days[0]}–{days[-1]}"
+        rows.append((label, _compact_clock(hours)))
+    return rows
+
 OFFICES = [
     {
         "id": "payson",
