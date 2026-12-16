@@ -37,7 +37,7 @@ UI = {
         "care": "Care",
         "learn": "Learn",
         "cost": "Cost & Insurance",
-        "about": "About",
+        "about": "About Us",
         "book": "Book a visit",
         "call": "Call",
         "menu": "Menu",
@@ -61,7 +61,7 @@ UI = {
         "redflag_label": "Red flag",
         "redflag": "Call 911 or go to the ER for trouble breathing or swallowing, uncontrolled bleeding, or major facial injury.",
         "learn": "Learn",
-        "about_nav": "About",
+        "about_nav": "About Us",
     },
     "es": {
         "skip": "Saltar al contenido",
@@ -70,7 +70,7 @@ UI = {
         "care": "Cuidado",
         "learn": "Aprender",
         "cost": "Costos y seguros",
-        "about": "Nosotros",
+        "about": "Sobre nosotros",
         "book": "Reservar una visita",
         "call": "Llamar",
         "menu": "Menú",
@@ -94,7 +94,7 @@ UI = {
         "redflag_label": "Señal de alarma",
         "redflag": "Llame al 911 o vaya a urgencias si hay dificultad para respirar o tragar, sangrado que no se controla, o una lesión grave en la cara.",
         "learn": "Aprender",
-        "about_nav": "Nosotros",
+        "about_nav": "Sobre nosotros",
     },
 }
 
@@ -629,7 +629,7 @@ _RAW_NAV = [
         {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
         {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
         {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
-        {"en": "Our approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
+        {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
     ]},
     {"en": "Services", "es": "Servicios", "en_url": "/care/", "es_url": "/es/cuidado/", "section": "care", "children": [
         {"en": "Comprehensive Exam", "es": "Examen completo", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
@@ -687,10 +687,10 @@ _RAW_NAV = [
 
 # The four Learn menu items, also used by the Learn hub and the homepage box.
 LEARN_LINKS = [
-    {"en": "Kids Corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
-    {"en": "Post-op forms", "es": "Formularios postoperatorios", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
+    {"en": "Post-Op Forms", "es": "Formularios postoperatorios", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
-    {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/"},
+    {"en": "Common Questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/"},
+    {"en": "Kids Corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
 ]
 
 # Care stays published. It is not a top-nav item; the care hub still lists its own pages.
@@ -703,11 +703,10 @@ def _regroup_nav(items):
     CARE_NAV = {**services, "en": "Care", "es": "Cuidado"}
     about = {
         **about,
-        "en": "About",
-        "es": "Nosotros",
+        "en": "About Us",
+        "es": "Sobre nosotros",
         "children": [
-            {"en": "Our promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-            {"en": "About us", "es": "Sobre nosotros", "en_url": "/about/", "es_url": "/es/nosotros/"},
+            {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
         ] + about["children"] + [feedback],
     }
     learn = {
@@ -722,18 +721,17 @@ def _regroup_nav(items):
     # question panel with the existing prefilled text. They are not new pages.
     tools = {
         **tools,
-        "en": "Patient tools",
+        "en": "Patient Tools",
         "es": "Herramientas para pacientes",
         "children": [
-            {"en": "Request an appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
-            {"en": "Change or cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
-            {"en": "Questions about my chart or account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
-            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
-            {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
-            {"en": "Sports mouth guard", "es": "Protector deportivo", "en_url": "/visit/forms/mouth-guard/", "es_url": "/es/visita/formularios/protector/"},
-            {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
-            {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
-            {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
+            {"en": "Request an Appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
+            {"en": "Change or Cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
+            {"en": "Questions About My Chart or Account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
+            {"en": "New Patient Forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
+            {"en": "Membership Plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
+            {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+            {"en": "Start a Teledental Visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+            {"en": "Ask a Question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
         ],
     }
     services = {
@@ -747,6 +745,73 @@ def _regroup_nav(items):
 
 
 NAV = _regroup_nav(_RAW_NAV)
+
+ABOUT_TOUR = [
+    {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
+    {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
+    {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
+    {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
+    {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
+    {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
+    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
+]
+
+
+def section_stepper(lang: str, path: str) -> str:
+    """Bottom tour for About Us (including the hub) and for Learn topic pages."""
+    en = lang == "en"
+    tours = []
+    about_hub = "/about/" if en else "/es/nosotros/"
+    learn_hub = "/learn/" if en else "/es/aprender/"
+    about_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in ABOUT_TOUR]
+    learn_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in LEARN_LINKS]
+    if path == about_hub or path in {url for url, _ in about_steps}:
+        tours.append((about_steps, about_hub, "About Us" if en else "Sobre nosotros", True))
+    if path in {url for url, _ in learn_steps}:
+        tours.append((learn_steps, learn_hub, "Learn" if en else "Aprender", False))
+    if not tours:
+        return ""
+    steps, hub, hub_name, show_on_hub = tours[0]
+    urls = [url for url, _ in steps]
+    if path == hub and show_on_hub:
+        index = -1
+    elif path in urls:
+        index = urls.index(path)
+    else:
+        return ""
+    back_word = "Back" if en else "Anterior"
+    next_word = "Next" if en else "Siguiente"
+    group = "About Us" if steps is about_steps or (path == hub and show_on_hub and hub == about_hub) else ("Learn" if en else "Aprender")
+    if path == about_hub or path in {url for url, _ in about_steps}:
+        group = "About Us" if en else "Sobre nosotros"
+    else:
+        group = "Learn" if en else "Aprender"
+    prev = None
+    nxt = None
+    if index < 0:
+        nxt = steps[0]
+    else:
+        if index == 0:
+            prev = (hub, hub_name)
+        else:
+            prev = steps[index - 1]
+        if index < len(steps) - 1:
+            nxt = steps[index + 1]
+    marks = []
+    for i, (url, name) in enumerate(steps):
+        current = ' aria-current="step"' if i == index else ""
+        marks.append(f'<li><a href="{{href}}" {current}>{e(name)}</a></li>'.replace("{href}", "HREF"))
+    # rebuild marks with a placeholder resolved by the caller? We don't have ctx here.
+    # Use root-absolute paths; chrome rewrites them? It does not. Return data and let chrome wrap.
+    return _stepper_html(lang, steps, index, prev, nxt, group, back_word, next_word)
+
+
+def _stepper_html(lang, steps, index, prev, nxt, group, back_word, next_word) -> str:
+    marks = []
+    for i, (url, name) in enumerate(steps):
+        current = ' aria-current="step"' if i == index else ""
+        marks.append((url, name, current))
+    return json.dumps({"marks": [[u, n, c] for u, n, c in marks], "prev": prev, "next": nxt, "group": group, "back": back_word, "next_word": next_word})
 
 
 def e(text: str) -> str:
@@ -2059,14 +2124,83 @@ def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str,
     return section(emma_landing(ctx, patient_type, context, intro, body, note))
 
 
+def book_chat_form(ctx) -> str:
+    en = ctx.lang == "en"
+    options = "".join(
+        f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
+        for value, label in intake_forms.OFFICES
+    )
+    if en:
+        first, last = "First name", "Last name"
+        phone, hint = "Phone number", "(This is for confirmation purposes)"
+        email, office, choose = "Email", "Office", "Choose an office"
+        send = "Begin a chat"
+        idle = "Chat is not connected on this site yet. Nothing you type is sent."
+    else:
+        first, last = "Nombre", "Apellido"
+        phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
+        email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
+        send = "Iniciar un chat"
+        idle = "El chat todavía no está conectado en este sitio. Nada de lo que escriba se envía."
+    return f'''<form id="book-chat-form" data-book-chat>
+        <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
+        <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
+        <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
+        <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
+        <button class="btn" type="submit">{e(send)}</button>
+        <p class="book-status" data-book-status role="status">{e(idle)}</p>
+      </form>'''
+
+
+def slots_box(ctx) -> str:
+    en = ctx.lang == "en"
+    if en:
+        title = "Next open new patient cleanings"
+        loading = "Looking for next available appointment times"
+        empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
+        tell = "Tell Emma which office and time you'd like."
+        adult_l, kids_l = "Adults", "Kids"
+    else:
+        title = "Próximas citas de limpieza para pacientes nuevos"
+        loading = "Buscando los próximos horarios disponibles"
+        empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
+        tell = "Dígale a Emma qué oficina y horario prefiere."
+        adult_l, kids_l = "Adultos", "Niños"
+    rows = []
+    for value, label in (("payson", "Payson"), ("springville", "Springville"), ("spanish_fork", "Spanish Fork")):
+        rows.append(
+            f'<div class="slots-row" data-slots-office="{value}">'
+            f'<p class="slots-office">{e(label)}</p>'
+            f'<div class="slots-skel" aria-hidden="true"><span></span><span></span><span></span></div>'
+            f'</div>'
+        )
+    return (
+        f'<section class="slots-box" data-slots data-adults="{e(adult_l)}" data-kids="{e(kids_l)}" aria-labelledby="slots-title">'
+        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<p class="slots-loading" data-slots-loading>{e(loading)}'
+        f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
+        f'<div data-slots-rows>{"".join(rows)}</div>'
+        f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
+        f'<p class="slots-tell">{e(tell)}</p>'
+        f'</section>'
+    )
+
+
 def render_emma_book(ctx):
     en = ctx.lang == "en"
     intro = (
-        "Tell us the visit you need. Our team contacts you to confirm a time. Sending the form does not book the visit by itself."
+        "Tell us the visit you need. Our team contacts you to confirm a time. Sending this form does not book the visit by itself."
         if en else
-        "Díganos qué visita necesita. Nuestro equipo se comunica con usted para confirmar una hora. Enviar el formulario no reserva la visita por sí solo."
+        "Díganos qué visita necesita. Nuestro equipo se comunica con usted para confirmar una hora. Enviar este formulario no reserva la visita por sí solo."
     )
-    return _emma_request(ctx, "NEW PATIENT", "request appointment", intro, "request")
+    body = (
+        f'<div class="visit-with-hours book-layout">'
+        f'<div class="prose">{book_chat_form(ctx)}</div>'
+        f'<div class="book-side">{hours_glance(ctx)}{slots_box(ctx)}</div>'
+        f'</div>'
+    )
+    return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
 
 
 def render_emma_change(ctx):
@@ -3556,7 +3690,7 @@ def render_tools(ctx):
     intro = "Forms, payment, and a request for an appointment." if en else "Formularios, pago y una solicitud de cita."
     here = "/tools/" if en else "/es/herramientas/"
     label = "Patient tools" if en else "Herramientas para pacientes"
-    sheet = nav_sheet(ctx, nav_by_label("Patient tools")["children"], here, label)
+    sheet = nav_sheet(ctx, nav_by_label("Patient Tools")["children"], here, label)
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{sheet}')
 
 

@@ -957,6 +957,16 @@ def check_links(pages: list[dict]) -> None:
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
     if 'var CHAT_ENDPOINT = "";' not in chat_config:
         missing.append("CHAT_ENDPOINT must stay empty until the live chat URL exists")
+    if 'var SLOTS_ENDPOINT = "";' not in chat_config:
+        missing.append("SLOTS_ENDPOINT must stay empty until the slots URL exists")
+    book_slots = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
+    book_slots_es = (SITE / "es/visita/chat/reservar/index.html").read_text(encoding="utf-8")
+    if "Looking for next available appointment times" not in book_slots or 'data-adults="Adults"' not in book_slots:
+        missing.append("English booking page missing the open-times box")
+    if "Buscando los próximos horarios disponibles" not in book_slots_es or 'data-kids="Niños"' not in book_slots_es:
+        missing.append("Spanish booking page missing the open-times box")
+    if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
+        missing.append("Open-times box must stay display-only")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")

@@ -8,9 +8,11 @@ There is no chat-flow document besides this one. The book-page chat contract is 
 
 On page load the site calls `SLOTS_ENDPOINT` **once**, for every patient-facing office. There is no timer, no scheduled poll, and no second fetch when the office picker changes.
 
-Until that response arrives, the box shows a loading line (`Finding open times…` / `Buscando horarios disponibles…`) and skeleton rows, one per office.
+Until that response arrives, the box shows an animated loader: gently pulsing skeleton rows for each office, animated dots, and the line `Looking for next available appointment times` / `Buscando los próximos horarios disponibles`. If the visitor prefers reduced motion, the skeletons and dots stay still. The loader is only for this one page-load lookup. There is no polling.
 
-Then the box lists **Payson, Springville, and Spanish Fork**, each with its next few openings (date and time). The rows match. Times are plain text, not buttons.
+Then the box lists **Payson, Springville, and Spanish Fork**. Each office has two plain-text lines, `Adults` / `Kids` (`Adultos` / `Niños`), with that audience’s next openings (up to four, date and time in America/Denver). The three offices match. Times are text, not buttons, and nothing in the box can be clicked.
+
+The office picker in the form still chooses where the request goes. Until an office is chosen, the box shows all three. Choosing an office filters the already-loaded list to that office’s Adults and Kids lines. Changing the picker filters again. Clearing the picker shows all three again. None of that starts a new fetch.
 
 The box sits on the right, below the form. On a narrow screen it stacks under the form. Under the times: `Tell Emma which office and time you'd like.` / `Dígale a Emma qué oficina y horario prefiere.`
 
@@ -30,7 +32,7 @@ On this page Emma's **first** chat message, before she offers times, is:
 
 New-patient cleaning length and which providers can see the patient differ for a child and an adult. The lookup must tag every slot so Emma can offer the matching ones after that answer.
 
-The on-page box does **not** split by audience. It keeps showing all three offices' next openings.
+The on-page box shows both audiences, as the Adults and Kids lines under each office. It does not hide one audience. Emma still uses the tag after the visitor answers, so she offers only the matching times.
 
 ## Offices
 
