@@ -854,7 +854,7 @@
     var index = 0;
     var timer = null;
     var paused = false;
-    var INTERVAL = 4000;
+    var INTERVAL = 3000;
     function videoEl() {
       return show.querySelector("video[data-src]");
     }
