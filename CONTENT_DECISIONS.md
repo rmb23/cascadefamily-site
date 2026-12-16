@@ -58,7 +58,7 @@ Version 3 adds optional `insurance_card_front` and `insurance_card_back` file in
 
 ## Online forms and payment
 
-The homepage Pay a bill tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma, the membership form, and the mouth-guard form are version 2. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
+The homepage Pay a bill tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma and the membership form are version 2. The sports mouth-guard form was removed. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
 
 ## Doctors
 

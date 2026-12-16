@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 
 ORIGIN = "https://cascadefamily.com"
 EMAIL = "03e06ee6a3c779ac70cccf70e4fc678d"
@@ -95,7 +96,19 @@ OFFICE_GUARD = """    var office = form.querySelector('[name="office"]');
 """
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False) -> str:
+def mark_sections(inner: str) -> str:
+    parts = re.split(r'(?=<h2 class="sec")', inner)
+    out = []
+    number = 0
+    for part in parts:
+        if not part.strip():
+            continue
+        out.append(f'<section class="q-section" data-q-section="{number}" tabindex="-1">{part}</section>')
+        number += 1
+    return "".join(out)
+
+
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False, guided: bool = False, leaf: str = "") -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     # FormSubmit skips captcha, _next, and the email when a post has far more
@@ -178,7 +191,13 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     office_pairs = offices if offices is not None else OFFICES
     office_opts = [( "", yes_office )] + list(office_pairs)
     enc = ' enctype="multipart/form-data"' if multipart else ""
-    return (
+    fields = (
+        f'{select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)}'
+        f'{inner}'
+    )
+    if guided:
+        fields = mark_sections(fields)
+    form = (
         f'<div class="paper"><form id="{e(form_id)}" method="POST"{enc} '
         f'action="https://formsubmit.co/{EMAIL}" data-subject-base="{e(subject_base)}">'
         f'{hidden("_subject", subject_base)}'
@@ -190,11 +209,38 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
         f'{hidden("form_version", version)}'
         f'{hidden("language", lang)}'
         f'<textarea name="payload_json" hidden></textarea>'
-        f'{select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)}'
-        f'{inner}'
+        f'{fields}'
         f'<button class="btn" type="submit">{e(L(lang, "Send this form", "Enviar este formulario"))}</button>'
         f'<p class="intro">{e(L(lang, "Required fields are marked with *.", "Los campos obligatorios están marcados con *."))}</p>'
         f'</form>{script}</div>'
+    )
+    if not guided:
+        return form
+    lead = L(
+        lang,
+        "Answer the questions below and you'll see it fill in the form on the right. That we'll capture.",
+        "Responda las preguntas de abajo y verá cómo se llena el formulario a la derecha. Ese es el que guardaremos.",
+    )
+    back = L(lang, "Back", "Atrás")
+    nxt = L(lang, "Next", "Siguiente")
+    preview = L(lang, "Form preview", "Vista del formulario")
+    return (
+        f'<div class="guided" data-guided>'
+        f'<div class="guided-ask">'
+        f'<p class="guided-lead">{e(lead)}</p>'
+        f'<div class="guided-moves">'
+        f'<button type="button" class="btn secondary" data-section-back>{e(back)}</button>'
+        f'<button type="button" class="btn secondary" data-section-next>{e(nxt)}</button>'
+        f'</div>'
+        f'{form}'
+        f'</div>'
+        f'<aside class="guided-preview">'
+        f'<details class="sheet-fold" data-sheet-fold>'
+        f'<summary>{e(preview)}</summary>'
+        f'<div class="sheet" data-sheet aria-hidden="true">'
+        f'<header class="sheet-head"><img src="{e(leaf)}" alt=""><p>Cascade Family Dental</p></header>'
+        f'<div data-sheet-sections></div>'
+        f'</div></details></aside></div>'
     )
 
 
@@ -570,6 +616,7 @@ def render_new_patient(ctx) -> str:
         "new_patient_intake", version="3", aliases=aliases,
         hold_prefixes=["hx_", "cond_"], hold_names=["signature_name", "signature_date"],
         multipart=True, offices=NEW_PATIENT_OFFICES, file_guard=True,
+        guided=True, leaf=ctx.a("/assets/leaf.png"),
     )
 
 
@@ -584,23 +631,23 @@ def render_membership(ctx) -> str:
     lang = ctx.lang
     if lang == "en":
         terms = """
-<h2 class="sub">Purpose</h2>
+<h2 class="sec">Purpose</h2>
 <p>To give patients without insurance the same discounted dental prices that patients with insurance get. The plan is for people who will come for cleanings every six months. The price is set to cover preventive care such as exams, x-rays, and cleanings.</p>
 <h2 class="sub">Plan benefits</h2>
 <div class="benefit"><span>Exams, x-rays, and cleanings (every 6 months)</span><b>No charge</b></div>
 <div class="benefit"><span>Other procedures</span><b>30% discount</b></div>
-<h2 class="sub">Membership plan rates</h2>
+<h2 class="sec">Membership plan rates</h2>
 """
         sizes = [("1", "1 member — $29/mo or $348/yr"), ("2", "2 members (couple) — $45/mo or $540/yr"), ("3-4", "3–4 members — $59/mo or $708/yr"), ("5-6", "5–6 members — $71/mo or $852/yr"), ("7+", "7 or more — $83/mo or $996/yr")]
         limits = "There is no yearly maximum and no waiting period on the printed sheet. There is a $75 one-time setup fee. It is a yearly contract that renews unless you tell us otherwise. You can be released at six-month intervals if you are not satisfied, get other insurance, or move away. Copays are due at the time of service. CareCredit may be available. Discounts apply only to work done in this office."
     else:
         terms = """
-<h2 class="sub">Propósito</h2>
+<h2 class="sec">Propósito</h2>
 <p>Dar a los pacientes sin seguro dental los mismos descuentos que reciben los pacientes con seguro, si vienen a las limpiezas cada seis meses. El precio cubre tratamientos preventivos como exámenes, radiografías y limpiezas.</p>
 <h2 class="sub">Plan de beneficios</h2>
 <div class="benefit"><span>Limpiezas y exámenes (cada 6 meses)</span><b>Sin cargo</b></div>
 <div class="benefit"><span>Otros procedimientos</span><b>30% de descuento</b></div>
-<h2 class="sub">Plan de miembros</h2>
+<h2 class="sec">Plan de miembros</h2>
 """
         sizes = [("1", "1 miembro — $29 al mes o $348 al año"), ("2", "2 miembros (pareja) — $45 o $540"), ("3-4", "3–4 miembros — $59 o $708"), ("5-6", "5–6 miembros — $71 o $852"), ("7+", "7 o más — $83 o $996")]
         limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede cancelar en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
@@ -617,17 +664,18 @@ def render_membership(ctx) -> str:
             f'</div></div>'
         )
     inner = (
-        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
-        f'{responsible_block(lang)}'
-        f'<h2 class="sec">{e(L(lang, "Insurance, if you have a card", "Seguro, si tiene tarjeta"))}</h2>'
-        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
-        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
         f'{terms}{rates}'
         f'<fieldset><legend>{e(L(lang, "Pay", "Pago"))}</legend><div class="chips">'
         f'<label><input type="radio" name="billing" value="monthly"><span>{e(L(lang, "Monthly", "Mensual"))}</span></label>'
         f'<label><input type="radio" name="billing" value="yearly"><span>{e(L(lang, "Yearly", "Anual"))}</span></label>'
         f'</div></fieldset>'
+        f'<h2 class="sec">{e(L(lang, "Terms", "Condiciones"))}</h2>'
         f'<p>{e(limits)}</p>'
+        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
+        f'{responsible_block(lang)}'
+        f'<h2 class="sec">{e(L(lang, "Insurance, if you have a card", "Seguro, si tiene tarjeta"))}</h2>'
+        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
+        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
         f'<h2 class="sec">{e(L(lang, "Registration", "Registro"))}</h2>'
         f'<p>{e(L(lang, "List covered dependents.", "Liste los dependientes cubiertos."))}</p>'
         + "".join(deps)
@@ -636,35 +684,10 @@ def render_membership(ctx) -> str:
         f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
     )
     next_path = "/visit/forms/membership/done/" if lang == "en" else "/es/visita/formularios/membresia/listo/"
-    return shell(lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner, "membership", version="2", office_guard=True)
-
-
-def mouth_guard_keys() -> list[str]:
-    return SHARED_KEYS + ["ssn", "marital_status", "parent_guardian_name", "how_heard", "signature_name", "signature_date"]
-
-
-def render_mouth_guard(ctx) -> str:
-    lang = ctx.lang
-    intro = L(
-        lang,
-        "Protecting your teeth for sport is one way to take care of them. We will call when the mouth guard is ready.",
-        "Proteger los dientes para el deporte es una forma de cuidarlos. Llamaremos cuando el protector esté listo.",
+    return shell(
+        lang, "membership-form", "Membership Plan", next_path, membership_keys(), inner,
+        "membership", version="2", office_guard=True, guided=True, leaf=ctx.a("/assets/leaf.png"),
     )
-    inner = (
-        f'<p class="intro">{e(intro)}</p>'
-        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
-        f'{responsible_block(lang)}'
-        f'<h2 class="sec">{e(L(lang, "Insurance, if any", "Seguro, si tiene"))}</h2>'
-        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
-        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
-        f'<h2 class="sec">{e(L(lang, "Mouth guard", "Protector deportivo"))}</h2>'
-        f'{text_field("parent_guardian_name", L(lang, "Parent / guardian", "Padre, madre o guardián"))}'
-        f'{text_field("how_heard", L(lang, "How did you hear about us?", "¿Cómo supo de nosotros?"))}'
-        f'<div class="row2">{text_field("signature_name", L(lang, "Signature (type your name)", "Firma (escriba su nombre)"), required=True)}'
-        f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}</div>'
-    )
-    next_path = "/visit/forms/mouth-guard/done/" if lang == "en" else "/es/visita/formularios/protector/listo/"
-    return shell(lang, "mouth-guard-form", "Sports Mouth Guard", next_path, mouth_guard_keys(), inner, "mouth_guard", version="2", office_guard=True)
 
 
 def render_thanks(ctx) -> str:

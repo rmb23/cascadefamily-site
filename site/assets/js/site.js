@@ -1052,6 +1052,43 @@
         });
       });
     }
+    var bookChat = root.querySelector("[data-book-chat]");
+    if (bookChat) {
+      bookChat.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (bookChat.reportValidity && !bookChat.reportValidity()) return;
+        var status = bookChat.querySelector("[data-book-status]");
+        function say(text) {
+          if (status) status.textContent = text;
+        }
+        var first = (bookChat.first_name.value || "").trim();
+        var last = (bookChat.last_name.value || "").trim();
+        var payload = {
+          patient_type: root.getAttribute("data-patient-type") || "NEW PATIENT",
+          name: [first, last].filter(Boolean).join(" "),
+          page: location.pathname,
+          first_name: first,
+          last_name: last,
+          phone: (bookChat.phone.value || "").trim(),
+          email: (bookChat.email.value || "").trim(),
+          office: bookChat.office.value
+        };
+        if (!endpoint) {
+          say(lang === "es" ? "El chat no está conectado. Nada se envió." : "Chat is not connected. Nothing was sent.");
+          return;
+        }
+        fetch(endpoint, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "Accept": "application/json"},
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          if (!response.ok) throw new Error("status");
+          say(lang === "es" ? "Enviado." : "Sent.");
+        }).catch(function () {
+          say(lang === "es" ? "Emma no pudo responder. Por favor llame a la oficina." : "Emma could not answer. Please call the office.");
+        });
+      });
+    }
     var officeForm = root.querySelector("[data-emma-office-form]");
     if (officeForm) {
       officeForm.addEventListener("submit", function (event) {
@@ -1062,6 +1099,109 @@
       });
     }
   });
+  (function loadSlots() {
+    var box = document.querySelector("[data-slots]");
+    if (!box) return;
+    var lang = document.documentElement.lang === "es" ? "es" : "en";
+    var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
+    var loading = box.querySelector("[data-slots-loading]");
+    var rows = box.querySelector("[data-slots-rows]");
+    var empty = box.querySelector("[data-slots-empty]");
+    var form = document.querySelector("[data-book-chat]");
+    var officePick = form ? form.querySelector("[name=office]") : null;
+    var loaded = null;
+    var offices = [
+      {id: "payson", name: "Payson"},
+      {id: "springville", name: "Springville"},
+      {id: "spanish_fork", name: "Spanish Fork"}
+    ];
+    var adult = box.getAttribute("data-adults") || "Adults";
+    var kids = box.getAttribute("data-kids") || "Kids";
+    function showEmpty() {
+      if (loading) loading.hidden = true;
+      if (rows) rows.hidden = true;
+      if (empty) empty.hidden = false;
+    }
+    function formatWhen(slot) {
+      var parsed = new Date(slot.start);
+      if (!isNaN(parsed.getTime())) {
+        return new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", {
+          timeZone: "America/Denver",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(parsed);
+      }
+      return [slot.date, slot.time].filter(Boolean).join(" ");
+    }
+    function line(label, times) {
+      var item = document.createElement("p");
+      item.className = "slots-line";
+      var who = document.createElement("span");
+      who.className = "slots-who";
+      who.textContent = label;
+      var when = document.createElement("span");
+      when.className = "slots-time";
+      when.textContent = times.length ? times.map(formatWhen).join(", ") : "—";
+      item.appendChild(who);
+      item.appendChild(when);
+      return item;
+    }
+    function render(list) {
+      if (!rows) return;
+      var chosen = officePick ? officePick.value : "";
+      rows.hidden = false;
+      rows.textContent = "";
+      offices.forEach(function (office) {
+        if (chosen && office.id !== chosen) return;
+        var mine = list.filter(function (slot) {
+          return slot && slot.office === office.id && slot.type === "new_patient_cleaning";
+        }).sort(function (a, b) {
+          return String(a.start).localeCompare(String(b.start));
+        });
+        var row = document.createElement("div");
+        row.className = "slots-row";
+        var name = document.createElement("p");
+        name.className = "slots-office";
+        name.textContent = office.name;
+        var block = document.createElement("div");
+        block.appendChild(line(adult, mine.filter(function (slot) { return slot.audience === "adult"; }).slice(0, 4)));
+        block.appendChild(line(kids, mine.filter(function (slot) { return slot.audience === "child"; }).slice(0, 4)));
+        row.appendChild(name);
+        row.appendChild(block);
+        rows.appendChild(row);
+      });
+    }
+    if (officePick) {
+      officePick.addEventListener("change", function () {
+        if (loaded) render(loaded);
+      });
+    }
+    if (!endpoint) {
+      showEmpty();
+      return;
+    }
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 10000);
+    fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+      .then(function (response) {
+        if (!response.ok) throw new Error("status");
+        return response.json();
+      })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!Array.isArray(data)) throw new Error("shape");
+        loaded = data;
+        if (loading) loading.hidden = true;
+        if (empty) empty.hidden = true;
+        render(data);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        showEmpty();
+      });
+  })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
     if (!btn) return;

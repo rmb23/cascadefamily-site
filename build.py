@@ -52,7 +52,6 @@ def materials_dir() -> Path:
 def pdf_sources() -> dict[str, Path]:
     folder = materials_dir() / "portal-new"
     return {
-        "NewPatientMouthGuard.pdf": folder / "NewPatientMouthGuard.pdf",
         "AboutYourBraces.pdf": folder / "AboutYourBraces.pdf",
         "DentureCleaning.pdf": folder / "DentureCleaning.pdf",
         "ExtractionPostOpInstructionsSpanish.pdf": folder / "ExtractionPostOpInstructionsSpanish.pdf",
@@ -140,6 +139,7 @@ def prepare_assets() -> None:
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
     shutil.copy(SRC / "js/chat-config.js", SITE / "assets/js/chat-config.js")
     shutil.copy(SRC / "js/ask.js", SITE / "assets/js/ask.js")
+    shutil.copy(SRC / "js/form-guide.js", SITE / "assets/js/form-guide.js")
     shutil.copy(SRC / "css/np-prototype.css", SITE / "assets/css/np-prototype.css")
     shutil.copy(SRC / "js/np-prototype.js", SITE / "assets/js/np-prototype.js")
     (SITE / "assets/js/payment.js").write_text(
@@ -640,7 +640,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'{content.message_form(ctx)}'
         f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
     )
-    ask_js = ""
+    ask_js = f'<script src="{ctx.a("/assets/js/form-guide.js")}" defer></script>' if page.get("forms") else ""
     if page.get("ask"):
         ask_js = (
             f'<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>'
@@ -718,6 +718,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <main id="main">
 {translate}
 {body}
+{content.section_stepper(lang, page[lang], ctx.a)}
 </main>
 {page_cta}
 <footer class="site-footer">
@@ -957,6 +958,16 @@ def check_links(pages: list[dict]) -> None:
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
     if 'var CHAT_ENDPOINT = "";' not in chat_config:
         missing.append("CHAT_ENDPOINT must stay empty until the live chat URL exists")
+    if 'var SLOTS_ENDPOINT = "";' not in chat_config:
+        missing.append("SLOTS_ENDPOINT must stay empty until the slots URL exists")
+    book_slots = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
+    book_slots_es = (SITE / "es/visita/chat/reservar/index.html").read_text(encoding="utf-8")
+    if "Looking for next available appointment times" not in book_slots or 'data-adults="Adults"' not in book_slots:
+        missing.append("English booking page missing the open-times box")
+    if "Buscando los próximos horarios disponibles" not in book_slots_es or 'data-kids="Niños"' not in book_slots_es:
+        missing.append("Spanish booking page missing the open-times box")
+    if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
+        missing.append("Open-times box must stay display-only")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
@@ -976,8 +987,6 @@ def check_links(pages: list[dict]) -> None:
         "es/pacientes/preguntar/index.html": ("BOTH", "ask us", "PACIENTE NUEVO"),
         "visit/forms/membership/index.html": ("NEW PATIENT", "membership plan", "NEW PATIENT"),
         "es/visita/formularios/membresia/index.html": ("NEW PATIENT", "membership plan", "PACIENTE NUEVO"),
-        "visit/forms/mouth-guard/index.html": ("NEW PATIENT", "sports mouth guard", "NEW PATIENT"),
-        "es/visita/formularios/protector/index.html": ("NEW PATIENT", "sports mouth guard", "PACIENTE NUEVO"),
     }
     for rel, (kind, context, visible) in emma_pages.items():
         text = (SITE / rel).read_text(encoding="utf-8")
