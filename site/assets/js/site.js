@@ -23,6 +23,14 @@
     return chatProbe;
   }
   function applyChatAvailability(ok) {
+    document.querySelectorAll("[data-chat-status]").forEach(function (badge) {
+      var word = badge.querySelector(".status-word");
+      var label = ok ? (badge.getAttribute("data-online") || "Online") : (badge.getAttribute("data-offline") || "Offline");
+      badge.classList.toggle("is-online", !!ok);
+      badge.classList.toggle("is-offline", !ok);
+      badge.hidden = false;
+      if (word) word.textContent = label;
+    });
     document.querySelectorAll("[data-chat-offline]").forEach(function (node) {
       node.hidden = !!ok;
     });
@@ -1206,9 +1214,23 @@
     }
     var officeForm = root.querySelector("[data-emma-office-form]");
     if (officeForm) {
+      var typePrompt = officeForm.querySelector("[data-ask-type-prompt]");
+      function pickedType() {
+        return root.querySelector('[data-emma-pick][aria-pressed="true"]');
+      }
+      launchers.forEach(function (btn) {
+        if (!btn.hasAttribute("data-emma-pick")) return;
+        btn.addEventListener("click", function () {
+          if (typePrompt) typePrompt.hidden = true;
+        });
+      });
       officeForm.addEventListener("submit", function (event) {
-        if (root.querySelector('[data-emma-pick][aria-pressed="true"]')) return;
+        if (pickedType()) {
+          if (typePrompt) typePrompt.hidden = true;
+          return;
+        }
         event.preventDefault();
+        if (typePrompt) typePrompt.hidden = false;
         var first = root.querySelector("[data-emma-pick]");
         if (first) first.focus();
       });
