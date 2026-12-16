@@ -984,6 +984,84 @@
       });
     }
   }
+  document.querySelectorAll("[data-emma]").forEach(function (root) {
+    var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
+    var preview = new URLSearchParams(location.search).get("chat") === "preview";
+    var live = Boolean(endpoint) || preview;
+    var chat = root.querySelector("[data-emma-chat]");
+    var launchers = root.querySelectorAll("[data-open-emma]");
+    var typeField = root.querySelector("[data-emma-type-field]");
+    var lang = document.documentElement.lang === "es" ? "es" : "en";
+    function setType(value) {
+      if (value) root.setAttribute("data-patient-type", value);
+      if (typeField) typeField.value = value || "";
+      launchers.forEach(function (btn) {
+        if (!btn.hasAttribute("data-emma-pick")) return;
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-patient-type") === value ? "true" : "false");
+      });
+    }
+    launchers.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setType(btn.getAttribute("data-patient-type") || root.getAttribute("data-patient-type") || "");
+        if (!live || !chat) return;
+        chat.hidden = false;
+        var name = chat.querySelector("[name=name]");
+        if (name) name.focus();
+      });
+    });
+    if (live) {
+      launchers.forEach(function (btn) {
+        if (!btn.hasAttribute("data-emma-pick")) btn.hidden = false;
+      });
+    }
+    var send = root.querySelector("[data-emma-send]");
+    if (send) {
+      send.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var nameInput = send.querySelector("[name=name]");
+        var name = nameInput ? nameInput.value.trim() : "";
+        if (!name) {
+          if (nameInput) nameInput.focus();
+          return;
+        }
+        var body = {
+          patient_type: root.getAttribute("data-patient-type") || "",
+          name: name,
+          page: location.pathname
+        };
+        var log = root.querySelector("[data-emma-log]");
+        function say(text) {
+          if (!log) return;
+          var item = document.createElement("p");
+          item.textContent = text;
+          log.appendChild(item);
+        }
+        if (!endpoint) {
+          say(lang === "es" ? "Esto es una vista previa. Nada se envió." : "This is a preview. Nothing was sent.");
+          return;
+        }
+        fetch(endpoint, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "Accept": "application/json"},
+          body: JSON.stringify(body)
+        }).then(function (response) {
+          if (!response.ok) throw new Error("status");
+          say(lang === "es" ? "Enviado." : "Sent.");
+        }).catch(function () {
+          say(lang === "es" ? "Emma no pudo responder. Por favor llame a la oficina." : "Emma could not answer. Please call the office.");
+        });
+      });
+    }
+    var officeForm = root.querySelector("[data-emma-office-form]");
+    if (officeForm) {
+      officeForm.addEventListener("submit", function (event) {
+        if (root.querySelector('[data-emma-pick][aria-pressed="true"]')) return;
+        event.preventDefault();
+        var first = root.querySelector("[data-emma-pick]");
+        if (first) first.focus();
+      });
+    }
+  });
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
     if (!btn) return;

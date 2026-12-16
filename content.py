@@ -578,6 +578,8 @@ REDIRECTS = [
     ("/services/comprehensive-exam.html", "/care/prevention-kids/checkups/"),
     ("/services/migraine-prevention.html", "/care/migraine-tmj/"),
     ("/tools/patient-forms.html", "/visit/forms/"),
+    ("/patients/forms/", "/visit/forms/"),
+    ("/es/pacientes/formularios/", "/es/visita/formularios/"),
     ("/tools/payment.html", "/pay/"),
     ("/tools/schedule.html", "/visit/book/"),
     ("/tools/compare-locations.html", "/contact/"),
@@ -727,6 +729,8 @@ def _regroup_nav(items):
             {"en": "Change or cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
             {"en": "Questions about my chart or account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
             {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
+            {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
+            {"en": "Sports mouth guard", "es": "Protector deportivo", "en_url": "/visit/forms/mouth-guard/", "es_url": "/es/visita/formularios/protector/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
@@ -1321,6 +1325,14 @@ def tool_actions(ctx) -> str:
     forms = "/visit/forms/" if en else "/es/visita/formularios/"
     buttons.append(
         f'<a class="card hit" href="{ctx.a(forms)}">{e("New patient forms" if en else "Formularios de paciente nuevo")}</a>'
+    )
+    member = "/visit/forms/membership/" if en else "/es/visita/formularios/membresia/"
+    buttons.append(
+        f'<a class="card hit" href="{ctx.a(member)}">{e("Membership plan" if en else "Plan de membresía")}</a>'
+    )
+    guard = "/visit/forms/mouth-guard/" if en else "/es/visita/formularios/protector/"
+    buttons.append(
+        f'<a class="card hit" href="{ctx.a(guard)}">{e("Sports mouth guard" if en else "Protector deportivo")}</a>'
     )
     pay = "/pay/" if en else "/es/pagar/"
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
@@ -2037,6 +2049,125 @@ def render_schedule(ctx, preset):
     )
 
 
+def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str, note: str = "") -> str:
+    body = (
+        f'<div class="visit-with-hours">'
+        f'<div class="prose">{request_form(ctx, preset)}</div>'
+        f'{hours_glance(ctx)}'
+        f'</div>'
+    )
+    return section(emma_landing(ctx, patient_type, context, intro, body, note))
+
+
+def render_emma_book(ctx):
+    en = ctx.lang == "en"
+    intro = (
+        "Tell us the visit you need. Our team contacts you to confirm a time. Sending the form does not book the visit by itself."
+        if en else
+        "Díganos qué visita necesita. Nuestro equipo se comunica con usted para confirmar una hora. Enviar el formulario no reserva la visita por sí solo."
+    )
+    return _emma_request(ctx, "NEW PATIENT", "request appointment", intro, "request")
+
+
+def render_emma_change(ctx):
+    en = ctx.lang == "en"
+    intro = (
+        "Tell us what to change. Our team contacts you to confirm. Sending the form does not change the visit by itself."
+        if en else
+        "Díganos qué hay que cambiar. Nuestro equipo se comunica con usted para confirmar. Enviar el formulario no cambia la visita por sí solo."
+    )
+    note = (
+        "Emma verifies your identity before she changes or cancels an appointment."
+        if en else
+        "Emma verifica su identidad antes de cambiar o cancelar una cita."
+    )
+    return _emma_request(ctx, "EXISTING PATIENT", "change/cancel", intro, "change", note)
+
+
+def render_emma_membership(ctx):
+    en = ctx.lang == "en"
+    intro = (
+        "The membership plan is for patients who do not have dental insurance and who come for regular cleanings. This is the membership form we already use. Call the office for the current terms."
+        if en else
+        "El plan de membresía es para pacientes sin seguro dental que vienen a limpiezas regulares. Este es el formulario de membresía que ya usamos. Llame a la oficina para conocer las condiciones vigentes."
+    )
+    return emma_landing(ctx, "NEW PATIENT", "membership plan", intro, intake_forms.render_membership(ctx))
+
+
+def render_emma_mouth_guard(ctx):
+    en = ctx.lang == "en"
+    intro = (
+        "Protecting your teeth for sport is one way to take care of them. This is the sports mouth guard form we already use. We will call when the guard is ready. Call the office for the current fee."
+        if en else
+        "Proteger los dientes para el deporte es una forma de cuidarlos. Este es el formulario de protector deportivo que ya usamos. Llamaremos cuando el protector esté listo. Llame a la oficina para conocer el costo vigente."
+    )
+    return emma_landing(ctx, "NEW PATIENT", "sports mouth guard", intro, intake_forms.render_mouth_guard(ctx))
+
+
+def emma_chat(ctx) -> str:
+    en = ctx.lang == "en"
+    name = "Name" if en else "Nombre"
+    send = "Send" if en else "Enviar"
+    return (
+        f'<div class="emma-chat" data-emma-chat hidden>'
+        f'<form data-emma-send>'
+        f'<label>{e(name)}<input name="name" autocomplete="name" required></label>'
+        f'<button class="btn" type="submit">{e(send)}</button>'
+        f'</form>'
+        f'<div class="task-log" data-emma-log role="log" aria-live="polite"></div>'
+        f'</div>'
+    )
+
+
+def emma_call(ctx) -> str:
+    talk = "Prefer to talk? Call" if ctx.lang == "en" else "¿Prefiere hablar? Llamar"
+    return f'<p><button type="button" class="text-link" data-open-call>{e(talk)}</button></p>'
+
+
+def emma_launch(ctx, patient_type: str, context: str) -> str:
+    label = "Chat with Emma" if ctx.lang == "en" else "Hablar con Emma"
+    return (
+        f'<p class="emma-launch"><button type="button" class="btn" hidden data-open-emma '
+        f'data-patient-type="{e(patient_type)}" data-context="{e(context)}">{e(label)}</button></p>'
+    )
+
+
+def emma_pick(ctx, context: str) -> str:
+    en = ctx.lang == "en"
+    new_l = "NEW PATIENT" if en else "PACIENTE NUEVO"
+    old_l = "EXISTING PATIENT" if en else "PACIENTE ACTUAL"
+    group = "Are you a new patient or an existing patient?" if en else "¿Es paciente nuevo o paciente actual?"
+    return (
+        f'<div class="emma-pick" role="group" aria-label="{e(group)}">'
+        f'<button type="button" class="btn" data-open-emma data-emma-pick aria-pressed="false" '
+        f'data-patient-type="NEW PATIENT" data-context="{e(context)}">{e(new_l)}</button>'
+        f'<button type="button" class="btn" data-open-emma data-emma-pick aria-pressed="false" '
+        f'data-patient-type="EXISTING PATIENT" data-context="{e(context)}">{e(old_l)}</button>'
+        f'</div>'
+    )
+
+
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "") -> str:
+    en = ctx.lang == "en"
+    visible = ""
+    if patient_type == "NEW PATIENT":
+        visible = "NEW PATIENT" if en else "PACIENTE NUEVO"
+    elif patient_type == "EXISTING PATIENT":
+        visible = "EXISTING PATIENT" if en else "PACIENTE ACTUAL"
+    eyebrow = f'<p class="eyebrow">{e(visible)}</p>' if visible else ""
+    note_html = p(note) if note else ""
+    type_attr = f' data-patient-type="{e(patient_type)}"' if patient_type else ""
+    launch = emma_launch(ctx, patient_type, context) if patient_type else ""
+    return (
+        f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
+        f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
+        f'{lead}'
+        f'<div class="prose">{p(intro)}{note_html}</div>'
+        f'{launch}{emma_chat(ctx)}{body}{emma_call(ctx)}'
+        f'</div>'
+    )
+
+
 def render_forms_hub(ctx):
     en = ctx.lang == "en"
     intro = (
@@ -2076,56 +2207,67 @@ def render_forms_hub(ctx):
             f'<h2>{e(title)}</h2><p>{e(text)}</p>'
             f'<span class="form-sheet-open">{e(open_l)}</span></a>'
         )
-    return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
-        f'<div class="form-sheet-list">{"".join(items)}</div>'
-    )
+    body = f'<div class="form-sheet-list">{"".join(items)}</div>'
+    return section(emma_landing(ctx, "NEW PATIENT", "new patient forms", intro, body))
 
 
 def render_ask(ctx):
     en = ctx.lang == "en"
     if en:
         intro = "Ask about an appointment, a form, your insurance or a bill, your care, or one of our offices."
-        verify = "Before Emma looks at an account, she sends a verification code. Choose text or email. Your name is optional."
-        text_l, email_l = "Text", "Email"
-        first_l, last_l = "First name (optional)", "Last name (optional)"
+        note = "Choose new or existing first. If you already come here, Emma verifies your identity before she looks at an account."
+        first_l, last_l = "First name", "Last name"
+        phone_l, email_l = "Phone", "Email"
+        office_l, choose_l = "Office", "Choose an office"
         message_l, send_l = "Your question", "Send"
         phones_h = "Call the office"
         phones_p = "The chat is not connected on this site yet. Call, and a person will help."
+        subject = "Ask a question"
     else:
         intro = "Pregunte por una cita, un formulario, su seguro o una factura, su cuidado, o una de nuestras oficinas."
-        verify = "Antes de ver una cuenta, Emma envía un código de verificación. Elija texto o correo. Su nombre es opcional."
-        text_l, email_l = "Texto", "Correo"
-        first_l, last_l = "Nombre (opcional)", "Apellido (opcional)"
+        note = "Elija primero paciente nuevo o actual. Si ya viene aquí, Emma verifica su identidad antes de ver una cuenta."
+        first_l, last_l = "Nombre", "Apellido"
+        phone_l, email_l = "Teléfono", "Correo electrónico"
+        office_l, choose_l = "Oficina", "Elija una oficina"
         message_l, send_l = "Su pregunta", "Enviar"
         phones_h = "Llame a la oficina"
         phones_p = "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda."
+        subject = "Hacer una pregunta"
+    done = "/message/done/" if en else "/es/mensaje/listo/"
+    options = "".join(
+        f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
+        for value, label in intake_forms.OFFICES
+    )
     phones = "".join(
         f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
         for office in OFFICES
     )
-    chat = (
-        f'<form class="ask-chat" data-ask-chat hidden data-topic="ask">'
-        f'<fieldset class="ask-choice"><legend>{e("How should we verify you?" if en else "¿Cómo le verificamos?")}</legend>'
-        f'<label><input type="radio" name="contact" value="text" checked> {e(text_l)}</label>'
-        f'<label><input type="radio" name="contact" value="email"> {e(email_l)}</label>'
-        f'</fieldset>'
-        f'<div class="ask-names">'
-        f'<label>{e(first_l)}<input name="first_name" autocomplete="given-name"></label>'
-        f'<label>{e(last_l)}<input name="last_name" autocomplete="family-name"></label>'
-        f'</div>'
-        f'<div class="ask-log" role="log" aria-live="polite"></div>'
-        f'<label>{e(message_l)}<textarea name="message" required></textarea></label>'
-        f'<button class="btn" type="submit">{e(send_l)}</button>'
-        f'</form>'
-    )
-    return section(
-        f'<div class="prose" data-ask><h1>{e(ctx.page_title)}</h1>{p(intro)}{p(verify)}</div>'
-        f'{chat}'
+    form = f'''<form id="ask-office-form" class="ask-office-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="{e(subject)}" data-emma-office-form>
+        <input type="hidden" name="_subject" value="{e(subject)}">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_next" value="{intake_forms.ORIGIN}{done}">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="form_type" value="ask">
+        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="language" value="{ctx.lang}">
+        <input type="hidden" name="patient_type" value="" data-emma-type-field>
+        <div class="message-grid">
+          <label>{e(first_l)}<input name="first_name" autocomplete="given-name" required></label>
+          <label>{e(last_l)}<input name="last_name" autocomplete="family-name" required></label>
+          <label>{e(phone_l)}<input name="phone" type="tel" autocomplete="tel" required></label>
+          <label>{e(email_l)}<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>{e(office_l)}<select name="office" required><option value="">{e(choose_l)}</option>{options}</select></label>
+        <label>{e(message_l)}<textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">{e(send_l)}</button>
+      </form>'''
+    phones_block = (
         f'<div class="ask-phones" data-ask-phones>'
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div>'
     )
+    return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us")))
 
 
 def render_commitment_es(ctx):
@@ -3535,22 +3677,22 @@ def build_pages():
                "Send a request. Our team confirms the time. Chat is not connected yet.",
                "Envíe una solicitud. Nuestro equipo confirma la hora. El chat todavía no está conectado.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
-               lambda ctx: render_schedule(ctx, "request"), schedule=True)
+               render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
                "Change or cancel an appointment", "Cambiar o cancelar una cita",
-               "Ask to change or cancel a visit. Chat is not connected yet.",
-               "Pida cambiar o cancelar una visita. El chat todavía no está conectado.",
+               "Ask to change or cancel a visit. Emma verifies identity first. Chat is not connected yet.",
+               "Pida cambiar o cancelar una visita. Emma verifica la identidad primero. El chat todavía no está conectado.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
-               lambda ctx: render_schedule(ctx, "change"), schedule=True)
+               render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
-               "Patient forms", "Formularios",
+               "New patient forms", "Formularios de paciente nuevo",
                "New-patient, membership, and mouth-guard forms. They are emailed to the office.",
                "Formularios de paciente nuevo, membresía y protector. Se envían por correo a la oficina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_forms_hub, forms=True)
     add_simple("/patients/ask/", "/es/pacientes/preguntar/", "visit",
                "Ask a question", "Hacer una pregunta",
-               "Questions about appointments, forms, bills, and your care. Call if chat is not connected.",
-               "Preguntas sobre citas, formularios, facturas y su cuidado. Llame si el chat no está conectado.",
+               "Questions about appointments, forms, bills, and your care. Choose new or existing, or call.",
+               "Preguntas sobre citas, formularios, facturas y su cuidado. Elija paciente nuevo o actual, o llame.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_ask, ask=True)
 
     def wrapped_form(ten, tes, den, des, renderer):
@@ -3603,10 +3745,10 @@ def build_pages():
     ))
     pages.append(P(
         "/visit/forms/membership/", "/es/visita/formularios/membresia/", "visit",
-        wrapped_form("Membership form", "Formulario de membresía",
-                     "Enroll a household that does not have dental insurance.",
-                     "Inscribir a una familia que no tiene seguro dental.",
-                     intake_forms.render_membership),
+        wrapped_form("Membership plan", "Plan de membresía",
+                     "The membership form for a household that does not have dental insurance. Call for current terms.",
+                     "El formulario de membresía para una familia sin seguro dental. Llame para las condiciones vigentes.",
+                     render_emma_membership),
         [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
         forms=True,
@@ -3622,9 +3764,9 @@ def build_pages():
     pages.append(P(
         "/visit/forms/mouth-guard/", "/es/visita/formularios/protector/", "visit",
         wrapped_form("Sports mouth guard", "Protector deportivo",
-                     "Tell us who the guard is for so we can call when it is ready.",
-                     "Díganos para quién es el protector para llamarle cuando esté listo.",
-                     intake_forms.render_mouth_guard),
+                     "The sports mouth guard form. We call when it is ready. Call the office for the current fee.",
+                     "El formulario del protector deportivo. Llamamos cuando está listo. Llame a la oficina para el costo vigente.",
+                     render_emma_mouth_guard),
         [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
         forms=True,
