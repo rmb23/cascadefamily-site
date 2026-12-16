@@ -233,8 +233,8 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
         return form
     lead = L(
         lang,
-        "Answer the questions below. The sheet on the right is the form the office uses. We'll capture your answers.",
-        "Responda las preguntas de abajo. La hoja a la derecha es el formulario que usa la oficina. Guardaremos sus respuestas.",
+        "Answer the questions below. What you type shows on the form to the right. We'll capture your answers.",
+        "Responda las preguntas de abajo. Lo que escriba aparece en el formulario de la derecha. Guardaremos sus respuestas.",
     )
     back = L(lang, "Back", "Atrás")
     nxt = L(lang, "Next", "Siguiente")

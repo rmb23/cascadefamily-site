@@ -71,6 +71,7 @@
   var es = document.documentElement.lang === "es";
   var current = 0;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var showRegion = function () {};
 
   function sectionTitle(section) {
     var heading = section.querySelector("h2");
@@ -153,6 +154,7 @@
     }
     var heading = headingOf(sections[index]);
     if (heading) heading.focus();
+    showRegion(index);
   }
 
   function invalidField(section) {
@@ -213,5 +215,128 @@
   if (sections.length) {
     setActive(0);
     paintSteps();
+  }
+  showRegion = mountPaperPreview(root, form, es, reduce);
+  showRegion(current);
+
+  function mountPaperPreview(root, form, es, reduce) {
+    var catalog = window.FORM_PREVIEW;
+    if (!catalog || !form) return function () {};
+    var kind = form.id === "new-patient-form" ? "new-patient" : form.id === "membership-form" ? "membership" : "";
+    var pack = kind && catalog[kind] && catalog[kind][es ? "es" : "en"];
+    var imgs = Array.prototype.slice.call(root.querySelectorAll(".pdf-page"));
+    if (!pack || !imgs.length) return function () {};
+    var preview = root.querySelector(".guided-preview");
+    var sheets = imgs.map(function (img) {
+      var sheet = document.createElement("div");
+      sheet.className = "pdf-sheet";
+      img.parentNode.insertBefore(sheet, img);
+      sheet.appendChild(img);
+      return sheet;
+    });
+    var mark = document.createElement("div");
+    mark.className = "pdf-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.hidden = true;
+    var inks = [];
+    Object.keys(pack.fields).forEach(function (name) {
+      readSpec(pack.fields[name]).forEach(function (item) {
+        var sheet = sheets[item.box[0]];
+        if (!sheet) return;
+        var el = document.createElement("div");
+        var markMode = item.mode === "mark" || item.mode === "choice";
+        el.className = "pdf-ink" + (item.mode === "script" ? " is-script" : "") + (markMode ? " is-mark" : "");
+        el.setAttribute("aria-hidden", "true");
+        placeInk(el, item);
+        sheet.appendChild(el);
+        inks.push({ name: name, item: item, el: el });
+      });
+    });
+
+    function readSpec(spec) {
+      if (Array.isArray(spec)) return [{ box: spec, mode: "text" }];
+      if (spec.script) return [{ box: spec.script, mode: "script" }];
+      if (spec.mark) return [{ box: spec.mark, mode: "mark" }];
+      if (spec.choices) {
+        return Object.keys(spec.choices).map(function (value) {
+          return { box: spec.choices[value], mode: "choice", value: value };
+        });
+      }
+      return [];
+    }
+
+    function placeInk(el, item) {
+      var box = item.box;
+      var x = box[1];
+      var y = box[2];
+      var w = box[3];
+      var h = box[4];
+      if (item.mode === "text" || item.mode === "script") {
+        h = 0.017;
+        y = box[2] - h;
+      }
+      el.style.left = (x * 100) + "%";
+      el.style.top = (y * 100) + "%";
+      el.style.width = (w * 100) + "%";
+      el.style.height = (h * 100) + "%";
+    }
+
+    function inkText(name, item) {
+      var nodes = form.querySelectorAll('[name="' + name + '"]');
+      if (!nodes.length) return "";
+      if (item.mode === "mark") return nodes[0].checked ? "X" : "";
+      if (item.mode === "choice") {
+        var chosen = "";
+        nodes.forEach(function (node) { if (node.checked) chosen = node.value; });
+        return chosen === item.value ? "X" : "";
+      }
+      return (nodes[0].value || "").replace(/\s+/g, " ").trim();
+    }
+
+    function paintInks(name) {
+      inks.forEach(function (entry) {
+        if (name && entry.name !== name) return;
+        entry.el.textContent = inkText(entry.name, entry.item);
+      });
+    }
+
+    function reveal(node) {
+      if (!preview || !node) return;
+      if (preview.scrollHeight > preview.clientHeight + 8) {
+        var top = 0;
+        var cursor = node;
+        while (cursor && cursor !== preview) {
+          top += cursor.offsetTop;
+          cursor = cursor.offsetParent;
+        }
+        var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
+        preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
+        return;
+      }
+      if (node.scrollIntoView) node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    }
+
+    form.addEventListener("input", function (event) {
+      if (event.target && event.target.name) paintInks(event.target.name);
+    });
+    form.addEventListener("change", function (event) {
+      if (event.target && event.target.name) paintInks(event.target.name);
+    });
+    paintInks();
+
+    return function (index) {
+      var region = pack.sections[index];
+      if (!region || !sheets[region[0]]) {
+        mark.hidden = true;
+        return;
+      }
+      mark.hidden = false;
+      sheets[region[0]].appendChild(mark);
+      mark.style.left = (region[1] * 100) + "%";
+      mark.style.top = (region[2] * 100) + "%";
+      mark.style.width = (region[3] * 100) + "%";
+      mark.style.height = (region[4] * 100) + "%";
+      reveal(mark);
+    };
   }
 })();

@@ -113,7 +113,12 @@
 .sheet-line{margin:0 0 6px;border-bottom:1px solid #c8bfa4;min-height:1.6rem}
 .sheet-value{font-weight:600}
 .pdf-pages{display:flex;flex-direction:column;gap:16px}
+.pdf-sheet{position:relative;container-type:inline-size}
 .pdf-page{display:block;width:100%;height:auto;background:#fff;border:1px solid #e4e0d6;border-radius:0;box-shadow:0 8px 24px rgba(20,16,12,.16)}
+.pdf-mark{position:absolute;z-index:1;box-sizing:border-box;pointer-events:none;background:rgba(173,166,121,.14);border:1.5px solid #ADA679}
+.pdf-ink{position:absolute;z-index:2;box-sizing:border-box;pointer-events:none;overflow:hidden;color:#1a1612;font-family:var(--font-body),Georgia,serif;font-size:1.65cqw;line-height:1;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:flex-end;padding:0 0.3cqw}
+.pdf-ink.is-mark{align-items:center;justify-content:center;overflow:visible;font-weight:700;font-size:1.45cqw;padding:0}
+.pdf-ink.is-script{font-family:"Segoe Script","Apple Chancery","URW Chancery L",cursive;font-style:italic;font-size:2.05cqw}
 @media (min-width:960px){
   .guided{grid-template-columns:minmax(0,1fr) minmax(280px,42%);align-items:start}
   .guided-preview{position:sticky;top:88px;max-height:calc(100vh - 110px);overflow:auto;background:transparent}
