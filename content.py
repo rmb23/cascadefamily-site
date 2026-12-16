@@ -194,21 +194,17 @@ def hours_windows() -> dict:
     return windows
 
 
-# The teledental badge stays off the page until headquarters hours are confirmed.
-# TELEDENTAL_HOURS in src/js/chat-config.js is the schedule it will read.
-SHOW_TELEDENTAL_STATUS = False
-
-
 def teledental_status(lang: str) -> str:
-    if not SHOW_TELEDENTAL_STATUS:
-        return ""
     online = "Online" if lang == "en" else "En línea"
     offline = "Offline" if lang == "en" else "Fuera de línea"
+    hours = "Mon–Thu 8–5, Fri 8–2" if lang == "en" else "lun–jue 8–5, vie 8–2"
     return (
+        f'<span class="teledental-status">'
         f'<span class="hours-chip status-live" role="status" data-teledental-status '
         f'data-online="{e(online)}" data-offline="{e(offline)}">'
         f'<span class="status-dot" aria-hidden="true"></span>'
         f'<span class="status-word"></span></span>'
+        f'<span class="teledental-hours">{e(hours)}</span></span>'
     )
 
 
@@ -1463,8 +1459,9 @@ def tool_actions(ctx) -> str:
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
     buttons.append(
-        f'<a class="card hit" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
-        f'{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
+        f'<a class="card hit teledental-entry" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
+        f'<span>{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</span>'
+        f'{teledental_status(ctx.lang)}</a>'
     )
     ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
     buttons.append(
@@ -2525,7 +2522,8 @@ def render_video(ctx):
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
-        f'<div class="prose telemed-copy"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>'
+        f'<div class="prose telemed-copy"><div class="telemed-head"><h1>{e(ctx.page_title)}</h1>'
+        f'{teledental_status(ctx.lang)}</div>{"".join(p(x) for x in paras)}</div>'
         f'{doxy_visit(ctx)}'
         f'<div class="prose telemed-copy">{ctx.calls()}{ctx.hours()}</div>'
     )
