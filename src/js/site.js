@@ -747,8 +747,32 @@
 
   var igRoot = document.querySelector("[data-ig-gallery]");
   if (igRoot) {
+    function titleInstagramFrame(frame) {
+      if (!frame || frame.tagName !== "IFRAME") return;
+      if ((frame.getAttribute("title") || "").replace(/\s+/g, "")) return;
+      var row = frame.closest(".meet-row");
+      var heading = row;
+      while (heading && heading.tagName !== "H3") heading = heading.previousElementSibling;
+      var article = frame.closest("article");
+      var caption = article && article.querySelector("p");
+      var text = (caption && caption.textContent.trim()) || (heading && heading.textContent.trim()) || "";
+      frame.setAttribute("title", text ? text + " on Instagram" : "Instagram");
+    }
+    function titleInstagramFrames(root) {
+      if (!root || root.nodeType !== 1) return;
+      if (root.tagName === "IFRAME") titleInstagramFrame(root);
+      if (root.querySelectorAll) root.querySelectorAll("iframe").forEach(titleInstagramFrame);
+    }
+    new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node && node.nodeType === 1) titleInstagramFrames(node);
+        });
+      });
+    }).observe(igRoot, { childList: true, subtree: true });
     function processInstagram() {
       if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+      titleInstagramFrames(igRoot);
     }
     function loadInstagram() {
       var existing = document.querySelector('script[data-ig-embed="1"]');
