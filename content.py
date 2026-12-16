@@ -20,15 +20,6 @@ LINE_ICON = (
     '<path d="M12 3.5c1.8 2.6 5.2 3.6 5.2 8.1a5.2 5.2 0 0 1-10.4 0c0-4.5 3.4-5.5 5.2-8.1z" '
     'fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 )
-HOME_REVIEW_PICKS = [
-    ("spanish_fork", "Nancy S."),
-    ("spanish_fork", "Cathryn B."),
-    ("springville", "Tammy S."),
-    ("spanish_fork", "Michael B."),
-    ("springville", "Nicole D."),
-    ("springville", "Astrid A."),
-]
-
 UI = {
     "en": {
         "skip": "Skip to content",
@@ -833,29 +824,60 @@ def _review_card(review: dict, office_name: str | None = None, read_url: str | N
     )
 
 
+def _five_star_reviews(data: dict) -> list:
+    kept = []
+    for item in data.get("reviews") or []:
+        if int(item.get("rating") or 0) != 5:
+            continue
+        if not (item.get("text") or "").strip():
+            continue
+        kept.append(item)
+    return kept
+
+
+def _review_actions(en: bool, read_url: str, write_url: str) -> str:
+    read_label = "Read all" if en else "Leer todas"
+    write_label = "Leave us a review" if en else "Déjenos una reseña"
+    write = ""
+    if write_url:
+        write = f'<a class="btn" href="{e(write_url)}" target="_blank" rel="noopener">{e(write_label)}</a>'
+    return (
+        f'<p class="review-actions"><a class="btn gold" href="{e(read_url)}" target="_blank" rel="noopener">{e(read_label)}</a>'
+        f'{write}</p>'
+    )
+
+
+def _office_read_url(office_id: str, data: dict) -> str:
+    if office_id == "payson":
+        return PAYSON_READ_REVIEWS
+    return data.get("read_reviews_url") or PAYSON_READ_REVIEWS
+
+
 def office_reviews(ctx, office) -> str:
     data = _review_office(office["id"])
     en = ctx.lang == "en"
     name = office["name"]
     heading = f"What patients say about {name}" if en else f"Lo que dicen los pacientes de {name}"
-    read_label = f"Read all {name} reviews on Google" if en else f"Lea todas las reseñas de {name} en Google"
-    write_label = "Leave a review" if en else "Dejar una reseña"
-    read_url = data.get("read_reviews_url") or PAYSON_READ_REVIEWS
-    shown = [item for item in data.get("reviews") or [] if int(item.get("rating") or 0) == 5 and item.get("text")][:3]
-    cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url) for item in shown) + "</div>"
-    write = ""
-    if data.get("write_review_url"):
-        write = f'<a class="btn" href="{e(data["write_review_url"])}" target="_blank" rel="noopener">{e(write_label)}</a>'
+    read_url = _office_read_url(office["id"], data)
+    shown = _five_star_reviews(data)[:3]
+    if shown:
+        cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url) for item in shown) + "</div>"
+    elif office["id"] == "payson" and data.get("rating"):
+        note = (
+            f'{name} is rated {data["rating"]} on Google.'
+            if en else
+            f'{name} tiene una calificación de {data["rating"]} en Google.'
+        )
+        cards = f'<p class="review-caption">{e(note)}</p>'
+    else:
+        cards = ""
     updated = GOOGLE_REVIEWS.get("generated") or ""
     caption = (
-        f"Up to three of the newest 5-star Google reviews we have on file. Updated {updated}."
+        f"5-star Google reviews we have on file. Updated {updated}."
         if en else
-        f"Hasta tres de las reseñas de Google de 5 estrellas más recientes que tenemos. Actualizado {updated}."
+        f"Reseñas de Google de 5 estrellas que tenemos. Actualizado {updated}."
     )
-    buttons = (
-        f'<p class="review-actions"><a class="btn gold" href="{e(read_url)}" target="_blank" rel="noopener">{e(read_label)}</a>'
-        f'{write}</p>'
-    )
+    buttons = _review_actions(en, read_url, data.get("write_review_url") or "")
     return (
         f'<section class="google-reviews" aria-labelledby="reviews-{office["id"]}">'
         f'<h2 id="reviews-{office["id"]}">{e(heading)}</h2>{cards}'
@@ -956,27 +978,33 @@ def _home_media_script() -> str:
 def home_reviews(ctx) -> str:
     en = ctx.lang == "en"
     heading = "Loved by our patients" if en else "Nuestros pacientes nos quieren"
-    cards = []
-    for key, display_name in HOME_REVIEW_PICKS:
-        data = GOOGLE_REVIEWS[key]
-        review = next((item for item in data["reviews"] if item["display_name"] == display_name), None)
-        if review is None:
-            continue
-        office_name = "Spanish Fork" if key == "spanish_fork" else "Springville"
-        cards.append(_review_card(review, office_name, data["read_reviews_url"]))
-    summary = []
+    blocks = []
     for office in OFFICES:
         key = office["id"].replace("-", "_")
         data = GOOGLE_REVIEWS[key]
-        url = PAYSON_READ_REVIEWS if office["id"] == "payson" else data["read_reviews_url"]
-        summary.append(
-            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(office["name"])}</a>'
+        read_url = _office_read_url(office["id"], data)
+        shown = _five_star_reviews(data)[:3]
+        if shown:
+            body = '<div class="review-strip">' + "".join(
+                _review_card(item, office["name"], read_url) for item in shown
+            ) + "</div>"
+        elif office["id"] == "payson" and data.get("rating"):
+            note = (
+                f'{office["name"]} is rated {data["rating"]} on Google.'
+                if en else
+                f'{office["name"]} tiene una calificación de {data["rating"]} en Google.'
+            )
+            body = f'<p class="review-caption">{e(note)}</p>'
+        else:
+            body = ""
+        blocks.append(
+            f'<div class="review-office"><h3>{e(office["name"])}</h3>{body}'
+            f'{_review_actions(en, read_url, data.get("write_review_url") or "")}</div>'
         )
     return (
         '<section class="section band-ivory" aria-labelledby="loved-heading"><div class="wrap">'
         f'<h2 id="loved-heading">{e(heading)}</h2>'
-        f'<p class="review-summary">{"".join(summary)}</p>'
-        f'<div class="review-strip">{"".join(cards)}</div>'
+        f'{"".join(blocks)}'
         "</div></section>"
     )
 
