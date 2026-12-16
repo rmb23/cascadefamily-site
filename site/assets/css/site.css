@@ -728,6 +728,9 @@ dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
 .ask-chat textarea{min-height:120px;width:100%}
 .ask-bubble{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:4px}
 .ask-bubble.user{background:var(--bg-3)}
+.ask-bubble .emma-name{display:block;margin-bottom:4px;font-size:.8rem;font-weight:600;color:var(--gold-300)}
+.task-log{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.task-log:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 dialog.call-dialog{
