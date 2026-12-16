@@ -413,6 +413,7 @@ def office_schema(office: dict, lang: str) -> dict:
         "url": url,
         "image": image,
         "telephone": office["phone"],
+        **({"faxNumber": office["fax"]} if office.get("fax") else {}),
         "address": postal_address(office),
         "geo": {
             "@type": "GeoCoordinates",
