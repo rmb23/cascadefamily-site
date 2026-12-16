@@ -2103,18 +2103,16 @@ def render_short(paragraphs):
 def render_care_hub(ctx):
     if ctx.lang == "en":
         intro = "Cleanings, exams, fillings, crowns, implants, braces, and whitening at the Utah County offices."
-        label_key, url_key = "en", "en_url"
+        label = "Care"
+        here = "/care/"
     else:
         intro = "Limpiezas, exámenes, empastes, coronas, implantes, frenos y blanqueamiento en las oficinas del condado de Utah."
-        label_key, url_key = "es", "es_url"
-    items = sorted(CARE_LIST, key=lambda item: _sort_key(item[label_key]))
-    cards = "".join(
-        f'<a class="card service-card" href="{ctx.a(item[url_key])}">{LINE_ICON}<h3>{e(item[label_key])}</h3></a>'
-        for item in items
-    )
+        label = "Cuidado"
+        here = "/es/cuidado/"
+    sheet = nav_sheet(ctx, nav_by_label("Care")["children"], here, label)
     return section(
         f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>'
-        f'<div class="care-index">{cards}</div>{ctx.figure("pendants", "(max-width: 800px) 100vw, 440px")}'
+        f'{sheet}{ctx.figure("pendants", "(max-width: 800px) 100vw, 440px")}'
     )
 
 
@@ -2214,17 +2212,10 @@ def render_services_page(ctx):
 
 def render_learn_hub(ctx):
     intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if ctx.lang == "en" else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
-    cards = []
-    for group in LEARN:
-        url = f'/learn/{group["slug"]}/' if ctx.lang == "en" else f'/es/aprender/{group["es"]}/'
-        cards.append(f'<a class="card" href="{ctx.a(url)}"><h3>{e(group["title"][0 if ctx.lang=="en" else 1])}</h3><p>{e(group["card"][0 if ctx.lang=="en" else 1])}</p></a>')
-    after = "/learn/after-your-visit/" if ctx.lang == "en" else "/es/aprender/despues-de-su-visita/"
-    faq = "/learn/faq/" if ctx.lang == "en" else "/es/aprender/preguntas/"
-    after_l = "After your visit" if ctx.lang == "en" else "Después de su visita"
-    faq_l = "Common questions" if ctx.lang == "en" else "Preguntas frecuentes"
-    cards.insert(0, f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_l)}</h3><p>{e("Printed sheets for after a procedure." if ctx.lang=="en" else "Hojas impresas para después de un procedimiento.")}</p></a>')
-    cards.append(f'<a class="card" href="{ctx.a(faq)}"><h3>{e(faq_l)}</h3></a>')
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(cards)}</div>')
+    here = "/learn/" if ctx.lang == "en" else "/es/aprender/"
+    label = "Learn" if ctx.lang == "en" else "Aprender"
+    sheet = nav_sheet(ctx, nav_by_label("Learn")["children"], here, label)
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{sheet}')
 
 
 def render_postop_hub(ctx):
@@ -2387,6 +2378,29 @@ def render_payment_options(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}<p><a class="btn gold" href="{ctx.a(pay)}">{e(ctx.t("pay"))}</a></p></div>')
 
 
+def nav_by_label(label):
+    def walk(nodes):
+        for node in nodes:
+            if node.get("en") == label:
+                return node
+            found = walk(node.get("children") or [])
+            if found:
+                return found
+        return None
+    return walk(NAV)
+
+
+def nav_sheet(ctx, nodes, here, label):
+    en = ctx.lang == "en"
+    links = []
+    for node in nodes:
+        url = node["en_url"] if en else node["es_url"]
+        text = node["en"] if en else node["es"]
+        current = ' aria-current="page"' if url == here else ""
+        links.append(f'<a class="about-nav-link" href="{ctx.a(url)}"{current}>{e(text)}</a>')
+    return f'<nav class="about-nav" aria-label="{e(label)}">{"".join(links)}</nav>'
+
+
 def render_about(ctx):
     en = ctx.lang == "en"
     intro = (
@@ -2395,16 +2409,11 @@ def render_about(ctx):
         "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
     )
     here = "/about/" if en else "/es/nosotros/"
-    links = []
-    for node in NAV:
-        url = node["en_url"] if en else node["es_url"]
-        label = node["en"] if en else node["es"]
-        current = ' aria-current="page"' if url == here else ""
-        links.append(f'<a class="about-nav-link" href="{ctx.a(url)}"{current}>{e(label)}</a>')
+    sheet = nav_sheet(ctx, NAV, here, "Main" if en else "Principal")
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
-        f'<nav class="about-nav" aria-label="{e("Main" if en else "Principal")}">{"".join(links)}</nav>'
+        f'{sheet}'
     )
 
 
@@ -3122,28 +3131,12 @@ def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=Fal
 
 
 def render_tools(ctx):
-    if ctx.lang == "en":
-        intro = "Forms, payment, and a request for an appointment."
-        links = [
-            ("/visit/forms/", "Patient forms"),
-            ("/pay/", "Make a payment"),
-            ("/visit/book/", "Schedule an appointment"),
-            ("/contact/", "Compare locations"),
-            ("/visit/new-patients/", "New patients"),
-            ("/cost/", "Cost and insurance"),
-        ]
-    else:
-        intro = "Formularios, pago y una solicitud de cita."
-        links = [
-            ("/es/visita/formularios/", "Formularios"),
-            ("/es/pagar/", "Hacer un pago"),
-            ("/es/visita/reservar/", "Programar una cita"),
-            ("/es/contacto/", "Comparar oficinas"),
-            ("/es/visita/pacientes-nuevos/", "Pacientes nuevos"),
-            ("/es/costos-y-seguros/", "Costos y seguros"),
-        ]
-    items = "".join(f'<li><a href="{ctx.a(url)}">{e(label)}</a></li>' for url, label in links)
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul class="list-links">{items}</ul></div>')
+    en = ctx.lang == "en"
+    intro = "Forms, payment, and a request for an appointment." if en else "Formularios, pago y una solicitud de cita."
+    here = "/tools/" if en else "/es/herramientas/"
+    label = "Patient tools" if en else "Herramientas para pacientes"
+    sheet = nav_sheet(ctx, nav_by_label("Patient tools")["children"], here, label)
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{sheet}')
 
 
 def render_np_prototype(ctx):
