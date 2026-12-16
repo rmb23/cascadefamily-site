@@ -2460,8 +2460,8 @@ def doxy_visit(ctx) -> str:
     same = "Open the visit on this tab" if en else "Abrir la visita en esta pestaña"
     return (
         f'<iframe class="doxy-frame" title="{e(label)}" src="{DOXY_URL}" allow="camera; microphone; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
-        f'<p><a href="{DOXY_URL}">{e(same)}</a></p>'
-        f'<p>{e(helper)}</p>'
+        f'<div class="prose telemed-copy"><p><a href="{DOXY_URL}">{e(same)}</a></p>'
+        f'<p>{e(helper)}</p></div>'
     )
 
 
@@ -2477,8 +2477,9 @@ def render_video(ctx):
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
-        f'{doxy_visit(ctx)}{ctx.calls()}{ctx.hours()}</div>'
+        f'<div class="prose telemed-copy"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>'
+        f'{doxy_visit(ctx)}'
+        f'<div class="prose telemed-copy">{ctx.calls()}{ctx.hours()}</div>'
     )
 
 
