@@ -128,6 +128,7 @@ var CascadeChat = (function () {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ session: session, message: String(text || "").slice(0, 2000) })
     }).then(function (data) {
+      if ((after === 0 || after == null || after === "") && data && data.ts != null) after = data.ts;
       writeStore();
       return data || {};
     });
@@ -197,9 +198,9 @@ var CascadeChat = (function () {
         stop();
         return;
       }
-      pollOnce().catch(function () { stop(); });
+      pollOnce().catch(function () {});
     }, POLL);
-    pollOnce().catch(function () { stop(); });
+    pollOnce().catch(function () {});
   }
   function setSink(fn) {
     sink = fn;
