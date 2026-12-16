@@ -24,11 +24,11 @@ Do not name powered toothbrush or water-flosser brands, and do not offer a produ
 
 ## Care list
 
-The Care page is one alphabetical list of 18 services, sorted by the language of the page. It includes Telemedicine and emergency care. It does not include gum surgery, gum grafts, a gum lift, or a sinus lift. Bone grafts stay with implants.
+The Care page is one alphabetical list of 18 services, sorted by the language of the page. It includes Teledental and emergency care. It does not include gum surgery, gum grafts, a gum lift, or a sinus lift. Bone grafts stay with implants.
 
-## Telemedicine
+## Teledental
 
-Telemedicine is for urgent dental concerns that cannot wait for an in-person visit. It is not for routine checkups or general questions. The visit opens on Doxy.me during office hours.
+Teledental care is for urgent dental concerns that cannot wait for an in-person visit. It is not for routine checkups or general questions. The visit opens on Doxy.me during office hours. The public URL stays /visit/video-visits/.
 
 ## Botox and fillers
 

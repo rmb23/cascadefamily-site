@@ -137,6 +137,11 @@ def prepare_assets() -> None:
     shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
     shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
+    windows = content.hours_windows()
+    (SITE / "assets/js/office-hours.js").write_text(
+        "var OFFICE_HOURS = " + json.dumps(windows, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
     shutil.copy(SRC / "js/chat-config.js", SITE / "assets/js/chat-config.js")
     shutil.copy(SRC / "js/ask.js", SITE / "assets/js/ask.js")
     shutil.copy(SRC / "js/form-guide.js", SITE / "assets/js/form-guide.js")
@@ -767,6 +772,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
   <div class="ctas" style="flex-direction:column">{call_buttons}</div>
   <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
 </dialog>
+<script src="{ctx.a("/assets/js/office-hours.js")}" defer></script>
 <script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>
 <script src="{ctx.a("/assets/js/site.js")}" defer></script>
 {ask_js}
@@ -962,7 +968,7 @@ def check_links(pages: list[dict]) -> None:
     if "quick-access" not in home or "quick-access" not in es_home:
         missing.append("Homepage quick access missing")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
-        missing.append("Homepage still describes telemedicine as video")
+        missing.append("Homepage still describes the visit as video")
     if 'href="visit/forms/index.html">New patient forms</a>' not in home:
         missing.append("New patient forms must link to the forms page")
     if 'href="patients/ask/index.html">Ask a question</a>' not in home:

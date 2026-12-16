@@ -164,6 +164,47 @@ def hours_key(office_id: str | None) -> str:
     return "spanish-fork" if office_id == "spanish-fork" else "standard"
 
 
+def hours_windows() -> dict:
+    """Minute-of-day windows parsed from the English HOURS strings. One source for the tables and the status dot."""
+    import re
+    day_key = {
+        "Monday": "Mon", "Tuesday": "Tue", "Wednesday": "Wed", "Thursday": "Thu",
+        "Friday": "Fri", "Saturday": "Sat", "Sunday": "Sun",
+    }
+
+    def to_minutes(hour: str, minute: str, meridiem: str) -> int:
+        value = int(hour)
+        if meridiem == "p.m." and value != 12:
+            value += 12
+        if meridiem == "a.m." and value == 12:
+            value = 0
+        return value * 60 + int(minute)
+
+    windows = {}
+    for key, block in HOURS.items():
+        office = {}
+        for day, hours in block["en"]:
+            if hours == "Closed":
+                continue
+            parts = re.findall(r"(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)", hours)
+            if len(parts) != 2:
+                raise ValueError(f"Cannot read hours for {key} {day}: {hours}")
+            office[day_key[day]] = [to_minutes(*parts[0]), to_minutes(*parts[1])]
+        windows[key] = office
+    return windows
+
+
+def teledental_status(lang: str) -> str:
+    online = "Online" if lang == "en" else "En línea"
+    offline = "Offline" if lang == "en" else "Fuera de línea"
+    return (
+        f'<span class="hours-chip status-live" role="status" data-teledental-status '
+        f'data-online="{e(online)}" data-offline="{e(offline)}">'
+        f'<span class="status-dot" aria-hidden="true"></span>'
+        f'<span class="status-word"></span></span>'
+    )
+
+
 def hours_rows(office_id: str | None, lang: str):
     return HOURS[hours_key(office_id)][lang]
 
@@ -652,7 +693,7 @@ _RAW_NAV = [
             {"en": "Chipped Teeth", "es": "Dientes astillados", "en_url": "/care/restorative/chipped-teeth/", "es_url": "/es/cuidado/restauracion/dientes-astillados/"},
             {"en": "Crowns", "es": "Coronas", "en_url": "/care/restorative/crowns/", "es_url": "/es/cuidado/restauracion/coronas/", "suggestion": True},
         ]},
-        {"en": "Telemedicine", "es": "Telemedicina", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/", "suggestion": True},
+        {"en": "Teledental", "es": "Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/", "suggestion": True},
         {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/", "suggestion": True},
         {"en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/", "suggestion": True},
         {"en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/", "suggestion": True},
@@ -1059,7 +1100,7 @@ def quick_access(ctx) -> str:
         tiles = {
             "message": "Message Emma",
             "message_note": "The office answers during business hours. Please don’t include sensitive health details.",
-            "emergency": "Dental emergency telemedicine",
+            "emergency": "Teledental for emergencies",
             "emergency_note": "Dental emergencies only.",
             "call_office": "Call an office",
             "callback": "Request a callback",
@@ -1088,7 +1129,7 @@ def quick_access(ctx) -> str:
         tiles = {
             "message": "Escríbale a Emma",
             "message_note": "La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.",
-            "emergency": "Telemedicina para emergencias dentales",
+            "emergency": "Teledental para emergencias dentales",
             "emergency_note": "Solo emergencias dentales.",
             "call_office": "Llamar a una oficina",
             "callback": "Pedir que le llamemos",
@@ -1191,13 +1232,13 @@ def couch(ctx) -> str:
     office = OFFICES[0]
     if ctx.lang == "en":
         title, text, btn = (
-            "Dental emergency? Telemedicine",
+            "Dental emergency? Teledental",
             "For dental emergencies only, call the office during business hours. This is a phone call, not a routine visit.",
             f"Call {office['phone']}",
         )
     else:
         title, text, btn = (
-            "¿Emergencia dental? Telemedicina",
+            "¿Emergencia dental? Teledental",
             "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina.",
             f"Llamar {office['phone']}",
         )
@@ -1415,8 +1456,9 @@ def tool_actions(ctx) -> str:
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
     buttons.append(
-        f'<a class="card hit" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
-        f'{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
+        f'<a class="card hit teledental-entry" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
+        f'<span>{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</span>'
+        f'{teledental_status(ctx.lang)}</a>'
     )
     ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
     buttons.append(
@@ -1555,10 +1597,10 @@ def render_home(ctx):
             ("/care/missing-teeth/implants/", "Dental implants", "A post in the bone, then a tooth."),
             ("/care/orthodontics/aligners/", "Aligner braces", "A series of clear trays, if the bite allows it."),
             ("/care/restorative/root-canals/", "Root canals", "Treat the inside of a tooth so you can keep it."),
-            ("/visit/video-visits/", "Telemedicine and emergency care", "For urgent dental concerns during office hours. Not for routine visits."),
+            ("/visit/video-visits/", "Teledental and emergency care", "For urgent dental concerns during office hours. Not for routine visits."),
         ]
         emergency = "For dental emergencies only, call the office during business hours. This is a phone call, not a routine visit."
-        emergency_h = "Dental emergency? Telemedicine"
+        emergency_h = "Dental emergency? Teledental"
         call_office = "Call your office"
     else:
         steps = [
@@ -1575,15 +1617,18 @@ def render_home(ctx):
             ("/es/cuidado/dientes-ausentes/implantes/", "Implantes dentales", "Un poste en el hueso, y después un diente."),
             ("/es/cuidado/ortodoncia/alineadores/", "Frenos con alineadores", "Una serie de férulas transparentes, si la mordida lo permite."),
             ("/es/cuidado/restauracion/endodoncia/", "Tratamientos de conducto", "Tratar el interior de un diente para poder conservarlo."),
-            ("/es/visita/consulta-por-video/", "Telemedicina y atención de emergencia", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
+            ("/es/visita/consulta-por-video/", "Teledental y atención de emergencia", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
         ]
         emergency = "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina."
-        emergency_h = "¿Emergencia dental? Telemedicina"
+        emergency_h = "¿Emergencia dental? Teledental"
         call_office = "Llame a su oficina"
-    care_html = "".join(
-        f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4><p>{e(text)}</p></a>'
-        for url, title, text in care_cards
-    )
+    def care_card(url, title, text):
+        badge = teledental_status(ctx.lang) if "video-visits" in url or "consulta-por-video" in url else ""
+        return (
+            f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4>'
+            f'{badge}<p>{e(text)}</p></a>'
+        )
+    care_html = "".join(care_card(url, title, text) for url, title, text in care_cards)
     step_html = "".join(f"<li>{e(step)}</li>" for step in steps)
     smiles = [
         ("veneer0a.jpg", "veneer0b.jpg"),
@@ -1600,7 +1645,7 @@ def render_home(ctx):
     tools = [
         (pay_url, "Pay a bill" if ctx.lang == "en" else "Pagar una factura"),
         (forms_url, forms_l),
-        (video_url, "Telemedicine" if ctx.lang == "en" else "Telemedicina"),
+        (video_url, "Teledental" if ctx.lang == "en" else "Teledental"),
         ("#message-emma", message_l),
         (places, "Directions" if ctx.lang == "en" else "Cómo llegar"),
     ]
@@ -1854,7 +1899,7 @@ def render_visit(ctx):
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
             ("/visit/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
-            ("/visit/video-visits/", "Telemedicine", "For urgent dental concerns during office hours. Not for routine visits."),
+            ("/visit/video-visits/", "Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
             ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
@@ -1864,7 +1909,7 @@ def render_visit(ctx):
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
             ("/es/visita/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
-            ("/es/visita/consulta-por-video/", "Telemedicina", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
+            ("/es/visita/consulta-por-video/", "Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
             ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
@@ -2468,16 +2513,17 @@ def doxy_visit(ctx) -> str:
 def render_video(ctx):
     if ctx.lang == "en":
         paras = [
-            "Telemedicine is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
+            "Teledental is for dental emergencies that can't wait for an in-person appointment, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions; for those, book a visit.",
             "Call during regular office hours. It is not the right place for trouble breathing, uncontrolled bleeding, or a major injury. Those belong in the ER.",
         ]
     else:
         paras = [
-            "La telemedicina es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
+            "La visita teledental es para emergencias dentales que no pueden esperar a una cita en persona, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales; para eso, reserve una visita.",
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
-        f'<div class="prose telemed-copy"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>'
+        f'<div class="prose telemed-copy"><div class="telemed-head"><h1>{e(ctx.page_title)}</h1>'
+        f'{teledental_status(ctx.lang)}</div>{"".join(p(x) for x in paras)}</div>'
         f'{doxy_visit(ctx)}'
         f'<div class="prose telemed-copy">{ctx.calls()}{ctx.hours()}</div>'
     )
@@ -2551,7 +2597,7 @@ CARE_LIST = [
     {"en": "Restorative procedures", "es": "Procedimientos restaurativos", "en_url": "/care/restorative-procedures/", "es_url": "/es/cuidado/procedimientos-restaurativos/"},
     {"en": "Root canals", "es": "Tratamientos de conducto", "en_url": "/care/restorative/root-canals/", "es_url": "/es/cuidado/restauracion/endodoncia/"},
     {"en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/"},
-    {"en": "Telemedicine and emergency care", "es": "Telemedicina y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+    {"en": "Teledental and emergency care", "es": "Teledental y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
     {"en": "Veneers", "es": "Carillas", "en_url": "/care/cosmetic/veneers/", "es_url": "/es/cuidado/estetica/carillas/"},
     {"en": "Whitening", "es": "Blanqueamiento", "en_url": "/care/cosmetic/whitening/", "es_url": "/es/cuidado/estetica/blanqueamiento/"},
     {"en": "Wisdom teeth removal", "es": "Extracción de muelas del juicio", "en_url": "/care/missing-teeth/wisdom-teeth/", "es_url": "/es/cuidado/dientes-ausentes/muelas-del-juicio/"},
@@ -2751,7 +2797,7 @@ LEARN_SERVICES = [
     {"source": "current", "en": "Laser treatments", "es": "Tratamientos con láser", "en_url": "/care/laser/", "es_url": "/es/cuidado/laser/"},
     {"source": "old", "en": "Migraine and TMJ treatment", "es": "Tratamiento de migrañas y de la ATM", "en_url": "/care/migraine-tmj/", "es_url": "/es/cuidado/migranas-y-atm/"},
     {"source": "current", "en": "Sleep apnea and sleep study", "es": "Apnea del sueño y estudio del sueño", "en_url": "/care/sleep-apnea/", "es_url": "/es/cuidado/apnea-del-sueno/"},
-    {"source": "current", "en": "Telemedicine and emergency care", "es": "Telemedicina y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
+    {"source": "current", "en": "Teledental and emergency care", "es": "Teledental y atención de emergencia", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
 ]
 
 
@@ -2830,7 +2876,7 @@ def render_faq(ctx):
             ("I don’t have insurance.", "Ask about the membership plan. Call the office for the current terms. This site does not list prices for exams or x-rays."),
             ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team."),
             ("Do you see children?", "Yes. Families are the point of the practice. Little ones can come for a short happy visit around ages 2 to 4."),
-            ("Can I use telemedicine?", "Telemedicine is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
+            ("Can I use a teledental visit?", "A teledental visit is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
             ("How do I pay?", "Use Pay a bill for the secure card page. At the office we also take cash, checks, and CareCredit."),
         ]
     else:
@@ -2839,7 +2885,7 @@ def render_faq(ctx):
             ("No tengo seguro.", "Pregunte por el plan de membresía. Llame a la oficina para conocer las condiciones vigentes. Este sitio no publica precios de exámenes ni de radiografías."),
             ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo."),
             ("¿Atienden niños?", "Sí. Las familias son el centro de la práctica. Los pequeños pueden venir a una visita feliz corta alrededor de los 2 a 4 años."),
-            ("¿Puedo usar la telemedicina?", "La telemedicina es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
+            ("¿Puedo usar una visita teledental?", "La visita teledental es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
             ("¿Cómo pago?", "Use Pagar una factura para la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
         ]
     blocks = "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
@@ -3077,14 +3123,14 @@ def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
             "When you send a form on this website, it is emailed to the office. Please don’t include more health detail than the form asks for.",
-            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Telemedicine for a dental emergency is a phone call to the office during business hours.",
+            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
             "Cuando envía un formulario en este sitio, se manda por correo a la oficina. Por favor no incluya más datos de salud de los que pide el formulario.",
-            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. La telemedicina para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
+            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
@@ -3808,8 +3854,8 @@ def build_pages():
 
     add_simple("/visit/", "/es/visita/", "visit",
                "Your visit", "Su visita",
-               "New patients, forms, telemedicine for urgent concerns, and what the office feels like.",
-               "Pacientes nuevos, formularios, telemedicina para problemas urgentes y cómo se siente la oficina.",
+               "New patients, forms, teledental for urgent concerns, and what the office feels like.",
+               "Pacientes nuevos, formularios, visita teledental para problemas urgentes y cómo se siente la oficina.",
                [], [], render_visit)
     add_simple("/visit/new-patients/", "/es/visita/pacientes-nuevos/", "visit",
                "New patients", "Pacientes nuevos",
@@ -3911,9 +3957,9 @@ def build_pages():
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
     ))
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
-               "Telemedicine", "Telemedicina",
-               "Telemedicine for urgent dental concerns during office hours. Not for routine visits.",
-               "Telemedicina para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
+               "Teledental", "Teledental",
+               "Teledental for urgent dental concerns during office hours. Not for routine visits.",
+               "Teledental para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_video)
     add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
                "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
@@ -4044,8 +4090,8 @@ def build_pages():
             ))
     add_simple("/learn/faq/", "/es/aprender/preguntas/", "learn",
                "Common questions", "Preguntas frecuentes",
-               "Insurance, forms, children, telemedicine, and how to pay.",
-               "Seguro, formularios, niños, telemedicina y cómo pagar.",
+               "Insurance, forms, children, teledental, and how to pay.",
+               "Seguro, formularios, niños, visita teledental y cómo pagar.",
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_faq)
 
     add_simple("/cost/", "/es/costos-y-seguros/", "cost",
