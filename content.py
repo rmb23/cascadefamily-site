@@ -2296,16 +2296,19 @@ def kids_corner_block(ctx) -> str:
             f'<p class="play-links"><a href="https://www.healthforkids.co.uk/game/shine-time/">{e(open_l)}</a></p>',
         ),
     ]
+    short = "A short video to watch before a visit." if en else "Un video corto para ver antes de una visita."
+    longer = "A longer visit video to watch together." if en else "Un video más largo de la visita, para ver juntos."
     videos = [
-        ("Z3BJHrAL6Fo", "Peppa Pig at the Dentist | Minisodes", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig"),
-        ("fx6tO5-bDsg", "Daniel Tiger: Daniel Visits the Dentist (ASL)", "Ages 2–5" if en else "Edades 2–5", "Daniel Tiger"),
-        ("vl4GMsa_9xM", "Peppa Pig Visits the Dentist", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig"),
+        ("Z3BJHrAL6Fo", "Peppa Pig at the Dentist | Minisodes", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig", short),
+        ("fx6tO5-bDsg", "Daniel Tiger: Daniel Visits the Dentist (ASL)", "Ages 2–5" if en else "Edades 2–5", "Daniel Tiger", short),
+        ("vl4GMsa_9xM", "Peppa Pig Visits the Dentist", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig", longer),
+        ("w_ZB0yu1O6A", "Robo Bingo Learns How to Brush Her Teeth", "Ages 2–5" if en else "Edades 2–5", "Bluey",
+         "Bingo learns how to brush." if en else "Bingo aprende a cepillarse."),
+        ("XWaUXEPec54", "Honey Brushing Teeth", "Ages 2–5" if en else "Edades 2–5", "Disney",
+         "A Bluey minisode about brushing teeth." if en else "Un miniepisodio de Bluey sobre el cepillado."),
     ]
     video_cards = []
-    for vid, title, ages, source in videos:
-        desc = "A short video to watch before a visit." if en else "Un video corto para ver antes de una visita."
-        if "compilation" in title.lower() or title.endswith("the Dentist") and "Minisodes" not in title and "ASL" not in title:
-            desc = "A longer visit video to watch together." if en else "Un video más largo de la visita, para ver juntos."
+    for vid, title, ages, source, desc in videos:
         body = (
             f'<button type="button" class="yt-facade" data-yt="{e(vid)}" aria-label="{e(play_l + ": " + title)}">'
             f'<img alt="" src="https://i.ytimg.com/vi/{e(vid)}/hqdefault.jpg" width="480" height="360" loading="lazy">'
