@@ -381,6 +381,11 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
                 f'<div class="nav-item"><button type="button" class="nav-action" '
                 f'data-open-chat data-chat-topic="{esc(topic)}">{esc(label)}</button></div>'
             )
+        if node.get("action") == "office-chat":
+            return (
+                f'<div class="nav-item"><button type="button" class="nav-action" '
+                f'data-open-office-chat>{esc(label)}</button></div>'
+            )
         if node.get("action") == "message":
             if node.get("emma") == "question":
                 text = "I have a question." if lang == "en" else "Tengo una pregunta."
@@ -597,6 +602,39 @@ def account_chat(lang: str) -> str:
 </dialog>'''
 
 
+def office_chat(lang: str) -> str:
+    es = lang == "es"
+    title = "Chatea con nuestra oficina" if es else "Chat with our office"
+    close = "Cerrar" if es else "Close"
+    greeting = (
+        "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
+        if es else
+        "Hi! Thanks for reaching out to Cascade Family Dental. How can we help?"
+    )
+    first_l, last_l = ("Nombre", "Apellido") if es else ("First name", "Last name")
+    message_l = "Su mensaje" if es else "Your message"
+    send = "Enviar" if es else "Send"
+    notice = (
+        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+        if es else
+        "General questions only. Please don’t include personal health details."
+    )
+    return f'''<dialog id="office-chat" class="account-chat" aria-labelledby="office-chat-title" data-emma-greeting="{esc(greeting)}">
+  <button type="button" class="dialog-x" data-office-close aria-label="{esc(close)}"><span aria-hidden="true">×</span></button>
+  <h2 id="office-chat-title">{esc(title)}</h2>
+  <p class="chat-notice">{esc(notice)}</p>
+  <div class="account-log" data-office-log role="log" aria-live="polite"></div>
+  <form id="office-chat-form" data-office-chat>
+    <div class="ask-names">
+      <label>{esc(first_l)}<input name="first_name" autocomplete="given-name" required></label>
+      <label>{esc(last_l)}<input name="last_name" autocomplete="family-name" required></label>
+    </div>
+    <label class="account-message">{esc(message_l)}<textarea name="message" required></textarea></label>
+    <button class="btn" type="submit">{esc(send)}</button>
+  </form>
+</dialog>'''
+
+
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ctx = Ctx(lang, outfile)
     ui = content.UI[lang]
@@ -705,10 +743,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'<script src="{versioned(ctx, "/assets/js/form-guide.js")}" defer></script>'
     ) if page.get("forms") else ""
     if page.get("ask"):
-        ask_js = (
-            f'<script src="{versioned(ctx, "/assets/js/chat-config.js")}" defer></script>'
-            f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
-        )
+        ask_js = f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
     json_ld = structured_data(page, lang)
     hero_preload = ""
     if page["en"] == "/":
@@ -808,6 +843,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
 {message_block}
 {account_chat(lang)}
+{office_chat(lang)}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="{esc(ui["close"])}"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
@@ -1077,7 +1113,7 @@ def check_links(pages: list[dict]) -> None:
         if talk not in text:
             missing.append(f"{rel} missing call link")
     change_page = (SITE / "visit/chat/change/index.html").read_text(encoding="utf-8")
-    if "Emma verifies your identity" not in change_page:
+    if "We verify your identity" not in change_page:
         missing.append("Change page missing identity note")
     if '<iframe' in (SITE / "pay/index.html").read_text(encoding="utf-8"):
         missing.append("Payment page must not embed the processor")

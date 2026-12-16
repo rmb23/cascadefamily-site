@@ -43,7 +43,7 @@
     CascadeChat.bubble(log, "user", message);
     chat.message.value = "";
     if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-    typing = CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing");
+    typing = CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing");
     var text = "[topic: " + topic + " | lang: " + lang + "] " + message;
     CascadeChat.send(patientType(), name, text).then(function () {
       CascadeChat.setSink(function (reply) {

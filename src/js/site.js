@@ -3,13 +3,12 @@
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
   var chatProbe = null;
-  function probeChat() {
-    var base = relayBase();
-    if (!base) return Promise.resolve(false);
-    if (chatProbe) return chatProbe;
+  var PROBE_MS = 45000;
+  var PROBE_TRIES = 3;
+  function probeOnce(base) {
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 8000);
-    chatProbe = fetch(base + "/start", {
+    var timer = setTimeout(function () { controller.abort(); }, PROBE_MS);
+    return fetch(base + "/start", {
       method: "GET",
       headers: { Accept: "application/json" },
       signal: controller.signal
@@ -20,6 +19,20 @@
       clearTimeout(timer);
       return false;
     });
+  }
+  function probeChat() {
+    var base = relayBase();
+    if (!base) return Promise.resolve(false);
+    if (chatProbe) return chatProbe;
+    function attempt(n) {
+      return probeOnce(base).then(function (ok) {
+        if (ok || n >= PROBE_TRIES) return ok;
+        return new Promise(function (resolve) {
+          setTimeout(function () { resolve(attempt(n + 1)); }, 2000);
+        });
+      });
+    }
+    chatProbe = attempt(1);
     return chatProbe;
   }
   function applyChatAvailability(ok) {
@@ -355,7 +368,7 @@
           accountBubble("user", message);
           accountForm.message.value = "";
           var typing = (typeof CascadeChat !== "undefined")
-            ? CascadeChat.typing(accountPanel.querySelector(".account-log"), es ? "Emma está escribiendo" : "Emma is typing")
+            ? CascadeChat.typing(accountPanel.querySelector(".account-log"), es ? "La oficina está escribiendo" : "The office is typing")
             : null;
           var text = "[topic: account | lang: " + (es ? "es" : "en") + "] " + message;
           if (typeof CascadeChat === "undefined") {
@@ -386,6 +399,102 @@
         }
         closeDrawer();
         openCall(btn);
+      });
+    });
+    function officePersonal(text) {
+      var list = (typeof OFFICE_TOPICS === "object" && OFFICE_TOPICS && OFFICE_TOPICS.personal) || [];
+      var folded = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return list.some(function (word) {
+        var needle = String(word).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return new RegExp("(^|[^a-z])" + needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(folded);
+      });
+    }
+    var officePanel = document.getElementById("office-chat");
+    if (officePanel) {
+      officePanel.querySelectorAll("[data-office-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () { officePanel.close(); });
+      });
+      officePanel.addEventListener("close", function () {
+        if (typeof CascadeChat !== "undefined") CascadeChat.stop();
+      });
+      officePanel.addEventListener("click", function (event) {
+        if (event.target === officePanel) officePanel.close();
+      });
+      var officeForm = officePanel.querySelector("[data-office-chat]");
+      if (officeForm) {
+        officeForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var message = (officeForm.message.value || "").trim();
+          var first = (officeForm.first_name.value || "").trim();
+          var last = (officeForm.last_name.value || "").trim();
+          var name = [first, last].filter(Boolean).join(" ");
+          if (!name) {
+            officeForm.first_name.focus();
+            return;
+          }
+          if (!message) {
+            officeForm.message.focus();
+            return;
+          }
+          if (officePersonal(message)) {
+            var accountForm = document.querySelector("#account-chat [data-account-chat]");
+            if (accountForm) {
+              if (accountForm.first_name) accountForm.first_name.value = first;
+              if (accountForm.last_name) accountForm.last_name.value = last;
+              if (accountForm.message) accountForm.message.value = message;
+            }
+            officePanel.close();
+            openAccount(officeForm);
+            return;
+          }
+          var es = document.documentElement.lang === "es";
+          var log = officePanel.querySelector("[data-office-log]");
+          if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
+          officeForm.message.value = "";
+          var typing = (log && typeof CascadeChat !== "undefined")
+            ? CascadeChat.typing(log, es ? "La oficina está escribiendo" : "The office is typing")
+            : null;
+          var text = "[topic: office | lang: " + (es ? "es" : "en") + "] " + message;
+          if (typeof CascadeChat === "undefined") return;
+          CascadeChat.send("new", name, text).then(function () {
+            CascadeChat.setSink(function (reply) {
+              if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+              typing = null;
+              if (log) CascadeChat.bubble(log, "emma", reply.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            officePanel.close();
+            openMessage(false, officeForm);
+          });
+        });
+      }
+    }
+    document.querySelectorAll("[data-open-office-chat]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        function offline() {
+          openMessage(false, btn);
+        }
+        if (!officePanel || typeof CascadeChat === "undefined") {
+          offline();
+          return;
+        }
+        CascadeChat.online().then(function (ok) {
+          if (!ok) {
+            offline();
+            return;
+          }
+          if (officePanel.showModal && !officePanel.open) officePanel.showModal();
+          var log = officePanel.querySelector("[data-office-log]");
+          if (log) {
+            log.textContent = "";
+            CascadeChat.bubble(log, "emma", officePanel.getAttribute("data-emma-greeting") || "");
+          }
+          var box = officePanel.querySelector("[name=first_name]");
+          if (box) box.focus();
+        });
       });
     });
     if (previewAccount()) openAccount(null);
@@ -1102,13 +1211,25 @@
         btn.setAttribute("aria-pressed", btn.getAttribute("data-patient-type") === value ? "true" : "false");
       });
     }
+    function openLiveChat(focus) {
+      if (!chat) return;
+      chat.hidden = false;
+      if (!focus) return;
+      var name = chat.querySelector("[name=name]");
+      if (name) name.focus();
+    }
     launchers.forEach(function (btn) {
       btn.addEventListener("click", function () {
         setType(btn.getAttribute("data-patient-type") || root.getAttribute("data-patient-type") || "");
-        if (!live || !chat) return;
-        chat.hidden = false;
-        var name = chat.querySelector("[name=name]");
-        if (name) name.focus();
+        if (live) {
+          openLiveChat(true);
+          return;
+        }
+        probeChat().then(function (ok) {
+          if (!ok) return;
+          live = true;
+          openLiveChat(true);
+        });
       });
     });
     if (live) {
@@ -1122,6 +1243,7 @@
       launchers.forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = false;
       });
+      if (chat && chat.querySelector("[name=message]")) openLiveChat(false);
     });
     var send = root.querySelector("[data-emma-send]");
     if (send) {
@@ -1157,7 +1279,7 @@
         var text = "[topic: " + topic + " | lang: " + lang + "] " + spoken;
         if (log) CascadeChat.bubble(log, "user", spoken);
         if (messageInput) messageInput.value = "";
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
           CascadeChat.setSink(function (reply) {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
@@ -1197,7 +1319,7 @@
         }
         var log = bookChat.querySelector(".ask-log");
         if (log) CascadeChat.bubble(log, "user", note);
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "Emma está escribiendo" : "Emma is typing") : null;
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
           CascadeChat.setSink(function (reply) {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
