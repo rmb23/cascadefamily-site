@@ -507,7 +507,8 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .trust-row{display:grid;gap:8px;padding:16px 0}
 @media (min-width:900px){.trust-row{grid-template-columns:repeat(3,1fr)}}
 .care-grid,.tool-grid{display:grid;gap:16px}
-@media (min-width:600px){.care-grid,.tool-grid{grid-template-columns:1fr 1fr}}
+.tool-grid{grid-template-columns:1fr}
+@media (min-width:600px){.care-grid{grid-template-columns:1fr 1fr}}
 @media (min-width:900px){.care-grid{grid-template-columns:repeat(4,1fr)}}
 .service-card,.tool-card{display:block;background:var(--bg-3);border:1px solid var(--line);border-radius:16px;padding:24px;color:inherit;text-decoration:none}
 .service-card:hover{border-color:var(--hit-line, rgba(216,210,168,.9))}
@@ -845,6 +846,7 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
   border:1px solid var(--line);
   background:var(--bg-3);
   border-radius:4px;
+  grid-column:auto;
 }
 .tool-grid .card:hover,
 .tool-grid .card:focus-visible,
