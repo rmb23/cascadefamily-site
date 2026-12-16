@@ -618,6 +618,31 @@ button.about-nav-link{
 .about-nav-link[aria-current="page"]{background:rgba(216,210,168,.12)}
 .ask-phones .ctas,.ask-chat{display:flex;flex-direction:column;gap:10px;max-width:40rem}
 .ask-choice{border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;gap:16px}
+dialog.account-chat{
+  border:1px solid var(--line);border-radius:8px;background:var(--bg-2);color:var(--ink);
+  padding:1.2rem;width:min(36rem,calc(100% - 24px));max-width:min(36rem,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);overflow:auto;
+}
+dialog.account-chat h2{padding-right:52px;margin-top:0}
+dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
+.account-privacy{margin:.2rem 0 1rem}
+.account-choice{
+  border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;
+}
+.account-choice label{
+  flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;
+  border:1px solid var(--line);border-radius:8px;background:var(--bg-3);cursor:pointer;
+}
+.account-choice label:has(input:checked){
+  background:rgba(216,210,168,.12);
+  box-shadow:inset 0 0 0 1px var(--hit-line, rgba(216,210,168,.95));
+}
+.account-optional{color:var(--muted);font-weight:400}
+.account-message textarea{min-height:120px;width:100%}
+.account-chat .ask-names{margin-bottom:12px}
+.account-log{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.account-log:empty{display:none}
+.account-log .ask-bubble{white-space:pre-wrap}
 .ask-names{display:grid;gap:10px}
 @media (min-width:700px){.ask-names{grid-template-columns:1fr 1fr}}
 .ask-chat textarea{min-height:120px;width:100%}

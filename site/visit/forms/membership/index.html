@@ -164,6 +164,26 @@
         <label class="checkline"><input type="checkbox" name="emergency" value="yes">This is a dental emergency</label>
         <button class="btn" type="submit">Send message</button>
       </form><button class="btn secondary" type="button" data-close-message>Close</button></div></dialog>
+<dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
+  <button type="button" class="dialog-x" data-account-close aria-label="Close"><span aria-hidden="true">×</span></button>
+  <h2 id="account-chat-title">Questions about my chart or account</h2>
+  <p class="account-privacy">To protect your privacy, we&#x27;ll verify it&#x27;s you first. Choose how we reach you: Text or Email</p>
+  <form data-account-chat>
+    <fieldset class="account-choice">
+      <legend class="sr">Text / Email</legend>
+      <label><input type="radio" name="verify_method" value="sms" checked> Text</label>
+      <label><input type="radio" name="verify_method" value="email"> Email</label>
+    </fieldset>
+    <div class="ask-names">
+      <label>First name <span class="account-optional">(optional)</span><input name="first_name" autocomplete="given-name"></label>
+      <label>Last name <span class="account-optional">(optional)</span><input name="last_name" autocomplete="family-name"></label>
+    </div>
+    <div class="account-log" role="log" aria-live="polite"></div>
+    <label class="account-message">Your message<textarea name="message"></textarea></label>
+    <button class="btn" type="submit">Send</button>
+    <p><button type="button" class="text-link" data-open-call>Prefer to talk</button></p>
+  </form>
+</dialog>
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="Close"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">Call an office</h2>

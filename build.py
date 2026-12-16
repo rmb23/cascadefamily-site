@@ -507,6 +507,43 @@ def structured_data(page: dict, lang: str) -> str:
     return f'<script type="application/ld+json">{html.escape(json.dumps(payload), quote=False)}</script>'
 
 
+def account_chat(lang: str) -> str:
+    es = lang == "es"
+    title = "Preguntas sobre mi expediente o cuenta" if es else "Questions about my chart or account"
+    privacy = (
+        "Para proteger su privacidad, primero verificamos que sea usted. Elija cómo le contactamos: Texto o Correo."
+        if es else
+        "To protect your privacy, we'll verify it's you first. Choose how we reach you: Text or Email"
+    )
+    text_l, email_l = ("Texto", "Correo") if es else ("Text", "Email")
+    first_l, last_l = ("Nombre", "Apellido") if es else ("First name", "Last name")
+    optional = "opcional" if es else "optional"
+    message_l = "Su mensaje" if es else "Your message"
+    send = "Enviar" if es else "Send"
+    talk = "¿Prefiere hablar?" if es else "Prefer to talk"
+    close = "Cerrar" if es else "Close"
+    return f'''<dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
+  <button type="button" class="dialog-x" data-account-close aria-label="{esc(close)}"><span aria-hidden="true">×</span></button>
+  <h2 id="account-chat-title">{esc(title)}</h2>
+  <p class="account-privacy">{esc(privacy)}</p>
+  <form data-account-chat>
+    <fieldset class="account-choice">
+      <legend class="sr">{esc(text_l)} / {esc(email_l)}</legend>
+      <label><input type="radio" name="verify_method" value="sms" checked> {esc(text_l)}</label>
+      <label><input type="radio" name="verify_method" value="email"> {esc(email_l)}</label>
+    </fieldset>
+    <div class="ask-names">
+      <label>{esc(first_l)} <span class="account-optional">({esc(optional)})</span><input name="first_name" autocomplete="given-name"></label>
+      <label>{esc(last_l)} <span class="account-optional">({esc(optional)})</span><input name="last_name" autocomplete="family-name"></label>
+    </div>
+    <div class="account-log" role="log" aria-live="polite"></div>
+    <label class="account-message">{esc(message_l)}<textarea name="message"></textarea></label>
+    <button class="btn" type="submit">{esc(send)}</button>
+    <p><button type="button" class="text-link" data-open-call>{esc(talk)}</button></p>
+  </form>
+</dialog>'''
+
+
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ctx = Ctx(lang, outfile)
     ui = content.UI[lang]
@@ -707,6 +744,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 </nav>
 <button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
 {message_block}
+{account_chat(lang)}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="{esc(ui["close"])}"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
@@ -917,6 +955,11 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish ask link missing")
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
+    chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
+    if 'var CHAT_ENDPOINT = "";' not in chat_config:
+        missing.append("CHAT_ENDPOINT must stay empty until the live chat URL exists")
+    if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
+        missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
     if 'data-ask-phones' not in ask_page or 'tel:+18014654490' not in ask_page:
         missing.append("Ask page missing phone fallback")

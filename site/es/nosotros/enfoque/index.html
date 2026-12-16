@@ -116,6 +116,26 @@ When offering adjective services, we must very clearly separate such from treatm
         <label class="checkline"><input type="checkbox" name="emergency" value="yes">Esto es una emergencia dental</label>
         <button class="btn" type="submit">Enviar mensaje</button>
       </form><button class="btn secondary" type="button" data-close-message>Cerrar</button></div></dialog>
+<dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
+  <button type="button" class="dialog-x" data-account-close aria-label="Cerrar"><span aria-hidden="true">×</span></button>
+  <h2 id="account-chat-title">Preguntas sobre mi expediente o cuenta</h2>
+  <p class="account-privacy">Para proteger su privacidad, primero verificamos que sea usted. Elija cómo le contactamos: Texto o Correo.</p>
+  <form data-account-chat>
+    <fieldset class="account-choice">
+      <legend class="sr">Texto / Correo</legend>
+      <label><input type="radio" name="verify_method" value="sms" checked> Texto</label>
+      <label><input type="radio" name="verify_method" value="email"> Correo</label>
+    </fieldset>
+    <div class="ask-names">
+      <label>Nombre <span class="account-optional">(opcional)</span><input name="first_name" autocomplete="given-name"></label>
+      <label>Apellido <span class="account-optional">(opcional)</span><input name="last_name" autocomplete="family-name"></label>
+    </div>
+    <div class="account-log" role="log" aria-live="polite"></div>
+    <label class="account-message">Su mensaje<textarea name="message"></textarea></label>
+    <button class="btn" type="submit">Enviar</button>
+    <p><button type="button" class="text-link" data-open-call>¿Prefiere hablar?</button></p>
+  </form>
+</dialog>
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="Cerrar"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">Llamar a una oficina</h2>
