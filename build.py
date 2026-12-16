@@ -988,8 +988,9 @@ def check_links(pages: list[dict]) -> None:
     relay = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/relay"
     if f'var CHAT_ENDPOINT = "{relay}";' not in chat_config:
         missing.append("CHAT_ENDPOINT must be the live relay URL")
-    if 'var SLOTS_ENDPOINT = "";' not in chat_config:
-        missing.append("SLOTS_ENDPOINT must stay empty until the slots URL exists")
+    slots = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/slots/open"
+    if f'var SLOTS_ENDPOINT = "{slots}";' not in chat_config:
+        missing.append("SLOTS_ENDPOINT must be the live openings URL")
     book_slots = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
     book_slots_es = (SITE / "es/visita/chat/reservar/index.html").read_text(encoding="utf-8")
     if "Live chat is offline right now." not in book_slots or "General questions only." not in book_slots:
