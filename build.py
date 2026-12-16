@@ -998,9 +998,9 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking chat missing the offline fallback")
     if 'data-chat-composer hidden' not in book_slots:
         missing.append("Booking chat composer must stay hidden until the relay is healthy")
-    if "Looking for next available appointment times" not in book_slots or 'data-adults="Adults"' not in book_slots:
+    if "Looking for next available appointment times" not in book_slots or "Open times will appear here soon." not in book_slots or 'data-slots' not in book_slots:
         missing.append("English booking page missing the open-times box")
-    if "Buscando los próximos horarios disponibles" not in book_slots_es or 'data-kids="Niños"' not in book_slots_es:
+    if "Buscando los próximos horarios disponibles" not in book_slots_es or "Pronto verá aquí los horarios disponibles." not in book_slots_es or 'data-slots' not in book_slots_es:
         missing.append("Spanish booking page missing the open-times box")
     if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
         missing.append("Open-times box must stay display-only")

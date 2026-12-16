@@ -1197,104 +1197,273 @@
     var box = document.querySelector("[data-slots]");
     if (!box) return;
     var lang = document.documentElement.lang === "es" ? "es" : "en";
+    var locale = lang === "es" ? "es-US" : "en-US";
     var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
     var loading = box.querySelector("[data-slots-loading]");
-    var rows = box.querySelector("[data-slots-rows]");
+    var viewport = box.querySelector("[data-slots-viewport]");
+    var staticList = box.querySelector("[data-slots-static]");
     var empty = box.querySelector("[data-slots-empty]");
+    var live = box.querySelector("[data-slots-live]");
+    var sampleEl = box.querySelector("[data-slots-sample]");
+    var updatedEl = box.querySelector("[data-slots-updated]");
     var form = document.querySelector("[data-book-chat]");
     var officePick = form ? form.querySelector("[name=office]") : null;
-    var loaded = null;
-    var offices = [
-      {id: "payson", name: "Payson"},
-      {id: "springville", name: "Springville"},
-      {id: "spanish_fork", name: "Spanish Fork"}
-    ];
-    var adult = box.getAttribute("data-adults") || "Adults";
-    var kids = box.getAttribute("data-kids") || "Kids";
+    var params = new URLSearchParams(location.search);
+    var host = location.hostname;
+    var mocking = (host === "localhost" || host === "127.0.0.1" || host === "[::1]") && params.get("mockslots") === "1";
+    var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var reduced = motionQuery.matches;
+    var slots = [];
+    var index = 0;
+    var hovered = false;
+    var focused = false;
+    var CYCLE_MS = 3500;
+    var REFRESH_MS = 60000;
+
+    // Shape adapter. Expected feed: {slots:[{office,start,provider_type}], updated}.
+    // This is the only place that reads the payload, so Ned's confirmed shape is a one-function change.
+    function adaptSlots(payload) {
+      if (!payload || typeof payload !== "object" || !Array.isArray(payload.slots)) return null;
+      var next = [];
+      payload.slots.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        var office = String(item.office || "").trim();
+        var start = String(item.start || "").trim();
+        if (!office || !start) return;
+        if (item.provider_type && item.provider_type !== "hygiene") return;
+        if (isNaN(new Date(start).getTime())) return;
+        next.push({office: office, start: start, provider_type: "hygiene"});
+      });
+      next.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      return {slots: next, updated: payload.updated ? String(payload.updated) : ""};
+    }
+
+    function officeId(name) {
+      var key = String(name || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      if (key === "spanishfork") return "spanish_fork";
+      return key;
+    }
+
+    function slotHref(slot) {
+      var next = new URLSearchParams(location.search);
+      next.set("office", officeId(slot.office));
+      next.set("start", slot.start);
+      return location.pathname + "?" + next.toString();
+    }
+
+    function formatWhen(start) {
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(start));
+    }
+
+    function paintUpdated(iso) {
+      if (!updatedEl) return;
+      var parsed = new Date(iso);
+      if (!iso || isNaN(parsed.getTime())) {
+        updatedEl.hidden = true;
+        return;
+      }
+      var clock = new Intl.DateTimeFormat(locale, {
+        timeZone: "America/Denver",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(parsed);
+      updatedEl.hidden = false;
+      updatedEl.textContent = (lang === "es" ? "Actualizado " : "Updated ") + clock;
+    }
+
+    function cardFor(slot) {
+      var link = document.createElement("a");
+      link.className = "slots-card";
+      link.href = slotHref(slot);
+      var office = document.createElement("span");
+      office.className = "slots-office";
+      office.textContent = slot.office;
+      var when = document.createElement("span");
+      when.className = "slots-when";
+      when.textContent = formatWhen(slot.start);
+      var kind = document.createElement("span");
+      kind.className = "slots-kind";
+      kind.textContent = lang === "es" ? "Limpieza" : "Cleaning";
+      link.appendChild(office);
+      link.appendChild(when);
+      link.appendChild(kind);
+      return link;
+    }
+
     function showEmpty() {
+      slots = [];
       if (loading) loading.hidden = true;
-      if (rows) rows.hidden = true;
+      if (viewport) {
+        viewport.hidden = true;
+        viewport.textContent = "";
+      }
+      if (staticList) {
+        staticList.hidden = true;
+        staticList.textContent = "";
+      }
+      if (live) live.hidden = true;
       if (empty) empty.hidden = false;
     }
-    function formatWhen(slot) {
-      var parsed = new Date(slot.start);
-      if (!isNaN(parsed.getTime())) {
-        return new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", {
-          timeZone: "America/Denver",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
-        }).format(parsed);
+
+    function showFeed() {
+      if (loading) loading.hidden = true;
+      if (empty) empty.hidden = true;
+      if (live) live.hidden = false;
+      if (sampleEl) sampleEl.hidden = !mocking;
+      if (reduced) {
+        if (viewport) viewport.hidden = true;
+        if (staticList) staticList.hidden = false;
+      } else {
+        if (staticList) staticList.hidden = true;
+        if (viewport) viewport.hidden = false;
       }
-      return [slot.date, slot.time].filter(Boolean).join(" ");
     }
-    function line(label, times) {
-      var item = document.createElement("p");
-      item.className = "slots-line";
-      var who = document.createElement("span");
-      who.className = "slots-who";
-      who.textContent = label;
-      var when = document.createElement("span");
-      when.className = "slots-time";
-      when.textContent = times.length ? times.map(formatWhen).join(", ") : "—";
-      item.appendChild(who);
-      item.appendChild(when);
-      return item;
-    }
-    function render(list) {
-      if (!rows) return;
-      var chosen = officePick ? officePick.value : "";
-      rows.hidden = false;
-      rows.textContent = "";
-      offices.forEach(function (office) {
-        if (chosen && office.id !== chosen) return;
-        var mine = list.filter(function (slot) {
-          return slot && slot.office === office.id && slot.type === "new_patient_cleaning";
-        }).sort(function (a, b) {
-          return String(a.start).localeCompare(String(b.start));
-        });
-        var row = document.createElement("div");
-        row.className = "slots-row";
-        var name = document.createElement("p");
-        name.className = "slots-office";
-        name.textContent = office.name;
-        var block = document.createElement("div");
-        block.appendChild(line(adult, mine.filter(function (slot) { return slot.audience === "adult"; }).slice(0, 4)));
-        block.appendChild(line(kids, mine.filter(function (slot) { return slot.audience === "child"; }).slice(0, 4)));
-        row.appendChild(name);
-        row.appendChild(block);
-        rows.appendChild(row);
+
+    function renderStatic() {
+      if (!staticList) return;
+      staticList.textContent = "";
+      slots.forEach(function (slot) {
+        var item = document.createElement("li");
+        item.appendChild(cardFor(slot));
+        staticList.appendChild(item);
       });
     }
-    if (officePick) {
-      officePick.addEventListener("change", function () {
-        if (loaded) render(loaded);
-      });
+
+    function paint(animate) {
+      if (!viewport || !slots.length) return;
+      var card = cardFor(slots[index]);
+      var current = viewport.querySelector(".slots-card:not(.is-leave)");
+      if (animate && current && !reduced) {
+        card.classList.add("is-enter");
+        current.classList.add("is-leave");
+        current.setAttribute("aria-hidden", "true");
+        viewport.appendChild(card);
+        window.setTimeout(function () {
+          if (current.parentNode) current.remove();
+        }, 420);
+        return;
+      }
+      viewport.textContent = "";
+      viewport.appendChild(card);
     }
-    if (!endpoint) {
-      showEmpty();
-      return;
+
+    function signature(list) {
+      return list.map(function (slot) { return slot.office + "|" + slot.start; }).join("\n");
     }
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 10000);
-    fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
-      .then(function (response) {
-        if (!response.ok) throw new Error("status");
-        return response.json();
-      })
-      .then(function (data) {
-        clearTimeout(timer);
-        if (!Array.isArray(data)) throw new Error("shape");
-        loaded = data;
-        if (loading) loading.hidden = true;
-        if (empty) empty.hidden = true;
-        render(data);
-      })
-      .catch(function () {
-        clearTimeout(timer);
+
+    function apply(feed) {
+      if (!feed || !feed.slots.length) {
         showEmpty();
+        return;
+      }
+      var prev = signature(slots);
+      var nextSig = signature(feed.slots);
+      if (prev && prev === nextSig) {
+        paintUpdated(feed.updated);
+        return;
+      }
+      var changed = !!prev;
+      var prevKeys = prev ? prev.split("\n") : [];
+      var fresh = -1;
+      slots = feed.slots;
+      if (changed) {
+        slots.forEach(function (slot, i) {
+          if (fresh < 0 && prevKeys.indexOf(slot.office + "|" + slot.start) < 0) fresh = i;
+        });
+      }
+      if (fresh >= 0) index = fresh;
+      else if (index >= slots.length) index = 0;
+      showFeed();
+      paintUpdated(feed.updated);
+      if (reduced) renderStatic();
+      else paint(!!changed || !prev);
+    }
+
+    function mockPayload() {
+      return {
+        slots: [
+          {office: "Payson", start: "2027-03-02T15:00:00-07:00", provider_type: "hygiene"},
+          {office: "Springville", start: "2027-03-03T09:30:00-07:00", provider_type: "hygiene"},
+          {office: "Spanish Fork", start: "2027-03-04T13:15:00-07:00", provider_type: "hygiene"}
+        ],
+        updated: "2027-03-01T12:05:00-07:00"
+      };
+    }
+
+    function paused() {
+      return hovered || focused || document.hidden || reduced;
+    }
+
+    function pull() {
+      if (mocking) {
+        apply(adaptSlots(mockPayload()));
+        return;
+      }
+      if (!endpoint || document.hidden) {
+        if (!endpoint) showEmpty();
+        return;
+      }
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, 10000);
+      fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+        .then(function (response) {
+          if (!response.ok) throw new Error("status");
+          return response.json();
+        })
+        .then(function (data) {
+          window.clearTimeout(timer);
+          var feed = adaptSlots(data);
+          if (!feed) throw new Error("shape");
+          apply(feed);
+        })
+        .catch(function () {
+          window.clearTimeout(timer);
+          showEmpty();
+        });
+    }
+
+    if (officePick && params.get("office")) {
+      var wanted = params.get("office");
+      Array.prototype.forEach.call(officePick.options, function (opt) {
+        if (opt.value === wanted) officePick.value = wanted;
       });
+    }
+    box.addEventListener("mouseenter", function () { hovered = true; });
+    box.addEventListener("mouseleave", function () { hovered = false; });
+    box.addEventListener("focusin", function () { focused = true; });
+    box.addEventListener("focusout", function (event) {
+      if (!box.contains(event.relatedTarget)) focused = false;
+    });
+    if (motionQuery.addEventListener) {
+      motionQuery.addEventListener("change", function () {
+        reduced = motionQuery.matches;
+        if (!slots.length) return;
+        showFeed();
+        if (reduced) renderStatic();
+        else paint(false);
+      });
+    }
+    if (endpoint || mocking) {
+      window.setInterval(function () {
+        if (!document.hidden) pull();
+      }, REFRESH_MS);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) pull();
+      });
+      window.setInterval(function () {
+        if (paused() || slots.length < 2) return;
+        index = (index + 1) % slots.length;
+        paint(true);
+      }, CYCLE_MS);
+    }
+    pull();
   })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
