@@ -24,6 +24,7 @@ var CascadeChat = (function () {
   var timer = null;
   var sink = null;
   var lastActivity = 0;
+  var seenReply = {};
 
   function endpoint() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
@@ -77,6 +78,7 @@ var CascadeChat = (function () {
   function clearStore() {
     session = "";
     after = 0;
+    seenReply = {};
     try { sessionStorage.removeItem(KEY); } catch (error) {}
   }
   function restore() {
@@ -126,7 +128,6 @@ var CascadeChat = (function () {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ session: session, message: String(text || "").slice(0, 2000) })
     }).then(function (data) {
-      if (data && data.ts != null) after = data.ts;
       writeStore();
       return data || {};
     });
@@ -159,7 +160,12 @@ var CascadeChat = (function () {
     if (!sink || !replies) return;
     replies.forEach(function (reply) {
       if (!reply || typeof reply.text !== "string") return;
-      if (reply.ts != null && later(reply.ts, after)) after = reply.ts;
+      if (reply.ts != null) {
+        var key = String(reply.ts);
+        if (seenReply[key]) return;
+        seenReply[key] = true;
+        if (later(reply.ts, after)) after = reply.ts;
+      }
       sink(reply);
     });
     if (replies.length) writeStore();
@@ -193,6 +199,7 @@ var CascadeChat = (function () {
       }
       pollOnce().catch(function () { stop(); });
     }, POLL);
+    pollOnce().catch(function () { stop(); });
   }
   function setSink(fn) {
     sink = fn;
