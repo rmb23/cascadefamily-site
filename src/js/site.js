@@ -624,31 +624,70 @@
     });
   }
 
-  function officeOpen(date) {
+  function denverClock(date) {
+    var fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Denver",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    });
+    var map = {};
+    fmt.formatToParts(date).forEach(function (part) { map[part.type] = part.value; });
+    var hour = Number(map.hour);
+    if (hour === 24) hour = 0;
+    return { weekday: map.weekday, minutes: hour * 60 + Number(map.minute) };
+  }
+  function officeOpen(date, schedule) {
     try {
-      var fmt = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Denver",
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-      });
-      var map = {};
-      fmt.formatToParts(date).forEach(function (part) { map[part.type] = part.value; });
-      var hour = Number(map.hour);
-      if (hour === 24) hour = 0;
-      var minutes = hour * 60 + Number(map.minute);
-      var sets = {
-        standard: { Mon: [8 * 60, 17 * 60], Tue: [7 * 60, 19 * 60], Wed: [7 * 60, 19 * 60], Thu: [7 * 60, 19 * 60], Fri: [7 * 60, 14 * 60] },
-        "spanish-fork": { Mon: [8 * 60, 17 * 60], Tue: [8 * 60, 19 * 60], Wed: [8 * 60, 19 * 60], Thu: [7 * 60, 17 * 60], Fri: [7 * 60, 14 * 60] }
-      };
-      var windows = sets[officeOpen.schedule || "standard"] || sets.standard;
-      var win = windows[map.weekday];
+      var clock = denverClock(date);
+      var sets = (typeof OFFICE_HOURS === "object" && OFFICE_HOURS) || null;
+      if (!sets) return null;
+      var windows = sets[schedule || "standard"] || sets.standard;
+      if (!windows) return null;
+      var win = windows[clock.weekday];
       if (!win) return false;
-      return minutes >= win[0] && minutes < win[1];
+      return clock.minutes >= win[0] && clock.minutes < win[1];
     } catch (err) {
       return null;
     }
+  }
+  function anyOfficeOpen(date) {
+    var sets = (typeof OFFICE_HOURS === "object" && OFFICE_HOURS) || null;
+    if (!sets) return null;
+    var keys = Object.keys(sets);
+    var any = false;
+    for (var i = 0; i < keys.length; i++) {
+      var open = officeOpen(date, keys[i]);
+      if (open === null) return null;
+      if (open) any = true;
+    }
+    return any;
+  }
+  function statusNow() {
+    var now = new Date();
+    var host = location.hostname;
+    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    if (local) {
+      var stamped = new URLSearchParams(location.search).get("now");
+      if (stamped) {
+        var parsed = new Date(stamped);
+        if (!isNaN(parsed.getTime())) now = parsed;
+      }
+    }
+    return now;
+  }
+  function paintTeledentalStatus() {
+    var open = anyOfficeOpen(statusNow());
+    if (open === null) return;
+    document.querySelectorAll("[data-teledental-status]").forEach(function (badge) {
+      var word = badge.querySelector(".status-word");
+      var label = open ? (badge.getAttribute("data-online") || "Online") : (badge.getAttribute("data-offline") || "Offline");
+      badge.classList.toggle("is-online", open);
+      badge.classList.toggle("is-offline", !open);
+      if (word) word.textContent = label;
+      badge.setAttribute("aria-label", label);
+    });
   }
 
   document.querySelectorAll("[data-close-message]").forEach(function (btn) {
@@ -664,10 +703,14 @@
     });
   }
   document.querySelectorAll("[data-hours-chip]").forEach(function (chip) {
-    officeOpen.schedule = chip.getAttribute("data-schedule") || "standard";
-    var open = officeOpen(new Date());
+    var open = officeOpen(new Date(), chip.getAttribute("data-schedule") || "standard");
     if (open === null) return;
     chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
+  });
+  paintTeledentalStatus();
+  setInterval(paintTeledentalStatus, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") paintTeledentalStatus();
   });
   document.querySelectorAll("[data-hours-glance]").forEach(function (panel) {
     var weekday = new Intl.DateTimeFormat("en-US", {
