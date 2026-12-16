@@ -722,14 +722,17 @@ dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
 #office-message [hidden]{display:none}
 #office-message-form .ask-names label,
 #office-message-form > label,
-#office-message [data-office-callback] label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
+#office-offline-form .ask-names label,
+#office-offline-form > label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
 #office-message-form > label.checkline{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500}
 #office-message-form .checkline input{width:28px;height:28px;min-height:28px;margin-top:2px}
-#office-message-form input,#office-message-form select,#office-message-form textarea{
+#office-message-form input,#office-message-form select,#office-message-form textarea,
+#office-offline-form input,#office-offline-form select,#office-offline-form textarea{
   width:100%;max-width:100%;min-height:52px;font-size:16px;padding:12px;border-radius:10px;
   border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit;
 }
-#office-message-form textarea{min-height:120px}
+#office-message-form textarea,#office-offline-form textarea{min-height:120px}
+.ask-bubble .emma-name{display:block;margin-bottom:4px;font-size:.8rem;font-weight:600;color:var(--gold-300)}
 .account-log{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .account-log:empty{display:none}
 .account-log .ask-bubble{white-space:pre-wrap}

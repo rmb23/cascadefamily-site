@@ -5,7 +5,7 @@ var CHAT_ENDPOINT = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28
 // The booking page then shows the fallback line instead of invented times.
 var SLOTS_ENDPOINT = "";
 // Headquarters teledental room. Online when start <= Denver time < close.
-// Edit these lists to change how "Message the Office" sorts a request.
+// Edit these lists to change how "Chat with Office" sorts a request.
 // A personal match, the account checkbox, or no match at all asks for verification.
 // A routine match with no personal match sends as a general question.
 var MESSAGE_CATEGORIES = {
@@ -28,9 +28,33 @@ var MESSAGE_CATEGORIES = {
     "mi cita", "cita", "reservar", "reagendar", "cancelar", "mi expediente",
     "expediente", "mi cuenta", "factura", "saldo", "pago", "estado de cuenta",
     "reclamo", "mi seguro", "receta", "medicamento", "medicamentos", "radiografia",
-    "tratamiento", "fecha de nacimiento", "mi direccion", "seguro social"
+    "tratamiento",     "fecha de nacimiento", "mi direccion", "seguro social"
   ]
 };
+// /start may return a session_id or token once the relay is updated.
+// Until then a successful start with no token keeps a client id.
+function beginChatSession() {
+  var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
+  var clientId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("s-" + Date.now());
+  if (!endpoint) return Promise.reject(new Error("offline"));
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 8000);
+  return fetch(endpoint + "/start", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal: controller.signal
+  }).then(function (response) {
+    clearTimeout(timer);
+    if (!response.ok) throw new Error("status");
+    return response.json().catch(function () { return {}; });
+  }).then(function (data) {
+    var issued = data && (data.session_id || data.token);
+    return { endpoint: endpoint, sessionId: issued ? String(issued) : clientId };
+  }).catch(function (error) {
+    clearTimeout(timer);
+    throw error;
+  });
+}
 var TELEDENTAL_HOURS = {
   tz: "America/Denver",
   days: {

@@ -767,7 +767,7 @@ def _regroup_nav(items):
             {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Cascade Teledental", "es": "Cascade Teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a Question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
-            {"en": "Message the Office", "es": "Enviar mensaje a la oficina", "action": "office-message"},
+            {"en": "Chat with Office", "es": "Chatear con la oficina", "action": "office-message"},
         ],
     }
     services = {
@@ -1469,7 +1469,7 @@ def tool_actions(ctx) -> str:
         f'<a class="card hit" href="{ctx.a(ask)}">{e("Ask a question" if en else "Hacer una pregunta")}</a>'
     )
     buttons.append(
-        f'<button type="button" class="card hit" data-open-office-message>{e("Message the Office" if en else "Enviar mensaje a la oficina")}</button>'
+        f'<button type="button" class="card hit" data-open-office-message>{e("Chat with Office" if en else "Chatear con la oficina")}</button>'
     )
     return "".join(buttons)
 

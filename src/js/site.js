@@ -725,12 +725,13 @@
   var officeDialog = document.getElementById("office-message");
   if (officeDialog && typeof officeDialog.showModal === "function") {
     var officeForm = document.getElementById("office-message-form");
+    var officeLive = officeDialog.querySelector("[data-office-live]");
     var officeVerify = officeDialog.querySelector("[data-office-verify]");
-    var officeCallback = officeDialog.querySelector("[data-office-callback]");
     var officeOffline = officeDialog.querySelector("[data-office-offline]");
-    var officeSent = officeDialog.querySelector("[data-office-sent]");
-    var officePhone = officeDialog.querySelector("[data-office-phone]");
-    var officeEmail = officeDialog.querySelector("[data-office-email]");
+    var officeLog = officeDialog.querySelector("[data-office-log]");
+    var officeSession = null;
+    var officeStarting = null;
+    var es = document.documentElement.lang === "es";
 
     function foldOfficeText(value) {
       return (value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -755,35 +756,53 @@
       var chosen = officeForm.querySelector('input[name="verify_method"]:checked');
       return chosen && chosen.value === "email" ? "email" : "sms";
     }
-    function paintOfficeContact() {
-      var email = officeMethod() === "email";
-      if (officePhone) officePhone.hidden = email;
-      if (officeEmail) officeEmail.hidden = !email;
-    }
     function paintOfficeMode() {
-      var message = officeForm.message.value;
-      var force = officeForm.about_account.checked;
-      var personal = officeCategory(message, force) === "personal";
+      var personal = officeCategory(officeForm.message.value, officeForm.about_account.checked) === "personal";
       if (officeVerify) officeVerify.hidden = !personal;
-      if (!personal && officeCallback) officeCallback.hidden = true;
+    }
+    function addOfficeBubble(kind, text) {
+      if (!officeLog) return;
+      var item = document.createElement("p");
+      item.className = "ask-bubble " + kind;
+      if (kind === "emma") {
+        var who = document.createElement("span");
+        who.className = "emma-name";
+        who.textContent = "Emma";
+        item.appendChild(who);
+      }
+      item.appendChild(document.createTextNode(text));
+      officeLog.appendChild(item);
+    }
+    function greetOffice() {
+      if (!officeLog || officeLog.childElementCount) return;
+      addOfficeBubble("emma", officeDialog.getAttribute("data-emma-greeting") || "");
     }
     function showOfficeOffline() {
+      if (officeLive) officeLive.hidden = true;
       if (officeOffline) officeOffline.hidden = false;
-      var submit = officeForm.querySelector('[type="submit"]');
-      if (submit) submit.hidden = true;
+    }
+    function ensureOfficeSession() {
+      if (officeSession) return Promise.resolve(officeSession);
+      if (typeof beginChatSession !== "function") return Promise.reject(new Error("offline"));
+      if (!officeStarting) {
+        officeStarting = beginChatSession().then(function (session) {
+          officeSession = session;
+          return session;
+        }).catch(function (error) {
+          officeStarting = null;
+          throw error;
+        });
+      }
+      return officeStarting;
     }
     function openOffice(opener) {
       officeReturn = opener || document.activeElement;
-      if (officeSent) officeSent.hidden = true;
-      if (officeOffline) officeOffline.hidden = true;
-      if (officeCallback) officeCallback.hidden = true;
-      var submit = officeForm.querySelector('[type="submit"]');
-      if (submit) submit.hidden = false;
-      officeForm.hidden = false;
+      greetOffice();
       paintOfficeMode();
       if (!officeDialog.open) officeDialog.showModal();
       var first = officeForm.querySelector('[name="first_name"]');
-      if (first) first.focus();
+      if (first && officeLive && !officeLive.hidden) first.focus();
+      ensureOfficeSession().catch(function () { showOfficeOffline(); });
     }
     document.querySelectorAll("[data-open-office-message]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
@@ -804,64 +823,36 @@
     });
     officeForm.message.addEventListener("input", paintOfficeMode);
     officeForm.about_account.addEventListener("change", paintOfficeMode);
-    officeForm.querySelectorAll('input[name="verify_method"]').forEach(function (radio) {
-      radio.addEventListener("change", paintOfficeContact);
-    });
     officeForm.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!officeForm.reportValidity()) return;
       var message = (officeForm.message.value || "").trim();
       var mode = officeCategory(message, officeForm.about_account.checked);
-      var es = document.documentElement.lang === "es";
-      var body = {
-        first_name: officeForm.first_name.value.trim(),
-        last_name: officeForm.last_name.value.trim(),
-        office: officeForm.office.value,
-        message: message,
-        page: location.pathname,
-        lang: es ? "es" : "en"
-      };
-      if (mode === "personal") {
-        body.topic = "account";
-        body.verify_method = officeMethod();
-        if (officeCallback && !officeCallback.hidden) {
-          var contact = body.verify_method === "email" ? officeForm.email : officeForm.phone;
-          if (!contact || !(contact.value || "").trim()) {
-            if (contact) contact.focus();
-            return;
-          }
-          body[body.verify_method === "email" ? "email" : "phone"] = contact.value.trim();
+      var name = [officeForm.first_name.value.trim(), officeForm.last_name.value.trim()].filter(Boolean).join(" ");
+      ensureOfficeSession().then(function (session) {
+        addOfficeBubble("user", message);
+        officeForm.message.value = "";
+        paintOfficeMode();
+        var body = {
+          name: name,
+          first_name: officeForm.first_name.value.trim(),
+          last_name: officeForm.last_name.value.trim(),
+          office: officeForm.office.value,
+          message: message,
+          page: location.pathname,
+          lang: es ? "es" : "en",
+          session_id: session.sessionId
+        };
+        if (mode === "personal") {
+          body.topic = "account";
+          body.verify_method = officeMethod();
+        } else {
+          body.topic = "office";
         }
-      } else {
-        body.topic = "office";
-      }
-      var endpoint = relayBase();
-      if (!endpoint) {
-        if (mode === "personal" && officeCallback && officeCallback.hidden) {
-          officeCallback.hidden = false;
-          paintOfficeContact();
-          var next = officeMethod() === "email" ? officeForm.email : officeForm.phone;
-          if (next) next.focus();
-          return;
-        }
-        showOfficeOffline();
-        return;
-      }
-      postChat(endpoint + "/message", body).then(function (data) {
-        var reply = data && typeof data.reply === "string" ? data.reply : "";
-        if (officeSent) {
-          officeSent.hidden = false;
-          officeSent.textContent = reply || officeSent.textContent;
-        }
-        officeForm.hidden = true;
+        return postChat(session.endpoint + "/message", body);
+      }).then(function (data) {
+        if (data && typeof data.reply === "string" && data.reply) addOfficeBubble("emma", data.reply);
       }).catch(function () {
-        if (mode === "personal" && officeCallback && officeCallback.hidden) {
-          officeCallback.hidden = false;
-          paintOfficeContact();
-          var field = officeMethod() === "email" ? officeForm.email : officeForm.phone;
-          if (field) field.focus();
-          return;
-        }
         showOfficeOffline();
       });
     });

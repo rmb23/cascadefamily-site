@@ -22,20 +22,14 @@
     item.textContent = text;
     log.appendChild(item);
   }
-  var controller = new AbortController();
-  var timer = setTimeout(function () { controller.abort(); }, 8000);
-  fetch(endpoint + "/start", {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    signal: controller.signal
-  }).then(function (response) {
-    clearTimeout(timer);
-    if (!response.ok) throw new Error("status");
-  }).then(function () {
+  var starter = (typeof beginChatSession === "function")
+    ? beginChatSession()
+    : Promise.reject(new Error("offline"));
+  starter.then(function (session) {
+    if (session && session.sessionId) sessionId = session.sessionId;
     phones.hidden = true;
     chat.hidden = false;
   }).catch(function () {
-    clearTimeout(timer);
     showOffline();
   });
   chat.addEventListener("submit", function (event) {
