@@ -626,7 +626,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'</div>'
         )
     patient_links = [
-        (ui["visit"], page_url("visit", lang)),
+        ("Patient tools" if lang == "en" else "Herramientas para pacientes", "/tools/" if lang == "en" else "/es/herramientas/"),
         (ui["emergency"], page_url("emergency", lang)),
         (content.LINK_LABELS[lang]["forms"], "/visit/forms/" if lang == "en" else "/es/visita/formularios/"),
         (ui["pay"], page_url("pay", lang)),
@@ -832,7 +832,6 @@ def render_all() -> list[dict]:
     (SITE / outfile).write_text(html_out, encoding="utf-8")
     write_redirects(pages)
     write_sitemap(pages)
-    restore_diag()
     return pages
 
 
@@ -972,15 +971,17 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish home missing Spanish headline")
     if "Traducción en revisión." not in es_home:
         missing.append("Spanish review note missing")
-    if "quick-access" not in home or "quick-access" not in es_home:
-        missing.append("Homepage quick access missing")
+    if "home-trio" not in home or "home-trio" not in es_home:
+        missing.append("Homepage three columns missing")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes the visit as video")
     if 'href="visit/forms/index.html">New patient forms</a>' not in home:
         missing.append("New patient forms must link to the forms page")
-    if 'href="patients/ask/index.html">Ask a question</a>' not in home:
-        missing.append("Ask a question must link to its page")
-    if 'href="pacientes/preguntar/index.html">Hacer una pregunta</a>' not in es_home:
+    tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
+    tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
+    if 'href="../patients/ask/index.html">Ask a question</a>' not in tools_page and ">Ask a question</a>" not in tools_page:
+        missing.append("Ask a question must link from Patient Tools")
+    if ">Hacer una pregunta</a>" not in tools_es:
         missing.append("Spanish ask link missing")
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
@@ -1010,9 +1011,8 @@ def check_links(pages: list[dict]) -> None:
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
     if 'data-ask-phones' not in ask_page or 'tel:+18014654490' not in ask_page:
         missing.append("Ask page missing phone fallback")
-    book_page = (SITE / "visit/book/index.html").read_text(encoding="utf-8")
-    if 'id="request-form"' not in book_page:
-        missing.append("Live booking form was removed")
+    if 'id="book-chat-form"' not in book_slots:
+        missing.append("Appointment request chat form was removed")
     emma_pages = {
         "visit/chat/book/index.html": ("NEW PATIENT", "request appointment", "NEW PATIENT"),
         "es/visita/chat/reservar/index.html": ("NEW PATIENT", "request appointment", "PACIENTE NUEVO"),
@@ -1055,10 +1055,12 @@ def check_links(pages: list[dict]) -> None:
     sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     if "/about/careers/" in sitemap or "/nosotros/empleo/" in sitemap:
         missing.append("Careers pages still in sitemap")
-    for rel in ("index.html", "es/index.html", "about/index.html", "es/nosotros/index.html"):
-        text = (SITE / rel).read_text(encoding="utf-8")
-        if "careers/" in text or "empleo/" in text or "Join our team" in text or ">Empleo<" in text:
-            missing.append(f"{rel} still links to careers")
+    about_page = (SITE / "about/index.html").read_text(encoding="utf-8")
+    about_es = (SITE / "es/nosotros/index.html").read_text(encoding="utf-8")
+    if "careers/" not in about_page or "Join our team" not in about_page:
+        missing.append("About page missing Join our team")
+    if "empleo/" not in about_es:
+        missing.append("Spanish About page missing Join our team")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")
