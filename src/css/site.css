@@ -591,6 +591,8 @@ dialog{border:1px solid var(--line);border-radius:24px;background:var(--bg-2);co
 .form-sheet p{margin:.2rem 0 .8rem;color:var(--ink-dark-muted)}
 .form-sheet .eyebrow{color:var(--gold-700)}
 .form-sheet-open{font-weight:600;color:var(--gold-700)}
+.postop-list{display:grid;gap:12px;grid-template-columns:1fr;max-width:42rem}
+.postop-list .card{display:block}
 .about-nav{display:grid;gap:8px;margin-top:1.5rem}
 .about-nav-link{
   display:flex;align-items:center;min-height:48px;padding:10px 14px;

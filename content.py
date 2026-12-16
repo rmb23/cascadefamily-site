@@ -2191,7 +2191,7 @@ def render_postop_hub(ctx):
             title = item["title"][0 if ctx.lang == "en" else 1]
             status = item["status"][0 if ctx.lang == "en" else 1]
             cards.append(f'<a class="card" data-filter-item="{e(title)} {e(status)}" href="{ctx.a(url)}"><h3>{e(title)}</h3><p>{e(status)}</p></a>')
-        html_groups.append(f'<h2>{e(labels[ctx.lang][key])}</h2><div class="grid cards">{"".join(cards)}</div>')
+        html_groups.append(f'<h2>{e(labels[ctx.lang][key])}</h2><div class="postop-list">{"".join(cards)}</div>')
     sedation = "Sedation instructions: we do not have that sheet in this set. Call us with any questions." if ctx.lang == "en" else "Instrucciones de sedación: no tenemos esa hoja en este conjunto. Llámenos si tiene alguna pregunta."
     return section(
         f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}{after_hours_line(ctx)}<p class="soon">{e(sedation)}</p></div>'
