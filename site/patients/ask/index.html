@@ -73,7 +73,7 @@
         <label>Office<select name="office" required><option value="">Choose an office</option><option value="payson">Payson</option><option value="springville">Springville</option><option value="spanish_fork">Spanish Fork</option></select></label>
         <label>Your question<textarea name="message" required></textarea></label>
         <button class="btn" type="submit">Send</button>
-      </form><div class="ask-phones" data-ask-phones><h2>Call the office</h2><p>The chat is not connected on this site yet. Call, and a person will help.</p><div class="ctas"><a class="btn secondary" href="tel:+18014654490">Payson · (801) 465-4490</a><a class="btn secondary" href="tel:+18017945428">Spanish Fork · (801) 794-5428</a><a class="btn secondary" href="tel:+18014916920">Springville · (801) 491-6920</a></div></div><p><button type="button" class="text-link" data-open-call>Prefer to talk? Call</button></p></div></div></section>
+      </form><div class="ask-phones" data-ask-phones data-chat-offline><p class="chat-notice">General questions only. Please don’t include personal health details.</p><h2>Call the office</h2><p>Live chat is offline right now.</p><div class="ctas"><a class="btn secondary" href="tel:+18014654490">Payson · (801) 465-4490</a><a class="btn secondary" href="tel:+18017945428">Spanish Fork · (801) 794-5428</a><a class="btn secondary" href="tel:+18014916920">Springville · (801) 491-6920</a></div></div><p><button type="button" class="text-link" data-open-call>Prefer to talk? Call</button></p></div></div></section>
 
 </main>
 <section class="cta-band"><div class="wrap"><h2>We&#x27;d love to meet your family.</h2><p class="ctas"><a class="btn ink" href="../../visit/chat/book/index.html">Request an appointment</a><button class="btn secondary" type="button" data-open-call>Call</button></p></div></section>
@@ -127,8 +127,13 @@
 <dialog id="account-chat" class="account-chat" aria-labelledby="account-chat-title">
   <button type="button" class="dialog-x" data-account-close aria-label="Close"><span aria-hidden="true">×</span></button>
   <h2 id="account-chat-title">Questions about my chart or account</h2>
+  <p class="chat-notice">General questions only. Please don’t include personal health details.</p>
+  <div class="chat-offline" data-chat-offline role="status">
+    <p>Live chat is offline right now.</p>
+    <p><button type="button" class="btn secondary" data-open-call>Call the office</button></p>
+  </div>
+  <form data-account-chat data-chat-composer hidden>
   <p class="account-privacy">To protect your privacy, we&#x27;ll verify it&#x27;s you first. Choose how we reach you: Text or Email</p>
-  <form data-account-chat>
     <fieldset class="account-choice">
       <legend class="sr">Text / Email</legend>
       <label><input type="radio" name="verify_method" value="sms" checked> Text</label>

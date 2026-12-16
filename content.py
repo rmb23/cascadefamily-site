@@ -2112,7 +2112,7 @@ def render_schedule(ctx, preset):
     )
     topic = "change" if preset == "change" else "book"
     chat = (
-        f'<form class="ask-chat" data-ask-chat hidden data-topic="{topic}">'
+        f'<form class="ask-chat" data-ask-chat data-chat-composer hidden data-topic="{topic}">'
         f'<div class="ask-log" role="log" aria-live="polite"></div>'
         f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
         f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
@@ -2136,6 +2136,26 @@ def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str,
     return section(emma_landing(ctx, patient_type, context, intro, body, note))
 
 
+def chat_notice(en: bool) -> str:
+    text = (
+        "General questions only. Please don’t include personal health details."
+        if en else
+        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+    )
+    return f'<p class="chat-notice">{e(text)}</p>'
+
+
+def chat_offline(en: bool) -> str:
+    line = "Live chat is offline right now." if en else "El chat en vivo no está disponible en este momento."
+    call = "Call the office" if en else "Llamar a la oficina"
+    return (
+        f'<div class="chat-offline" data-chat-offline role="status">'
+        f'<p>{e(line)}</p>'
+        f'<p><button type="button" class="btn secondary" data-open-call>{e(call)}</button></p>'
+        f'</div>'
+    )
+
+
 def book_chat_form(ctx) -> str:
     en = ctx.lang == "en"
     options = "".join(
@@ -2147,22 +2167,23 @@ def book_chat_form(ctx) -> str:
         phone, hint = "Phone number", "(This is for confirmation purposes)"
         email, office, choose = "Email", "Office", "Choose an office"
         send = "Begin a chat"
-        idle = "Chat is not connected on this site yet. Nothing you type is sent."
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
         email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
         send = "Iniciar un chat"
-        idle = "El chat todavía no está conectado en este sitio. Nada de lo que escriba se envía."
-    return f'''<form id="book-chat-form" data-book-chat>
+    return f'''<div class="chat-widget" data-chat-widget>
+        {chat_notice(en)}
+        {chat_offline(en)}
+        <form id="book-chat-form" data-book-chat data-chat-composer hidden>
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
         <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
         <button class="btn" type="submit">{e(send)}</button>
-        <p class="book-status" data-book-status role="status">{e(idle)}</p>
-      </form>'''
+        <p class="book-status" data-book-status role="status"></p>
+      </form></div>'''
 
 
 def slots_box(ctx) -> str:
@@ -2345,7 +2366,7 @@ def render_ask(ctx):
         office_l, choose_l = "Office", "Choose an office"
         message_l, send_l = "Your question", "Send"
         phones_h = "Call the office"
-        phones_p = "The chat is not connected on this site yet. Call, and a person will help."
+        phones_p = "Live chat is offline right now."
         subject = "Ask a question"
     else:
         intro = "Pregunte por una cita, un formulario, su seguro o una factura, su cuidado, o una de nuestras oficinas."
@@ -2355,7 +2376,7 @@ def render_ask(ctx):
         office_l, choose_l = "Oficina", "Elija una oficina"
         message_l, send_l = "Su pregunta", "Enviar"
         phones_h = "Llame a la oficina"
-        phones_p = "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda."
+        phones_p = "El chat en vivo no está disponible en este momento."
         subject = "Hacer una pregunta"
     done = "/message/done/" if en else "/es/mensaje/listo/"
     options = "".join(
@@ -2387,7 +2408,8 @@ def render_ask(ctx):
         <button class="btn" type="submit">{e(send_l)}</button>
       </form>'''
     phones_block = (
-        f'<div class="ask-phones" data-ask-phones>'
+        f'<div class="ask-phones" data-ask-phones data-chat-offline>'
+        f'{chat_notice(en)}'
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div>'
     )
@@ -3800,8 +3822,8 @@ def build_pages():
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_book)
     add_simple("/visit/chat/book/", "/es/visita/chat/reservar/", "visit",
                "Request an appointment", "Pedir una cita",
-               "Send a request. Our team confirms the time. Chat is not connected yet.",
-               "Envíe una solicitud. Nuestro equipo confirma la hora. El chat todavía no está conectado.",
+               "Request an appointment. If live chat is offline, call the office. The team confirms the time.",
+               "Pida una cita. Si el chat en vivo no está disponible, llame a la oficina. El equipo confirma la hora.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
                render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
