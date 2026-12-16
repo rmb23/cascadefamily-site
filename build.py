@@ -136,6 +136,9 @@ def prepare_assets() -> None:
     (SITE / "files").mkdir(parents=True)
     shutil.copy(SRC / "css/site.css", SITE / "assets/css/site.css")
     shutil.copy(SRC / "css/forms.css", SITE / "assets/css/forms.css")
+    forms_src = ROOT / "assets" / "forms"
+    if forms_src.is_dir():
+        shutil.copytree(forms_src, SITE / "assets" / "forms")
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
     windows = content.hours_windows()
     (SITE / "assets/js/office-hours.js").write_text(
