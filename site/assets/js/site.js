@@ -1197,104 +1197,377 @@
     var box = document.querySelector("[data-slots]");
     if (!box) return;
     var lang = document.documentElement.lang === "es" ? "es" : "en";
+    var locale = lang === "es" ? "es-US" : "en-US";
     var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
     var loading = box.querySelector("[data-slots-loading]");
-    var rows = box.querySelector("[data-slots-rows]");
+    var skel = box.querySelector("[data-slots-skel]");
+    var viewport = box.querySelector("[data-slots-viewport]");
+    var staticList = box.querySelector("[data-slots-static]");
     var empty = box.querySelector("[data-slots-empty]");
+    var none = box.querySelector("[data-slots-none]");
+    var live = box.querySelector("[data-slots-live]");
+    var sampleEl = box.querySelector("[data-slots-sample]");
+    var updatedEl = box.querySelector("[data-slots-updated]");
     var form = document.querySelector("[data-book-chat]");
     var officePick = form ? form.querySelector("[name=office]") : null;
-    var loaded = null;
-    var offices = [
-      {id: "payson", name: "Payson"},
-      {id: "springville", name: "Springville"},
-      {id: "spanish_fork", name: "Spanish Fork"}
-    ];
-    var adult = box.getAttribute("data-adults") || "Adults";
-    var kids = box.getAttribute("data-kids") || "Kids";
-    function showEmpty() {
-      if (loading) loading.hidden = true;
-      if (rows) rows.hidden = true;
-      if (empty) empty.hidden = false;
+    var params = new URLSearchParams(location.search);
+    var host = location.hostname;
+    var mocking = (host === "localhost" || host === "127.0.0.1" || host === "[::1]") && params.get("mockslots") === "1";
+    var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var reduced = motionQuery.matches;
+    var slots = [];
+    var index = 0;
+    var hovered = false;
+    var focused = false;
+    var CYCLE_MS = 3500;
+    var REFRESH_MS = 60000;
+    var FETCH_MS = 25000;
+    var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
+
+    // Shape adapter. Confirmed feed:
+    // {slots:[{office:"Payson"|"Springville"|"Spanish Fork", start:ISO, provider_type:"hygienist"}], updated:ISO}
+    // Each start is a 60-minute new-patient cleaning. No headquarters office.
+    function adaptSlots(payload) {
+      if (!payload || typeof payload !== "object" || !Array.isArray(payload.slots)) return null;
+      var now = Date.now();
+      var next = [];
+      payload.slots.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        var office = OFFICES[String(item.office || "").trim().toLowerCase()];
+        var start = String(item.start || "").trim();
+        var when = new Date(start).getTime();
+        if (!office || !start || isNaN(when) || when <= now) return;
+        if (item.provider_type !== "hygienist") return;
+        next.push({office: office, start: start, provider_type: "hygienist"});
+      });
+      next.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      return {slots: next, updated: payload.updated ? String(payload.updated) : ""};
     }
-    function formatWhen(slot) {
+
+    function officeId(name) {
+      var key = String(name || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      if (key === "spanishfork") return "spanish_fork";
+      return key;
+    }
+
+    function slotHref(slot) {
+      var next = new URLSearchParams(location.search);
+      next.set("office", officeId(slot.office));
+      next.set("start", slot.start);
+      return location.pathname + "?" + next.toString();
+    }
+
+    function formatLine(slot) {
       var parsed = new Date(slot.start);
-      if (!isNaN(parsed.getTime())) {
-        return new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", {
+      if (lang !== "en") {
+        return slot.office + ", " + new Intl.DateTimeFormat(locale, {
           timeZone: "America/Denver",
+          weekday: "short",
           month: "short",
           day: "numeric",
           hour: "numeric",
           minute: "2-digit"
         }).format(parsed);
       }
-      return [slot.date, slot.time].filter(Boolean).join(" ");
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(parsed).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return slot.office + ", " + map.weekday + " " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
     }
-    function line(label, times) {
-      var item = document.createElement("p");
-      item.className = "slots-line";
-      var who = document.createElement("span");
-      who.className = "slots-who";
-      who.textContent = label;
-      var when = document.createElement("span");
-      when.className = "slots-time";
-      when.textContent = times.length ? times.map(formatWhen).join(", ") : "—";
-      item.appendChild(who);
-      item.appendChild(when);
-      return item;
+
+    function paintUpdated(iso) {
+      if (!updatedEl) return;
+      var parsed = new Date(iso);
+      if (!iso || isNaN(parsed.getTime())) {
+        updatedEl.hidden = true;
+        return;
+      }
+      var clock = new Intl.DateTimeFormat(locale, {
+        timeZone: "America/Denver",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(parsed);
+      updatedEl.hidden = false;
+      updatedEl.textContent = (lang === "es" ? "Actualizado " : "Updated ") + clock;
     }
-    function render(list) {
-      if (!rows) return;
-      var chosen = officePick ? officePick.value : "";
-      rows.hidden = false;
-      rows.textContent = "";
-      offices.forEach(function (office) {
-        if (chosen && office.id !== chosen) return;
-        var mine = list.filter(function (slot) {
-          return slot && slot.office === office.id && slot.type === "new_patient_cleaning";
-        }).sort(function (a, b) {
-          return String(a.start).localeCompare(String(b.start));
-        });
-        var row = document.createElement("div");
-        row.className = "slots-row";
-        var name = document.createElement("p");
-        name.className = "slots-office";
-        name.textContent = office.name;
-        var block = document.createElement("div");
-        block.appendChild(line(adult, mine.filter(function (slot) { return slot.audience === "adult"; }).slice(0, 4)));
-        block.appendChild(line(kids, mine.filter(function (slot) { return slot.audience === "child"; }).slice(0, 4)));
-        row.appendChild(name);
-        row.appendChild(block);
-        rows.appendChild(row);
+
+    function cardFor(slot) {
+      var link = document.createElement("a");
+      link.className = "slots-card";
+      link.href = slotHref(slot);
+      link.textContent = formatLine(slot);
+      return link;
+    }
+
+    function hideMotion() {
+      if (loading) loading.hidden = true;
+      if (skel) skel.hidden = true;
+      if (viewport) {
+        viewport.hidden = true;
+        viewport.textContent = "";
+      }
+      if (staticList) {
+        staticList.hidden = true;
+        staticList.textContent = "";
+      }
+    }
+
+    function showEmpty() {
+      slots = [];
+      hideMotion();
+      if (live) live.hidden = true;
+      if (none) none.hidden = true;
+      if (empty) empty.hidden = false;
+    }
+
+    function showNone() {
+      slots = [];
+      index = 0;
+      hideMotion();
+      if (empty) empty.hidden = true;
+      if (none) none.hidden = false;
+      if (live) live.hidden = false;
+      if (sampleEl) sampleEl.hidden = !mocking;
+    }
+
+    function showLoading() {
+      if (slots.length) return;
+      if (empty) empty.hidden = true;
+      if (none) none.hidden = true;
+      if (live) live.hidden = true;
+      if (loading) loading.hidden = false;
+      if (skel) skel.hidden = false;
+    }
+
+    function showFeed() {
+      if (loading) loading.hidden = true;
+      if (skel) skel.hidden = true;
+      if (empty) empty.hidden = true;
+      if (none) none.hidden = true;
+      if (live) live.hidden = false;
+      if (sampleEl) sampleEl.hidden = !mocking;
+      if (reduced) {
+        if (viewport) viewport.hidden = true;
+        if (staticList) staticList.hidden = false;
+      } else {
+        if (staticList) staticList.hidden = true;
+        if (viewport) viewport.hidden = false;
+      }
+    }
+
+    function renderStatic() {
+      if (!staticList) return;
+      staticList.textContent = "";
+      slots.forEach(function (slot) {
+        var item = document.createElement("li");
+        item.appendChild(cardFor(slot));
+        staticList.appendChild(item);
       });
     }
-    if (officePick) {
-      officePick.addEventListener("change", function () {
-        if (loaded) render(loaded);
+
+    function paint(animate) {
+      if (!viewport || !slots.length) return;
+      var card = cardFor(slots[index]);
+      var current = viewport.querySelector(".slots-card:not(.is-leave)");
+      if (animate && current && !reduced) {
+        card.classList.add("is-enter");
+        current.classList.add("is-leave");
+        current.setAttribute("aria-hidden", "true");
+        viewport.appendChild(card);
+        window.setTimeout(function () {
+          if (current.parentNode) current.remove();
+        }, 420);
+        return;
+      }
+      viewport.textContent = "";
+      viewport.appendChild(card);
+    }
+
+    function signature(list) {
+      return list.map(function (slot) { return slot.office + "|" + slot.start; }).join("\n");
+    }
+
+    function dropPassed() {
+      var now = Date.now();
+      var removedBefore = 0;
+      var kept = [];
+      var showing = slots[index];
+      slots.forEach(function (slot, i) {
+        if (new Date(slot.start).getTime() > now) kept.push(slot);
+        else if (i < index) removedBefore += 1;
       });
+      if (kept.length === slots.length) return false;
+      slots = kept;
+      if (!slots.length) {
+        showNone();
+        return true;
+      }
+      var showingKey = showing ? showing.office + "|" + showing.start : "";
+      var still = -1;
+      slots.forEach(function (slot, i) {
+        if (still < 0 && slot.office + "|" + slot.start === showingKey) still = i;
+      });
+      index = still >= 0 ? still : Math.max(0, Math.min(index - removedBefore, slots.length - 1));
+      return true;
     }
-    if (!endpoint) {
-      showEmpty();
-      return;
-    }
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 10000);
-    fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
-      .then(function (response) {
-        if (!response.ok) throw new Error("status");
-        return response.json();
-      })
-      .then(function (data) {
-        clearTimeout(timer);
-        if (!Array.isArray(data)) throw new Error("shape");
-        loaded = data;
-        if (loading) loading.hidden = true;
-        if (empty) empty.hidden = true;
-        render(data);
-      })
-      .catch(function () {
-        clearTimeout(timer);
+
+    function apply(feed) {
+      if (!feed) {
         showEmpty();
+        return;
+      }
+      paintUpdated(feed.updated);
+      if (!feed.slots.length) {
+        showNone();
+        return;
+      }
+      var prev = signature(slots);
+      var nextSig = signature(feed.slots);
+      if (prev && prev === nextSig) {
+        paintUpdated(feed.updated);
+        return;
+      }
+      var changed = !!prev;
+      var prevKeys = prev ? prev.split("\n") : [];
+      var fresh = -1;
+      slots = feed.slots;
+      if (changed) {
+        slots.forEach(function (slot, i) {
+          if (fresh < 0 && prevKeys.indexOf(slot.office + "|" + slot.start) < 0) fresh = i;
+        });
+      }
+      if (fresh >= 0) index = fresh;
+      else if (index >= slots.length) index = 0;
+      showFeed();
+      if (reduced) renderStatic();
+      else paint(!!changed || !prev);
+    }
+
+    function shiftFuture(iso) {
+      var start = new Date(iso);
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var guard = 0;
+      while (start.getTime() <= Date.now() && guard < 520) {
+        start = new Date(start.getTime() + week);
+        guard += 1;
+      }
+      if (start.getTime() === new Date(iso).getTime()) return iso;
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(start).forEach(function (part) { map[part.type] = part.value; });
+      var hour = map.hour === "24" ? "00" : map.hour;
+      var wall = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day), Number(hour), Number(map.minute), Number(map.second));
+      var offsetMin = Math.round((wall - start.getTime()) / 60000);
+      var sign = offsetMin <= 0 ? "-" : "+";
+      var abs = Math.abs(offsetMin);
+      var off = sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+      return map.year + "-" + map.month + "-" + map.day + "T" + hour + ":" + map.minute + ":" + map.second + off;
+    }
+
+    function mockPayload() {
+      return {
+        slots: [
+          {office: "Payson", start: shiftFuture("2026-12-17T08:00:00-07:00"), provider_type: "hygienist"},
+          {office: "Springville", start: shiftFuture("2026-12-17T09:00:00-07:00"), provider_type: "hygienist"},
+          {office: "Spanish Fork", start: shiftFuture("2026-12-18T08:00:00-07:00"), provider_type: "hygienist"}
+        ],
+        updated: shiftFuture("2026-12-16T12:05:00-07:00")
+      };
+    }
+
+    function paused() {
+      return hovered || focused || document.hidden || reduced;
+    }
+
+    function pull() {
+      if (mocking) {
+        apply(adaptSlots(mockPayload()));
+        return;
+      }
+      if (!endpoint || document.hidden) {
+        if (!endpoint) showEmpty();
+        return;
+      }
+      showLoading();
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, FETCH_MS);
+      fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+        .then(function (response) {
+          if (!response.ok) throw new Error("status");
+          return response.json();
+        })
+        .then(function (data) {
+          window.clearTimeout(timer);
+          var feed = adaptSlots(data);
+          if (!feed) throw new Error("shape");
+          apply(feed);
+        })
+        .catch(function () {
+          window.clearTimeout(timer);
+          showEmpty();
+        });
+    }
+
+    if (officePick && params.get("office")) {
+      var wanted = params.get("office");
+      Array.prototype.forEach.call(officePick.options, function (opt) {
+        if (opt.value === wanted) officePick.value = wanted;
       });
+    }
+    box.addEventListener("mouseenter", function () { hovered = true; });
+    box.addEventListener("mouseleave", function () { hovered = false; });
+    box.addEventListener("focusin", function () { focused = true; });
+    box.addEventListener("focusout", function (event) {
+      if (!box.contains(event.relatedTarget)) focused = false;
+    });
+    if (motionQuery.addEventListener) {
+      motionQuery.addEventListener("change", function () {
+        reduced = motionQuery.matches;
+        if (!slots.length) return;
+        showFeed();
+        if (reduced) renderStatic();
+        else paint(false);
+      });
+    }
+    if (endpoint || mocking) {
+      window.setInterval(function () {
+        if (!document.hidden) pull();
+      }, REFRESH_MS);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) pull();
+      });
+      window.setInterval(function () {
+        if (!slots.length) return;
+        var dropped = dropPassed();
+        if (!slots.length || reduced) {
+          if (dropped && reduced && slots.length) renderStatic();
+          return;
+        }
+        if (paused()) {
+          if (dropped) paint(true);
+          return;
+        }
+        if (!dropped && slots.length > 1) index = (index + 1) % slots.length;
+        if (dropped || slots.length > 1) paint(true);
+      }, CYCLE_MS);
+    }
+    pull();
   })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");

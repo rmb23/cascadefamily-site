@@ -2237,29 +2237,34 @@ def slots_box(ctx) -> str:
         title = "Next open new patient cleanings"
         loading = "Looking for next available appointment times"
         empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
+        none = "No open new-patient cleanings this week, call us"
         tell = "Tell Emma which office and time you'd like."
-        adult_l, kids_l = "Adults", "Kids"
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
         empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
+        none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Dígale a Emma qué oficina y horario prefiere."
-        adult_l, kids_l = "Adultos", "Niños"
-    rows = []
-    for value, label in (("payson", "Payson"), ("springville", "Springville"), ("spanish_fork", "Spanish Fork")):
-        rows.append(
-            f'<div class="slots-row" data-slots-office="{value}">'
-            f'<p class="slots-office">{e(label)}</p>'
-            f'<div class="slots-skel" aria-hidden="true"><span></span><span></span><span></span></div>'
-            f'</div>'
-        )
+    live = "Live" if en else "En vivo"
+    updated = "Updated" if en else "Actualizado"
+    sample = "Sample" if en else "Muestra"
     return (
-        f'<section class="slots-box" data-slots data-adults="{e(adult_l)}" data-kids="{e(kids_l)}" aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots aria-labelledby="slots-title">'
+        f'<div class="slots-head">'
         f'<h2 id="slots-title">{e(title)}</h2>'
-        f'<p class="slots-loading" data-slots-loading>{e(loading)}'
+        f'<p class="slots-live" data-slots-live hidden>'
+        f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
+        f'<span data-slots-live-word>{e(live)}</span>'
+        f'<span class="slots-sample" data-slots-sample hidden>{e(sample)}</span>'
+        f'<span data-slots-updated>{e(updated)}</span>'
+        f'</p></div>'
+        f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
-        f'<div data-slots-rows>{"".join(rows)}</div>'
+        f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
+        f'<div class="slots-viewport" data-slots-viewport hidden></div>'
+        f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
+        f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
         f'<p class="slots-tell">{e(tell)}</p>'
         f'</section>'
     )
