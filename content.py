@@ -2311,14 +2311,19 @@ def render_emma_membership(ctx):
     return emma_landing(ctx, "NEW PATIENT", "membership plan", intro, intake_forms.render_membership(ctx))
 
 
-def emma_chat(ctx) -> str:
+def emma_chat(ctx, with_message=False) -> str:
     en = ctx.lang == "en"
     name = "Name" if en else "Nombre"
     send = "Send" if en else "Enviar"
+    question = ""
+    if with_message:
+        label = "Your question" if en else "Su pregunta"
+        question = f'<label>{e(label)}<textarea name="message" required></textarea></label>'
     return (
         f'<div class="emma-chat" data-emma-chat hidden>'
         f'<form data-emma-send>'
         f'<label>{e(name)}<input name="name" autocomplete="name" required></label>'
+        f'{question}'
         f'<button class="btn" type="submit">{e(send)}</button>'
         f'</form>'
         f'<div class="task-log" data-emma-log role="log" aria-live="polite"></div>'
@@ -2354,7 +2359,7 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "") -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False) -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
@@ -2370,7 +2375,7 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
         f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
         f'{lead}'
         f'<div class="prose">{p(intro)}{note_html}</div>'
-        f'{launch}{emma_chat(ctx)}{body}{emma_call(ctx)}'
+        f'{launch}{emma_chat(ctx, message)}{body}{emma_call(ctx)}'
         f'</div>'
     )
 
@@ -2463,7 +2468,7 @@ def render_ask(ctx):
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div>'
     )
-    return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us")))
+    return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us"), True))
 
 
 def render_commitment_es(ctx):
