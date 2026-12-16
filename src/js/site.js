@@ -219,6 +219,24 @@
         openCall(btn);
       });
     });
+    document.querySelectorAll("[data-open-chat]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
+        if (!endpoint) {
+          if (panel && panel.classList.contains("open")) {
+            panel.classList.remove("open");
+            if (toggle) toggle.setAttribute("aria-expanded", "false");
+            syncNavInert();
+          }
+          openCall(btn);
+          return;
+        }
+        var topic = btn.getAttribute("data-chat-topic") || "account";
+        var es = document.documentElement.lang === "es";
+        window.location.href = (es ? "/es/pacientes/preguntar/" : "/patients/ask/") + "?topic=" + encodeURIComponent(topic);
+      });
+    });
     dialog.querySelectorAll("[data-close-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         dialog.close();

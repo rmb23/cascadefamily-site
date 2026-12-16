@@ -595,9 +595,9 @@ def _regroup_nav(items):
         "en": "Patient tools",
         "es": "Herramientas para pacientes",
         "children": [
-            {"en": "All patient tools", "es": "Todas las herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/"},
             {"en": "Request an appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
             {"en": "Change or cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
+            {"en": "Questions about my chart or account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
             {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
@@ -1158,6 +1158,7 @@ def tool_actions(ctx) -> str:
     buttons = [
         f'<a class="card hit" href="{ctx.a(book)}">{e("Request an appointment" if en else "Pedir una cita")}</a>',
         f'<a class="card hit" href="{ctx.a(change)}">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
+        f'<button type="button" class="card hit" data-open-chat data-chat-topic="account">{e("Questions about my chart or account" if en else "Preguntas sobre mi expediente o cuenta")}</button>',
     ]
     forms = "/visit/forms/" if en else "/es/visita/formularios/"
     buttons.append(
@@ -2394,8 +2395,14 @@ def nav_sheet(ctx, nodes, here, label):
     en = ctx.lang == "en"
     links = []
     for node in nodes:
-        url = node["en_url"] if en else node["es_url"]
         text = node["en"] if en else node["es"]
+        if node.get("action") == "chat":
+            topic = node.get("topic") or "account"
+            links.append(
+                f'<button type="button" class="about-nav-link" data-open-chat data-chat-topic="{e(topic)}">{e(text)}</button>'
+            )
+            continue
+        url = node["en_url"] if en else node["es_url"]
         current = ' aria-current="page"' if url == here else ""
         links.append(f'<a class="about-nav-link" href="{ctx.a(url)}"{current}>{e(text)}</a>')
     return f'<nav class="about-nav" aria-label="{e(label)}">{"".join(links)}</nav>'

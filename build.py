@@ -339,6 +339,12 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
     def one(node: dict) -> str:
         seq["n"] += 1
         label = node["en"] if lang == "en" else node["es"]
+        if node.get("action") == "chat":
+            topic = node.get("topic") or "account"
+            return (
+                f'<div class="nav-item"><button type="button" class="nav-action" '
+                f'data-open-chat data-chat-topic="{esc(topic)}">{esc(label)}</button></div>'
+            )
         if node.get("action") == "message":
             if node.get("emma") == "question":
                 text = "I have a question." if lang == "en" else "Tengo una pregunta."
@@ -707,6 +713,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
   <div class="ctas" style="flex-direction:column">{call_buttons}</div>
   <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
 </dialog>
+<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>
 <script src="{ctx.a("/assets/js/site.js")}" defer></script>
 {ask_js}
 {payment_js}
