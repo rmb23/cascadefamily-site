@@ -513,10 +513,16 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 
     en_current = ' aria-current="true"' if lang == "en" else ""
     es_current = ' aria-current="true"' if lang == "es" else ""
-    lang_pill = (
-        f'<a href="{ctx.a(page["en"])}" lang="en" hreflang="en"{en_current}>EN</a>'
-        f'<a href="{ctx.a(page["es"])}" lang="es" hreflang="es"{es_current}>ES</a>'
-    )
+    if page.get("noindex"):
+        lang_pill = (
+            f'<a href="{ctx.a(page["en"])}" lang="en"{en_current}>EN</a>'
+            f'<a href="{ctx.a(page["es"])}" lang="es"{es_current}>ES</a>'
+        )
+    else:
+        lang_pill = (
+            f'<a href="{ctx.a(page["en"])}" lang="en" hreflang="en"{en_current}>EN</a>'
+            f'<a href="{ctx.a(page["es"])}" lang="es" hreflang="es"{es_current}>ES</a>'
+        )
     main_html = f'<div class="nav-links">{render_nav_links(ctx, page, lang)}</div>'
     book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
     book = nav_link(ui["book"], book_url, None, "btn gold")
@@ -556,7 +562,6 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["about"], page_url("about", lang)),
         (content.LINK_LABELS[lang]["team"], "/about/team/" if lang == "en" else "/es/nosotros/equipo/"),
         (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
-        (content.LINK_LABELS[lang]["careers"], "/about/careers/" if lang == "en" else "/es/nosotros/empleo/"),
     ]
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a><br>' for label, url in links)
@@ -601,6 +606,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
+{('<meta name="robots" content="noindex">' if page.get("noindex") else "")}
 <link rel="canonical" href="{SITE_ORIGIN + ("/" if page[lang] == "/" else page[lang])}">
 <meta name="theme-color" content="#2E2B28">
 <meta property="og:title" content="{esc(full_title)}">
@@ -618,9 +624,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
 <link rel="stylesheet" href="{ctx.a("/assets/css/site.css")}">
 {css_forms}
-<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">
-<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">
-<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">
+{("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">')}
 {json_ld}
 </head>
 <body class="{" ".join(part for part in ["is-home" if page["en"] == "/" else "", "is-book" if page["en"] == "/visit/book/" else ""] if part)}">
@@ -801,6 +805,8 @@ def write_sitemap(pages: list[dict]) -> None:
     locs = []
     seen = set()
     for page in pages:
+        if page.get("noindex"):
+            continue
         for lang in ("en", "es"):
             path = page[lang]
             loc = SITE_ORIGIN + "/" if path == "/" else SITE_ORIGIN + path
@@ -870,6 +876,19 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Homepage quick access missing")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes telemedicine as video")
+    careers = (SITE / "about/careers/index.html").read_text(encoding="utf-8")
+    empleo = (SITE / "es/nosotros/empleo/index.html").read_text(encoding="utf-8")
+    if 'name="robots" content="noindex"' not in careers or 'name="robots" content="noindex"' not in empleo:
+        missing.append("Careers pages missing noindex")
+    if "hreflang" in careers or "hreflang" in empleo:
+        missing.append("Careers pages still publish hreflang")
+    sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    if "/about/careers/" in sitemap or "/nosotros/empleo/" in sitemap:
+        missing.append("Careers pages still in sitemap")
+    for rel in ("index.html", "es/index.html", "about/index.html", "es/nosotros/index.html"):
+        text = (SITE / rel).read_text(encoding="utf-8")
+        if "careers/" in text or "empleo/" in text or "Join our team" in text or ">Empleo<" in text:
+            missing.append(f"{rel} still links to careers")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")

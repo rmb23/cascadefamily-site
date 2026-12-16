@@ -473,7 +473,7 @@ REDIRECTS = [
     ("/about/staff.html", "/about/team/"),
     ("/about/difference.html", "/visit/comfort/"),
     ("/about/giving-back.html", "/about/giving-back/"),
-    ("/about/franchise.html", "/about/careers/"),
+    ("/about/franchise.html", "/about/"),
     ("/NewPatientForm.pdf", "/visit/forms/new-patient/"),
     ("/tools/NewPatientForm.pdf", "/visit/forms/new-patient/"),
     ("/tools/NewPatientFormSpanish.pdf", "/es/visita/formularios/paciente-nuevo/"),
@@ -512,7 +512,6 @@ _RAW_NAV = [
         {"en": "Our Staff", "es": "Nuestro equipo", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
         {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
         {"en": "Our approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
-        {"en": "Join our team", "es": "Empleo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/", "suggestion": True},
     ]},
     {"en": "Services", "es": "Servicios", "en_url": "/care/", "es_url": "/es/cuidado/", "section": "care", "children": [
         {"en": "Comprehensive Exam", "es": "Examen completo", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
@@ -990,7 +989,7 @@ def prose_page(ctx, paragraphs, extra=""):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{body}{extra}{book(ctx)}</div>')
 
 
-def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False):
+def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False):
     return {
         "en": en,
         "es": es,
@@ -1003,6 +1002,7 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
         "forms": forms or bool(form_file),
         "payment": payment,
         "prototype": prototype,
+        "noindex": noindex,
     }
 
 
@@ -2192,7 +2192,6 @@ def render_about(ctx):
             ("/about/team/", "Our doctors", "The dentists at Payson, Spanish Fork, and Springville."),
             ("/about/giving-back/", "Giving back", "The community work already on our public site."),
             ("/about/reviews/", "Reviews and feedback", "Call or email. Public review links are being refreshed."),
-            ("/about/careers/", "Join our team", "Write to cascade@cascadefamily.com."),
         ]
     else:
         intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. El Dr. Robert Baird es el fundador. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
@@ -2201,7 +2200,6 @@ def render_about(ctx):
             ("/es/nosotros/equipo/", "Nuestros doctores", "Los dentistas de Payson, Spanish Fork y Springville."),
             ("/es/nosotros/comunidad/", "Comunidad", "El trabajo comunitario que ya estaba en nuestro sitio público."),
             ("/es/nosotros/comentarios/", "Comentarios", "Llame o escriba. Los enlaces de reseñas se están renovando."),
-            ("/es/nosotros/empleo/", "Empleo", "Escriba a cascade@cascadefamily.com."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
     return section(
@@ -2854,9 +2852,9 @@ def _wrap(title_en, title_es, desc_en, desc_es):
     return decorator
 
 
-def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False):
+def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False):
     titles, descs = render.titles
-    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype)
+    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex)
 
 
 def render_tools(ctx):
@@ -3287,7 +3285,7 @@ def build_pages():
                "Join our team", "Empleo",
                "Write to Cascade Family Dental about working with the team.",
                "Escriba a Cascade Family Dental si quiere trabajar con el equipo.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_careers)
+               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_careers, noindex=True)
     add_simple("/privacy/", "/es/privacidad/", "about",
                "Privacy", "Privacidad",
                "What this website does and does not collect.",
