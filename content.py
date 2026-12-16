@@ -614,9 +614,22 @@ _RAW_NAV = [
 ]
 
 
+# The four Learn menu items, also used by the Learn hub and the homepage box.
+LEARN_LINKS = [
+    {"en": "Kids Corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
+    {"en": "Post-op forms", "es": "Formularios postoperatorios", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
+    {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
+    {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/"},
+]
+
+# Care stays published. It is not a top-nav item; the care hub still lists its own pages.
+CARE_NAV = None
+
+
 def _regroup_nav(items):
+    global CARE_NAV
     about, services, learn, tools, feedback = items[1:]
-    services = {**services, "en": "Care", "es": "Cuidado"}
+    CARE_NAV = {**services, "en": "Care", "es": "Cuidado"}
     about = {
         **about,
         "en": "About",
@@ -630,10 +643,9 @@ def _regroup_nav(items):
         **learn,
         "en": "Learn",
         "es": "Aprender",
-        "sections": ["learn", "care"],
-        "children": [
-            {"en": "All of Learn", "es": "Todo Aprender", "en_url": "/learn/", "es_url": "/es/aprender/"},
-        ] + learn["children"] + [services],
+        "en_url": "/learn/",
+        "es_url": "/es/aprender/",
+        "children": [dict(item) for item in LEARN_LINKS],
     }
     # Homepage Patient tools tiles, in the same order. Message items open the
     # question panel with the existing prefilled text. They are not new pages.
@@ -658,7 +670,7 @@ def _regroup_nav(items):
         "es_url": "/es/servicios/",
         "section": "services",
     }
-    return [about, learn, services, tools]
+    return [about, learn, tools]
 
 
 NAV = _regroup_nav(_RAW_NAV)
@@ -1142,9 +1154,9 @@ def hero_visual(ctx) -> str:
     alts = [
         "A mother and daughter smiling together" if en else "Una madre y su hija sonriendo juntas",
         "An operatory with a stone waterfall wall" if en else "Un consultorio con una pared de cascada de piedra",
-        "Scenes from Dr. Matthew Clark's film, ending on his name" if en else "Escenas del video del Dr. Matthew Clark, y al final su nombre",
+        "Scenes from Dr. Matthew Clark's film" if en else "Escenas del video del Dr. Matthew Clark",
         "Dr. Matthew Clark" if en else "Dr. Matthew Clark",
-        "Before-and-after smiles from our office" if en else "Sonrisas de antes y después de nuestra oficina",
+        ALTS["lobby-01"]["en"] if en else ALTS["lobby-01"]["es"],
         "The reception desk at our Spanish Fork office" if en else "La recepción de nuestra oficina de Spanish Fork",
     ]
     srcs = [
@@ -1152,8 +1164,18 @@ def hero_visual(ctx) -> str:
         "/assets/photos/operatory-01-1600.jpg",
         "/assets/hero/clark-montage.jpg",
         "",
-        "/assets/hero/smile-montage.jpg",
+        "/assets/photos/lobby-01-1600.jpg",
         "/assets/photos/reception-01-1333.jpg",
+    ]
+    montage_lines = [
+        "RIGHT COSMETIC",
+        "DENTAL PROVIDER",
+        "YOU CAN TRUST.",
+        "I SPECIALIZE IN",
+        "IS CUSTOM",
+        "YOUR FACIAL FEATURES",
+        "OUR TEAM IS COMMITTED",
+        "",
     ]
     slides = []
     for i, (alt, src) in enumerate(zip(alts, srcs)):
@@ -1168,26 +1190,44 @@ def hero_visual(ctx) -> str:
             play = "Play Dr. Clark's video with sound" if en else "Reproducir el video del Dr. Clark con sonido"
             media = (
                 f'<button type="button" class="hero-video-open" data-hero-open aria-label="{e(play)}">'
-                f'<video class="hero-photo" muted playsinline preload="none" poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" '
+                f'<video class="hero-photo" muted playsinline preload="metadata" poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" '
                 f'data-src="{ctx.a("/assets/video/dr-clark.mp4")}" aria-hidden="true"></video></button>'
             )
         else:
             media = (
-                f'<img class="hero-photo" src="{ctx.a(src)}" alt="{e(alt)}" width="1800" height="1200" loading="lazy" decoding="async">'
+                f'<img class="hero-photo" src="{ctx.a(src)}" alt="{e(alt)}" width="1800" height="1200" loading="eager" decoding="async">'
             )
+        if i == 2:
+            spans = "".join(
+                f'<span>{e(line)}</span>' if line else '<span class="montage-leaf"></span>'
+                for line in montage_lines
+            )
+            media += f'<div class="montage-captions" aria-hidden="true">{spans}</div>'
         slides.append(f'<div class="hero-slide{" is-on" if i == 0 else ""}" data-hero-slide>{media}</div>')
     dots = []
     for i, alt in enumerate(alts):
         label = (f"Slide {i + 1}" if en else f"Diapositiva {i + 1}") + f": {alt}"
         selected = "true" if i == 0 else "false"
+        tab = "0" if i == 0 else "-1"
         dots.append(
-            f'<button type="button" class="hero-dot" role="tab" data-hero-dot="{i}" '
+            f'<button type="button" class="hero-dot" role="tab" data-hero-dot="{i}" tabindex="{tab}" '
             f'aria-label="{e(label)}" aria-selected="{selected}"></button>'
         )
     close = "Close" if en else "Cerrar"
+    prev_l = "Previous slide" if en else "Diapositiva anterior"
+    next_l = "Next slide" if en else "Diapositiva siguiente"
+    show_l = "Slideshow" if en else "Presentación"
+    chev = (
+        '<svg viewBox="0 0 12 20" aria-hidden="true" focusable="false">'
+        '<path d="M2 2 L10 10 L2 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+        '</svg>'
+    )
     return (
-        f'<div class="hero-show" data-hero-show>'
+        f'<div class="hero-show" data-hero-show tabindex="0" role="region" aria-roledescription="{e("carousel" if en else "carrusel")}" aria-label="{e(show_l)}">'
         f'{"".join(slides)}'
+        f'<button type="button" class="hero-arrow hero-prev" data-hero-prev aria-label="{e(prev_l)}">'
+        f'<span class="hero-chev prev">{chev}</span></button>'
+        f'<button type="button" class="hero-arrow hero-next" data-hero-next aria-label="{e(next_l)}">{chev}</button>'
         f'<div class="hero-dots" role="tablist" aria-label="{e("Slides" if en else "Diapositivas")}">{"".join(dots)}</div>'
         f'</div>'
         f'<dialog class="hero-lightbox" id="hero-lightbox" aria-labelledby="hero-lightbox-title">'
@@ -1434,12 +1474,28 @@ def render_home(ctx):
     <div class="hero-frame">{hero_visual(ctx)}</div>
   </div>
 </section>
-<section class="section doorways" id="patient-tools"><div class="wrap door-grid">
-  <a class="door hit" href="{ctx.a(learn_url)}">
-    <p class="eyebrow">{e("Learn" if ctx.lang=="en" else "Aprender")}</p>
-    <h2>{e("Understand your care" if ctx.lang=="en" else "Entienda su cuidado")}</h2>
-    <p>{e("Procedures, instructions after a visit, fluoride, and common questions." if ctx.lang=="en" else "Procedimientos, instrucciones después de una visita, flúor y preguntas frecuentes.")}</p>
-  </a>
+<section class="section doorways" id="patient-tools"><div class="wrap">
+  <div class="home-pair">
+    <div class="door home-link-box">
+      <h2>{e("Learn" if ctx.lang=="en" else "Aprender")}</h2>
+      <ul class="home-link-list">{"".join(
+          f'<li><a href="{ctx.a(item["en_url"] if ctx.lang=="en" else item["es_url"])}">{e(item["en"] if ctx.lang=="en" else item["es"])}</a></li>'
+          for item in LEARN_LINKS
+      )}</ul>
+    </div>
+    <div class="door home-link-box">
+      <h2>{e("Understanding your care" if ctx.lang=="en" else "Entender su cuidado")}</h2>
+      <ul class="home-link-list">{"".join(
+          f'<li><a href="{ctx.a(url if ctx.lang=="en" else es)}">{e(label if ctx.lang=="en" else es_label)}</a></li>'
+          for label, es_label, url, es in [
+              ("Insurance and benefits", "Seguros y beneficios", "/cost/insurance/", "/es/costos-y-seguros/seguros/"),
+              ("Payment options", "Opciones de pago", "/pay/", "/es/pagar/"),
+              ("Patient forms", "Formularios de paciente", "/visit/forms/", "/es/visita/formularios/"),
+              ("What to expect at your visit", "Qué esperar en su visita", "/visit/new-patients/", "/es/visita/pacientes-nuevos/"),
+          ]
+      )}</ul>
+    </div>
+  </div>
   <div class="door quick-access">
     <p class="eyebrow">{e("Patient tools" if ctx.lang=="en" else "Herramientas para pacientes")}</p>
     <h2>{e("Forms, visits, and payment" if ctx.lang=="en" else "Formularios, visitas y pago")}</h2>
@@ -2178,6 +2234,88 @@ def render_group(group, kind):
     return _render
 
 
+def kids_corner_block(ctx) -> str:
+    en = ctx.lang == "en"
+    games_h = "Games" if en else "Juegos"
+    watch_h = "Watch together" if en else "Ver juntos"
+    note = (
+        "These games and videos are from other sites; we're not affiliated."
+        if en else
+        "Estos juegos y videos son de otros sitios; no estamos afiliados."
+    )
+    open_l = "Open the game" if en else "Abrir el juego"
+    play_l = "Play" if en else "Reproducir"
+
+    def card(title, desc, ages, source, body):
+        return (
+            f'<article class="play-card"><h3>{e(title)}</h3><p>{e(desc)}</p>'
+            f'<p class="play-meta"><span>{e(ages)}</span><span>{e(source)}</span></p>{body}</article>'
+        )
+
+    tiger_en = "https://pbskids.org/games/play/at-the-dentist/836628"
+    tiger_es = "https://pbskids.org/games/play/en-el-dentista/2722054"
+    tiger_links = (
+        f'<p class="play-links"><a href="{tiger_en}">{e("English")}</a>'
+        f'<a href="{tiger_es}">{e("Español")}</a></p>'
+    )
+    games = [
+        card(
+            "Daniel Tiger: At the Dentist",
+            "A short game about a dental visit." if en else "Un juego corto sobre una visita al dentista.",
+            "Ages 2–5" if en else "Edades 2–5",
+            "PBS KIDS",
+            tiger_links,
+        ),
+        card(
+            "Brush Those Teeth",
+            "A brushing activity from Sesame Street." if en else "Una actividad de cepillado de Sesame Street.",
+            "Ages 2–5" if en else "Edades 2–5",
+            "Sesame Workshop",
+            f'<p class="play-links"><a href="https://sesameworkshop.org/resources/brush-those-teeth/">{e(open_l)}</a></p>',
+        ),
+        card(
+            "Tooth Lab",
+            "A math game about teeth." if en else "Un juego de matemáticas sobre los dientes.",
+            "Ages 5–8" if en else "Edades 5–8",
+            "KidsDoMath",
+            (
+                f'<iframe class="tooth-lab" title="{e("Tooth Lab")}" loading="lazy" '
+                f'src="{e("https://kidsdomath.com/games/teeth/?play" if en else "https://kidsdomath.com/es/games/teeth")}"></iframe>'
+                f'<p class="play-links"><a href="https://kidsdomath.com/games/teeth/?play">{e("English")}</a>'
+                f'<a href="https://kidsdomath.com/es/games/teeth">{e("Español")}</a></p>'
+            ),
+        ),
+        card(
+            "Shine Time: Stop That Sugar!",
+            "A game about sugar and teeth." if en else "Un juego sobre el azúcar y los dientes.",
+            "Ages 5–11" if en else "Edades 5–11",
+            "Health for Kids, NHS",
+            f'<p class="play-links"><a href="https://www.healthforkids.co.uk/game/shine-time/">{e(open_l)}</a></p>',
+        ),
+    ]
+    videos = [
+        ("Z3BJHrAL6Fo", "Peppa Pig at the Dentist | Minisodes", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig"),
+        ("fx6tO5-bDsg", "Daniel Tiger: Daniel Visits the Dentist (ASL)", "Ages 2–5" if en else "Edades 2–5", "Daniel Tiger"),
+        ("vl4GMsa_9xM", "Peppa Pig Visits the Dentist", "Ages 2–5" if en else "Edades 2–5", "Peppa Pig"),
+    ]
+    video_cards = []
+    for vid, title, ages, source in videos:
+        desc = "A short video to watch before a visit." if en else "Un video corto para ver antes de una visita."
+        if "compilation" in title.lower() or title.endswith("the Dentist") and "Minisodes" not in title and "ASL" not in title:
+            desc = "A longer visit video to watch together." if en else "Un video más largo de la visita, para ver juntos."
+        body = (
+            f'<button type="button" class="yt-facade" data-yt="{e(vid)}" aria-label="{e(play_l + ": " + title)}">'
+            f'<img alt="" src="https://i.ytimg.com/vi/{e(vid)}/hqdefault.jpg" width="480" height="360" loading="lazy">'
+            f'<span aria-hidden="true">{e(play_l)}</span></button>'
+        )
+        video_cards.append(card(title, desc, ages, source, body))
+    return (
+        f'<div class="play-stack"><h2>{e(games_h)}</h2><div class="play-list">{"".join(games)}</div>'
+        f'<h2>{e(watch_h)}</h2><div class="play-list">{"".join(video_cards)}</div>'
+        f'<p class="fine">{e(note)}</p></div>'
+    )
+
+
 def render_topic(group, topic, kind):
     def _render(ctx):
         lang = 0 if ctx.lang == "en" else 1
@@ -2192,6 +2330,8 @@ def render_topic(group, topic, kind):
             extra = f'<p><a href="{ctx.a(url)}">{e(label)}</a></p>'
         else:
             extra = ""
+        if topic["slug"] == "kids-corner" and kind == "learn":
+            extra += kids_corner_block(ctx)
         lede = topic["card"][lang]
         related = ""
         if kind == "care":
@@ -2259,11 +2399,13 @@ def render_services_page(ctx):
 
 
 def render_learn_hub(ctx):
-    intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if ctx.lang == "en" else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
-    here = "/learn/" if ctx.lang == "en" else "/es/aprender/"
-    label = "Learn" if ctx.lang == "en" else "Aprender"
-    sheet = nav_sheet(ctx, nav_by_label("Learn")["children"], here, label)
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{sheet}')
+    en = ctx.lang == "en"
+    intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if en else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
+    cards = "".join(
+        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h3>{e(item["en"] if en else item["es"])}</h3></a>'
+        for item in LEARN_LINKS
+    )
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="postop-list">{cards}</div>')
 
 
 def render_postop_hub(ctx):
@@ -2435,7 +2577,12 @@ def nav_by_label(label):
             if found:
                 return found
         return None
-    return walk(NAV)
+    found = walk(NAV)
+    if found:
+        return found
+    if CARE_NAV and label in (CARE_NAV.get("en"), "Care"):
+        return CARE_NAV
+    return None
 
 
 def nav_sheet(ctx, nodes, here, label):
