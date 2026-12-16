@@ -2,12 +2,14 @@
 """Generate the Cascade Family Dental static site into ./site."""
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
 import posixpath
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 from PIL import Image
@@ -18,6 +20,38 @@ ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 SRC = ROOT / "src"
 SITE_ORIGIN = "https://cascadefamily.com"
+
+
+def asset_version() -> str:
+    """Stamp for local stylesheets and scripts.
+
+    GitHub Pages caches those files for 600 seconds. The stamp is the short
+    HEAD plus a hash of src/js, src/css, office hours, and the payment URL.
+    Rebuilding after any of those change ships a new ?v= on every page, so
+    there is no separate version number to bump.
+    """
+    try:
+        head = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        head = "dev"
+    digest = hashlib.sha1()
+    digest.update(head.encode())
+    for folder in (SRC / "js", SRC / "css"):
+        for path in sorted(item for item in folder.rglob("*") if item.is_file()):
+            digest.update(path.relative_to(ROOT).as_posix().encode())
+            digest.update(path.read_bytes())
+    digest.update(PAYMENT_PORTAL_URL.encode())
+    digest.update(json.dumps(content.hours_windows(), separators=(",", ":")).encode())
+    return f"{head}-{digest.hexdigest()[:8]}"
+
+
+def versioned(ctx, path: str) -> str:
+    return ctx.a(path) + "?v=" + ASSET_VERSION
 
 # Empty on purpose. Do not print these. The public line tells people to call the office.
 AFTER_HOURS_NUMBERS = {
@@ -30,6 +64,7 @@ AFTER_HOURS_NUMBERS = {
 # Interim: CPTeller link from the current www.cascadefamily.com site.
 # Replace this single constant with Open Dental's Payment Portal URL when it exists, then rebuild.
 PAYMENT_PORTAL_URL = "https://secure.cpteller.com/terminal/portal/?op=1hR6iz21BJHF"
+ASSET_VERSION = asset_version()
 
 PHOTOS = {
     "lobby-03": "spanish-fork/spanish-fork-lobby-03.jpg",
@@ -645,12 +680,12 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
     translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
-    css_forms = f'<link rel="stylesheet" href="{ctx.a("/assets/css/forms.css")}">' if page.get("forms") else ""
+    css_forms = f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/forms.css")}">' if page.get("forms") else ""
     if page.get("prototype"):
-        css_forms += f'<link rel="stylesheet" href="{ctx.a("/assets/css/np-prototype.css")}">'
-    payment_js = f'<script src="{ctx.a("/assets/js/payment.js")}"></script>' if page.get("payment") else ""
+        css_forms += f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/np-prototype.css")}">'
+    payment_js = f'<script src="{versioned(ctx, "/assets/js/payment.js")}"></script>' if page.get("payment") else ""
     if page.get("prototype"):
-        payment_js += f'<script src="{ctx.a("/assets/js/np-prototype.js")}" defer></script>'
+        payment_js += f'<script src="{versioned(ctx, "/assets/js/np-prototype.js")}" defer></script>'
     call_buttons = "".join(
         f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
         for office in content.OFFICES
@@ -666,13 +701,13 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'<button class="btn secondary" type="button" data-close-message>{esc(ui["close"])}</button></div></dialog>'
     )
     ask_js = (
-        f'<script src="{ctx.a("/assets/js/form-preview-map.js")}" defer></script>'
-        f'<script src="{ctx.a("/assets/js/form-guide.js")}" defer></script>'
+        f'<script src="{versioned(ctx, "/assets/js/form-preview-map.js")}" defer></script>'
+        f'<script src="{versioned(ctx, "/assets/js/form-guide.js")}" defer></script>'
     ) if page.get("forms") else ""
     if page.get("ask"):
         ask_js = (
-            f'<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>'
-            f'<script src="{ctx.a("/assets/js/ask.js")}" defer></script>'
+            f'<script src="{versioned(ctx, "/assets/js/chat-config.js")}" defer></script>'
+            f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
         )
     json_ld = structured_data(page, lang)
     hero_preload = ""
@@ -714,7 +749,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <link rel="preload" href="{ctx.a("/assets/fonts/kontora-light.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="preload" href="{ctx.a("/assets/fonts/kontora-regular.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
-<link rel="stylesheet" href="{ctx.a("/assets/css/site.css")}">
+<link rel="stylesheet" href="{versioned(ctx, "/assets/css/site.css")}">
 {css_forms}
 {("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">')}
 {json_ld}
@@ -779,9 +814,9 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
   <div class="ctas" style="flex-direction:column">{call_buttons}</div>
   <button class="btn" type="button" data-close-call>{esc(ui["close"])}</button>
 </dialog>
-<script src="{ctx.a("/assets/js/office-hours.js")}" defer></script>
-<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>
-<script src="{ctx.a("/assets/js/site.js")}" defer></script>
+<script src="{versioned(ctx, "/assets/js/office-hours.js")}" defer></script>
+<script src="{versioned(ctx, "/assets/js/chat-config.js")}" defer></script>
+<script src="{versioned(ctx, "/assets/js/site.js")}" defer></script>
 {ask_js}
 {payment_js}
 </body>
@@ -973,6 +1008,8 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish review note missing")
     if "home-trio" not in home or "home-trio" not in es_home:
         missing.append("Homepage three columns missing")
+    if "assets/css/site.css?v=" not in home or "assets/js/chat-config.js?v=" not in home or "assets/js/site.js?v=" not in home:
+        missing.append("Homepage assets missing cache-busting version")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes the visit as video")
     if 'href="visit/forms/index.html">New patient forms</a>' not in home:
