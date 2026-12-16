@@ -598,9 +598,9 @@ def _regroup_nav(items):
             {"en": "All patient tools", "es": "Todas las herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/"},
             {"en": "Request an appointment", "es": "Pedir una cita", "en_url": "/visit/book/", "es_url": "/es/visita/reservar/"},
             {"en": "Change or cancel", "es": "Cambiar o cancelar", "action": "message", "emma": "change"},
-            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "action": "message", "emma": "forms"},
+            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
-            {"en": "Ask a question", "es": "Hacer una pregunta", "action": "message", "emma": "question"},
+            {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
         ],
     }
     return [about, learn, tools]
@@ -989,7 +989,7 @@ def prose_page(ctx, paragraphs, extra=""):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{body}{extra}{book(ctx)}</div>')
 
 
-def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False):
+def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False, ask=False):
     return {
         "en": en,
         "es": es,
@@ -1003,6 +1003,7 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
         "payment": payment,
         "prototype": prototype,
         "noindex": noindex,
+        "ask": ask,
     }
 
 
@@ -1106,23 +1107,19 @@ def tool_actions(ctx) -> str:
         f'<a class="card hit" href="{ctx.a(book)}">{e("Request an appointment" if en else "Pedir una cita")}</a>',
         f'<a class="card hit" href="{ctx.a(book)}?task=change">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
     ]
-    for key, label in (
-        ("forms", "New patient forms" if en else "Formularios de paciente nuevo"),
-    ):
-        _title, text = emma_task(ctx, key)
-        buttons.append(
-            f'<button type="button" class="card hit emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(label)}</button>'
-        )
+    forms = "/visit/forms/" if en else "/es/visita/formularios/"
+    buttons.append(
+        f'<a class="card hit" href="{ctx.a(forms)}">{e("New patient forms" if en else "Formularios de paciente nuevo")}</a>'
+    )
     pay = "/pay/" if en else "/es/pagar/"
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     buttons.append(
         f'<a class="card hit" href="{DOXY_URL}" target="_blank" rel="noopener" '
         f'title="{e(DOXY_HELPER["en" if en else "es"])}">{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
     )
-    question = "I have a question." if en else "Tengo una pregunta."
+    ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
     buttons.append(
-        f'<button type="button" class="card hit emma-task" data-open-message data-emma-text="{html.escape(question, quote=True)}">'
-        f'{e("Ask a question" if en else "Hacer una pregunta")}</button>'
+        f'<a class="card hit" href="{ctx.a(ask)}">{e("Ask a question" if en else "Hacer una pregunta")}</a>'
     )
     return "".join(buttons)
 
@@ -1759,32 +1756,94 @@ def render_book(ctx):
 
 
 def render_forms_hub(ctx):
-    if ctx.lang == "en":
-        intro = "Fill these out online. When you send the form, it is emailed to the office. You can also call us."
+    en = ctx.lang == "en"
+    intro = (
+        "Each sheet below is a form we already use. Open it, fill it out, and it is emailed to the office. You can also call."
+        if en else
+        "Cada hoja de abajo es un formulario que ya usamos. Ábralo, llénelo, y se envía por correo a la oficina. También puede llamar."
+    )
+    open_l = "Open this form" if en else "Abrir este formulario"
+    if en:
         cards = [
-            ("/visit/forms/new-patient/", "New patient form (English)", "Referral, patient information, policies, and health history."),
-            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo (español)", "Remisión, datos, políticas e historia de salud."),
-            ("/visit/forms/membership/", "Membership plan (English)", "Enroll a household without dental insurance."),
-            ("/es/visita/formularios/membresia/", "Plan de membresía (español)", "Inscribir a una familia sin seguro dental."),
-            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "Name and phone so we can call when it is ready."),
-            ("/es/visita/formularios/protector/", "Protector deportivo (español)", "Nombre y teléfono para avisarle cuando esté listo."),
+            ("/visit/forms/new-patient/", "New patient intake", "Referral, your information, and the start of the new-patient form."),
+            ("/visit/forms/new-patient/health/", "Health history", "The health history section of the new-patient form."),
+            ("/visit/forms/new-patient/commitment/", "Office policies and consent", "The policies and consent section of the new-patient form. The legal HIPAA notice is at the office."),
+            ("/visit/forms/membership/", "Membership plan", "For a household without dental insurance."),
+            ("/visit/forms/mouth-guard/", "Sports mouth guard", "Name and phone so we can call when it is ready."),
+            ("/forms/new-patient-prototype/", "Guided new patient form (preview)", "An English preview. Nothing you type on that page is sent."),
+            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo (español)", "La versión en español del registro."),
+            ("/es/visita/formularios/membresia/", "Plan de membresía (español)", "La versión en español."),
+            ("/es/visita/formularios/protector/", "Protector deportivo (español)", "La versión en español."),
         ]
     else:
-        intro = "Llene estos formularios en línea. Al enviarlos, se mandan por correo a la oficina. También puede llamarnos."
         cards = [
-            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo", "Remisión, datos, políticas e historia de salud."),
-            ("/visit/forms/new-patient/", "New patient form (English)", "La versión en inglés."),
-            ("/es/visita/formularios/membresia/", "Plan de membresía", "Para familias sin seguro dental."),
-            ("/visit/forms/membership/", "Membership plan (English)", "La versión en inglés."),
+            ("/es/visita/formularios/paciente-nuevo/", "Registro de paciente nuevo", "Remisión, sus datos y el inicio del formulario."),
+            ("/es/visita/formularios/paciente-nuevo/historia/", "Historia de salud", "La sección de historia de salud del formulario de paciente nuevo."),
+            ("/es/visita/formularios/paciente-nuevo/compromiso/", "Políticas y consentimiento", "La sección de políticas y consentimiento. El aviso legal de HIPAA está en la oficina."),
+            ("/es/visita/formularios/membresia/", "Plan de membresía", "Para una familia sin seguro dental."),
             ("/es/visita/formularios/protector/", "Protector deportivo", "Nombre y teléfono para avisarle cuando esté listo."),
-            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "La versión en inglés."),
+            ("/visit/forms/new-patient/", "New patient form (English)", "The English registration form."),
+            ("/visit/forms/membership/", "Membership plan (English)", "The English membership form."),
+            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "The English mouth-guard form."),
         ]
     items = []
     for url, title, text in cards:
-        href = ctx.file(url.split("/")[-1]) if url.startswith("/files/") else ctx.a(url)
-        extra = ' target="_blank" rel="noopener noreferrer"' if url.startswith("/files/") else ""
-        items.append(f'<a class="card" href="{href}"{extra}><h3>{e(title)}</h3><p>{e(text)}</p></a>')
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(items)}</div>')
+        items.append(
+            f'<a class="form-sheet" href="{ctx.a(url)}">'
+            f'<p class="eyebrow">Cascade Family Dental</p>'
+            f'<h2>{e(title)}</h2><p>{e(text)}</p>'
+            f'<span class="form-sheet-open">{e(open_l)}</span></a>'
+        )
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
+        f'<div class="form-sheet-list">{"".join(items)}</div>'
+    )
+
+
+def render_ask(ctx):
+    en = ctx.lang == "en"
+    if en:
+        intro = "Ask about an appointment, a form, your insurance or a bill, your care, or one of our offices."
+        verify = "Before Emma looks at an account, she sends a verification code. Choose text or email. Your name is optional."
+        text_l, email_l = "Text", "Email"
+        first_l, last_l = "First name (optional)", "Last name (optional)"
+        message_l, send_l = "Your question", "Send"
+        phones_h = "Call the office"
+        phones_p = "The chat is not connected on this site yet. Call, and a person will help."
+    else:
+        intro = "Pregunte por una cita, un formulario, su seguro o una factura, su cuidado, o una de nuestras oficinas."
+        verify = "Antes de ver una cuenta, Emma envía un código de verificación. Elija texto o correo. Su nombre es opcional."
+        text_l, email_l = "Texto", "Correo"
+        first_l, last_l = "Nombre (opcional)", "Apellido (opcional)"
+        message_l, send_l = "Su pregunta", "Enviar"
+        phones_h = "Llame a la oficina"
+        phones_p = "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda."
+    phones = "".join(
+        f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
+        for office in OFFICES
+    )
+    chat = (
+        f'<form class="ask-chat" data-ask-chat hidden data-topic="ask">'
+        f'<fieldset class="ask-choice"><legend>{e("How should we verify you?" if en else "¿Cómo le verificamos?")}</legend>'
+        f'<label><input type="radio" name="contact" value="text" checked> {e(text_l)}</label>'
+        f'<label><input type="radio" name="contact" value="email"> {e(email_l)}</label>'
+        f'</fieldset>'
+        f'<div class="ask-names">'
+        f'<label>{e(first_l)}<input name="first_name" autocomplete="given-name"></label>'
+        f'<label>{e(last_l)}<input name="last_name" autocomplete="family-name"></label>'
+        f'</div>'
+        f'<div class="ask-log" role="log" aria-live="polite"></div>'
+        f'<label>{e(message_l)}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e(send_l)}</button>'
+        f'</form>'
+    )
+    return section(
+        f'<div class="prose" data-ask><h1>{e(ctx.page_title)}</h1>{p(intro)}{p(verify)}</div>'
+        f'{chat}'
+        f'<div class="ask-phones" data-ask-phones>'
+        f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
+        f'<div class="ctas">{phones}</div></div>'
+    )
 
 
 def render_commitment_es(ctx):
@@ -2852,9 +2911,9 @@ def _wrap(title_en, title_es, desc_en, desc_es):
     return decorator
 
 
-def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False):
+def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False, ask=False):
     titles, descs = render.titles
-    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex)
+    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex, ask=ask)
 
 
 def render_tools(ctx):
@@ -2999,6 +3058,11 @@ def build_pages():
                "New-patient, membership, and mouth-guard forms. They are emailed to the office.",
                "Formularios de paciente nuevo, membresía y protector. Se envían por correo a la oficina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_forms_hub, forms=True)
+    add_simple("/patients/ask/", "/es/pacientes/preguntar/", "visit",
+               "Ask a question", "Hacer una pregunta",
+               "Questions about appointments, forms, bills, and your care. Call if chat is not connected.",
+               "Preguntas sobre citas, formularios, facturas y su cuidado. Llame si el chat no está conectado.",
+               [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_ask, ask=True)
 
     def wrapped_form(ten, tes, den, des, renderer):
         return _wrap(ten, tes, den, des)(lambda ctx: f'<section class="section"><div class="wrap">{renderer(ctx)}</div></section>')
