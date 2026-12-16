@@ -3,6 +3,8 @@
   var chat = document.querySelector("[data-ask-chat]");
   var phones = document.querySelector("[data-ask-phones]");
   if (!root || !chat || !phones) return;
+  var hinted = new URLSearchParams(location.search).get("topic");
+  if (hinted) chat.setAttribute("data-topic", hinted);
   var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
   if (!endpoint) {
     chat.hidden = true;
