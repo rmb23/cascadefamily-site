@@ -194,7 +194,14 @@ def hours_windows() -> dict:
     return windows
 
 
+# The teledental badge stays off the page until headquarters hours are confirmed.
+# TELEDENTAL_HOURS in src/js/chat-config.js is the schedule it will read.
+SHOW_TELEDENTAL_STATUS = False
+
+
 def teledental_status(lang: str) -> str:
+    if not SHOW_TELEDENTAL_STATUS:
+        return ""
     online = "Online" if lang == "en" else "En línea"
     offline = "Offline" if lang == "en" else "Fuera de línea"
     return (
@@ -1456,9 +1463,8 @@ def tool_actions(ctx) -> str:
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
     buttons.append(
-        f'<a class="card hit teledental-entry" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
-        f'<span>{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</span>'
-        f'{teledental_status(ctx.lang)}</a>'
+        f'<a class="card hit" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
+        f'{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
     )
     ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
     buttons.append(
@@ -1622,13 +1628,10 @@ def render_home(ctx):
         emergency = "Solo para emergencias dentales, llame a la oficina en el horario de atención. Es una llamada telefónica, no una visita de rutina."
         emergency_h = "¿Emergencia dental? Teledental"
         call_office = "Llame a su oficina"
-    def care_card(url, title, text):
-        badge = teledental_status(ctx.lang) if "video-visits" in url or "consulta-por-video" in url else ""
-        return (
-            f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4>'
-            f'{badge}<p>{e(text)}</p></a>'
-        )
-    care_html = "".join(care_card(url, title, text) for url, title, text in care_cards)
+    care_html = "".join(
+        f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4><p>{e(text)}</p></a>'
+        for url, title, text in care_cards
+    )
     step_html = "".join(f"<li>{e(step)}</li>" for step in steps)
     smiles = [
         ("veneer0a.jpg", "veneer0b.jpg"),
@@ -2522,8 +2525,7 @@ def render_video(ctx):
             "Llame durante el horario regular de la oficina. No es el lugar correcto si hay dificultad para respirar, sangrado que no se controla o una lesión grave. Eso corresponde a urgencias.",
         ]
     return section(
-        f'<div class="prose telemed-copy"><div class="telemed-head"><h1>{e(ctx.page_title)}</h1>'
-        f'{teledental_status(ctx.lang)}</div>{"".join(p(x) for x in paras)}</div>'
+        f'<div class="prose telemed-copy"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>'
         f'{doxy_visit(ctx)}'
         f'<div class="prose telemed-copy">{ctx.calls()}{ctx.hours()}</div>'
     )

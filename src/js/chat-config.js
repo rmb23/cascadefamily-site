@@ -4,3 +4,9 @@ var CHAT_ENDPOINT = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28
 // Leave empty until Ned's read-only slots function exists.
 // The booking page then shows the fallback line instead of invented times.
 var SLOTS_ENDPOINT = "";
+// Headquarters schedule for the teledental room. days stays empty until the
+// open time and days are confirmed. The badge is not rendered until then.
+var TELEDENTAL_HOURS = {
+  tz: "America/Denver",
+  days: {}
+};

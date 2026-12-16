@@ -652,41 +652,40 @@
       return null;
     }
   }
-  function anyOfficeOpen(date) {
-    var sets = (typeof OFFICE_HOURS === "object" && OFFICE_HOURS) || null;
-    if (!sets) return null;
-    var keys = Object.keys(sets);
-    var any = false;
-    for (var i = 0; i < keys.length; i++) {
-      var open = officeOpen(date, keys[i]);
-      if (open === null) return null;
-      if (open) any = true;
+  function teledentalOpen(date) {
+    var config = (typeof TELEDENTAL_HOURS === "object" && TELEDENTAL_HOURS) || null;
+    if (!config || !config.days || !Object.keys(config.days).length) return null;
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: config.tz || "America/Denver",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      });
+      var map = {};
+      fmt.formatToParts(date).forEach(function (part) { map[part.type] = part.value; });
+      var hour = Number(map.hour);
+      if (hour === 24) hour = 0;
+      var minutes = hour * 60 + Number(map.minute);
+      var win = config.days[map.weekday];
+      if (!win) return false;
+      return minutes >= win[0] && minutes < win[1];
+    } catch (err) {
+      return null;
     }
-    return any;
-  }
-  function statusNow() {
-    var now = new Date();
-    var host = location.hostname;
-    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
-    if (local) {
-      var stamped = new URLSearchParams(location.search).get("now");
-      if (stamped) {
-        var parsed = new Date(stamped);
-        if (!isNaN(parsed.getTime())) now = parsed;
-      }
-    }
-    return now;
   }
   function paintTeledentalStatus() {
-    var open = anyOfficeOpen(statusNow());
+    var badges = document.querySelectorAll("[data-teledental-status]");
+    if (!badges.length) return;
+    var open = teledentalOpen(new Date());
     if (open === null) return;
-    document.querySelectorAll("[data-teledental-status]").forEach(function (badge) {
+    badges.forEach(function (badge) {
       var word = badge.querySelector(".status-word");
       var label = open ? (badge.getAttribute("data-online") || "Online") : (badge.getAttribute("data-offline") || "Offline");
       badge.classList.toggle("is-online", open);
       badge.classList.toggle("is-offline", !open);
       if (word) word.textContent = label;
-      badge.setAttribute("aria-label", label);
     });
   }
 
@@ -707,11 +706,13 @@
     if (open === null) return;
     chip.textContent = open ? (chip.getAttribute("data-open") || "Open now") : (chip.getAttribute("data-closed") || "Closed");
   });
-  paintTeledentalStatus();
-  setInterval(paintTeledentalStatus, 60000);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") paintTeledentalStatus();
-  });
+  if (document.querySelector("[data-teledental-status]") && teledentalOpen(new Date()) !== null) {
+    paintTeledentalStatus();
+    setInterval(paintTeledentalStatus, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") paintTeledentalStatus();
+    });
+  }
   document.querySelectorAll("[data-hours-glance]").forEach(function (panel) {
     var weekday = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Denver",
