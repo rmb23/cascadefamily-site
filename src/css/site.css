@@ -436,6 +436,7 @@ a.quick-tile:hover{border-color:#ADA679}
 .doctor-photo,.doctor-initials{
   width:96px;height:96px;border-radius:16px;object-fit:cover;object-position:center top;
 }
+.doctor-photo.doctor-family{object-position:center center}
 .doctor-initials{
   display:flex;align-items:center;justify-content:center;
   background:#3c3c3c;border:1px solid var(--gold);color:var(--gold);
