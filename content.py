@@ -757,61 +757,49 @@ ABOUT_TOUR = [
 ]
 
 
-def section_stepper(lang: str, path: str) -> str:
-    """Bottom tour for About Us (including the hub) and for Learn topic pages."""
+def section_stepper(lang: str, path: str, href) -> str:
+    """Bottom tour for About Us (hub plus seven pages) and Learn topic pages."""
     en = lang == "en"
-    tours = []
     about_hub = "/about/" if en else "/es/nosotros/"
     learn_hub = "/learn/" if en else "/es/aprender/"
     about_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in ABOUT_TOUR]
     learn_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in LEARN_LINKS]
-    if path == about_hub or path in {url for url, _ in about_steps}:
-        tours.append((about_steps, about_hub, "About Us" if en else "Sobre nosotros", True))
-    if path in {url for url, _ in learn_steps}:
-        tours.append((learn_steps, learn_hub, "Learn" if en else "Aprender", False))
-    if not tours:
-        return ""
-    steps, hub, hub_name, show_on_hub = tours[0]
-    urls = [url for url, _ in steps]
-    if path == hub and show_on_hub:
-        index = -1
-    elif path in urls:
-        index = urls.index(path)
+    if path == about_hub or any(url == path for url, _ in about_steps):
+        steps, hub, hub_name = about_steps, about_hub, "About Us" if en else "Sobre nosotros"
+        group = hub_name
+    elif any(url == path for url, _ in learn_steps):
+        steps, hub, hub_name = learn_steps, learn_hub, "Learn" if en else "Aprender"
+        group = hub_name
     else:
         return ""
+    urls = [url for url, _ in steps]
+    index = -1 if path == hub else urls.index(path)
     back_word = "Back" if en else "Anterior"
     next_word = "Next" if en else "Siguiente"
-    group = "About Us" if steps is about_steps or (path == hub and show_on_hub and hub == about_hub) else ("Learn" if en else "Aprender")
-    if path == about_hub or path in {url for url, _ in about_steps}:
-        group = "About Us" if en else "Sobre nosotros"
-    else:
-        group = "Learn" if en else "Aprender"
-    prev = None
-    nxt = None
     if index < 0:
-        nxt = steps[0]
+        prev, nxt = None, steps[0]
     else:
-        if index == 0:
-            prev = (hub, hub_name)
-        else:
-            prev = steps[index - 1]
-        if index < len(steps) - 1:
-            nxt = steps[index + 1]
+        prev = (hub, hub_name) if index == 0 else steps[index - 1]
+        nxt = steps[index + 1] if index < len(steps) - 1 else None
     marks = []
     for i, (url, name) in enumerate(steps):
         current = ' aria-current="step"' if i == index else ""
-        marks.append(f'<li><a href="{{href}}" {current}>{e(name)}</a></li>'.replace("{href}", "HREF"))
-    # rebuild marks with a placeholder resolved by the caller? We don't have ctx here.
-    # Use root-absolute paths; chrome rewrites them? It does not. Return data and let chrome wrap.
-    return _stepper_html(lang, steps, index, prev, nxt, group, back_word, next_word)
-
-
-def _stepper_html(lang, steps, index, prev, nxt, group, back_word, next_word) -> str:
-    marks = []
-    for i, (url, name) in enumerate(steps):
-        current = ' aria-current="step"' if i == index else ""
-        marks.append((url, name, current))
-    return json.dumps({"marks": [[u, n, c] for u, n, c in marks], "prev": prev, "next": nxt, "group": group, "back": back_word, "next_word": next_word})
+        marks.append(f'<li><a href="{href(url)}"{current}>{html.escape(name)}</a></li>')
+    moves = []
+    if prev:
+        moves.append(f'<a class="btn secondary section-step-btn" href="{href(prev[0])}">{html.escape(back_word)}</a>')
+    if nxt:
+        moves.append(
+            f'<a class="btn secondary section-step-btn" href="{href(nxt[0])}">'
+            f'{html.escape(next_word)} <span>{html.escape(nxt[1])}</span></a>'
+        )
+    label = "About Us sections" if group == ("About Us" if en else "Sobre nosotros") else ("Learn sections" if en else "Secciones de Aprender")
+    return (
+        f'<nav class="section-step" aria-label="{html.escape(label)}">'
+        f'<ol class="section-step-dots">{"".join(marks)}</ol>'
+        f'<div class="section-step-moves">{"".join(moves)}</div>'
+        f'</nav>'
+    )
 
 
 def e(text: str) -> str:
@@ -1395,10 +1383,6 @@ def tool_actions(ctx) -> str:
     buttons.append(
         f'<a class="card hit" href="{ctx.a(member)}">{e("Membership plan" if en else "Plan de membresía")}</a>'
     )
-    guard = "/visit/forms/mouth-guard/" if en else "/es/visita/formularios/protector/"
-    buttons.append(
-        f'<a class="card hit" href="{ctx.a(guard)}">{e("Sports mouth guard" if en else "Protector deportivo")}</a>'
-    )
     pay = "/pay/" if en else "/es/pagar/"
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
     video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
@@ -1652,9 +1636,9 @@ def render_home(ctx):
 <section class="section"><div class="wrap form-preview">
   <div class="prose">
     <p class="eyebrow">{e("New patients" if ctx.lang=="en" else "Pacientes nuevos")}</p>
-    <h2>{e("A guided form, on one sheet" if ctx.lang=="en" else "Un formulario guiado, en una hoja")}</h2>
-    <p>{e("The same sections as our new-patient form: referral, your information, insurance, our commitment, and a health history. The guided preview does not send anything." if ctx.lang=="en" else "Las mismas secciones de nuestro formulario de paciente nuevo: remisión, sus datos, seguro, nuestro compromiso y la historia de salud. La vista guiada no envía nada.")}</p>
-    <p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/" if ctx.lang=="en" else "/es/formularios/prototipo-paciente-nuevo/")}">{e("Try the guided form" if ctx.lang=="en" else "Probar el formulario guiado")}</a></p>
+    <h2>{e("A new patient form, on one sheet" if ctx.lang=="en" else "Un formulario de paciente nuevo, en una hoja")}</h2>
+    <p>{e("The same sections as our new-patient form: referral, your information, insurance, our commitment, and a health history. This preview does not send anything." if ctx.lang=="en" else "Las mismas secciones de nuestro formulario de paciente nuevo: remisión, sus datos, seguro, nuestro compromiso y la historia de salud. Esta vista previa no envía nada.")}</p>
+    <p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/" if ctx.lang=="en" else "/es/formularios/prototipo-paciente-nuevo/")}">{e("Try the new patient form" if ctx.lang=="en" else "Probar el formulario de paciente nuevo")}</a></p>
   </div>
   <div class="paper-mock" aria-hidden="true">
     <p class="eyebrow">Cascade Family Dental</p>
@@ -2228,16 +2212,6 @@ def render_emma_membership(ctx):
     return emma_landing(ctx, "NEW PATIENT", "membership plan", intro, intake_forms.render_membership(ctx))
 
 
-def render_emma_mouth_guard(ctx):
-    en = ctx.lang == "en"
-    intro = (
-        "Protecting your teeth for sport is one way to take care of them. This is the sports mouth guard form we already use. We will call when the guard is ready. Call the office for the current fee."
-        if en else
-        "Proteger los dientes para el deporte es una forma de cuidarlos. Este es el formulario de protector deportivo que ya usamos. Llamaremos cuando el protector esté listo. Llame a la oficina para conocer el costo vigente."
-    )
-    return emma_landing(ctx, "NEW PATIENT", "sports mouth guard", intro, intake_forms.render_mouth_guard(ctx))
-
-
 def emma_chat(ctx) -> str:
     en = ctx.lang == "en"
     name = "Name" if en else "Nombre"
@@ -2312,26 +2286,14 @@ def render_forms_hub(ctx):
     open_l = "Open this form" if en else "Abrir este formulario"
     if en:
         cards = [
-            ("/visit/forms/new-patient/", "New patient intake", "Referral, your information, and the start of the new-patient form."),
-            ("/visit/forms/new-patient/health/", "Health history", "The health history section of the new-patient form."),
-            ("/visit/forms/new-patient/commitment/", "Office policies and consent", "The policies and consent section of the new-patient form. The legal HIPAA notice is at the office."),
+            ("/visit/forms/new-patient/", "New patient form", "Referral, your information, insurance, office policies, and a health history."),
             ("/visit/forms/membership/", "Membership plan", "For a household without dental insurance."),
-            ("/visit/forms/mouth-guard/", "Sports mouth guard", "Name and phone so we can call when it is ready."),
-            ("/forms/new-patient-prototype/", "Guided new patient form (preview)", "An English preview. Nothing you type on that page is sent."),
-            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo (español)", "La versión en español del registro."),
-            ("/es/visita/formularios/membresia/", "Plan de membresía (español)", "La versión en español."),
-            ("/es/visita/formularios/protector/", "Protector deportivo (español)", "La versión en español."),
+            ("/forms/new-patient-prototype/", "New patient form (preview)", "An English preview. Nothing you type on that page is sent."),
         ]
     else:
         cards = [
-            ("/es/visita/formularios/paciente-nuevo/", "Registro de paciente nuevo", "Remisión, sus datos y el inicio del formulario."),
-            ("/es/visita/formularios/paciente-nuevo/historia/", "Historia de salud", "La sección de historia de salud del formulario de paciente nuevo."),
-            ("/es/visita/formularios/paciente-nuevo/compromiso/", "Políticas y consentimiento", "La sección de políticas y consentimiento. El aviso legal de HIPAA está en la oficina."),
+            ("/es/visita/formularios/paciente-nuevo/", "Formulario de paciente nuevo", "Remisión, sus datos, el seguro, las políticas y la historia de salud."),
             ("/es/visita/formularios/membresia/", "Plan de membresía", "Para una familia sin seguro dental."),
-            ("/es/visita/formularios/protector/", "Protector deportivo", "Nombre y teléfono para avisarle cuando esté listo."),
-            ("/visit/forms/new-patient/", "New patient form (English)", "The English registration form."),
-            ("/visit/forms/membership/", "Membership plan (English)", "The English membership form."),
-            ("/visit/forms/mouth-guard/", "Sports mouth guard (English)", "The English mouth-guard form."),
         ]
     items = []
     for url, title, text in cards:
@@ -2800,6 +2762,8 @@ def render_postop(item):
             body = "".join(p(x) for x in item["paras"][lang])
             links = []
             for filename, label_en, label_es in item["pdfs"]:
+                if ctx.lang == "en" and "español" in label_en.lower():
+                    continue
                 label = label_en if ctx.lang == "en" else label_es
                 links.append(f'<li><a href="{ctx.file(filename)}">{e(label)}</a></li>')
             if links:
@@ -3698,7 +3662,7 @@ def render_np_prototype(ctx):
     if ctx.lang != "en":
         return section(
             '<div class="prose"><h1>Vista previa en inglés</h1>'
-            '<p>Esta vista previa del formulario guiado está solo en inglés por ahora.</p>'
+            '<p>Esta vista previa del formulario de paciente nuevo está solo en inglés por ahora.</p>'
             f'<p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/")}">Open the English preview</a></p></div>'
         )
     logo = ctx.a("/assets/logo.png")
@@ -3740,8 +3704,8 @@ def build_pages():
                "Resultados reales de nuestros propios dentistas, y una conversación honesta sobre lo que es realista.",
                [("Care", "/care/")], [("Cuidado", "/es/cuidado/")], render_cosmetic)
     add_simple("/forms/new-patient-prototype/", "/es/formularios/prototipo-paciente-nuevo/", "tools",
-               "Guided new patient form (preview)", "Vista previa en inglés",
-               "An English preview of a guided new patient form. Nothing you type is sent.",
+               "New patient form (preview)", "Vista previa en inglés",
+               "An English preview of a new patient form. Nothing you type is sent.",
                "Una vista previa en inglés. Nada de lo que escriba se envía.",
                [("Patient tools", "/tools/")], [("Herramientas", "/es/herramientas/")],
                render_np_prototype, prototype=True)
@@ -3820,8 +3784,8 @@ def build_pages():
                render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
                "New patient forms", "Formularios de paciente nuevo",
-               "New-patient, membership, and mouth-guard forms. They are emailed to the office.",
-               "Formularios de paciente nuevo, membresía y protector. Se envían por correo a la oficina.",
+               "New-patient and membership forms. They are emailed to the office.",
+               "Formularios de paciente nuevo y de membresía. Se envían por correo a la oficina.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_forms_hub, forms=True)
     add_simple("/patients/ask/", "/es/pacientes/preguntar/", "visit",
                "Ask a question", "Hacer una pregunta",
@@ -3895,25 +3859,6 @@ def build_pages():
         [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
         [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
     ))
-    pages.append(P(
-        "/visit/forms/mouth-guard/", "/es/visita/formularios/protector/", "visit",
-        wrapped_form("Sports mouth guard", "Protector deportivo",
-                     "The sports mouth guard form. We call when it is ready. Call the office for the current fee.",
-                     "El formulario del protector deportivo. Llamamos cuando está listo. Llame a la oficina para el costo vigente.",
-                     render_emma_mouth_guard),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-        forms=True,
-    ))
-    pages.append(P(
-        "/visit/forms/mouth-guard/done/", "/es/visita/formularios/protector/listo/", "visit",
-        _wrap("Mouth-guard form sent", "Formulario del protector enviado",
-              "Your mouth-guard form was emailed to the office.",
-              "Su formulario del protector se envió a la oficina.")(intake_forms.render_thanks),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
-    ))
-
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
                "Telemedicine", "Telemedicina",
                "Telemedicine for urgent dental concerns during office hours. Not for routine visits.",
@@ -4079,7 +4024,7 @@ def build_pages():
                [("Cost and insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_payment_options)
 
     add_simple("/about/", "/es/nosotros/", "about",
-               "About", "Nosotros",
+               "About Us", "Sobre nosotros",
                "Cascade Family Dental, founded in Payson in 2008.",
                "Cascade Family Dental, fundada en Payson en 2008.",
                [], [], render_about)
@@ -4087,39 +4032,39 @@ def build_pages():
                "Our promise", "Nuestra promesa",
                "The promises Cascade Family Dental makes to every family, in the same words as the homepage.",
                "Las promesas que Cascade Family Dental hace a cada familia, con las mismas palabras de la página de inicio.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_our_promise)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_our_promise)
     add_simple("/about/approach/", "/es/nosotros/enfoque/", "about",
                "Our approach", "Nuestro enfoque",
                "The mission, motto, concierge principle, and the words “we don’t sell, we educate,” quoted in full.",
                "La misión, el lema, el principio del conserje y las palabras “no vendemos, educamos”, citadas completas.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_approach)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_approach)
     add_simple("/about/team/", "/es/nosotros/equipo/", "about",
                "Our doctors", "Nuestros doctores",
                "The dentists at each Cascade office.",
                "Los dentistas de cada oficina de Cascade.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_team)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_team)
     for item in DOCTORS:
         fn = _wrap(item["name"], item["name"], item["card_en"], item["card_es"])(render_doctor(item))
         pages.append(P(
             f'/about/team/{item["slug"]}/', f'/es/nosotros/equipo/{item["slug"]}/', "about", fn,
-            [("About", "/about/"), ("Our doctors", "/about/team/")],
-            [("Nosotros", "/es/nosotros/"), ("Nuestros doctores", "/es/nosotros/equipo/")],
+            [("About Us", "/about/"), ("Our doctors", "/about/team/")],
+            [("Sobre nosotros", "/es/nosotros/"), ("Nuestros doctores", "/es/nosotros/equipo/")],
         ))
     add_simple("/about/giving-back/", "/es/nosotros/comunidad/", "about",
                "Giving back", "Comunidad",
                "Community causes Cascade Family Dental has supported.",
                "Causas de la comunidad que Cascade Family Dental ha apoyado.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_giving)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_giving)
     add_simple("/about/reviews/", "/es/nosotros/comentarios/", "about",
                "Reviews and feedback", "Comentarios",
                "How to tell Cascade how a visit went.",
                "Cómo decirle a Cascade cómo fue una visita.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_reviews)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_reviews)
     add_simple("/about/careers/", "/es/nosotros/empleo/", "about",
                "Join our team", "Empleo",
                "Write to Cascade Family Dental about working with the team.",
                "Escriba a Cascade Family Dental si quiere trabajar con el equipo.",
-               [("About", "/about/")], [("Nosotros", "/es/nosotros/")], render_careers, noindex=True)
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_careers, noindex=True)
     add_simple("/privacy/", "/es/privacidad/", "about",
                "Privacy", "Privacidad",
                "What this website does and does not collect.",

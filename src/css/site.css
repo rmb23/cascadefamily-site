@@ -1180,5 +1180,13 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 .band-ivory .review-stars{color:#3f3c22}
 .band-ivory .eyebrow,.band-ivory a:not(.btn){color:#3f3c22}
 .band-ivory a.btn:not(.secondary),.band-ivory button.btn:not(.secondary){background:var(--ink-dark);color:var(--ivory);border-color:var(--ink-dark)}
+.section-step{margin:2rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.section-step-dots{display:flex;flex-wrap:wrap;gap:10px 14px;list-style:none;margin:0 0 16px;padding:0;justify-content:space-between}
+.section-step-dots a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;max-width:8rem;color:var(--ink);text-decoration:none;text-align:center;font-size:.85rem}
+.section-step-dots a::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.section-step-dots a[aria-current="step"]::before{background:var(--gold)}
+.section-step-dots a[aria-current="step"]{font-weight:700}
+.section-step-moves{display:flex;flex-wrap:wrap;gap:12px}
+.section-step-btn{flex:1 1 12rem;justify-content:center;min-height:48px}
 .band-ivory .btn.secondary,.cta-band .btn.secondary{color:var(--ink-dark);border-color:var(--ink-dark);background:transparent}
 .cta-band,.cta-band h2,.cta-band p{color:var(--ink-dark)}
