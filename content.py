@@ -2420,6 +2420,7 @@ def render_ask(ctx):
         phone_l, email_l = "Phone", "Email"
         office_l, choose_l = "Office", "Choose an office"
         message_l, send_l = "Your question", "Send"
+        choose_type = "Choose new or existing first"
         phones_h = "Call the office"
         phones_p = "Live chat is offline right now."
         subject = "Ask a question"
@@ -2430,6 +2431,7 @@ def render_ask(ctx):
         phone_l, email_l = "Teléfono", "Correo electrónico"
         office_l, choose_l = "Oficina", "Elija una oficina"
         message_l, send_l = "Su pregunta", "Enviar"
+        choose_type = "Elija primero paciente nuevo o actual"
         phones_h = "Llame a la oficina"
         phones_p = "El chat en vivo no está disponible en este momento."
         subject = "Hacer una pregunta"
@@ -2460,13 +2462,23 @@ def render_ask(ctx):
         </div>
         <label>{e(office_l)}<select name="office" required><option value="">{e(choose_l)}</option>{options}</select></label>
         <label>{e(message_l)}<textarea name="message" required></textarea></label>
-        <button class="btn" type="submit">{e(send_l)}</button>
+        <div class="ask-send-row">
+          <button class="btn" type="submit">{e(send_l)}</button>
+          <p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>
+        </div>
       </form>'''
+    status_on = "Online" if en else "En línea"
+    status_off = "Offline" if en else "Fuera de línea"
     phones_block = (
-        f'<div class="ask-phones" data-ask-phones data-chat-offline>'
+        f'<div class="ask-phones" data-ask-phones>'
+        f'<p class="hours-chip status-live is-offline" role="status" data-chat-status '
+        f'data-online="{e(status_on)}" data-offline="{e(status_off)}">'
+        f'<span class="status-dot" aria-hidden="true"></span>'
+        f'<span class="status-word">{e(status_off)}</span></p>'
+        f'<div data-chat-offline>'
         f'{chat_notice(en)}'
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
-        f'<div class="ctas">{phones}</div></div>'
+        f'<div class="ctas">{phones}</div></div></div>'
     )
     return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us"), True))
 

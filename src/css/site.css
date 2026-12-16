@@ -694,6 +694,10 @@ button.about-nav-link{
 }
 .about-nav-link[aria-current="page"]{background:rgba(216,210,168,.12)}
 .ask-phones .ctas,.ask-chat{display:flex;flex-direction:column;gap:10px;max-width:40rem}
+.ask-phones [data-chat-status]{margin:0 0 12px}
+.ask-send-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ask-type-prompt{margin:0;font-weight:600;color:var(--gold-300)}
+.ask-type-prompt[hidden],[data-chat-status][hidden]{display:none !important}
 .chat-notice{margin:0 0 12px}
 .chat-offline p{margin:0 0 12px}
 [data-chat-composer][hidden],[data-chat-offline][hidden],[data-ask-phones][hidden]{display:none}
