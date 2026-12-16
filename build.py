@@ -140,6 +140,7 @@ def prepare_assets() -> None:
     shutil.copy(SRC / "js/site.js", SITE / "assets/js/site.js")
     shutil.copy(SRC / "js/chat-config.js", SITE / "assets/js/chat-config.js")
     shutil.copy(SRC / "js/ask.js", SITE / "assets/js/ask.js")
+    shutil.copy(SRC / "js/task-chat.js", SITE / "assets/js/task-chat.js")
     shutil.copy(SRC / "css/np-prototype.css", SITE / "assets/css/np-prototype.css")
     shutil.copy(SRC / "js/np-prototype.js", SITE / "assets/js/np-prototype.js")
     (SITE / "assets/js/payment.js").write_text(
@@ -649,6 +650,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<script src="{ctx.a("/assets/js/chat-config.js")}" defer></script>'
             f'<script src="{ctx.a("/assets/js/ask.js")}" defer></script>'
         )
+    if page.get("task_chat"):
+        ask_js += f'<script src="{ctx.a("/assets/js/task-chat.js")}" defer></script>'
     json_ld = structured_data(page, lang)
     hero_preload = ""
     if page["en"] == "/":

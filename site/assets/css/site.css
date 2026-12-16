@@ -643,6 +643,19 @@ dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
 .account-log{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .account-log:empty{display:none}
 .account-log .ask-bubble{white-space:pre-wrap}
+.task-split{display:grid;gap:16px;margin:0 0 1.25rem}
+@media (min-width:800px){.task-split{grid-template-columns:1.15fr .85fr;align-items:start}}
+.task-hours{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.task-hours h2{margin-top:0}
+.task-hours .hours{width:100%;font-size:13px}
+.task-hours .hours th,.task-hours .hours td{padding:.28rem 0;color:var(--muted)}
+.task-log{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.task-log:empty{display:none}
+.task-log .ask-bubble{white-space:pre-wrap}
+.task-error{color:#f0d0c8}
+.task-chat [data-step] label,.task-chat .account-message{display:block;margin:.6rem 0}
+.task-chat input,.task-chat textarea{width:100%;max-width:100%}
+.account-choice input{width:auto;max-width:none}
 .ask-names{display:grid;gap:10px}
 @media (min-width:700px){.ask-names{grid-template-columns:1fr 1fr}}
 .ask-chat textarea{min-height:120px;width:100%}

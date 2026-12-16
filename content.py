@@ -1003,7 +1003,7 @@ def prose_page(ctx, paragraphs, extra=""):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{body}{extra}{book(ctx)}</div>')
 
 
-def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False, ask=False, schedule=False):
+def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False, ask=False, schedule=False, task_chat=False):
     return {
         "en": en,
         "es": es,
@@ -1018,6 +1018,7 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
         "prototype": prototype,
         "noindex": noindex,
         "ask": ask or schedule,
+        "task_chat": task_chat,
     }
 
 
@@ -1834,28 +1835,194 @@ def render_book(ctx):
     )
 
 
-def render_schedule(ctx, preset):
-    en = ctx.lang == "en"
-    note = (
-        "Chat is not connected on this site yet. Send the request below, or call. Sending the form does not book the visit by itself."
-        if en else
-        "El chat todavía no está conectado en este sitio. Envíe la solicitud de abajo, o llame. Enviar el formulario no reserva la visita por sí solo."
-    )
-    phones = "".join(
+def _task_phones(ctx) -> str:
+    return "".join(
         f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
         for office in OFFICES
     )
-    topic = "change" if preset == "change" else "book"
-    chat = (
-        f'<form class="ask-chat" data-ask-chat hidden data-topic="{topic}">'
-        f'<div class="ask-log" role="log" aria-live="polite"></div>'
-        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
-        f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
+
+
+def _task_fallback(ctx, note: str) -> str:
+    en = ctx.lang == "en"
+    talk = "Prefer to talk" if en else "¿Prefiere hablar?"
+    return (
+        f'<div class="task-fallback" data-task-fallback>'
+        f'<div class="prose"><p>{e(note)}</p></div>'
+        f'<div class="ctas">{_task_phones(ctx)}</div>'
+        f'<p><button type="button" class="text-link" data-open-call>{e(talk)}</button></p>'
+        f'</div>'
+    )
+
+
+def _chip_row(ctx, group: str, chips: list[tuple[str, str, str]]) -> str:
+    buttons = []
+    for index, (value, en_label, es_label) in enumerate(chips):
+        pressed = "true" if index == 0 else "false"
+        label = en_label if ctx.lang == "en" else es_label
+        buttons.append(
+            f'<button type="button" class="emma-chip" data-chip-group="{e(group)}" data-value="{e(value)}" aria-pressed="{pressed}">{e(label)}</button>'
+        )
+    return f'<div class="emma-chips" role="group">{"".join(buttons)}</div>'
+
+
+def _office_hours_panels(ctx) -> str:
+    panels = []
+    for index, office in enumerate(OFFICES):
+        hidden = "" if index == 0 else " hidden"
+        panels.append(f'<div data-hours-for="{e(office["id"])}"{hidden}>{ctx.office_hours(office)}</div>')
+    return "".join(panels)
+
+
+def _name_fields(ctx) -> str:
+    en = ctx.lang == "en"
+    first = "First name" if en else "Nombre"
+    last = "Last name" if en else "Apellido"
+    optional = "optional" if en else "opcional"
+    return (
+        f'<div class="ask-names">'
+        f'<label>{e(first)} <span class="account-optional">({e(optional)})</span><input name="first_name" autocomplete="given-name"></label>'
+        f'<label>{e(last)} <span class="account-optional">({e(optional)})</span><input name="last_name" autocomplete="family-name"></label>'
+        f'</div>'
+    )
+
+
+def _compose(ctx) -> str:
+    en = ctx.lang == "en"
+    message = "Your message" if en else "Su mensaje"
+    send = "Send" if en else "Enviar"
+    talk = "Prefer to talk" if en else "¿Prefiere hablar?"
+    return (
+        f'<div class="task-log" data-task-log role="log" aria-live="polite"></div>'
+        f'<form data-task-compose>'
+        f'{_name_fields(ctx)}'
+        f'<label class="account-message">{e(message)}<textarea name="message"></textarea></label>'
+        f'<button class="btn" type="submit">{e(send)}</button>'
+        f'</form>'
+        f'<p><button type="button" class="text-link" data-open-call>{e(talk)}</button></p>'
+    )
+
+
+def render_task_book(ctx):
+    en = ctx.lang == "en"
+    title = "Book your first visit" if en else "Reserve su primera visita"
+    intro = (
+        "Welcome. A first visit is a look at your teeth, time for your questions, and a plan you choose. You do not have to decide on treatment that day."
+        if en else
+        "Bienvenido. Una primera visita es una revisión de sus dientes, tiempo para sus preguntas y un plan que usted elige. No tiene que decidir un tratamiento ese día."
+    )
+    expect = (
+        "Bring a photo ID and your insurance card if you have one. We explain what we see before you decide anything."
+        if en else
+        "Traiga una identificación con foto y su tarjeta del seguro si tiene una. Explicamos lo que vemos antes de que usted decida algo."
+    )
+    fallback = (
+        "The chat is not connected on this site yet. Call, and a person will help you book."
+        if en else
+        "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda a reservar."
+    )
+    visit = _chip_row(ctx, "visit", [
+        ("new_exam", "New patient exam and cleaning", "Examen y limpieza de paciente nuevo"),
+        ("emergency", "Emergency or pain", "Emergencia o dolor"),
+        ("child", "Child's first visit", "Primera visita de un niño"),
+        ("consult", "Consult", "Consulta"),
+    ])
+    offices = _chip_row(ctx, "office", [
+        (office["id"], office["name"], office["name"]) for office in OFFICES
+    ])
+    visit_h = "What kind of visit" if en else "Qué tipo de visita"
+    office_h = "Office" if en else "Oficina"
+    hours_h = "Hours" if en else "Horario"
+    return section(
+        f'<div class="task-chat" data-task-chat data-topic="book">'
+        f'<h1>{e(title)}</h1>'
+        f'{_task_fallback(ctx, fallback)}'
+        f'<div class="task-ui" data-task-ui hidden>'
+        f'<div class="prose"><p>{e(intro)}</p><p>{e(expect)}</p></div>'
+        f'<h2>{e(visit_h)}</h2>{visit}'
+        f'<div class="task-split">'
+        f'<div><h2>{e(office_h)}</h2>{offices}</div>'
+        f'<aside class="task-hours"><h2>{e(hours_h)}</h2>{_office_hours_panels(ctx)}</aside>'
+        f'</div>'
+        f'{_compose(ctx)}'
+        f'</div></div>'
+    )
+
+
+def render_task_change(ctx):
+    en = ctx.lang == "en"
+    title = "Change or cancel an appointment" if en else "Cambiar o cancelar una cita"
+    intro = "We'll send a one-time code to confirm it's you." if en else "Le enviaremos un código de un solo uso para confirmar que es usted."
+    fallback = (
+        "The chat is not connected on this site yet. Call, and a person will help you change or cancel."
+        if en else
+        "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda a cambiar o cancelar."
+    )
+    text_l, email_l = ("Text", "Email") if en else ("Texto", "Correo")
+    contact_l = "Mobile number" if en else "Número de celular"
+    email_field = "Email" if en else "Correo electrónico"
+    send_code = "Send code" if en else "Enviar código"
+    code_l = "Code" if en else "Código"
+    verify = "Verify" if en else "Verificar"
+    different = "Use a different number or email" if en else "Usar otro número o correo"
+    verified = "You're verified. You can tell us what to change." if en else "Ya verificamos. Puede decirnos qué hay que cambiar."
+    continue_l = "Continue" if en else "Continuar"
+    choice = (
+        f'<fieldset class="account-choice">'
+        f'<legend class="sr">{e(text_l)} / {e(email_l)}</legend>'
+        f'<label><input type="radio" name="verify_method" value="sms" checked> {e(text_l)}</label>'
+        f'<label><input type="radio" name="verify_method" value="email"> {e(email_l)}</label>'
+        f'</fieldset>'
+    )
+    talk = "Prefer to talk" if en else "¿Prefiere hablar?"
+    return section(
+        f'<div class="task-chat" data-task-chat data-topic="change">'
+        f'<h1>{e(title)}</h1>'
+        f'{_task_fallback(ctx, fallback)}'
+        f'<div class="task-ui" data-task-ui hidden>'
+        f'<div data-step="contact">'
+        f'<p>{e(intro)}</p>{choice}'
+        f'<label data-contact-label data-sms="{e(contact_l)}" data-email="{e(email_field)}">{e(contact_l)}'
+        f'<input name="contact" autocomplete="tel"></label>'
+        f'<p><button type="button" class="btn" data-send-code>{e(send_code)}</button></p>'
+        f'<p class="task-error" data-task-error hidden></p>'
+        f'<p><button type="button" class="text-link" data-open-call>{e(talk)}</button></p>'
+        f'</div>'
+        f'<div data-step="code" hidden>'
+        f'<label>{e(code_l)}<input name="code" inputmode="numeric" autocomplete="one-time-code"></label>'
+        f'<p><button type="button" class="btn" data-verify-code>{e(verify)}</button></p>'
+        f'<p class="task-error" data-task-error hidden></p>'
+        f'<p><button type="button" class="text-link" data-step-back>{e(different)}</button></p>'
+        f'</div>'
+        f'<div data-step="verified" hidden>'
+        f'<p>{e(verified)}</p>'
+        f'<p><button type="button" class="btn" data-open-task-chat>{e(continue_l)}</button></p>'
+        f'</div>'
+        f'<div data-step="chat" hidden>{_compose(ctx)}</div>'
+        f'</div></div>'
+    )
+
+
+def render_task_forms(ctx):
+    en = ctx.lang == "en"
+    title = "New patient forms" if en else "Formularios de paciente nuevo"
+    note = (
+        "This page is a placeholder. The rest of the form chat is still being written. You can leave a note here, or call."
+        if en else
+        "Esta página es un marcador. El resto del chat de formularios todavía se está escribiendo. Puede dejar una nota aquí, o llamar."
+    )
+    fallback = (
+        "The chat is not connected on this site yet. Call, and a person will help with the forms."
+        if en else
+        "El chat todavía no está conectado en este sitio. Llame, y una persona le ayuda con los formularios."
     )
     return section(
-        f'<div data-chat-topic="{topic}">'
-        f'<div class="chat-fallback"><div class="prose">{p(note)}</div>{request_form(ctx, preset)}'
-        f'<div class="ctas">{phones}</div></div>{chat}</div>'
+        f'<div class="task-chat" data-task-chat data-topic="forms">'
+        f'<h1>{e(title)}</h1>'
+        f'{_task_fallback(ctx, fallback)}'
+        f'<div class="task-ui" data-task-ui hidden>'
+        f'<div class="prose"><p>{e(note)}</p></div>'
+        f'{_compose(ctx)}'
+        f'</div></div>'
     )
 
 
@@ -3132,9 +3299,9 @@ def _wrap(title_en, title_es, desc_en, desc_es):
     return decorator
 
 
-def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False, ask=False, schedule=False):
+def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False, ask=False, schedule=False, task_chat=False):
     titles, descs = render.titles
-    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex, ask=ask, schedule=schedule)
+    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex, ask=ask, schedule=schedule, task_chat=task_chat)
 
 
 def render_tools(ctx):
@@ -3259,17 +3426,23 @@ def build_pages():
                "Llame a una oficina para reservar. La reserva en línea aún no está abierta.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_book)
     add_simple("/visit/chat/book/", "/es/visita/chat/reservar/", "visit",
-               "Request an appointment", "Pedir una cita",
-               "Send a request. Our team confirms the time. Chat is not connected yet.",
-               "Envíe una solicitud. Nuestro equipo confirma la hora. El chat todavía no está conectado.",
+               "Book your first visit", "Reserve su primera visita",
+               "A first-visit chat. Call if chat is not connected.",
+               "Un chat para la primera visita. Llame si el chat no está conectado.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
-               lambda ctx: render_schedule(ctx, "request"), schedule=True)
+               render_task_book, noindex=True, task_chat=True)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
                "Change or cancel an appointment", "Cambiar o cancelar una cita",
-               "Ask to change or cancel a visit. Chat is not connected yet.",
-               "Pida cambiar o cancelar una visita. El chat todavía no está conectado.",
+               "Verify it is you, then ask to change or cancel. Call if chat is not connected.",
+               "Verificamos que sea usted, y luego pide cambiar o cancelar. Llame si el chat no está conectado.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
-               lambda ctx: render_schedule(ctx, "change"), schedule=True)
+               render_task_change, noindex=True, task_chat=True)
+    add_simple("/visit/chat/forms/", "/es/visita/chat/formularios/", "visit",
+               "New patient forms", "Formularios de paciente nuevo",
+               "A placeholder for the new-patient forms chat.",
+               "Un marcador para el chat de formularios de paciente nuevo.",
+               [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
+               render_task_forms, noindex=True, task_chat=True)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
                "Patient forms", "Formularios",
                "New-patient, membership, and mouth-guard forms. They are emailed to the office.",
