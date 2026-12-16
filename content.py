@@ -596,10 +596,11 @@ def _regroup_nav(items):
         "es": "Herramientas para pacientes",
         "children": [
             {"en": "All patient tools", "es": "Todas las herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/"},
-            {"en": "Request an appointment", "es": "Pedir una cita", "en_url": "/visit/book/", "es_url": "/es/visita/reservar/"},
-            {"en": "Change or cancel", "es": "Cambiar o cancelar", "action": "message", "emma": "change"},
+            {"en": "Request an appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
+            {"en": "Change or cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
             {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+            {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
             {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
         ],
     }
@@ -955,7 +956,7 @@ def render_message_thanks(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
-def book(ctx, url_en="/visit/book/", url_es="/es/visita/reservar/") -> str:
+def book(ctx, url_en="/visit/chat/book/", url_es="/es/visita/chat/reservar/") -> str:
     url = url_en if ctx.lang == "en" else url_es
     return f'<p class="ctas"><a class="btn gold" href="{ctx.a(url)}">{e(ctx.t("book"))}</a></p>'
 
@@ -989,7 +990,7 @@ def prose_page(ctx, paragraphs, extra=""):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{body}{extra}{book(ctx)}</div>')
 
 
-def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False, ask=False):
+def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, forms=False, payment=False, prototype=False, noindex=False, ask=False, schedule=False):
     return {
         "en": en,
         "es": es,
@@ -1003,7 +1004,7 @@ def page(en, es, section_id, title, desc, crumbs, render=None, form_file=None, f
         "payment": payment,
         "prototype": prototype,
         "noindex": noindex,
-        "ask": ask,
+        "ask": ask or schedule,
     }
 
 
@@ -1078,34 +1079,69 @@ def office_by_id(oid):
 
 def hero_visual(ctx) -> str:
     en = ctx.lang == "en"
-    alt = "A mother and daughter smiling together" if en else "Una madre y su hija sonriendo juntas"
-    poster = ctx.a("/assets/hero-mother-daughter.jpg")
-    mp4 = Path(__file__).resolve().parent / "assets" / "video" / "hero.mp4"
-    picture = (
-        f'<picture><source type="image/webp" srcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" sizes="(max-width: 900px) 100vw, 50vw">'
-        f'<img class="hero-photo" src="{ctx.a("/assets/hero-1400.jpg")}" '
-        f'srcset="{ctx.a("/assets/hero-640.jpg")} 640w, {ctx.a("/assets/hero-960.jpg")} 960w, {ctx.a("/assets/hero-1400.jpg")} 1400w" '
-        f'sizes="(max-width: 900px) 100vw, 50vw" alt="{e(alt)}" width="2400" height="1600" fetchpriority="high" decoding="async"></picture>'
-    )
-    still = picture.replace('class="hero-photo"', 'class="hero-photo hero-still"', 1)
-    if not mp4.is_file():
-        return f'<div class="hero-media" data-hero-slot="assets/video/hero.mp4">{picture}</div>'
-    sound = "Sound on" if en else "Activar sonido"
+    alts = [
+        "A mother and daughter smiling together" if en else "Una madre y su hija sonriendo juntas",
+        "An operatory with a stone waterfall wall" if en else "Un consultorio con una pared de cascada de piedra",
+        "Scenes from Dr. Matthew Clark's film, ending on his name" if en else "Escenas del video del Dr. Matthew Clark, y al final su nombre",
+        "Dr. Matthew Clark" if en else "Dr. Matthew Clark",
+        "Before-and-after smiles from our office" if en else "Sonrisas de antes y después de nuestra oficina",
+        "The reception desk at our Spanish Fork office" if en else "La recepción de nuestra oficina de Spanish Fork",
+    ]
+    srcs = [
+        "/assets/hero-1400.jpg",
+        "/assets/photos/operatory-01-1600.jpg",
+        "/assets/hero/clark-montage.jpg",
+        "",
+        "/assets/hero/smile-montage.jpg",
+        "/assets/photos/reception-01-1333.jpg",
+    ]
+    slides = []
+    for i, (alt, src) in enumerate(zip(alts, srcs)):
+        if i == 0:
+            media = (
+                f'<picture><source type="image/webp" srcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" sizes="(max-width: 900px) 100vw, 50vw">'
+                f'<img class="hero-photo" src="{ctx.a("/assets/hero-1400.jpg")}" '
+                f'srcset="{ctx.a("/assets/hero-640.jpg")} 640w, {ctx.a("/assets/hero-960.jpg")} 960w, {ctx.a("/assets/hero-1400.jpg")} 1400w" '
+                f'sizes="(max-width: 900px) 100vw, 50vw" alt="{e(alt)}" width="2400" height="1600" fetchpriority="high" decoding="async"></picture>'
+            )
+        elif i == 3:
+            play = "Play Dr. Clark's video with sound" if en else "Reproducir el video del Dr. Clark con sonido"
+            media = (
+                f'<button type="button" class="hero-video-open" data-hero-open aria-label="{e(play)}">'
+                f'<video class="hero-photo" muted playsinline preload="none" poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" '
+                f'data-src="{ctx.a("/assets/video/dr-clark.mp4")}" aria-hidden="true"></video></button>'
+            )
+        else:
+            media = (
+                f'<img class="hero-photo" src="{ctx.a(src)}" alt="{e(alt)}" width="1800" height="1200" loading="lazy" decoding="async">'
+            )
+        slides.append(f'<div class="hero-slide{" is-on" if i == 0 else ""}" data-hero-slide>{media}</div>')
+    dots = []
+    for i, alt in enumerate(alts):
+        label = (f"Slide {i + 1}" if en else f"Diapositiva {i + 1}") + f": {alt}"
+        current = ' aria-current="true"' if i == 0 else ""
+        dots.append(f'<button type="button" class="hero-dot" data-hero-dot="{i}" aria-label="{e(label)}"{current}></button>')
+    close = "Close" if en else "Cerrar"
     return (
-        f'<div class="hero-media">'
-        f'<video class="hero-photo" poster="{poster}" muted autoplay loop playsinline preload="metadata" width="2400" height="1600" aria-label="{e(alt)}">'
-        f'<source src="{ctx.a("/assets/video/hero.mp4")}" type="video/mp4"></video>'
-        f'{still}'
-        f'<button type="button" class="unmute" data-unmute aria-pressed="false">{e(sound)}</button></div>'
+        f'<div class="hero-show" data-hero-show>'
+        f'{"".join(slides)}'
+        f'<div class="hero-dots" role="tablist">{"".join(dots)}</div>'
+        f'</div>'
+        f'<dialog class="hero-lightbox" id="hero-lightbox" aria-labelledby="hero-lightbox-title">'
+        f'<button type="button" class="dialog-x" data-hero-close aria-label="{e(close)}"><span aria-hidden="true">×</span></button>'
+        f'<h2 id="hero-lightbox-title" class="sr">{e(alts[3])}</h2>'
+        f'<video class="hero-lightbox-video" controls playsinline preload="none" data-src="{ctx.a("/assets/video/dr-clark.mp4")}"></video>'
+        f'</dialog>'
     )
 
 
 def tool_actions(ctx) -> str:
     en = ctx.lang == "en"
-    book = "/visit/book/" if en else "/es/visita/reservar/"
+    book = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
+    change = "/visit/chat/change/" if en else "/es/visita/chat/cambiar/"
     buttons = [
         f'<a class="card hit" href="{ctx.a(book)}">{e("Request an appointment" if en else "Pedir una cita")}</a>',
-        f'<a class="card hit" href="{ctx.a(book)}?task=change">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
+        f'<a class="card hit" href="{ctx.a(change)}">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
     ]
     forms = "/visit/forms/" if en else "/es/visita/formularios/"
     buttons.append(
@@ -1113,9 +1149,10 @@ def tool_actions(ctx) -> str:
     )
     pay = "/pay/" if en else "/es/pagar/"
     buttons.append(f'<a class="card hit" href="{ctx.a(pay)}">{e("Make a payment" if en else "Hacer un pago")}</a>')
+    video = "/visit/video-visits/" if en else "/es/visita/consulta-por-video/"
     buttons.append(
-        f'<a class="card hit" href="{DOXY_URL}" target="_blank" rel="noopener" '
-        f'title="{e(DOXY_HELPER["en" if en else "es"])}">{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
+        f'<a class="card hit" href="{ctx.a(video)}" title="{e(DOXY_HELPER["en" if en else "es"])}">'
+        f'{e("Start a teledental visit" if en else "Iniciar una visita teledental")}</a>'
     )
     ask = "/patients/ask/" if en else "/es/pacientes/preguntar/"
     buttons.append(
@@ -1216,7 +1253,7 @@ def render_home(ctx):
         f'srcset="{ctx.a("/assets/hero-640.jpg")} 640w, {ctx.a("/assets/hero-960.jpg")} 960w, {ctx.a("/assets/hero-1400.jpg")} 1400w" '
         f'sizes="(max-width: 900px) 100vw, 50vw" alt="{e(alt)}" width="2400" height="1600" fetchpriority="high" decoding="async"></picture>'
     )
-    book_url = "/visit/book/" if ctx.lang == "en" else "/es/visita/reservar/"
+    book_url = "/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/"
     visit_url = "/visit/" if ctx.lang == "en" else "/es/visita/"
     forms_url = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
     new_url = "/visit/new-patients/" if ctx.lang == "en" else "/es/visita/pacientes-nuevos/"
@@ -1343,7 +1380,28 @@ def render_home(ctx):
     <p class="eyebrow">{e("Patient tools" if ctx.lang=="en" else "Herramientas para pacientes")}</p>
     <h2>{e("Forms, visits, and payment" if ctx.lang=="en" else "Formularios, visitas y pago")}</h2>
     <div class="tool-grid">{tool_actions(ctx)}</div>
-    {"" if ctx.lang != "en" else f'<p class="tool-preview"><a class="text-link hit" href="{ctx.a("/forms/new-patient-prototype/")}">Try the new guided form (preview)</a></p>'}
+  </div>
+</div></section>
+<section class="section"><div class="wrap form-preview">
+  <div class="prose">
+    <p class="eyebrow">{e("New patients" if ctx.lang=="en" else "Pacientes nuevos")}</p>
+    <h2>{e("A guided form, on one sheet" if ctx.lang=="en" else "Un formulario guiado, en una hoja")}</h2>
+    <p>{e("The same sections as our new-patient form: referral, your information, insurance, our commitment, and a health history. The guided preview does not send anything." if ctx.lang=="en" else "Las mismas secciones de nuestro formulario de paciente nuevo: remisión, sus datos, seguro, nuestro compromiso y la historia de salud. La vista guiada no envía nada.")}</p>
+    <p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/" if ctx.lang=="en" else "/es/formularios/prototipo-paciente-nuevo/")}">{e("Try the guided form" if ctx.lang=="en" else "Probar el formulario guiado")}</a></p>
+  </div>
+  <div class="paper-mock" aria-hidden="true">
+    <p class="eyebrow">Cascade Family Dental</p>
+    <h3>{e("New patient intake" if ctx.lang=="en" else "Registro de paciente nuevo")}</h3>
+    <p class="mock-sec">{e("Referral" if ctx.lang=="en" else "Remisión")}</p>
+    <p class="mock-line">{e("Who referred you" if ctx.lang=="en" else "Quién lo refirió")}</p>
+    <p class="mock-sec">{e("Patient information" if ctx.lang=="en" else "Información del paciente")}</p>
+    <p class="mock-line">{e("Last name" if ctx.lang=="en" else "Apellido")}</p>
+    <p class="mock-line">{e("First name" if ctx.lang=="en" else "Nombre")}</p>
+    <p class="mock-line">{e("Birth date" if ctx.lang=="en" else "Fecha de nacimiento")}</p>
+    <p class="mock-sec">{e("Insurance" if ctx.lang=="en" else "Seguro")}</p>
+    <p class="mock-line">{e("Insurance card" if ctx.lang=="en" else "Tarjeta del seguro")}</p>
+    <p class="mock-sec">{e("Our commitment" if ctx.lang=="en" else "Nuestro compromiso")}</p>
+    <p class="mock-sec">{e("Health history" if ctx.lang=="en" else "Historia de salud")}</p>
   </div>
 </div></section>
 <section class="section"><div class="wrap">
@@ -1438,14 +1496,18 @@ def render_contact(ctx):
         else:
             media = ctx.placeholder(office["name"])
         near = office["near_en"] if ctx.lang == "en" else office["near_es"]
+        hours = "".join(
+            f'<p class="loc-hours"><span>{e(day)}</span> <span>{e(when)}</span></p>'
+            for day, when in hours_rows(office["id"], ctx.lang)
+        )
         cards.append(
             f'<article class="card">{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
             f'<p><a href="tel:{office["tel"]}">{e(office["phone"])}</a><br>'
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
-            f'<p>{e(near)}</p></article>'
+            f'<p>{e(near)}</p><div class="loc-hours-list">{hours}</div></article>'
         )
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}{ctx.hours()}<div class="grid cards">{"".join(cards)}</div>')
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}<div class="grid cards">{"".join(cards)}</div>')
 
 
 def render_office(office):
@@ -1690,7 +1752,7 @@ def message_form(ctx) -> str:
       </form>'''
 
 
-def request_form(ctx) -> str:
+def request_form(ctx, preset="request") -> str:
     en = ctx.lang == "en"
     done = "/message/done/" if en else "/es/mensaje/listo/"
     options = "".join(
@@ -1731,8 +1793,8 @@ def request_form(ctx) -> str:
         <input type="hidden" name="form_version" value="1">
         <input type="hidden" name="language" value="{ctx.lang}">
         <label>{e(task)}<select name="request_task" required>
-          <option value="request">{e(request_opt)}</option>
-          <option value="change">{e(change_opt)}</option>
+          <option value="request"{" selected" if preset != "change" else ""}>{e(request_opt)}</option>
+          <option value="change"{" selected" if preset == "change" else ""}>{e(change_opt)}</option>
         </select></label>
         <div class="message-grid">
           <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
@@ -1752,6 +1814,31 @@ def render_book(ctx):
         f'<div class="prose"><h1>{e(title)}</h1>'
         f'{request_form(ctx)}'
         f'{ctx.hours()}{ctx.calls()}</div>'
+    )
+
+
+def render_schedule(ctx, preset):
+    en = ctx.lang == "en"
+    note = (
+        "Chat is not connected on this site yet. Send the request below, or call. Sending the form does not book the visit by itself."
+        if en else
+        "El chat todavía no está conectado en este sitio. Envíe la solicitud de abajo, o llame. Enviar el formulario no reserva la visita por sí solo."
+    )
+    phones = "".join(
+        f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
+        for office in OFFICES
+    )
+    topic = "change" if preset == "change" else "book"
+    chat = (
+        f'<form class="ask-chat" data-ask-chat hidden data-topic="{topic}">'
+        f'<div class="ask-log" role="log" aria-live="polite"></div>'
+        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
+    )
+    return section(
+        f'<div data-chat-topic="{topic}">'
+        f'<div class="chat-fallback"><div class="prose">{p(note)}</div>{request_form(ctx, preset)}'
+        f'<div class="ctas">{phones}</div></div>{chat}</div>'
     )
 
 
@@ -1887,8 +1974,10 @@ def doxy_visit(ctx) -> str:
     en = ctx.lang == "en"
     label = "Start a teledental visit" if en else "Iniciar una visita teledental"
     helper = DOXY_HELPER["en" if en else "es"]
+    same = "Open the visit on this tab" if en else "Abrir la visita en esta pestaña"
     return (
-        f'<p class="ctas"><a class="btn" href="{DOXY_URL}" target="_blank" rel="noopener" title="{e(helper)}">{e(label)}</a></p>'
+        f'<iframe class="doxy-frame" title="{e(label)}" src="{DOXY_URL}" allow="camera; microphone; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+        f'<p><a href="{DOXY_URL}">{e(same)}</a></p>'
         f'<p>{e(helper)}</p>'
     )
 
@@ -2245,19 +2334,25 @@ def render_payment_options(ctx):
 
 def render_about(ctx):
     if ctx.lang == "en":
-        intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010, and Spanish Fork opened after that. Dr. Robert Baird is the founder. Wherever you are seen, we explain the options, then let the family decide."
+        intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010, and Spanish Fork opened after that. Wherever you are seen, we explain the options, then let the family decide."
         cards = [
+            ("/about/our-promise/", "Our promise", "The promises we make to every family."),
+            ("/visit/comfort/", "Our Difference", "A quiet room, a waterfall, and chairs with a massage."),
+            ("/contact/", "Our Locations", "Payson, Spanish Fork, and Springville."),
+            ("/about/team/", "Our Staff", "The dentists at each office."),
+            ("/about/giving-back/", "Giving Back", "The community work already on our public site."),
             ("/about/approach/", "Our approach", "Mission, motto, and the words we actually use."),
-            ("/about/team/", "Our doctors", "The dentists at Payson, Spanish Fork, and Springville."),
-            ("/about/giving-back/", "Giving back", "The community work already on our public site."),
-            ("/about/reviews/", "Reviews and feedback", "Call or email. Public review links are being refreshed."),
+            ("/about/reviews/", "Feedback", "Call or email. Public review links are being refreshed."),
         ]
     else:
-        intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. El Dr. Robert Baird es el fundador. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
+        intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
         cards = [
-            ("/es/nosotros/enfoque/", "Nuestro enfoque", "Misión, lema y las palabras que de verdad usamos."),
-            ("/es/nosotros/equipo/", "Nuestros doctores", "Los dentistas de Payson, Spanish Fork y Springville."),
+            ("/es/nosotros/nuestra-promesa/", "Nuestra promesa", "Las promesas que hacemos a cada familia."),
+            ("/es/visita/comodidad/", "Nuestra diferencia", "Una sala tranquila, una cascada y sillones con masaje."),
+            ("/es/contacto/", "Nuestras oficinas", "Payson, Spanish Fork y Springville."),
+            ("/es/nosotros/equipo/", "Nuestro equipo", "Los dentistas de cada oficina."),
             ("/es/nosotros/comunidad/", "Comunidad", "El trabajo comunitario que ya estaba en nuestro sitio público."),
+            ("/es/nosotros/enfoque/", "Nuestro enfoque", "Misión, lema y las palabras que de verdad usamos."),
             ("/es/nosotros/comentarios/", "Comentarios", "Llame o escriba. Los enlaces de reseñas se están renovando."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
@@ -2911,9 +3006,9 @@ def _wrap(title_en, title_es, desc_en, desc_es):
     return decorator
 
 
-def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False, ask=False):
+def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=False, form_file=None, prototype=False, noindex=False, ask=False, schedule=False):
     titles, descs = render.titles
-    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex, ask=ask)
+    return page(en, es, section_id, titles, descs, {"en": crumbs_en, "es": crumbs_es}, render=render, forms=forms, payment=payment, form_file=form_file, prototype=prototype, noindex=noindex, ask=ask, schedule=schedule)
 
 
 def render_tools(ctx):
@@ -3053,6 +3148,18 @@ def build_pages():
                "Call an office to book. Online booking is not open yet.",
                "Llame a una oficina para reservar. La reserva en línea aún no está abierta.",
                [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")], render_book)
+    add_simple("/visit/chat/book/", "/es/visita/chat/reservar/", "visit",
+               "Request an appointment", "Pedir una cita",
+               "Send a request. Our team confirms the time. Chat is not connected yet.",
+               "Envíe una solicitud. Nuestro equipo confirma la hora. El chat todavía no está conectado.",
+               [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
+               lambda ctx: render_schedule(ctx, "request"), schedule=True)
+    add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
+               "Change or cancel an appointment", "Cambiar o cancelar una cita",
+               "Ask to change or cancel a visit. Chat is not connected yet.",
+               "Pida cambiar o cancelar una visita. El chat todavía no está conectado.",
+               [("Your Visit", "/visit/")], [("Su visita", "/es/visita/")],
+               lambda ctx: render_schedule(ctx, "change"), schedule=True)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
                "Patient forms", "Formularios",
                "New-patient, membership, and mouth-guard forms. They are emailed to the office.",

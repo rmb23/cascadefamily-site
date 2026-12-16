@@ -677,4 +677,98 @@
       if (kind === "appointment_request" || kind === "message") track("generate_lead", { form_type: kind });
     });
   });
+
+  var show = document.querySelector("[data-hero-show]");
+  if (show) {
+    var slides = Array.prototype.slice.call(show.querySelectorAll("[data-hero-slide]"));
+    var dots = Array.prototype.slice.call(show.querySelectorAll("[data-hero-dot]"));
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var index = 0;
+    var timer = null;
+    var paused = false;
+    var videoReady = false;
+    function videoEl() {
+      return show.querySelector("video[data-src]");
+    }
+    function armVideo() {
+      if (videoReady || reduce) return;
+      var video = videoEl();
+      if (!video) return;
+      videoReady = true;
+      video.src = video.getAttribute("data-src");
+      video.load();
+    }
+    function go(next) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach(function (slide, i) { slide.classList.toggle("is-on", i === index); });
+      dots.forEach(function (dot, i) {
+        if (i === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      var video = videoEl();
+      if (video) {
+        if (index === 3) {
+          armVideo();
+          var pending = video.play();
+          if (pending && pending.catch) pending.catch(function () {});
+        } else {
+          video.pause();
+        }
+      }
+    }
+    function queue() {
+      if (timer) clearTimeout(timer);
+      if (reduce || paused) return;
+      timer = setTimeout(function () { go(index + 1); queue(); }, 5000);
+    }
+    if (!reduce) {
+      dots.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+          go(Number(dot.getAttribute("data-hero-dot")));
+          queue();
+        });
+      });
+      show.addEventListener("mouseenter", function () { paused = true; if (timer) clearTimeout(timer); });
+      show.addEventListener("mouseleave", function () { paused = false; queue(); });
+      show.addEventListener("focusin", function () { paused = true; if (timer) clearTimeout(timer); });
+      show.addEventListener("focusout", function () { paused = false; queue(); });
+      if ("requestIdleCallback" in window) requestIdleCallback(armVideo);
+      else window.addEventListener("load", function () { setTimeout(armVideo, 1200); });
+      queue();
+    }
+    var box = document.getElementById("hero-lightbox");
+    var full = box && box.querySelector("video");
+    var opener = null;
+    function openFilm() {
+      if (!box || !full) return;
+      opener = document.activeElement;
+      if (!full.getAttribute("src")) {
+        full.src = full.getAttribute("data-src");
+      }
+      full.muted = false;
+      if (box.showModal) box.showModal();
+      var pending = full.play();
+      if (pending && pending.catch) pending.catch(function () {});
+    }
+    function closeFilm() {
+      if (!box) return;
+      if (full) { full.pause(); full.muted = true; }
+      if (box.open && box.close) box.close();
+      if (opener && opener.focus) opener.focus();
+    }
+    var openBtn = show.querySelector("[data-hero-open]");
+    if (openBtn) openBtn.addEventListener("click", openFilm);
+    if (box) {
+      box.querySelectorAll("[data-hero-close]").forEach(function (btn) {
+        btn.addEventListener("click", closeFilm);
+      });
+      box.addEventListener("click", function (event) {
+        if (event.target === box) closeFilm();
+      });
+      box.addEventListener("cancel", function (event) {
+        event.preventDefault();
+        closeFilm();
+      });
+    }
+  }
 })();

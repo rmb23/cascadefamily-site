@@ -164,6 +164,11 @@ def prepare_assets() -> None:
     if not hero_photo.is_file():
         raise SystemExit("Missing assets/hero-mother-daughter.jpg")
     shutil.copy(hero_photo, SITE / "assets" / "hero-mother-daughter.jpg")
+    hero_dir = ROOT / "assets" / "hero"
+    if hero_dir.is_dir():
+        (SITE / "assets" / "hero").mkdir(parents=True, exist_ok=True)
+        for slide in hero_dir.glob("*.jpg"):
+            shutil.copy(slide, SITE / "assets" / "hero" / slide.name)
     hero = Image.open(hero_photo).convert("RGB")
     for width in (640, 960, 1400):
         copy = hero.copy()
@@ -526,7 +531,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<a href="{ctx.a(page["es"])}" lang="es" hreflang="es"{es_current}>ES</a>'
         )
     main_html = f'<div class="nav-links">{render_nav_links(ctx, page, lang)}</div>'
-    book_url = "/visit/book/" if lang == "en" else "/es/visita/reservar/"
+    book_url = "/visit/chat/book/" if lang == "en" else "/es/visita/chat/reservar/"
     book = nav_link(ui["book"], book_url, None, "btn gold")
     crumbs = page["crumbs"][lang]
     crumb_html = ""
@@ -546,7 +551,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<p>{esc(office["street"])}<br>{esc(office["city"])}</p>'
             f'<p><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
             f'<p><a href="{esc(office["map"])}" target="_blank" rel="noopener">{esc(directions)}</a></p>'
-            f'<p>{esc(content.hours_short(office["id"], lang))}</p></div>'
+            f'<p class="foot-hours">{esc(content.hours_short(office["id"], lang))}</p></div>'
         )
     patient_links = [
         (ui["visit"], page_url("visit", lang)),
