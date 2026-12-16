@@ -2333,33 +2333,23 @@ def render_payment_options(ctx):
 
 
 def render_about(ctx):
-    if ctx.lang == "en":
-        intro = "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010, and Spanish Fork opened after that. Wherever you are seen, we explain the options, then let the family decide."
-        cards = [
-            ("/about/our-promise/", "Our promise", "The promises we make to every family."),
-            ("/visit/comfort/", "Our Difference", "A quiet room, a waterfall, and chairs with a massage."),
-            ("/contact/", "Our Locations", "Payson, Spanish Fork, and Springville."),
-            ("/about/team/", "Our Staff", "The dentists at each office."),
-            ("/about/giving-back/", "Giving Back", "The community work already on our public site."),
-            ("/about/approach/", "Our approach", "Mission, motto, and the words we actually use."),
-            ("/about/reviews/", "Feedback", "Call or email. Public review links are being refreshed."),
-        ]
-    else:
-        intro = "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
-        cards = [
-            ("/es/nosotros/nuestra-promesa/", "Nuestra promesa", "Las promesas que hacemos a cada familia."),
-            ("/es/visita/comodidad/", "Nuestra diferencia", "Una sala tranquila, una cascada y sillones con masaje."),
-            ("/es/contacto/", "Nuestras oficinas", "Payson, Spanish Fork y Springville."),
-            ("/es/nosotros/equipo/", "Nuestro equipo", "Los dentistas de cada oficina."),
-            ("/es/nosotros/comunidad/", "Comunidad", "El trabajo comunitario que ya estaba en nuestro sitio público."),
-            ("/es/nosotros/enfoque/", "Nuestro enfoque", "Misión, lema y las palabras que de verdad usamos."),
-            ("/es/nosotros/comentarios/", "Comentarios", "Llame o escriba. Los enlaces de reseñas se están renovando."),
-        ]
-    grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
+    en = ctx.lang == "en"
+    intro = (
+        "Cascade Family Dental saw its first patient on January 2, 2008, in Payson. Springville opened in 2010, and Spanish Fork opened after that. Wherever you are seen, we explain the options, then let the family decide."
+        if en else
+        "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
+    )
+    here = "/about/" if en else "/es/nosotros/"
+    links = []
+    for child in NAV[0]["children"]:
+        url = child["en_url"] if en else child["es_url"]
+        label = child["en"] if en else child["es"]
+        current = ' aria-current="page"' if url == here else ""
+        links.append(f'<a class="about-nav-link" href="{ctx.a(url)}"{current}>{e(label)}</a>')
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
-        f'<div class="grid cards" style="margin-top:1.5rem">{grid}</div>'
+        f'<nav class="about-nav" aria-label="{e("About" if en else "Nosotros")}">{"".join(links)}</nav>'
     )
 
 
