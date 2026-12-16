@@ -3,13 +3,12 @@
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
   var chatProbe = null;
-  function probeChat() {
-    var base = relayBase();
-    if (!base) return Promise.resolve(false);
-    if (chatProbe) return chatProbe;
+  var PROBE_MS = 45000;
+  var PROBE_TRIES = 3;
+  function probeOnce(base) {
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 8000);
-    chatProbe = fetch(base + "/start", {
+    var timer = setTimeout(function () { controller.abort(); }, PROBE_MS);
+    return fetch(base + "/start", {
       method: "GET",
       headers: { Accept: "application/json" },
       signal: controller.signal
@@ -20,6 +19,20 @@
       clearTimeout(timer);
       return false;
     });
+  }
+  function probeChat() {
+    var base = relayBase();
+    if (!base) return Promise.resolve(false);
+    if (chatProbe) return chatProbe;
+    function attempt(n) {
+      return probeOnce(base).then(function (ok) {
+        if (ok || n >= PROBE_TRIES) return ok;
+        return new Promise(function (resolve) {
+          setTimeout(function () { resolve(attempt(n + 1)); }, 2000);
+        });
+      });
+    }
+    chatProbe = attempt(1);
     return chatProbe;
   }
   function applyChatAvailability(ok) {
@@ -1198,13 +1211,25 @@
         btn.setAttribute("aria-pressed", btn.getAttribute("data-patient-type") === value ? "true" : "false");
       });
     }
+    function openLiveChat(focus) {
+      if (!chat) return;
+      chat.hidden = false;
+      if (!focus) return;
+      var name = chat.querySelector("[name=name]");
+      if (name) name.focus();
+    }
     launchers.forEach(function (btn) {
       btn.addEventListener("click", function () {
         setType(btn.getAttribute("data-patient-type") || root.getAttribute("data-patient-type") || "");
-        if (!live || !chat) return;
-        chat.hidden = false;
-        var name = chat.querySelector("[name=name]");
-        if (name) name.focus();
+        if (live) {
+          openLiveChat(true);
+          return;
+        }
+        probeChat().then(function (ok) {
+          if (!ok) return;
+          live = true;
+          openLiveChat(true);
+        });
       });
     });
     if (live) {
@@ -1218,6 +1243,7 @@
       launchers.forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = false;
       });
+      if (chat && chat.querySelector("[name=message]")) openLiveChat(false);
     });
     var send = root.querySelector("[data-emma-send]");
     if (send) {

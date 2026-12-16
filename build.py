@@ -743,10 +743,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         f'<script src="{versioned(ctx, "/assets/js/form-guide.js")}" defer></script>'
     ) if page.get("forms") else ""
     if page.get("ask"):
-        ask_js = (
-            f'<script src="{versioned(ctx, "/assets/js/chat-config.js")}" defer></script>'
-            f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
-        )
+        ask_js = f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
     json_ld = structured_data(page, lang)
     hero_preload = ""
     if page["en"] == "/":

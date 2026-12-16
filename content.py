@@ -2222,7 +2222,7 @@ def chat_offline(en: bool) -> str:
     line = "Live chat is offline right now." if en else "El chat en vivo no está disponible en este momento."
     call = "Call the office" if en else "Llamar a la oficina"
     return (
-        f'<div class="chat-offline" data-chat-offline role="status">'
+        f'<div class="chat-offline" data-chat-offline role="status" hidden>'
         f'<p>{e(line)}</p>'
         f'<p><button type="button" class="btn secondary" data-open-call>{e(call)}</button></p>'
         f'</div>'
@@ -2507,13 +2507,14 @@ def render_ask(ctx):
       </form>'''
     status_on = "Online" if en else "En línea"
     status_off = "Offline" if en else "Fuera de línea"
+    status_wait = "Checking" if en else "Comprobando"
     phones_block = (
         f'<div class="ask-phones" data-ask-phones>'
-        f'<p class="hours-chip status-live is-offline" role="status" data-chat-status '
+        f'<p class="hours-chip status-live" role="status" data-chat-status '
         f'data-online="{e(status_on)}" data-offline="{e(status_off)}">'
         f'<span class="status-dot" aria-hidden="true"></span>'
-        f'<span class="status-word">{e(status_off)}</span></p>'
-        f'<div data-chat-offline>'
+        f'<span class="status-word">{e(status_wait)}</span></p>'
+        f'<div data-chat-offline hidden>'
         f'{chat_notice(en)}'
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div></div>'
