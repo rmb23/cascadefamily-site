@@ -937,8 +937,8 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
   border-radius:0 4px 4px 0;
   background:transparent;box-shadow:none;
 }
-.site-header .nav-links > .nav-item.has-sub:hover,
-.site-header .nav-links > .nav-item.has-sub:focus-within{
+.site-header .nav-links > .nav-item:hover,
+.site-header .nav-links > .nav-item:focus-within{
   background-color:var(--hit-tint);
   box-shadow:inset 0 0 0 1px var(--hit-line);
 }
@@ -946,12 +946,12 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 .site-header .nav-links > .nav-item:has(> a[aria-current="page"]){
   background-color:rgba(216,210,168,.12);
 }
-.site-header .nav-links > .nav-item.has-sub > a:not(.btn):hover,
-.site-header .nav-links > .nav-item.has-sub > a:not(.btn):focus-visible,
+.site-header .nav-links > .nav-item > a:not(.btn):hover,
+.site-header .nav-links > .nav-item > a:not(.btn):focus-visible,
 .site-header .nav-links > .nav-item.has-sub > .nav-sub-toggle:hover,
 .site-header .nav-links > .nav-item.has-sub > .nav-sub-toggle:focus-visible,
-.site-header .nav-links > .nav-item.has-sub > a.is-current,
-.site-header .nav-links > .nav-item.has-sub > a[aria-current="page"]{
+.site-header .nav-links > .nav-item > a.is-current,
+.site-header .nav-links > .nav-item > a[aria-current="page"]{
   background:transparent;box-shadow:none;text-decoration:none;border-color:transparent;
 }
 @media (max-width:860px){

@@ -440,7 +440,6 @@ REDIRECTS = [
     ("/education/fluoride.html", "/learn/prevention-kids/fluoride/"),
     ("/education/games.html", "/learn/prevention-kids/kids-corner/"),
     ("/education/video-animations.html", "/learn/prevention-kids/kids-corner/"),
-    ("/services/index.html", "/care/"),
     ("/services/whitening.html", "/care/cosmetic/whitening/"),
     ("/services/veneers.html", "/care/cosmetic/veneers/"),
     ("/services/bonding.html", "/care/cosmetic/bonding/"),
@@ -604,7 +603,14 @@ def _regroup_nav(items):
             {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
         ],
     }
-    return [about, learn, tools]
+    services = {
+        "en": "Services We Provide",
+        "es": "Servicios que ofrecemos",
+        "en_url": "/services/",
+        "es_url": "/es/servicios/",
+        "section": "services",
+    }
+    return [about, learn, services, tools]
 
 
 NAV = _regroup_nav(_RAW_NAV)
@@ -2199,6 +2205,16 @@ LEARN_SERVICES = [
 ]
 
 
+def render_services_page(ctx):
+    en = ctx.lang == "en"
+    intro = "Every service our offices provide. Each name opens the page we already have for it." if en else "Cada servicio que ofrecen nuestras oficinas. Cada nombre abre la página que ya tenemos para ese servicio."
+    items = "".join(
+        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h3>{e(item["en"] if en else item["es"])}</h3></a>'
+        for item in LEARN_SERVICES
+    )
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div><div class="postop-list">{items}</div>')
+
+
 def render_learn_hub(ctx):
     intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if ctx.lang == "en" else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
     cards = []
@@ -2211,17 +2227,7 @@ def render_learn_hub(ctx):
     faq_l = "Common questions" if ctx.lang == "en" else "Preguntas frecuentes"
     cards.insert(0, f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_l)}</h3><p>{e("Printed sheets for after a procedure." if ctx.lang=="en" else "Hojas impresas para después de un procedimiento.")}</p></a>')
     cards.append(f'<a class="card" href="{ctx.a(faq)}"><h3>{e(faq_l)}</h3></a>')
-    lang = ctx.lang
-    services = "".join(
-        f'<a class="card" href="{ctx.a(item["en_url"] if lang=="en" else item["es_url"])}"><h3>{e(item["en"] if lang=="en" else item["es"])}</h3></a>'
-        for item in LEARN_SERVICES
-    )
-    services_h = "Services" if lang == "en" else "Servicios"
-    services_p = "Every service our offices provide, with a page for each one." if lang == "en" else "Cada servicio que ofrecen nuestras oficinas, con una página para cada uno."
-    return section(
-        f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(cards)}</div>'
-        f'<h2>{e(services_h)}</h2><div class="prose">{p(services_p)}</div><div class="postop-list">{services}</div>'
-    )
+    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{"".join(cards)}</div>')
 
 
 def render_postop_hub(ctx):
@@ -2393,15 +2399,15 @@ def render_about(ctx):
     )
     here = "/about/" if en else "/es/nosotros/"
     links = []
-    for child in NAV[0]["children"]:
-        url = child["en_url"] if en else child["es_url"]
-        label = child["en"] if en else child["es"]
+    for node in NAV:
+        url = node["en_url"] if en else node["es_url"]
+        label = node["en"] if en else node["es"]
         current = ' aria-current="page"' if url == here else ""
         links.append(f'<a class="about-nav-link" href="{ctx.a(url)}"{current}>{e(label)}</a>')
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
-        f'<nav class="about-nav" aria-label="{e("About" if en else "Nosotros")}">{"".join(links)}</nav>'
+        f'<nav class="about-nav" aria-label="{e("Main" if en else "Principal")}">{"".join(links)}</nav>'
     )
 
 
@@ -3454,6 +3460,11 @@ def build_pages():
         [], [], render_tools,
     )
 
+    add_simple("/services/", "/es/servicios/", "services",
+               "Services We Provide", "Servicios que ofrecemos",
+               "Every dental service Cascade Family Dental provides, each with its own page.",
+               "Cada servicio dental que ofrece Cascade Family Dental, cada uno con su página.",
+               [], [], render_services_page)
     add_simple("/learn/", "/es/aprender/", "learn",
                "Learn", "Aprender",
                "Plain-language notes from Cascade Family Dental.",
