@@ -404,6 +404,8 @@ DOCTORS = [
         "role_es": "Springville",
         "offices": ["springville"],
         "initials": "MC",
+        "photo": "clark.jpg",
+        "photo_alt": "Dr. Matthew Clark",
         "instagram": {"url": "https://www.instagram.com/drmatthewclarkdds/", "handle": "drmatthewclarkdds"},
         "card_en": "Dr. Clark is a general dentist caring for families at our Springville office.",
         "card_es": "El Dr. Clark es un dentista general que cuida a las familias en nuestra oficina de Springville.",
@@ -1078,8 +1080,9 @@ def doctor_by_id(slug):
 def doctor_portrait(ctx, item):
     photo = item.get("photo")
     if photo:
+        alt = item.get("photo_alt") or ""
         return (
-            f'<img class="doctor-photo" src="{ctx.a("/assets/doctors/" + photo)}" alt="" width="96" height="96">'
+            f'<img class="doctor-photo" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96">'
         )
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
 
