@@ -219,24 +219,132 @@
         openCall(btn);
       });
     });
+    var accountPanel = document.getElementById("account-chat");
+    var accountReturn = null;
+    var accountStarted = false;
+    function chatEndpoint() {
+      return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
+    }
+    function previewAccount() {
+      var params = new URLSearchParams(location.search);
+      return params.get("chat") === "preview" && params.get("topic") === "account";
+    }
+    function closeDrawer() {
+      if (panel && panel.classList.contains("open")) {
+        panel.classList.remove("open");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+        syncNavInert();
+      }
+    }
+    function openAccount(opener) {
+      if (!accountPanel || typeof accountPanel.showModal !== "function") return;
+      accountReturn = opener || document.activeElement;
+      closeDrawer();
+      if (!accountPanel.open) accountPanel.showModal();
+      var box = accountPanel.querySelector("textarea");
+      if (box) box.focus();
+    }
+    function accountBubble(kind, text) {
+      var log = accountPanel.querySelector(".account-log");
+      var item = document.createElement("p");
+      item.className = "ask-bubble " + kind;
+      item.textContent = text;
+      log.appendChild(item);
+    }
+    if (accountPanel) {
+      accountPanel.querySelectorAll("[data-account-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () { accountPanel.close(); });
+      });
+      accountPanel.addEventListener("close", function () {
+        var back = accountReturn;
+        accountReturn = null;
+        if (back && typeof back.focus === "function") back.focus();
+      });
+      accountPanel.addEventListener("click", function (event) {
+        if (event.target === accountPanel) accountPanel.close();
+      });
+      var accountForm = accountPanel.querySelector("[data-account-chat]");
+      if (accountForm) {
+        accountForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var message = (accountForm.message.value || "").trim();
+          if (!message) {
+            accountForm.message.focus();
+            return;
+          }
+          var first = (accountForm.first_name.value || "").trim();
+          var last = (accountForm.last_name.value || "").trim();
+          var method = (accountForm.verify_method.value || "sms");
+          var es = document.documentElement.lang === "es";
+          var lead = [first, last].filter(Boolean).join(" ");
+          accountBubble("user", lead ? (lead + "\n" + message) : message);
+          accountForm.message.value = "";
+          var endpoint = chatEndpoint();
+          if (!accountStarted) {
+            accountStarted = true;
+            if (!endpoint) return;
+            fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({
+                topic: "account",
+                verify_method: method === "email" ? "email" : "sms",
+                first_name: first,
+                last_name: last,
+                message: message,
+                page: location.pathname,
+                lang: es ? "es" : "en"
+              })
+            }).then(function (response) {
+              if (!response.ok) throw new Error("status");
+              return response.json();
+            }).then(function (data) {
+              if (!data || typeof data.reply !== "string") throw new Error("shape");
+              accountBubble("emma", data.reply);
+            }).catch(function () {
+              accountBubble("emma", es
+                ? "Emma no pudo responder. Por favor llame a la oficina."
+                : "Emma could not answer. Please call the office.");
+            });
+            return;
+          }
+          if (!endpoint) return;
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              topic: "account",
+              message: message,
+              page: location.pathname,
+              lang: es ? "es" : "en"
+            })
+          }).then(function (response) {
+            if (!response.ok) throw new Error("status");
+            return response.json();
+          }).then(function (data) {
+            if (!data || typeof data.reply !== "string") throw new Error("shape");
+            accountBubble("emma", data.reply);
+          }).catch(function () {
+            accountBubble("emma", es
+              ? "Emma no pudo responder. Por favor llame a la oficina."
+              : "Emma could not answer. Please call the office.");
+          });
+        });
+      }
+    }
     document.querySelectorAll("[data-open-chat]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
-        var endpoint = (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim();
-        if (!endpoint) {
-          if (panel && panel.classList.contains("open")) {
-            panel.classList.remove("open");
-            if (toggle) toggle.setAttribute("aria-expanded", "false");
-            syncNavInert();
-          }
-          openCall(btn);
+        var topic = btn.getAttribute("data-chat-topic") || "account";
+        if (topic === "account" && (chatEndpoint() || previewAccount())) {
+          openAccount(btn);
           return;
         }
-        var topic = btn.getAttribute("data-chat-topic") || "account";
-        var es = document.documentElement.lang === "es";
-        window.location.href = (es ? "/es/pacientes/preguntar/" : "/patients/ask/") + "?topic=" + encodeURIComponent(topic);
+        closeDrawer();
+        openCall(btn);
       });
     });
+    if (previewAccount()) openAccount(null);
     dialog.querySelectorAll("[data-close-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         dialog.close();
