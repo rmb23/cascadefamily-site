@@ -842,8 +842,9 @@ footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
 .telemed-head h1{margin:0}
 .teledental-status{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .status-live{gap:8px;font-family:var(--font-body);font-weight:600}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#8a8478;flex:none}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#D9A441;flex:none}
 .status-live.is-online .status-dot{background:#2f8f4e}
+.status-live.is-offline{background:#F8EDD4;color:#2A2623;border-color:#D9A441}
 .teledental-hours{font-size:13px;line-height:1.3;color:var(--muted)}
 .teledental-entry{display:flex;align-items:center;justify-content:space-between;gap:12px}
 @media (max-width:860px){
