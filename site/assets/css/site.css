@@ -503,6 +503,33 @@ footer.site-footer{background:#2e2e2e;border-top:1px solid var(--line);padding:2
 .hero-frame{position:relative}
 .hero-frame::before{content:none}
 .hero-photo{width:100%;height:auto;border-radius:24px;display:block;position:relative}
+.hero-show{position:relative;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#2a2623}
+.hero-slide{position:absolute;inset:0;opacity:0;visibility:hidden}
+.hero-slide.is-on{opacity:1;visibility:visible}
+.hero-slide .hero-photo,.hero-video-open{width:100%;height:100%;object-fit:cover}
+.hero-video-open{display:block;padding:0;border:0;background:transparent;cursor:pointer}
+.hero-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;z-index:2}
+.hero-dot{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(247,244,236,.55);cursor:pointer}
+.hero-dot[aria-current="true"]{background:var(--gold)}
+.hero-lightbox{width:min(420px,calc(100% - 24px));max-height:100dvh;padding:48px 12px 12px}
+.hero-lightbox-video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(100dvh - 96px);background:#000;object-fit:contain}
+.form-preview{display:grid;gap:24px;align-items:start}
+@media (min-width:900px){.form-preview{grid-template-columns:1fr 1fr}}
+.paper-mock{background:var(--ivory);color:var(--ink-dark);border:1px solid #c8bfa4;border-radius:2px;padding:1.4rem 1.5rem}
+.paper-mock h3{margin:.2rem 0 .8rem;color:var(--ink-dark)}
+.paper-mock .eyebrow{color:var(--gold-700)}
+.mock-sec{margin:.7rem 0 .2rem;font-weight:600;color:var(--ink-dark)}
+.mock-line{margin:0;padding:.35rem 0;border-bottom:1px solid #d9d0bc;color:var(--ink-dark-muted)}
+.loc-hours{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
+.foot-offices{gap:8px;margin-top:8px}
+.foot-office{line-height:1.3}
+.foot-office p{margin:.15rem 0}
+.foot-hours{font-size:13px;line-height:1.35;color:var(--muted)}
+.doxy-frame{width:100%;min-height:70vh;border:1px solid var(--line);border-radius:4px;background:#111}
+@media (prefers-reduced-motion:reduce){
+  .hero-slide:not(.is-on){display:none}
+  .hero-dots{display:none}
+}
 .trust{background:var(--bg-2);border-bottom:1px solid var(--line)}
 .trust-row{display:grid;gap:8px;padding:16px 0}
 @media (min-width:900px){.trust-row{grid-template-columns:repeat(3,1fr)}}
