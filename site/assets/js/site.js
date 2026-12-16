@@ -265,6 +265,7 @@
 
   var dialog = document.getElementById("call-chooser");
   var callReturn = null;
+  var officeReturn = null;
   if (dialog && typeof dialog.showModal === "function") {
     function openCall(opener) {
       callReturn = opener || document.activeElement;
@@ -273,7 +274,13 @@
     document.querySelectorAll("[data-open-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (accountPanel && accountPanel.open) accountPanel.close();
-        openCall(btn);
+        var officeDialog = document.getElementById("office-message");
+        var opener = btn;
+        if (officeDialog && officeDialog.open && officeDialog.contains(btn)) {
+          opener = officeReturn || btn;
+          officeDialog.close();
+        }
+        openCall(opener);
       });
     });
     var accountPanel = document.getElementById("account-chat");
@@ -712,6 +719,151 @@
   if (messageDialog) {
     messageDialog.addEventListener("click", function (event) {
       if (event.target === messageDialog) messageDialog.close();
+    });
+  }
+
+  var officeDialog = document.getElementById("office-message");
+  if (officeDialog && typeof officeDialog.showModal === "function") {
+    var officeForm = document.getElementById("office-message-form");
+    var officeVerify = officeDialog.querySelector("[data-office-verify]");
+    var officeCallback = officeDialog.querySelector("[data-office-callback]");
+    var officeOffline = officeDialog.querySelector("[data-office-offline]");
+    var officeSent = officeDialog.querySelector("[data-office-sent]");
+    var officePhone = officeDialog.querySelector("[data-office-phone]");
+    var officeEmail = officeDialog.querySelector("[data-office-email]");
+
+    function foldOfficeText(value) {
+      return (value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    function officeListHit(text, list) {
+      return (list || []).some(function (phrase) {
+        var needle = foldOfficeText(phrase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (!needle) return false;
+        return new RegExp("(^|[^a-z0-9])" + needle + "([^a-z0-9]|$)").test(text);
+      });
+    }
+    function officeCategory(text, force) {
+      if (force) return "personal";
+      var folded = foldOfficeText(text);
+      var lists = (typeof MESSAGE_CATEGORIES === "object" && MESSAGE_CATEGORIES) || {};
+      if (!folded.trim()) return "";
+      if (officeListHit(folded, lists.personal)) return "personal";
+      if (officeListHit(folded, lists.routine)) return "routine";
+      return "personal";
+    }
+    function officeMethod() {
+      var chosen = officeForm.querySelector('input[name="verify_method"]:checked');
+      return chosen && chosen.value === "email" ? "email" : "sms";
+    }
+    function paintOfficeContact() {
+      var email = officeMethod() === "email";
+      if (officePhone) officePhone.hidden = email;
+      if (officeEmail) officeEmail.hidden = !email;
+    }
+    function paintOfficeMode() {
+      var message = officeForm.message.value;
+      var force = officeForm.about_account.checked;
+      var personal = officeCategory(message, force) === "personal";
+      if (officeVerify) officeVerify.hidden = !personal;
+      if (!personal && officeCallback) officeCallback.hidden = true;
+    }
+    function showOfficeOffline() {
+      if (officeOffline) officeOffline.hidden = false;
+      var submit = officeForm.querySelector('[type="submit"]');
+      if (submit) submit.hidden = true;
+    }
+    function openOffice(opener) {
+      officeReturn = opener || document.activeElement;
+      if (officeSent) officeSent.hidden = true;
+      if (officeOffline) officeOffline.hidden = true;
+      if (officeCallback) officeCallback.hidden = true;
+      var submit = officeForm.querySelector('[type="submit"]');
+      if (submit) submit.hidden = false;
+      officeForm.hidden = false;
+      paintOfficeMode();
+      if (!officeDialog.open) officeDialog.showModal();
+      var first = officeForm.querySelector('[name="first_name"]');
+      if (first) first.focus();
+    }
+    document.querySelectorAll("[data-open-office-message]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        openOffice(btn);
+      });
+    });
+    officeDialog.querySelectorAll("[data-office-close]").forEach(function (btn) {
+      btn.addEventListener("click", function () { officeDialog.close(); });
+    });
+    officeDialog.addEventListener("close", function () {
+      var back = officeReturn;
+      officeReturn = null;
+      if (back && typeof back.focus === "function") back.focus();
+    });
+    officeDialog.addEventListener("click", function (event) {
+      if (event.target === officeDialog) officeDialog.close();
+    });
+    officeForm.message.addEventListener("input", paintOfficeMode);
+    officeForm.about_account.addEventListener("change", paintOfficeMode);
+    officeForm.querySelectorAll('input[name="verify_method"]').forEach(function (radio) {
+      radio.addEventListener("change", paintOfficeContact);
+    });
+    officeForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!officeForm.reportValidity()) return;
+      var message = (officeForm.message.value || "").trim();
+      var mode = officeCategory(message, officeForm.about_account.checked);
+      var es = document.documentElement.lang === "es";
+      var body = {
+        first_name: officeForm.first_name.value.trim(),
+        last_name: officeForm.last_name.value.trim(),
+        office: officeForm.office.value,
+        message: message,
+        page: location.pathname,
+        lang: es ? "es" : "en"
+      };
+      if (mode === "personal") {
+        body.topic = "account";
+        body.verify_method = officeMethod();
+        if (officeCallback && !officeCallback.hidden) {
+          var contact = body.verify_method === "email" ? officeForm.email : officeForm.phone;
+          if (!contact || !(contact.value || "").trim()) {
+            if (contact) contact.focus();
+            return;
+          }
+          body[body.verify_method === "email" ? "email" : "phone"] = contact.value.trim();
+        }
+      } else {
+        body.topic = "office";
+      }
+      var endpoint = relayBase();
+      if (!endpoint) {
+        if (mode === "personal" && officeCallback && officeCallback.hidden) {
+          officeCallback.hidden = false;
+          paintOfficeContact();
+          var next = officeMethod() === "email" ? officeForm.email : officeForm.phone;
+          if (next) next.focus();
+          return;
+        }
+        showOfficeOffline();
+        return;
+      }
+      postChat(endpoint + "/message", body).then(function (data) {
+        var reply = data && typeof data.reply === "string" ? data.reply : "";
+        if (officeSent) {
+          officeSent.hidden = false;
+          officeSent.textContent = reply || officeSent.textContent;
+        }
+        officeForm.hidden = true;
+      }).catch(function () {
+        if (mode === "personal" && officeCallback && officeCallback.hidden) {
+          officeCallback.hidden = false;
+          paintOfficeContact();
+          var field = officeMethod() === "email" ? officeForm.email : officeForm.phone;
+          if (field) field.focus();
+          return;
+        }
+        showOfficeOffline();
+      });
     });
   }
   document.querySelectorAll("[data-hours-chip]").forEach(function (chip) {

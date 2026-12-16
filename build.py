@@ -342,6 +342,11 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
                 f'<div class="nav-item"><button type="button" class="nav-action" '
                 f'data-open-chat data-chat-topic="{esc(topic)}">{esc(label)}</button></div>'
             )
+        if node.get("action") == "office-message":
+            return (
+                f'<div class="nav-item"><button type="button" class="nav-action" '
+                f'data-open-office-message>{esc(label)}</button></div>'
+            )
         if node.get("action") == "message":
             if node.get("emma") == "question":
                 text = "I have a question." if lang == "en" else "Tengo una pregunta."
@@ -558,6 +563,76 @@ def account_chat(lang: str) -> str:
 </dialog>'''
 
 
+def office_message(lang: str) -> str:
+    es = lang == "es"
+    title = "Mensaje a la oficina" if es else "Message the Office"
+    help_l = "¿En qué le podemos ayudar?" if es else "What can we help with?"
+    first_l, last_l = ("Nombre", "Apellido") if es else ("First name", "Last name")
+    office_l = "Oficina" if es else "Office"
+    choose = "Elija una oficina" if es else "Choose an office"
+    check = "Esto es sobre mi cuenta o mi cita" if es else "This is about my account or appointment"
+    notice = (
+        "Por favor no incluya datos personales de salud."
+        if es else
+        "Please don’t include personal health details."
+    )
+    send = "Enviar" if es else "Send"
+    close = "Cerrar" if es else "Close"
+    text_l, email_l = ("Texto", "Correo") if es else ("Text", "Email")
+    verify = (
+        "Para proteger su privacidad, primero verificamos que sea usted. Elija cómo le contactamos: Texto o Correo."
+        if es else
+        "To protect your privacy, we'll verify it's you first. Choose how we reach you: Text or Email"
+    )
+    callback = (
+        "Verificaremos su identidad por texto o correo antes de hablar de su cuenta."
+        if es else
+        "We'll verify your identity by text or email before we discuss your account."
+    )
+    phone_l = "Teléfono" if es else "Phone"
+    email_word = "Correo electrónico" if es else "Email"
+    offline = "El chat en vivo no está disponible en este momento." if es else "Live chat is offline right now."
+    call = "Llamar a la oficina" if es else "Call the office"
+    sent = "Su mensaje se envió a la oficina." if es else "Your message was sent to the office."
+    options = "".join(
+        f'<option value="{esc(office["id"])}">{esc(office["name"])}</option>'
+        for office in content.OFFICES
+    )
+    return f'''<dialog id="office-message" class="account-chat" aria-labelledby="office-message-title">
+  <button type="button" class="dialog-x" data-office-close aria-label="{esc(close)}"><span aria-hidden="true">×</span></button>
+  <h2 id="office-message-title">{esc(title)}</h2>
+  <p class="chat-notice">{esc(notice)}</p>
+  <p class="chat-notice" data-office-sent hidden>{esc(sent)}</p>
+  <div class="chat-offline" data-office-offline hidden role="status">
+    <p>{esc(offline)}</p>
+    <p><button type="button" class="btn secondary" data-open-call>{esc(call)}</button></p>
+  </div>
+  <form id="office-message-form">
+    <div class="ask-names">
+      <label>{esc(first_l)}<input name="first_name" autocomplete="given-name" required></label>
+      <label>{esc(last_l)}<input name="last_name" autocomplete="family-name" required></label>
+    </div>
+    <label>{esc(office_l)}<select name="office" required><option value="">{esc(choose)}</option>{options}</select></label>
+    <label>{esc(help_l)}<textarea name="message" required></textarea></label>
+    <label class="checkline"><input type="checkbox" name="about_account"> {esc(check)}</label>
+    <div data-office-verify hidden>
+      <p class="account-privacy">{esc(verify)}</p>
+      <fieldset class="account-choice">
+        <legend class="sr">{esc(text_l)} / {esc(email_l)}</legend>
+        <label><input type="radio" name="verify_method" value="sms" checked> {esc(text_l)}</label>
+        <label><input type="radio" name="verify_method" value="email"> {esc(email_l)}</label>
+      </fieldset>
+      <div data-office-callback hidden>
+        <p>{esc(callback)}</p>
+        <label data-office-phone>{esc(phone_l)}<input name="phone" type="tel" autocomplete="tel"></label>
+        <label data-office-email hidden>{esc(email_word)}<input name="email" type="email" autocomplete="email"></label>
+      </div>
+    </div>
+    <button class="btn" type="submit">{esc(send)}</button>
+  </form>
+</dialog>'''
+
+
 def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ctx = Ctx(lang, outfile)
     ui = content.UI[lang]
@@ -766,6 +841,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
 {message_block}
 {account_chat(lang)}
+{office_message(lang)}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="{esc(ui["close"])}"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
