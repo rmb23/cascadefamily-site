@@ -762,6 +762,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button></p></div></section>'
         )
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
+    title_en = page.get("title", {}).get("en", "") if isinstance(page.get("title"), dict) else ""
+    office_lead = content.book_office_lead(ctx) if page["en"] == "/visit/chat/book/" and title_en == "Request an appointment" else ""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -815,6 +817,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 </header>
 {crumb_html}
 <main id="main">
+{office_lead}
 {translate}
 {body}
 {content.section_stepper(lang, page[lang], ctx.a)}
@@ -1244,6 +1247,30 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking page missing the open-times box")
     if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
         missing.append("Open-times box must stay display-only")
+    if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
+        missing.append("Openings list must be a static list, not a scrolling viewport")
+
+    def _main_html(text: str) -> str:
+        start = text.find("<main")
+        end = text.find("</main>", start)
+        return text[start:end] if start >= 0 and end > start else ""
+
+    en_main = _main_html(book_slots)
+    es_main = _main_html(book_slots_es)
+    en_office = en_main.find('class="book-office-first"')
+    es_office = es_main.find('class="book-office-first"')
+    if en_office < 0 or en_office > en_main.find("<h1>") or en_main.find("data-slots") > en_main.find("<h1>"):
+        missing.append("English booking page must open with the office picker and openings list")
+    if es_office < 0 or es_office > es_main.find("<h1>") or es_main.find("data-slots") > es_main.find("<h1>"):
+        missing.append("Spanish booking page must open with the office picker and openings list")
+    if "data-slots" in en_main.split('class="book-side"', 1)[-1][:800]:
+        missing.append("Openings list must sit above the form, not in the side column")
+    for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
+        picker = page_html.split('class="book-office-first"', 1)[-1].split("</select>", 1)[0]
+        if "Payson" not in picker or "Springville" not in picker or "Spanish Fork" not in picker:
+            missing.append(f"{label} office selection must list Payson, Springville, and Spanish Fork")
+        if "HQ" in picker or "Cascade HQ" in picker:
+            missing.append(f"{label} office selection must not offer Cascade HQ")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
