@@ -625,6 +625,8 @@ REDIRECTS = [
     ("/about/locations.html", "/contact/"),
     ("/about/staff.html", "/about/team/"),
     ("/about/difference.html", "/visit/comfort/"),
+    ("/about/our-promise/", "/visit/comfort/"),
+    ("/es/nosotros/nuestra-promesa/", "/es/visita/comodidad/"),
     ("/about/giving-back.html", "/about/giving-back/"),
     ("/about/franchise.html", "/about/"),
     ("/NewPatientForm.pdf", "/visit/forms/new-patient/"),
@@ -669,7 +671,7 @@ REDIRECTS = [
 _RAW_NAV = [
     {"en": "Home", "es": "Inicio", "en_url": "/", "es_url": "/es/", "section": "home"},
     {"en": "About Us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
-        {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
+        {"en": "How We Are Different", "es": "Qué nos hace diferentes", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
         {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
         {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
         {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
@@ -750,9 +752,7 @@ def _regroup_nav(items):
         **about,
         "en": "About Us",
         "es": "Sobre nosotros",
-        "children": [
-            {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-        ] + about["children"] + [
+        "children": about["children"] + [
             feedback,
             {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
         ],
@@ -797,16 +797,8 @@ def _regroup_nav(items):
 
 NAV = _regroup_nav(_RAW_NAV)
 
-ABOUT_TOUR = [
-    {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-    {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
-    {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
-    {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
-    {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
-    {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
-    {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
-]
+# Homepage About box and the bottom tour use the same items as the About menu.
+ABOUT_TOUR = next(item["children"] for item in NAV if item["en"] == "About Us")
 
 
 def section_stepper(lang: str, path: str, href) -> str:
@@ -1531,24 +1523,6 @@ def promise_cards(items) -> str:
     )
 
 
-def render_our_promise(ctx):
-    en = ctx.lang == "en"
-    items = PROMISES["en" if en else "es"]
-    intro = "These are the promises we make to every family." if en else "Estas son las promesas que hacemos a cada familia."
-    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
-    difference = "/visit/comfort/" if en else "/es/visita/comodidad/"
-    approach_l = "Our approach" if en else "Nuestro enfoque"
-    difference_l = "Our difference" if en else "Nuestra diferencia"
-    return (
-        f'<section class="section"><div class="wrap">'
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1><p>{e(intro)}</p>'
-        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p>'
-        f'<p><a href="{ctx.a(difference)}">{e(difference_l)}</a></p></div>'
-        f'<div class="promise-grid">{promise_cards(items)}</div>'
-        f'</div></section>'
-    )
-
-
 def _home_menu_control(ctx, item) -> str:
     """One homepage-box control for a header-menu item, including nested items."""
     en = ctx.lang == "en"
@@ -1613,8 +1587,8 @@ def render_home(ctx):
         )
     promise_items = [PROMISES[ctx.lang][index] for index in HOME_PROMISE_INDEXES]
     promise_html = promise_cards(promise_items)
-    promise_url = "/about/our-promise/" if ctx.lang == "en" else "/es/nosotros/nuestra-promesa/"
-    promise_link = "See our full promise" if ctx.lang == "en" else "Ver nuestra promesa completa"
+    promise_url = "/visit/comfort/" if ctx.lang == "en" else "/es/visita/comodidad/"
+    promise_link = "See how we are different" if ctx.lang == "en" else "Ver qué nos hace diferentes"
     care_url = "/services/" if ctx.lang == "en" else "/es/servicios/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
@@ -1938,7 +1912,7 @@ def render_visit(ctx):
             ("/visit/chat/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
-            ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
+            ("/visit/comfort/", "How We Are Different", "The promises we make, plus massage chairs, a movie, and a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
     else:
@@ -1948,7 +1922,7 @@ def render_visit(ctx):
             ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
-            ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
+            ("/es/visita/comodidad/", "Qué nos hace diferentes", "Las promesas que hacemos, más sillones con masaje, una película y una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
@@ -2627,8 +2601,12 @@ def render_video(ctx):
 
 
 def render_comfort(ctx):
-    if ctx.lang == "en":
-        intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
+    en = ctx.lang == "en"
+    if en:
+        promise_h = "Our promise"
+        promise_intro = "These are the promises we make to every family."
+        comfort_h = "Comfort and the kids’ room"
+        comfort_intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
         items = [
             "A quiet waiting room with a waterfall.",
             "A soundproof kids’ room with a tree house, books, games, and toys.",
@@ -2640,7 +2618,10 @@ def render_comfort(ctx):
             "Evening hours Tuesday through Thursday.",
         ]
     else:
-        intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
+        promise_h = "Nuestra promesa"
+        promise_intro = "Estas son las promesas que hacemos a cada familia."
+        comfort_h = "Comodidad y el cuarto de niños"
+        comfort_intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
         items = [
             "Una sala de espera tranquila con una fuente.",
             "Un cuarto de niños insonorizado, con casa del árbol, libros, juegos y juguetes.",
@@ -2651,11 +2632,18 @@ def render_comfort(ctx):
             "“Visitas felices” cortas para niños de unos 2 a 4 años, para que el sillón sea familiar antes de cualquier tratamiento.",
             "Horario de tarde de martes a jueves.",
         ]
+    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
+    approach_l = "Our approach" if en else "Nuestro enfoque"
+    sedation = "/visit/sedation/" if en else "/es/visita/sedacion/"
+    sedation_l = "If you are nervous" if en else "Si está nervioso"
     lis = "".join(f"<li>{e(i)}</li>" for i in items)
-    sedation = "/visit/sedation/" if ctx.lang == "en" else "/es/visita/sedacion/"
-    sedation_l = "If you are nervous" if ctx.lang == "en" else "Si está nervioso"
+    cards = promise_cards(PROMISES["en" if en else "es"])
     return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul>'
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>'
+        f'<h2>{e(promise_h)}</h2>{p(promise_intro)}'
+        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p></div>'
+        f'<div class="promise-grid">{cards}</div>'
+        f'<div class="prose promise-follow"><h2>{e(comfort_h)}</h2>{p(comfort_intro)}<ul>{lis}</ul>'
         f'<p><a href="{ctx.a(sedation)}">{e(sedation_l)}</a></p></div>'
     )
 
@@ -4070,11 +4058,11 @@ def build_pages():
                "Cascade Teledental is for urgent dental concerns during office hours. Not for routine visits.",
                "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_video)
-    add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
-               "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
-               "Massage chairs, a waterfall, movies, and a kids’ room with a tree house.",
-               "Sillones con masaje, una fuente, películas y un cuarto de niños con casa del árbol.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_comfort)
+    add_simple("/visit/comfort/", "/es/visita/comodidad/", "about",
+               "How We Are Different", "Qué nos hace diferentes",
+               "The promises we make to every family, and the comforts of a quiet visit: massage chairs, a waterfall, movies, and a kids’ room.",
+               "Las promesas que hacemos a cada familia, y las comodidades de una visita en calma: sillones con masaje, una fuente, películas y un cuarto de niños.",
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_comfort)
     add_simple("/visit/sedation/", "/es/visita/sedacion/", "visit",
                "If you are nervous", "Si está nervioso",
                "Nitrous oxide and how Cascade talks about sedation.",
@@ -4229,11 +4217,6 @@ def build_pages():
                "Cascade Family Dental, founded in Payson in 2008.",
                "Cascade Family Dental, fundada en Payson en 2008.",
                [], [], render_about)
-    add_simple("/about/our-promise/", "/es/nosotros/nuestra-promesa/", "about",
-               "Our promise", "Nuestra promesa",
-               "The promises Cascade Family Dental makes to every family, in the same words as the homepage.",
-               "Las promesas que Cascade Family Dental hace a cada familia, con las mismas palabras de la página de inicio.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_our_promise)
     add_simple("/about/approach/", "/es/nosotros/enfoque/", "about",
                "Our approach", "Nuestro enfoque",
                "The mission, motto, concierge principle, and the words “we don’t sell, we educate,” quoted in full.",

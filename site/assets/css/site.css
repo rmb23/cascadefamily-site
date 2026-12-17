@@ -286,6 +286,7 @@ a.card:hover{border-color:var(--gold)}
 }
 .ctas{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
 .promise-grid{display:grid;gap:16px;align-items:stretch;margin-top:1.2rem}
+.promise-follow{margin-top:2.75rem}
 .promise-grid .card{height:100%}
 .promise-grid .card h3{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:1.35rem;line-height:1.2;margin:0 0 8px;color:var(--ink)}
 .promise-grid .card p{margin:0;color:var(--ink);font-size:1rem;line-height:1.45}
