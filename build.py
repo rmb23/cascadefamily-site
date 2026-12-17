@@ -718,7 +718,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ]
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
-    translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
+    translate = ""
     css_forms = f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/forms.css")}">' if page.get("forms") else ""
     if page.get("prototype"):
         css_forms += f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/np-prototype.css")}">'
@@ -1190,11 +1190,28 @@ def check_links(pages: list[dict]) -> None:
                         continue
                 if target not in files and not (SITE / target).exists():
                     missing.append(f"{rel} -> {url} ({target})")
-    # Quotes must be complete on the English approach page.
-    approach = (SITE / "about/approach/index.html").read_text(encoding="utf-8")
-    for quote in content.VERBATIM:
-        if quote not in approach:
-            missing.append("Verbatim quote missing from about/approach")
+    # Editor notes, earlier-site talk, and the internal handbook must not be published.
+    banned_public = (
+        "handbook",
+        "manual del equipo",
+        "principio del manual",
+        "traducción en revisión",
+        "earlier website",
+        "old website",
+        "sitio anterior",
+        "right cosmetic",
+        "cascade humanitarian fund",
+        "adjective services",
+        "$100,000",
+        "photos coming soon",
+        "fotos próximamente",
+        "coming soon",
+    )
+    for path in SITE.rglob("*.html"):
+        lowered = path.read_text(encoding="utf-8").lower()
+        for phrase in banned_public:
+            if phrase in lowered:
+                missing.append(f"{path.relative_to(SITE)} still publishes {phrase}")
     # Hero is eager; other content photos are lazy.
     home = (SITE / "index.html").read_text(encoding="utf-8")
     if "hero-photo" not in home or "hero-1400.webp" not in home or "hero-watermark" in home or "lobby-03" in home:
@@ -1208,8 +1225,8 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish home missing logo hero")
     if "Un cuidado que conoce a su familia por su nombre" not in es_home:
         missing.append("Spanish home missing Spanish headline")
-    if "Traducción en revisión." not in es_home:
-        missing.append("Spanish review note missing")
+    if "Traducción en revisión." in es_home:
+        missing.append("Spanish review note still published")
     if "home-trio" not in home or "home-trio" not in es_home:
         missing.append("Homepage three columns missing")
     if "assets/css/site.css?v=" not in home or "assets/js/chat-config.js?v=" not in home or "assets/js/site.js?v=" not in home:
