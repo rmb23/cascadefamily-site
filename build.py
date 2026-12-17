@@ -372,8 +372,13 @@ def figure(ctx: Ctx, key: str, sizes: str, eager: bool = False) -> str:
 
 def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
     seq = {"n": 0}
+    caret = (
+        '<svg viewBox="0 0 12 8" aria-hidden="true" focusable="false">'
+        '<path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        "</svg>"
+    )
 
-    def one(node: dict) -> str:
+    def one(node: dict, depth: int = 0) -> str:
         seq["n"] += 1
         label = node["en"] if lang == "en" else node["es"]
         if node.get("action") == "chat":
@@ -408,20 +413,30 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
             if page.get("section") in sections:
                 classes.append("is-section")
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
-        link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
         if not children:
+            link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
             return f'<div class="nav-item">{link}</div>'
         sid = f"nav-sub-{seq['n']}"
+        nested = "".join(one(child, depth + 1) for child in children)
+        submenu = f'<div class="submenu" id="{sid}" role="group" aria-label="{esc(label)}">{nested}</div>'
+        # The menu-bar control is one button. Label, padding, gap, and caret all toggle
+        # the submenu. The hub page stays linked from the footer, breadcrumbs, and the
+        # section stepper, so removing this label link does not orphan it.
+        if depth == 0:
+            toggle_classes = " ".join(["nav-sub-toggle", *classes])
+            return (
+                f'<div class="nav-item has-sub">'
+                f'<button class="{toggle_classes}" type="button" aria-expanded="false" aria-controls="{sid}"{attrs}>'
+                f'<span class="nav-sub-label">{esc(label)}</span>{caret}</button>'
+                f"{submenu}</div>"
+            )
+        link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
         show = "Show menu" if lang == "en" else "Mostrar menú"
-        nested = "".join(one(child) for child in children)
         return (
             f'<div class="nav-item has-sub">{link}'
             f'<button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="{sid}" '
-            f'aria-label="{esc(show)}: {esc(label)}">'
-            f'<svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
-            f'</button>'
-            f'<div class="submenu" id="{sid}" role="group" aria-label="{esc(label)}">{nested}</div>'
-            f'</div>'
+            f'aria-label="{esc(show)}: {esc(label)}">{caret}</button>'
+            f"{submenu}</div>"
         )
 
     return "".join(one(node) for node in content.NAV)
