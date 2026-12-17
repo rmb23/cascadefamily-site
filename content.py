@@ -92,7 +92,7 @@ UI = {
 LINK_LABELS = {
     "en": {
         "forms": "Patient forms",
-        "after": "After your visit",
+        "after": "Aftercare",
         "faq": "Common questions",
         "team": "Our doctors",
         "giving": "Giving back",
@@ -100,7 +100,7 @@ LINK_LABELS = {
     },
     "es": {
         "forms": "Formularios",
-        "after": "Después de su visita",
+        "after": "Cuidados posteriores",
         "faq": "Preguntas frecuentes",
         "team": "Nuestros doctores",
         "giving": "Comunidad",
@@ -716,7 +716,7 @@ _RAW_NAV = [
         {"en": "Fluoride Information", "es": "Información sobre el flúor", "en_url": "/learn/prevention-kids/fluoride/", "es_url": "/es/aprender/prevencion-y-ninos/fluor/"},
         {"en": "Video Animations", "es": "Animaciones", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
         {"en": "Games", "es": "Juegos", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
-        {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/", "suggestion": True},
+        {"en": "Aftercare", "es": "Cuidados posteriores", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/", "suggestion": True},
         {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/", "suggestion": True},
     ]},
     {"en": "Tools", "es": "Herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/", "section": "tools", "children": [
@@ -733,9 +733,10 @@ _RAW_NAV = [
 
 # Learn menu items. The header copies this list into NAV. The homepage Learn
 # box lists that same NAV menu, so adding or removing an item here updates both.
+# Services first, Kids Corner last. The aftercare URL stays /learn/after-your-visit/.
 LEARN_LINKS = [
-    {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
+    {"en": "Aftercare", "es": "Cuidados posteriores", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/"},
     {"en": "Kids Corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
 ]
@@ -3399,9 +3400,9 @@ CARE = [
             T("extractions", "extracciones", "Extractions", "Extracciones",
               "When keeping the tooth is not the kind choice.", "Cuando conservar el diente no es lo más amable.",
               ["Sometimes a tooth is too broken, too loose, or too infected to keep. We say why, what the visit is like, and how the area is cared for afterward.",
-               "Printed instructions, in English and Spanish, are on the After your visit page. Read them before the day if you can."],
+               "Printed instructions, in English and Spanish, are on the Aftercare page. Read them before the day if you can."],
               ["A veces un diente está demasiado roto, demasiado flojo o demasiado infectado para conservarlo. Decimos por qué, cómo es la visita y cómo se cuida la zona después.",
-               "Las instrucciones impresas, en inglés y en español, están en Después de su visita. Léalas antes del día si puede."]),
+               "Las instrucciones impresas, en inglés y en español, están en Cuidados posteriores. Léalas antes del día si puede."]),
             T("wisdom-teeth", "muelas-del-juicio", "Wisdom teeth removal", "Extracción de muelas del juicio",
               "Removed when they cause trouble, not by default.", "Se sacan cuando causan problemas, no por costumbre.",
               ["Wisdom teeth are the last molars. They come out when they hurt, when they are hard to clean, or when they crowd other teeth. A wisdom tooth that is quiet and cleanable can often stay.",
@@ -3677,9 +3678,9 @@ LEARN = [
             T("whitening", "blanqueamiento", "Whitening: trays, the office, and the store", "Blanqueamiento: férulas, la oficina y la tienda",
               "What each one can and cannot do.", "Lo que cada uno puede y no puede hacer.",
               ["Custom trays hold the gel on your teeth and keep it off the gums. You wear them at home for a stretch of days. In-office whitening is faster and is still something we only do after we have checked that the teeth and gums are ready.",
-               "A one-size tray from a store leaks gel and can burn the gums. It also will not change a crown, a filling, or a white spot that is in the enamel itself. If a tooth is sensitive, we pause. The take-home bleaching sheet is linked from After your visit."],
+               "A one-size tray from a store leaks gel and can burn the gums. It also will not change a crown, a filling, or a white spot that is in the enamel itself. If a tooth is sensitive, we pause. The take-home bleaching sheet is linked from Aftercare."],
               ["Las férulas a medida sostienen el gel sobre los dientes y lo mantienen lejos de las encías. Se usan en casa durante unos días. El blanqueamiento en la oficina es más rápido y solo lo hacemos después de comprobar que los dientes y las encías están listos.",
-               "Una férula de talla única de la tienda deja escapar el gel y puede irritar las encías. Tampoco cambia una corona, un empaste o una mancha blanca que está en el propio esmalte. Si un diente está sensible, hacemos una pausa. La hoja de blanqueamiento para la casa está en Después de su visita."],
+               "Una férula de talla única de la tienda deja escapar el gel y puede irritar las encías. Tampoco cambia una corona, un empaste o una mancha blanca que está en el propio esmalte. Si un diente está sensible, hacemos una pausa. La hoja de blanqueamiento para la casa está en Cuidados posteriores."],
               care=("/care/cosmetic/whitening/", "/es/cuidado/estetica/blanqueamiento/")),
             T("veneers", "carillas", "Veneers and bonding", "Carillas y adhesión",
               "A lab cover, or a chairside repair.", "Una cubierta de laboratorio, o una reparación en el sillón.",
@@ -3714,9 +3715,9 @@ LEARN = [
             T("retainers", "retenedores", "Retainers", "Retenedores",
               "The part after the straightening.", "La parte de después de alinear.",
               ["Teeth remember where they were. A retainer holds the result. Some are clear trays worn at night. Some are a thin wire glued behind the front teeth.",
-               "If a retainer breaks or stops fitting, call. Waiting lets the teeth drift, and the drift is harder to undo than the repair of the retainer. The braces sheet under After your visit covers the everyday care of brackets. A separate retainer instruction sheet is not posted yet."],
+               "If a retainer breaks or stops fitting, call. Waiting lets the teeth drift, and the drift is harder to undo than the repair of the retainer. The braces sheet under Aftercare covers the everyday care of brackets. A separate retainer instruction sheet is not posted yet."],
               ["Los dientes recuerdan dónde estaban. Un retenedor sostiene el resultado. Algunos son férulas transparentes para la noche. Otros son un alambre delgado pegado detrás de los dientes de adelante.",
-               "Si un retenedor se rompe o deja de ajustar, llame. Esperar deja que los dientes se muevan, y ese movimiento es más difícil de deshacer que la reparación del retenedor. La hoja de frenos en Después de su visita cubre el cuidado diario de los brackets. Una hoja aparte del retenedor todavía no está publicada."],
+               "Si un retenedor se rompe o deja de ajustar, llame. Esperar deja que los dientes se muevan, y ese movimiento es más difícil de deshacer que la reparación del retenedor. La hoja de frenos en Cuidados posteriores cubre el cuidado diario de los brackets. Una hoja aparte del retenedor todavía no está publicada."],
               care=("/care/orthodontics/braces/", "/es/cuidado/ortodoncia/frenos/")),
         ],
     },
@@ -4150,7 +4151,7 @@ def build_pages():
                "Notas en lenguaje claro de Cascade Family Dental.",
                [], [], render_learn_hub)
     add_simple("/learn/after-your-visit/", "/es/aprender/despues-de-su-visita/", "learn",
-               "After your visit", "Después de su visita",
+               "Aftercare", "Cuidados posteriores",
                "Post-operative sheets, and a clear note where a sheet is not ready yet.",
                "Hojas postoperatorias, y una nota clara donde una hoja todavía no está lista.",
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_postop_hub)
@@ -4164,8 +4165,8 @@ def build_pages():
             f'/learn/after-your-visit/{item["slug"]}/',
             f'/es/aprender/despues-de-su-visita/{item["es"]}/',
             "learn", fn,
-            [("Learn", "/learn/"), ("After your visit", "/learn/after-your-visit/")],
-            [("Aprender", "/es/aprender/"), ("Después de su visita", "/es/aprender/despues-de-su-visita/")],
+            [("Learn", "/learn/"), ("Aftercare", "/learn/after-your-visit/")],
+            [("Aprender", "/es/aprender/"), ("Cuidados posteriores", "/es/aprender/despues-de-su-visita/")],
         ))
     for group in LEARN:
         fn = _wrap(group["title"][0], group["title"][1], group["card"][0], group["card"][1])(render_group(group, "learn"))
