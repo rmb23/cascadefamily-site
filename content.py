@@ -622,6 +622,7 @@ REDIRECTS = [
     ("/tools/PaysonSurvey.html", "/about/reviews/"),
     ("/tools/SpringvilleSurvey.html", "/about/reviews/"),
     ("/tools/comment.html", "/about/reviews/"),
+    ("/es/nosotros/comentarios/", "/es/nosotros/resenas/"),
     ("/about/locations.html", "/contact/"),
     ("/about/staff.html", "/about/team/"),
     ("/about/difference.html", "/visit/comfort/"),
@@ -725,7 +726,7 @@ _RAW_NAV = [
         {"en": "New patients", "es": "Pacientes nuevos", "en_url": "/visit/new-patients/", "es_url": "/es/visita/pacientes-nuevos/", "suggestion": True},
         {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/", "suggestion": True},
     ]},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/", "section": "about"},
+    {"en": "Reviews", "es": "Reseñas", "en_url": "/about/reviews/", "es_url": "/es/nosotros/resenas/", "section": "about"},
 ]
 
 
@@ -743,7 +744,7 @@ CARE_NAV = None
 
 def _regroup_nav(items):
     global CARE_NAV
-    about, services, learn, tools, feedback = items[1:]
+    about, services, learn, tools, reviews = items[1:]
     CARE_NAV = {**services, "en": "Care", "es": "Cuidado"}
     about = {
         **about,
@@ -752,7 +753,7 @@ def _regroup_nav(items):
         "children": [
             {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
         ] + about["children"] + [
-            feedback,
+            reviews,
             {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
         ],
     }
@@ -803,7 +804,7 @@ ABOUT_TOUR = [
     {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
     {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
     {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
+    {"en": "Reviews", "es": "Reseñas", "en_url": "/about/reviews/", "es_url": "/es/nosotros/resenas/"},
     {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
 ]
 
@@ -862,13 +863,13 @@ def _review_office(office_id: str) -> dict:
     return GOOGLE_REVIEWS[key]
 
 
-def _stars(rating: int) -> str:
-    label = f"{rating} out of 5 stars"
+def _stars(rating: int, en: bool = True) -> str:
+    label = f"{rating} out of 5 stars" if en else f"{rating} de 5 estrellas"
     marks = "★" * rating + "☆" * (5 - rating)
     return f'<p class="review-stars" role="img" aria-label="{e(label)}"><span aria-hidden="true">{marks}</span></p>'
 
 
-def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None) -> str:
+def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None, en: bool = True) -> str:
     author = e(review["display_name"])
     author_url = review.get("author_url") or ""
     if author_url:
@@ -876,11 +877,12 @@ def _review_card(review: dict, office_name: str | None = None, read_url: str | N
     source = "Google"
     if read_url:
         source = f'<a href="{e(read_url)}" target="_blank" rel="noopener">Google</a>'
+    on_source = "Review on" if en else "Reseña en"
     return (
-        f'<article class="review-card">{_stars(int(review["rating"]))}'
+        f'<article class="review-card">{_stars(int(review["rating"]), en)}'
         f'<p class="review-text">{e(review["text"])}</p>'
         f'<p class="review-by"><strong>{author}</strong> <span>{e(review["date_label"])}</span></p>'
-        f'<p class="review-source">Review on {source}</p></article>'
+        f'<p class="review-source">{on_source} {source}</p></article>'
     )
 
 
@@ -921,7 +923,7 @@ def office_reviews(ctx, office) -> str:
     read_url = _office_read_url(office["id"], data)
     shown = _five_star_reviews(data)[:3]
     if shown:
-        cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url) for item in shown) + "</div>"
+        cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url, en=en) for item in shown) + "</div>"
     elif office["id"] == "payson" and data.get("rating"):
         note = (
             f'{name} is rated {data["rating"]} on Google.'
@@ -1046,7 +1048,7 @@ def home_reviews(ctx) -> str:
         shown = _five_star_reviews(data)[:3]
         if shown:
             body = '<div class="review-strip">' + "".join(
-                _review_card(item, office["name"], read_url) for item in shown
+                _review_card(item, office["name"], read_url, en) for item in shown
             ) + "</div>"
         elif office["id"] == "payson" and data.get("rating"):
             note = (
@@ -3180,17 +3182,14 @@ def render_giving(ctx):
 
 
 def render_reviews(ctx):
-    if ctx.lang == "en":
-        paras = [
-            "Praise and honest criticism both help. The old website pointed at surveys and Google review links for Payson and Springville only, and those links are out of date. Spanish Fork was not included. We are not republishing them.",
-            "For now, call the office or send a note to the office email. A person reads it. There is no chat bot on this site.",
-        ]
-    else:
-        paras = [
-            "El elogio y la crítica honesta ayudan. El sitio anterior apuntaba a encuestas y a enlaces de reseñas de Google solo para Payson y Springville, y esos enlaces están desactualizados. Spanish Fork no estaba incluido. No los volvemos a publicar.",
-            "Por ahora, llame a la oficina o envíe una nota al correo de la oficina. Una persona lo lee. En este sitio no hay un chat automático.",
-        ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.calls()}</div>')
+    en = ctx.lang == "en"
+    intro = (
+        "Patients review Cascade Family Dental on Google. These are reviews we have on file for each office."
+        if en else
+        "Los pacientes reseñan a Cascade Family Dental en Google. Estas son las reseñas que tenemos de cada oficina."
+    )
+    blocks = "".join(office_reviews(ctx, office) for office in OFFICES)
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{blocks}')
 
 
 def render_careers(ctx):
@@ -4220,10 +4219,10 @@ def build_pages():
                "Community causes Cascade Family Dental has supported.",
                "Causas de la comunidad que Cascade Family Dental ha apoyado.",
                [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_giving)
-    add_simple("/about/reviews/", "/es/nosotros/comentarios/", "about",
-               "Reviews and feedback", "Comentarios",
-               "How to tell Cascade how a visit went.",
-               "Cómo decirle a Cascade cómo fue una visita.",
+    add_simple("/about/reviews/", "/es/nosotros/resenas/", "about",
+               "Reviews", "Reseñas",
+               "Patient reviews of Cascade Family Dental in Payson, Spanish Fork, and Springville.",
+               "Reseñas de pacientes de Cascade Family Dental en Payson, Spanish Fork y Springville.",
                [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_reviews)
     add_simple("/about/careers/", "/es/nosotros/empleo/", "about",
                "Join our team", "Empleo",
