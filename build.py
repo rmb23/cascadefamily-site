@@ -1208,6 +1208,10 @@ def check_links(pages: list[dict]) -> None:
         "photos coming soon",
         "fotos próximamente",
         "coming soon",
+        "call after surgery",
+        "calls you after surgery",
+        "llamada después de la cirugía",
+        "llama después de una cirugía",
     )
     for path in SITE.rglob("*.html"):
         lowered = path.read_text(encoding="utf-8").lower()
