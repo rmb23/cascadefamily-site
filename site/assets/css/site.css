@@ -939,7 +939,9 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 .slots-dots{display:inline-flex;gap:2px;margin-left:2px}
 .slots-line{margin:0 0 4px}
 .slots-who{font-weight:600;margin-right:.35rem}
-.slots-empty,.slots-tell{margin:.75rem 0 0}
+.slots-empty,.slots-tell,.slots-secure{margin:.75rem 0 0}
+.slots-secure-cta{margin:.75rem 0 0}
+.slots-secure-cta .btn{white-space:normal;max-width:100%;height:auto;padding:12px 18px;line-height:1.3;text-align:center}
 @media (max-width:899px){.slots-row{grid-template-columns:1fr}}
 .emma-page{display:grid;gap:16px}
 .emma-launch,.emma-pick{margin:0}

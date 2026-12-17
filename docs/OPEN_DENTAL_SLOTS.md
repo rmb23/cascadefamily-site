@@ -1,6 +1,6 @@
 # Open Dental slots for new-patient cleanings
 
-The booking pages (`/visit/chat/book/` and `/es/visita/chat/reservar/`) show a display-only box of the next open new-patient cleaning times. The box does not select a time. The visitor tells Emma which office and time they want in chat.
+The booking pages (`/visit/chat/book/` and `/es/visita/chat/reservar/`) show the next open new-patient cleaning times. The times are not buttons and do not select a slot. Under the list, the visitor chats with the office to secure one of those appointments.
 
 There is no chat-flow document besides this one. The book-page chat contract is here.
 
@@ -10,16 +10,16 @@ On page load the site calls `SLOTS_ENDPOINT` **once**, for every patient-facing 
 
 Until that response arrives, the box shows an animated loader: gently pulsing skeleton rows for each office, animated dots, and the line `Looking for next available appointment times` / `Buscando los próximos horarios disponibles`. If the visitor prefers reduced motion, the skeletons and dots stay still. The loader is only for this one page-load lookup. There is no polling.
 
-Then the box lists **Payson, Springville, and Spanish Fork**. Each office has two plain-text lines, `Adults` / `Kids` (`Adultos` / `Niños`), with that audience’s next openings (up to four, date and time in America/Denver). The three offices match. Times are text, not buttons, and nothing in the box can be clicked.
+Then the box lists **Payson, Springville, and Spanish Fork**. Each office has two plain-text lines, `Adults` / `Kids` (`Adultos` / `Niños`), with that audience’s next openings (up to four, date and time in America/Denver). The three offices match. Times are text, not buttons. Under the list is one button, `Chat with office to secure one of these appointments` / `Chatear con la oficina para asegurar una de estas citas`.
 
-The office picker in the form still chooses where the request goes. Until an office is chosen, the box shows all three. Choosing an office filters the already-loaded list to that office’s Adults and Kids lines. Changing the picker filters again. Clearing the picker shows all three again. None of that starts a new fetch.
+The office picker at the top of the page still chooses where the request goes. Until an office is chosen, the box shows all three. Choosing an office filters the already-loaded list to that office’s Adults and Kids lines. Changing the picker filters again. Clearing the picker shows all three again. None of that starts a new fetch.
 
-The box sits on the right, below the form. On a narrow screen it stacks under the form. Under the times: `Tell us which office and time you'd like.` / `Díganos qué oficina y horario prefiere.`
+The office picker comes first. Office hours come next, in the side column on a wide screen and under the form on a narrow screen. The openings box follows the hours. Under the times: `Tell us which office and time you'd like.` / `Díganos qué oficina y horario prefiere.` Then: `Chat with our office to secure one of these appointments.` / `Chatee con nuestra oficina para asegurar una de estas citas.`
 
 If `SLOTS_ENDPOINT` is empty, the request fails, or it does not return within about 10 seconds, the box shows only:
 
-- English: `Open times will appear here soon. Begin a chat and we'll find a time that works for you.`
-- Spanish: `Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga.`
+- English: `Open times will appear here soon. Chat with our office and we'll find a time that works for you.`
+- Spanish: `Pronto verá aquí los horarios disponibles. Chatee con nuestra oficina y le buscaremos un horario que le convenga.`
 
 The site never invents example times. `SLOTS_ENDPOINT` stays `""` in `src/js/chat-config.js` until the function URL exists.
 

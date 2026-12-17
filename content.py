@@ -766,9 +766,9 @@ def _regroup_nav(items):
         "en": "Patient tools",
         "es": "Herramientas para pacientes",
         "children": [
+            {"en": "Chat with office", "es": "Chatear con la oficina", "action": "office-chat"},
             {"en": "Request a first time appointment", "es": "Solicitar una primera cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
             {"en": "Modify an appointment", "es": "Modificar una cita", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
-            {"en": "Live chat with the office", "es": "Chat en vivo con la oficina", "action": "office-chat"},
             {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
             {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
@@ -1109,8 +1109,8 @@ def quick_access(ctx) -> str:
     if en:
         heading = "How can we help?"
         tiles = {
-            "message": "Chat with our office",
-            "message_note": "The office answers during business hours. Please don’t include sensitive health details.",
+            "message": "Chat with office",
+            "message_note": "The office answers during business hours.",
             "emergency": "Teledental for emergencies",
             "emergency_note": "Dental emergencies only.",
             "call_office": "Call an office",
@@ -1131,15 +1131,13 @@ def quick_access(ctx) -> str:
             "message_label": "Message",
             "office": "Office",
             "choose": "Choose an office",
-            "emergency_check": "This is a dental emergency",
-            "send": "Send message",
-            "hours_note": "A message for the office. We answer during business hours.",
+            "send": "Chat with office",
         }
     else:
         heading = "¿Cómo le ayudamos?"
         tiles = {
-            "message": "Chatea con nuestra oficina",
-            "message_note": "La oficina responde en el horario de atención. Por favor no incluya datos sensibles de salud.",
+            "message": "Chatear con la oficina",
+            "message_note": "La oficina responde en el horario de atención.",
             "emergency": "Teledental para emergencias dentales",
             "emergency_note": "Solo emergencias dentales.",
             "call_office": "Llamar a una oficina",
@@ -1160,9 +1158,7 @@ def quick_access(ctx) -> str:
             "message_label": "Mensaje",
             "office": "Oficina",
             "choose": "Elija una oficina",
-            "emergency_check": "Esto es una emergencia dental",
-            "send": "Enviar mensaje",
-            "hours_note": "Un mensaje para la oficina. Respondemos en el horario de atención.",
+            "send": "Chatear con la oficina",
         }
     t = {key: e(value) for key, value in tiles.items()}
     heading_e = e(heading)
@@ -1201,7 +1197,6 @@ def quick_access(ctx) -> str:
     <details class="message-panel" id="message-emma">
       <summary>{t["summary"]}</summary>
       <form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message">
-        <p>{t["hours_note"]}</p>
         <input type="hidden" name="_subject" value="Website Message">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="true">
@@ -1211,14 +1206,13 @@ def quick_access(ctx) -> str:
         <input type="hidden" name="form_version" value="2">
         <input type="hidden" name="language" value="{ctx.lang}">
         <div class="message-grid">
-          <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
-          <label>{t["last"]}<input name="last_name" autocomplete="family-name" required></label>
-          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel" required></label>
-          <label>{t["email"]}<input name="email" type="email" autocomplete="email" required></label>
+          <label>{t["first"]}<input name="first_name" autocomplete="given-name"></label>
+          <label>{t["last"]}<input name="last_name" autocomplete="family-name"></label>
+          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel"></label>
+          <label>{t["email"]}<input name="email" type="email" autocomplete="email"></label>
         </div>
-        <label>{t["office"]}<select name="office" required><option value="">{t["choose"]}</option>{options}</select></label>
-        <label>{t["message_label"]}<textarea name="message" required></textarea></label>
-        <label class="checkline"><input type="checkbox" name="emergency" value="yes">{t["emergency_check"]}</label>
+        <label>{t["office"]}<select name="office"><option value="">{t["choose"]}</option>{options}</select></label>
+        <label>{t["message_label"]}<textarea name="message"></textarea></label>
         <button class="btn gold" type="submit">{t["send"]}</button>
       </form>
     </details>
@@ -1228,9 +1222,9 @@ def quick_access(ctx) -> str:
 
 def render_message_thanks(ctx):
     if ctx.lang == "en":
-        text = "Thank you. We received your request and emailed it to the office. Our team will contact you to confirm a time. This does not book the visit by itself. If you need us sooner, please call."
+        text = "Thank you. We received your request and emailed it to the office. Chat with our office to secure a time. This does not book the visit by itself. If you need us sooner, please call."
     else:
-        text = "Gracias. Recibimos su solicitud y la enviamos por correo a la oficina. Nuestro equipo se comunicará con usted para confirmar una hora. Esto no reserva la visita por sí solo. Si nos necesita antes, por favor llame."
+        text = "Gracias. Recibimos su solicitud y la enviamos por correo a la oficina. Chatee con nuestra oficina para asegurar una hora. Esto no reserva la visita por sí solo. Si nos necesita antes, por favor llame."
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
@@ -1591,7 +1585,7 @@ def render_home(ctx):
     eyebrow = "Cascade Family Dental"
     request = "Request an appointment" if ctx.lang == "en" else "Pedir cita"
     call_l = "Call" if ctx.lang == "en" else "Llamar"
-    message_l = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
+    message_l = "Chat with office" if ctx.lang == "en" else "Chatear con la oficina"
     way_eye = "Our promise" if ctx.lang == "en" else "Nuestra promesa"
     way_h = "We don't sell, we educate" if ctx.lang == "en" else "No vendemos, educamos"
     care_h = "Care for every smile in your family" if ctx.lang == "en" else "Cuidado para cada sonrisa de su familia"
@@ -1605,7 +1599,7 @@ def render_home(ctx):
     cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Our team contacts you to confirm a time. The form does not book the visit by itself.",
+            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
@@ -1625,7 +1619,7 @@ def render_home(ctx):
         call_office = "Call your office"
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Nuestro equipo se comunica con usted para confirmar una hora. El formulario no reserva la visita por sí solo.",
+            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
@@ -1889,14 +1883,14 @@ def render_visit(ctx):
 def render_new_patients(ctx):
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Our team contacts you to confirm a time. The form does not book the visit by itself.",
+            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
         ]
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Nuestro equipo se comunica con usted para confirmar una hora. El formulario no reserva la visita por sí solo.",
+            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
@@ -1914,14 +1908,14 @@ EMMA_TASKS = {
     "appointment": {
         "en_label": "Request an appointment",
         "es_label": "Pedir una cita",
-        "en_text": "Request an appointment. The team will confirm a time.",
-        "es_text": "Pedir una cita. El equipo confirmará la hora.",
+        "en_text": "Request an appointment.",
+        "es_text": "Pedir una cita.",
     },
     "change": {
         "en_label": "Modify an appointment",
         "es_label": "Modificar una cita",
-        "en_text": "I'd like to modify my appointment. The team will confirm the new time.",
-        "es_text": "Quisiera modificar mi cita. El equipo confirmará la nueva hora.",
+        "en_text": "I'd like to modify my appointment.",
+        "es_text": "Quisiera modificar mi cita.",
     },
     "forms": {
         "en_label": "New patient form",
@@ -1958,7 +1952,7 @@ def emma_task(ctx, key: str) -> tuple[str, str]:
 
 def emma_home(ctx) -> str:
     en = ctx.lang == "en"
-    heading = "Chat with our office" if en else "Chatea con nuestra oficina"
+    heading = "Chat with office" if en else "Chatear con la oficina"
     intro = "The office answers in English or Spanish, day or night." if en else "La oficina responde en inglés o en español, de día o de noche."
     note = "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta."
     cards = []
@@ -1997,7 +1991,6 @@ def message_form(ctx) -> str:
         for value, label in intake_forms.OFFICES
     )
     labels = {
-        "hours_note": "A message for the office. We answer during business hours." if en else "Un mensaje para la oficina. Respondemos en el horario de atención.",
         "first": "First name" if en else "Nombre",
         "last": "Last name" if en else "Apellido",
         "phone": "Phone" if en else "Teléfono",
@@ -2005,9 +1998,7 @@ def message_form(ctx) -> str:
         "office": "Office" if en else "Oficina",
         "choose": "Choose an office" if en else "Elija una oficina",
         "message_label": "Message" if en else "Mensaje",
-        "emergency_check": "This is a dental emergency" if en else "Esto es una emergencia dental",
-        "send": "Send message" if en else "Enviar mensaje",
-        "role": "Automated assistant; our team confirms every appointment." if en else "Asistente automatizado; nuestro equipo confirma cada cita.",
+        "send": "Chat with office" if en else "Chatear con la oficina",
         "call": "Prefer to talk? Call" if en else "¿Prefiere hablar? Llamar",
         "chips": "Ways to reach the office" if en else "Formas de contactar a la oficina",
         "account_note": "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta.",
@@ -2020,11 +2011,9 @@ def message_form(ctx) -> str:
             f'<button type="button" class="emma-chip" data-emma-fill="{html.escape(text, quote=True)}" aria-pressed="false">{e(title)}</button>'
         )
     return f'''<form id="message-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="Website Message" aria-label="{e("Your question" if en else "Su pregunta")}">
-        <p class="emma-role">{t["role"]}</p>
         <div class="emma-chips" role="group" aria-label="{t["chips"]}">{"".join(chips)}</div>
         <p><button type="button" class="text-link" data-open-call>{t["call"]}</button></p>
         <p class="emma-account-note" data-emma-account-note hidden>{t["account_note"]}</p>
-        <p>{t["hours_note"]}</p>
         <input type="hidden" name="_subject" value="Website Message">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="true">
@@ -2034,14 +2023,13 @@ def message_form(ctx) -> str:
         <input type="hidden" name="form_version" value="2">
         <input type="hidden" name="language" value="{ctx.lang}">
         <div class="message-grid">
-          <label>{t["first"]}<input name="first_name" autocomplete="given-name" required></label>
-          <label>{t["last"]}<input name="last_name" autocomplete="family-name" required></label>
-          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel" required></label>
-          <label>{t["email"]}<input name="email" type="email" autocomplete="email" required></label>
+          <label>{t["first"]}<input name="first_name" autocomplete="given-name"></label>
+          <label>{t["last"]}<input name="last_name" autocomplete="family-name"></label>
+          <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel"></label>
+          <label>{t["email"]}<input name="email" type="email" autocomplete="email"></label>
         </div>
-        <label>{t["office"]}<select name="office" required><option value="">{t["choose"]}</option>{options}</select></label>
-        <label>{t["message_label"]}<textarea name="message" required></textarea></label>
-        <label class="checkline"><input type="checkbox" name="emergency" value="yes">{t["emergency_check"]}</label>
+        <label>{t["office"]}<select name="office"><option value="">{t["choose"]}</option>{options}</select></label>
+        <label>{t["message_label"]}<textarea name="message"></textarea></label>
         <button class="btn" type="submit">{t["send"]}</button>
       </form>'''
 
@@ -2054,14 +2042,14 @@ def request_form(ctx, preset="request") -> str:
         for value, label in intake_forms.OFFICES
     )
     if en:
-        intro = "Send a request. Our team will contact you to confirm a time. Sending this form does not book the visit by itself."
+        intro = "Send a request. Chat with our office to secure a time. Sending this form does not book the visit by itself."
         task = "What do you need?"
         request_opt = "Request an appointment"
         change_opt = "Modify an appointment"
         note = "Anything we should know"
         send = "Send request"
     else:
-        intro = "Envíe una solicitud. Nuestro equipo se comunicará con usted para confirmar una hora. Enviar este formulario no reserva la visita por sí solo."
+        intro = "Envíe una solicitud. Chatee con nuestra oficina para asegurar una hora. Enviar este formulario no reserva la visita por sí solo."
         task = "¿Qué necesita?"
         request_opt = "Pedir una cita"
         change_opt = "Modificar una cita"
@@ -2152,9 +2140,9 @@ def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str,
 
 def chat_notice(en: bool) -> str:
     text = (
-        "General questions only. Please don’t include personal health details."
+        "General questions only."
         if en else
-        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+        "Solo preguntas generales."
     )
     return f'<p class="chat-notice">{e(text)}</p>'
 
@@ -2192,10 +2180,10 @@ def book_office_field(ctx) -> str:
 
 
 def book_office_lead(ctx) -> str:
-    """Picker and the static openings list, before the rest of the booking page."""
+    """Office picker, before the rest of the booking page. Openings follow office hours."""
     return (
         f'<section class="section book-office-lead"><div class="wrap">'
-        f'<div class="book-office-block">{book_office_field(ctx)}{slots_box(ctx)}</div>'
+        f'<div class="book-office-block">{book_office_field(ctx)}</div>'
         f'</div></section>'
     )
 
@@ -2206,12 +2194,12 @@ def book_chat_form(ctx) -> str:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
         email = "Email"
-        send = "Begin a chat"
+        send = "Chat with office"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
         email = "Correo electrónico"
-        send = "Iniciar un chat"
+        send = "Chatear con la oficina"
     return f'''<div class="chat-widget" data-chat-widget>
         {chat_notice(en)}
         {chat_offline(en)}
@@ -2230,15 +2218,19 @@ def slots_box(ctx) -> str:
     if en:
         title = "Next open new patient cleanings"
         loading = "Looking for next available appointment times"
-        empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
+        empty = "Open times will appear here soon. Chat with our office and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
         tell = "Tell us which office and time you'd like."
+        secure = "Chat with our office to secure one of these appointments."
+        secure_btn = "Chat with office to secure one of these appointments"
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
-        empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
+        empty = "Pronto verá aquí los horarios disponibles. Chatee con nuestra oficina y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Díganos qué oficina y horario prefiere."
+        secure = "Chatee con nuestra oficina para asegurar una de estas citas."
+        secure_btn = "Chatear con la oficina para asegurar una de estas citas"
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
@@ -2260,6 +2252,8 @@ def slots_box(ctx) -> str:
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
         f'<p class="slots-tell">{e(tell)}</p>'
+        f'<p class="slots-secure">{e(secure)}</p>'
+        f'<p class="slots-secure-cta"><button type="button" class="btn" data-secure-appointments>{e(secure_btn)}</button></p>'
         f'</section>'
     )
 
@@ -2267,15 +2261,16 @@ def slots_box(ctx) -> str:
 def render_emma_book(ctx):
     en = ctx.lang == "en"
     intro = (
-        "Tell us the visit you need. Our team contacts you to confirm a time. Sending this form does not book the visit by itself."
+        "Tell us the visit you need. Sending this form does not book the visit by itself."
         if en else
-        "Díganos qué visita necesita. Nuestro equipo se comunica con usted para confirmar una hora. Enviar este formulario no reserva la visita por sí solo."
+        "Díganos qué visita necesita. Enviar este formulario no reserva la visita por sí solo."
     )
     body = (
         f'<div class="visit-with-hours book-layout">'
         f'<div class="prose">{book_chat_form(ctx)}</div>'
         f'<div class="book-side">{hours_glance(ctx)}</div>'
         f'</div>'
+        f'{slots_box(ctx)}'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
 
@@ -2283,14 +2278,14 @@ def render_emma_book(ctx):
 def render_emma_change(ctx):
     en = ctx.lang == "en"
     intro = (
-        "Tell us what to change. Our team contacts you to confirm. Sending the form does not change the visit by itself."
+        "Tell us what to change."
         if en else
-        "Díganos qué hay que cambiar. Nuestro equipo se comunica con usted para confirmar. Enviar el formulario no cambia la visita por sí solo."
+        "Díganos qué hay que cambiar."
     )
     note = (
-        "We verify your identity before we modify an appointment."
+        "We verify your identity by code to your phone or your email before we modify an appointment."
         if en else
-        "Verificamos su identidad antes de modificar una cita."
+        "Verificamos su identidad mediante un código enviado a su teléfono o correo electrónico antes de modificar una cita."
     )
     return _emma_request(ctx, "EXISTING PATIENT", "change", intro, "change", note)
 
@@ -2309,7 +2304,7 @@ def emma_chat(ctx, with_message=False) -> str:
     en = ctx.lang == "en"
     name = "Name" if en else "Nombre"
     send = "Send" if en else "Enviar"
-    title = "Chat with our office" if en else "Chatea con nuestra oficina"
+    title = "Chat with office" if en else "Chatear con la oficina"
     who = "Office" if en else "Oficina"
     greet = (
         "Hi! Thanks for reaching out to Cascade Family Dental. How can we help?"
@@ -2341,7 +2336,7 @@ def emma_call(ctx) -> str:
 
 
 def emma_launch(ctx, patient_type: str, context: str) -> str:
-    label = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
+    label = "Chat with office" if ctx.lang == "en" else "Chatear con la oficina"
     return (
         f'<p class="emma-launch"><button type="button" class="btn" hidden data-open-emma '
         f'data-patient-type="{e(patient_type)}" data-context="{e(context)}">{e(label)}</button></p>'
@@ -2423,7 +2418,7 @@ def render_ask(ctx):
         first_l, last_l = "First name", "Last name"
         phone_l, email_l = "Phone", "Email"
         office_l, choose_l = "Office", "Choose an office"
-        message_l, send_l = "Your question", "Send"
+        message_l, send_l = "Your question", "Chat with office"
         choose_type = "Choose new or existing first"
         phones_h = "Call the office"
         phones_p = "Live chat is offline right now."
@@ -2434,7 +2429,7 @@ def render_ask(ctx):
         first_l, last_l = "Nombre", "Apellido"
         phone_l, email_l = "Teléfono", "Correo electrónico"
         office_l, choose_l = "Oficina", "Elija una oficina"
-        message_l, send_l = "Su pregunta", "Enviar"
+        message_l, send_l = "Su pregunta", "Chatear con la oficina"
         choose_type = "Elija primero paciente nuevo o actual"
         phones_h = "Llame a la oficina"
         phones_p = "El chat en vivo no está disponible en este momento."
@@ -2459,13 +2454,13 @@ def render_ask(ctx):
         <input type="hidden" name="language" value="{ctx.lang}">
         <input type="hidden" name="patient_type" value="" data-emma-type-field>
         <div class="message-grid">
-          <label>{e(first_l)}<input name="first_name" autocomplete="given-name" required></label>
-          <label>{e(last_l)}<input name="last_name" autocomplete="family-name" required></label>
-          <label>{e(phone_l)}<input name="phone" type="tel" autocomplete="tel" required></label>
-          <label>{e(email_l)}<input name="email" type="email" autocomplete="email" required></label>
+          <label>{e(first_l)}<input name="first_name" autocomplete="given-name"></label>
+          <label>{e(last_l)}<input name="last_name" autocomplete="family-name"></label>
+          <label>{e(phone_l)}<input name="phone" type="tel" autocomplete="tel"></label>
+          <label>{e(email_l)}<input name="email" type="email" autocomplete="email"></label>
         </div>
-        <label>{e(office_l)}<select name="office" required><option value="">{e(choose_l)}</option>{options}</select></label>
-        <label>{e(message_l)}<textarea name="message" required></textarea></label>
+        <label>{e(office_l)}<select name="office"><option value="">{e(choose_l)}</option>{options}</select></label>
+        <label>{e(message_l)}<textarea name="message"></textarea></label>
         <div class="ask-send-row">
           <button class="btn" type="submit">{e(send_l)}</button>
           <p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>
@@ -3228,14 +3223,14 @@ def render_careers(ctx):
 def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
-            "When you send a form on this website, it is emailed to the office. Please don’t include more health detail than the form asks for.",
+            "When you send a form on this website, it is emailed to the office.",
             "There is no chat bot and no advertising tracker built into these pages. Make a payment opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
-            "Cuando envía un formulario en este sitio, se manda por correo a la oficina. Por favor no incluya más datos de salud de los que pide el formulario.",
+            "Cuando envía un formulario en este sitio, se manda por correo a la oficina.",
             "No hay un chat automático ni un rastreador de anuncios en estas páginas. Hacer un pago abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
@@ -3958,14 +3953,14 @@ def build_pages():
 
     add_simple("/visit/chat/book/", "/es/visita/chat/reservar/", "visit",
                "Request an appointment", "Pedir una cita",
-               "Request an appointment. If live chat is offline, call the office. The team confirms the time.",
-               "Pida una cita. Si el chat en vivo no está disponible, llame a la oficina. El equipo confirma la hora.",
+               "Request an appointment. If live chat is offline, call the office.",
+               "Pida una cita. Si el chat en vivo no está disponible, llame a la oficina.",
                [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
                "Modify an appointment", "Modificar una cita",
-               "Ask to modify a visit. We verify identity first.",
-               "Pida modificar una visita. Verificamos la identidad primero.",
+               "Ask to modify a visit. We verify your identity by code to your phone or your email.",
+               "Pida modificar una visita. Verificamos su identidad mediante un código enviado a su teléfono o correo electrónico.",
                [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
