@@ -1240,9 +1240,9 @@ def check_links(pages: list[dict]) -> None:
     tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
     en_tools = [
+        "Chat with office",
         "Request a first time appointment",
         "Modify an appointment",
-        "Chat with office",
         "New patient form",
         "Membership plan",
         "Make a payment",
@@ -1250,9 +1250,9 @@ def check_links(pages: list[dict]) -> None:
         "Emergency help",
     ]
     es_tools = [
+        "Chatear con la oficina",
         "Solicitar una primera cita",
         "Modificar una cita",
-        "Chatear con la oficina",
         "Formulario para pacientes nuevos",
         "Plan de membresía",
         "Hacer un pago",

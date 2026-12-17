@@ -763,9 +763,9 @@ def _regroup_nav(items):
         "en": "Patient tools",
         "es": "Herramientas para pacientes",
         "children": [
+            {"en": "Chat with office", "es": "Chatear con la oficina", "action": "office-chat"},
             {"en": "Request a first time appointment", "es": "Solicitar una primera cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
             {"en": "Modify an appointment", "es": "Modificar una cita", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
-            {"en": "Chat with office", "es": "Chatear con la oficina", "action": "office-chat"},
             {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
             {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
             {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
