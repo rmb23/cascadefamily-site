@@ -10,6 +10,7 @@ import posixpath
 import re
 import shutil
 import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 
 from PIL import Image
@@ -761,6 +762,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button></p></div></section>'
         )
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
+    title_en = page.get("title", {}).get("en", "") if isinstance(page.get("title"), dict) else ""
+    office_lead = content.book_office_lead(ctx) if page["en"] == "/visit/chat/book/" and title_en == "Request an appointment" else ""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -814,6 +817,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 </header>
 {crumb_html}
 <main id="main">
+{office_lead}
 {translate}
 {body}
 {content.section_stepper(lang, page[lang], ctx.a)}
@@ -992,6 +996,170 @@ def write_sitemap(pages: list[dict]) -> None:
     (SITE / "sitemap.xml").write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
+def _menu_entries(lang: str, outfile: str) -> list[tuple]:
+    """Visible items in each header menu, in menu order.
+
+    The homepage boxes must render this same sequence. Nested submenu items
+    follow their parent, which is the order the header walks them.
+    """
+    en = lang == "en"
+    columns = []
+
+    def walk(nodes, items):
+        for item in nodes:
+            label = item["en"] if en else item["es"]
+            action = item.get("action")
+            if action == "chat":
+                items.append(("chat", item.get("topic") or "account", label))
+            elif action == "office-chat":
+                items.append(("office-chat", label))
+            elif action == "message":
+                if item.get("emma") == "question":
+                    text = "I have a question." if en else "Tengo una pregunta."
+                else:
+                    _title, text = content.emma_task(type("Ctx", (), {"lang": lang})(), item["emma"])
+                items.append(("message", text, label))
+            else:
+                url = item["en_url"] if en else item["es_url"]
+                items.append(("link", rel_url(outfile, url), label))
+                children = item.get("children") or []
+                if children:
+                    walk(children, items)
+
+    for node in content.NAV:
+        heading = node["en"] if en else node["es"]
+        items = []
+        walk(node.get("children") or [], items)
+        columns.append((heading, items))
+    return columns
+
+
+class _HomeMenuParser(HTMLParser):
+    """Collect header submenu items and homepage box items from one built page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.menus = []
+        self.boxes = []
+        self.see_all = False
+        self._stack = []
+
+    def handle_starttag(self, tag, attrs):
+        self._push(tag, attrs)
+
+    def handle_startendtag(self, tag, attrs):
+        self._push(tag, attrs)
+        self._pop(tag)
+
+    def _push(self, tag, attrs):
+        attr = {key: value for key, value in attrs}
+        classes = set((attr.get("class") or "").split())
+        if "home-see-all" in classes:
+            self.see_all = True
+        frame = {
+            "tag": tag,
+            "class": classes,
+            "href": attr.get("href") or "",
+            "chat": "data-open-chat" in attr,
+            "office": "data-open-office-chat" in attr,
+            "message": "data-open-message" in attr,
+            "topic": attr.get("data-chat-topic") or "",
+            "emma": attr.get("data-emma-text") or "",
+            "label": attr.get("aria-label") or "",
+            "text": [],
+        }
+        self._stack.append(frame)
+        submenu_depth = sum(1 for item in self._stack if "submenu" in item["class"])
+        if tag == "div" and "submenu" in classes and submenu_depth == 1:
+            self.menus.append({"label": frame["label"], "items": []})
+        if tag == "div" and "home-link-box" in classes:
+            self.boxes.append({"label": "", "items": []})
+
+    def handle_endtag(self, tag):
+        self._pop(tag)
+
+    def _pop(self, tag):
+        index = None
+        for i in range(len(self._stack) - 1, -1, -1):
+            if self._stack[i]["tag"] == tag:
+                index = i
+                break
+        if index is None:
+            return
+        frame = self._stack[index]
+        del self._stack[index:]
+        self._record(frame)
+
+    def handle_data(self, data):
+        if self._stack:
+            self._stack[-1]["text"].append(data)
+
+    def _record(self, frame):
+        text = re.sub(r"\s+", " ", "".join(frame["text"])).strip()
+        tag = frame["tag"]
+        in_submenu = any("submenu" in item["class"] for item in self._stack)
+        in_box = any("home-link-box" in item["class"] for item in self._stack)
+        in_item = any(item["tag"] == "li" for item in self._stack)
+        if in_submenu and self.menus and tag in ("a", "button"):
+            entry = self._entry(frame, text)
+            if entry is not None:
+                self.menus[-1]["items"].append(entry)
+        if in_box and self.boxes:
+            if tag == "h2" and not self.boxes[-1]["label"]:
+                self.boxes[-1]["label"] = text
+            elif tag in ("a", "button") and in_item:
+                entry = self._entry(frame, text)
+                if entry is not None:
+                    self.boxes[-1]["items"].append(entry)
+
+    def _entry(self, frame, text):
+        tag = frame["tag"]
+        if tag == "button" and "nav-sub-toggle" in frame["class"]:
+            return None
+        if tag == "a":
+            if any(item["tag"] == "button" for item in self._stack):
+                return None
+            return ("link", frame["href"], text)
+        if frame["office"]:
+            return ("office-chat", text)
+        if frame["chat"]:
+            return ("chat", frame["topic"] or "account", text)
+        if frame["message"]:
+            return ("message", frame["emma"], text)
+        if "nav-action" in frame["class"]:
+            return ("button", text)
+        if tag == "button":
+            return ("button", text)
+        return None
+
+
+def check_home_menu_symmetry() -> None:
+    """Fail the build when a homepage box drifts from its header menu."""
+    problems = []
+    for lang, rel in (("en", "index.html"), ("es", "es/index.html")):
+        raw = (SITE / rel).read_text(encoding="utf-8")
+        cleaned = re.sub(r"<svg\b[^>]*>.*?</svg>", "", raw, flags=re.DOTALL | re.IGNORECASE)
+        parser = _HomeMenuParser()
+        parser.feed(cleaned)
+        parser.close()
+        if parser.see_all or "home-see-all" in raw:
+            problems.append(f"{rel} still has a homepage See all link")
+        expected = _menu_entries(lang, rel)
+        found_menus = [(menu["label"], menu["items"]) for menu in parser.menus]
+        found_boxes = [(box["label"], box["items"]) for box in parser.boxes]
+        if found_menus != expected:
+            problems.append(f"{rel} header menus are not the shared menu list")
+            problems.append(f"  expected {expected}")
+            problems.append(f"  header   {found_menus}")
+        if found_boxes != expected:
+            problems.append(f"{rel} homepage boxes are not the shared menu list")
+            problems.append(f"  expected {expected}")
+            problems.append(f"  boxes    {found_boxes}")
+    if problems:
+        print("\n".join(problems))
+        raise SystemExit(f"{len(problems)} homepage menu symmetry problems")
+
+
 def check_links(pages: list[dict]) -> None:
     hrefs = re.compile(r'(?:href|src|srcset)="([^"]+)"')
     missing = []
@@ -1079,6 +1247,30 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking page missing the open-times box")
     if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
         missing.append("Open-times box must stay display-only")
+    if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
+        missing.append("Openings list must be a static list, not a scrolling viewport")
+
+    def _main_html(text: str) -> str:
+        start = text.find("<main")
+        end = text.find("</main>", start)
+        return text[start:end] if start >= 0 and end > start else ""
+
+    en_main = _main_html(book_slots)
+    es_main = _main_html(book_slots_es)
+    en_office = en_main.find('class="book-office-first"')
+    es_office = es_main.find('class="book-office-first"')
+    if en_office < 0 or en_office > en_main.find("<h1>") or en_main.find("data-slots") > en_main.find("<h1>"):
+        missing.append("English booking page must open with the office picker and openings list")
+    if es_office < 0 or es_office > es_main.find("<h1>") or es_main.find("data-slots") > es_main.find("<h1>"):
+        missing.append("Spanish booking page must open with the office picker and openings list")
+    if "data-slots" in en_main.split('class="book-side"', 1)[-1][:800]:
+        missing.append("Openings list must sit above the form, not in the side column")
+    for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
+        picker = page_html.split('class="book-office-first"', 1)[-1].split("</select>", 1)[0]
+        if "Payson" not in picker or "Springville" not in picker or "Spanish Fork" not in picker:
+            missing.append(f"{label} office selection must list Payson, Springville, and Spanish Fork")
+        if "HQ" in picker or "Cascade HQ" in picker:
+            missing.append(f"{label} office selection must not offer Cascade HQ")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
@@ -1150,6 +1342,7 @@ def main() -> None:
             raise SystemExit(f"Do not publish an after-hours number for {office_id}")
     prepare_assets()
     pages = render_all()
+    check_home_menu_symmetry()
     check_links(pages)
     print(f"Wrote {SITE}")
 
