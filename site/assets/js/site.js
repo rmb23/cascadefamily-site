@@ -193,17 +193,16 @@
     function isPointing(ev) {
       return ev.pointerType === "mouse" || ev.pointerType === "pen";
     }
-    btn.addEventListener("pointerenter", function (ev) {
-      if (!isPointing(ev)) return;
-      clearTimer(closeTimers, item);
-      clearTimer(openTimers, item);
-      openTimers.set(item, setTimeout(function () {
-        openItem(item);
-      }, OPEN_DELAY));
-    });
+    // pointerenter does not bubble, so the open timer has to sit on the
+    // whole item. The label, the caret, and the gap between them are all
+    // inside that box. Moving across them must not restart the timer.
     item.addEventListener("pointerenter", function (ev) {
       if (!isPointing(ev)) return;
       clearTimer(closeTimers, item);
+      if (item.classList.contains("open") || openTimers.has(item)) return;
+      openTimers.set(item, setTimeout(function () {
+        openItem(item);
+      }, OPEN_DELAY));
     });
     item.addEventListener("pointerleave", function (ev) {
       if (!isPointing(ev)) return;

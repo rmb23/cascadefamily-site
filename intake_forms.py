@@ -123,7 +123,7 @@ def form_preview_pages(ctx, kind: str, title: str, sizes: list) -> list:
     return pages
 
 
-def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False, guided: bool = False, leaf: str = "", preview_pages: list | None = None) -> str:
+def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list[str], inner: str, form_type: str, version: str = VERSION, aliases: dict | None = None, hold_prefixes: list[str] | None = None, hold_names: list[str] | None = None, multipart: bool = False, offices: list | None = None, file_guard: bool = False, office_guard: bool = False, guided: bool = False, leaf: str = "", preview_pages: list | None = None, office_gate: bool = False, lead: str = "") -> str:
     yes_office = L(lang, "Choose an office", "Elija una oficina")
     keys_json = json.dumps(keys)
     # FormSubmit skips captcha, _next, and the email when a post has far more
@@ -206,12 +206,15 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     office_pairs = offices if offices is not None else OFFICES
     office_opts = [( "", yes_office )] + list(office_pairs)
     enc = ' enctype="multipart/form-data"' if multipart else ""
-    fields = (
-        f'{select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)}'
-        f'{inner}'
-    )
-    if guided:
-        fields = mark_sections(fields)
+    office_html = select_field("office", L(lang, "Office", "Oficina"), office_opts, required=True)
+    if office_gate:
+        # Sections are already wrapped. Office stays above them so the step
+        # list can appear after an office is chosen.
+        fields = f'{lead}<div class="office-gate">{office_html}</div>{inner}'
+    else:
+        fields = office_html + inner
+        if guided:
+            fields = mark_sections(fields)
     form = (
         f'<div class="paper"><form id="{e(form_id)}" method="POST"{enc} '
         f'action="https://formsubmit.co/{EMAIL}" data-subject-base="{e(subject_base)}">'
@@ -253,8 +256,9 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
         f'<summary>{e(preview)}</summary>'
         f'{panel}</details></aside>'
     )
+    gate_attr = " data-office-gate" if office_gate else ""
     return (
-        f'<div class="guided" data-guided>'
+        f'<div class="guided" data-guided{gate_attr}>'
         f'<div class="guided-ask">'
         f'{form}'
         f'<div class="guided-moves">'
@@ -429,30 +433,36 @@ RIGHT_COND = [
 ]
 
 
-def conditions(lang: str) -> str:
+def _condition_lookup() -> dict:
     by_name = {row[0]: row for row in CONDITION_ROWS}
     by_name["hx_cardiac_arrest"] = (
         "hx_cardiac_arrest", "hx_cardiac_arrest",
         "Cardiac arrest (when?)", "Paro cardiaco (¿cuándo?)",
         "hx_cardiac_arrest_when", "hx_cardiac_arrest_when",
     )
+    return by_name
 
-    def col(names: list[str]) -> str:
-        parts = []
-        for name in names:
-            cond_name, hx_name, en, es, detail, hx_detail = by_name[name]
-            label = L(lang, en, es)
-            extra = text_field(detail, L(lang, "Detail", "Detalle")) if detail else ""
-            parts.append(
-                f'<div class="qrow"><span class="t">{e(label)}</span>'
-                f'<div class="seg" role="radiogroup">'
-                f'<label><input type="radio" name="{e(cond_name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
-                f'<label><input type="radio" name="{e(cond_name)}" value="no"><span>No</span></label>'
-                f'</div>{extra}</div>'
-            )
-        return "".join(parts)
 
-    return f'<div class="cond-grid"><div class="cond-col">{col(LEFT_COND)}</div><div class="cond-col">{col(RIGHT_COND)}</div></div>'
+def condition_rows(lang: str, names: list[str]) -> str:
+    by_name = _condition_lookup()
+    parts = []
+    for name in names:
+        cond_name, hx_name, en, es, detail, hx_detail = by_name[name]
+        label = L(lang, en, es)
+        extra = text_field(detail, L(lang, "Detail", "Detalle")) if detail else ""
+        parts.append(
+            f'<div class="qrow"><span class="t">{e(label)}</span>'
+            f'<div class="seg" role="radiogroup">'
+            f'<label><input type="radio" name="{e(cond_name)}" value="yes"><span>{e(L(lang, "Yes", "Sí"))}</span></label>'
+            f'<label><input type="radio" name="{e(cond_name)}" value="no"><span>No</span></label>'
+            f'</div>{extra}</div>'
+        )
+    return "".join(parts)
+
+
+def condition_halves(names: list[str]) -> tuple[list[str], list[str]]:
+    mid = (len(names) + 1) // 2
+    return names[:mid], names[mid:]
 
 
 def new_patient_keys() -> list[str]:
@@ -524,7 +534,7 @@ def policies(lang: str) -> str:
 <li>We will bill your insurance as a courtesy; however, you are ultimately responsible for all services performed and charges received whether covered or not.</li>
 <li>All copayments are due at time of service.</li>
 <li>We accept cash, credit cards, and checks. We offer 4 and 12 month payment plans, some at 0% interest OAC.</li>
-<li>We charge $75 for all missed appointments without 24 hour notice, or if an appointment is canceled because of inability to pay at time of service.</li>
+<li>We charge $75 for all missed appointments without 24 hour notice, or if an appointment does not go forward because of inability to pay at time of service.</li>
 <li>You agree to pay $30 in late fees and interest charges assessed if your account becomes past due. If your account must be turned over to collections, you agree to pay up to a 40% collection fee and any legal fees incurred on any unpaid balance in accordance with Utah Code Annotated, sec 12-1-11.</li>
 </ul>
 """
@@ -547,6 +557,17 @@ def policies(lang: str) -> str:
     return f'<div class="policy">{body}</div>'
 
 
+def _pane(lang: str, body: str, pill_en: str, pill_es: str) -> str:
+    pill = pill_en if lang == "en" else pill_es
+    return f'<section class="q-section" tabindex="-1" data-step-label="{e(pill)}">{body}</section>'
+
+
+def _headed(lang: str, title_en: str, title_es: str, body: str, pill_en: str, pill_es: str, heading_id: str = "") -> str:
+    ident = f' id="{heading_id}"' if heading_id else ""
+    title = f'<h2 class="sec"{ident}>{e(L(lang, title_en, title_es))}</h2>'
+    return _pane(lang, title + body, pill_en, pill_es)
+
+
 def render_new_patient(ctx) -> str:
     lang = ctx.lang
     intro = L(
@@ -559,70 +580,133 @@ def render_new_patient(ctx) -> str:
         + f'<div class="row2">{text_field("hx_physician_name", L(lang, "Physician’s name", "Nombre del médico"))}'
         f'{text_field("hx_physician_phone", L(lang, "Physician’s phone", "Teléfono del médico"), "tel")}</div>'
     )
-    health = (
-        yn(lang, "hx_physician_care", L(lang, "1. Have you been under a physician’s care or had any health problems in recent years?", "1. ¿Ha estado bajo atención médica o ha tenido algún problema de salud en los últimos años?"))
-        + (physician if lang == "en" else "")
-        + yn(lang, "hx_medications", L(lang, "2. Do you take any medications now?", "2. ¿Toma algún medicamento ahora?"))
-        + text_field("hx_medications_list", L(lang, "Name and purpose of medications", "Nombre y propósito de los medicamentos"), "textarea")
-        + yn(lang, "hx_allergies", L(lang, "3. Do you have any allergies?", "3. ¿Tiene alergias?"))
-        + '<div class="chips">'
+    allergies = (
+        '<div class="chips">'
         + check("hx_allergy_latex", "Latex")
         + check("hx_allergy_antibiotics", L(lang, "Antibiotics", "Antibióticos"))
         + check("hx_allergy_metal", L(lang, "Metal", "Metal"))
         + check("hx_allergy_anesthetic", L(lang, "Local anesthetic", "Anestesia local"))
         + "</div>"
         + text_field("hx_allergy_other", L(lang, "Other allergy", "Otra alergia"))
+    )
+    questions_1_2 = (
+        yn(lang, "hx_physician_care", L(lang, "1. Have you been under a physician’s care or had any health problems in recent years?", "1. ¿Ha estado bajo atención médica o ha tenido algún problema de salud en los últimos años?"))
+        + physician
+        + yn(lang, "hx_medications", L(lang, "2. Do you take any medications now?", "2. ¿Toma algún medicamento ahora?"))
+        + text_field("hx_medications_list", L(lang, "Name and purpose of medications", "Nombre y propósito de los medicamentos"), "textarea")
+    )
+    questions_3_4 = (
+        yn(lang, "hx_allergies", L(lang, "3. Do you have any allergies?", "3. ¿Tiene alergias?"))
+        + allergies
         + yn(lang, "hx_pregnant", L(lang, "4. (Women) Are you pregnant or trying to get pregnant?", "4. (Mujer) ¿Está embarazada o tratando de quedar embarazada?"))
         + text_field("hx_pregnant_due", L(lang, "Due date", "Fecha probable"), "date")
-        + yn(lang, "hx_dental_pain", L(lang, "5. Do you have any dental pain now?", "5. ¿Tiene algún dolor dental ahora?"))
+    )
+    questions_5_8 = (
+        yn(lang, "hx_dental_pain", L(lang, "5. Do you have any dental pain now?", "5. ¿Tiene algún dolor dental ahora?"))
         + text_field("hx_dental_pain_detail", L(lang, "Where does it hurt?", "¿Dónde duele?"))
         + yn(lang, "hx_nervous", L(lang, "6. Does dental treatment make you nervous?", "6. ¿El tratamiento dental lo pone nervioso?"))
         + yn(lang, "hx_interest_cosmetic", L(lang, "7. Are you interested in cosmetic procedures (bleaching, veneers)?", "7. ¿Está interesado en procedimientos cosméticos (blanqueamiento, carillas)?"))
         + yn(lang, "hx_interest_q8", L(lang, "8. Are you interested in Botox (therapeutic or cosmetic)?", "8. ¿Está interesado en bótox (terapéutico o cosmético)?"))
         + yn(lang, "hx_interest_orthodontics", L(lang, "Are you interested in braces or aligner braces (adults and teens)?", "¿Está interesado en frenos o frenos con alineadores (adultos y jóvenes)?"))
-        + yn(lang, "hx_gum_disease", L(lang, "9. Do you have a history of gum disease?", "9. ¿Ha tenido problemas de las encías?"))
+    )
+    questions_9_12 = (
+        yn(lang, "hx_gum_disease", L(lang, "9. Do you have a history of gum disease?", "9. ¿Ha tenido problemas de las encías?"))
         + text_field("hx_gum_disease_detail", L(lang, "Explain", "Explique"))
         + yn(lang, "hx_replace_missing", L(lang, "10. Do you want missing teeth replaced?", "10. ¿Quiere que se reemplacen los dientes que faltan?"))
         + text_field("hx_replace_missing_detail", L(lang, "Which teeth?", "¿Cuáles?"))
         + text_field("hx_last_dental_visit", L(lang, "11. When was your last dental visit?", "11. ¿Cuándo fue su última visita dental?"))
         + text_field("hx_other_info", L(lang, "12. Other information the dentist should know", "12. Otra información que el dentista debe saber"), "textarea")
-        + (physician if lang == "es" else "")
     )
-    inner = (
-        f'<p class="intro">{e(intro)}</p>'
-        f'<h2 class="sec">{e(L(lang, "Referral information (what brought you to visit us?)", "Información de remisión (¿qué le convenció a que nos visite?)"))}</h2>'
+    health_sign = (
+        check("hx_certified", L(lang, "I certify that my answers are accurate, and I will tell the dentist if my health or medications change.", "Certifico que mis respuestas son exactas y avisaré al dentista si cambia mi salud o mis medicamentos."))
+        + f'<div class="row2">'
+        + text_field("signature_name", L(lang, "Signature (patient, guardian, or agent)", "Firma (paciente, guardián o agente)"), required=True)
+        + text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)
+        + "</div>"
+    )
+    left_a, left_b = condition_halves(LEFT_COND)
+    right_a, right_b = condition_halves(RIGHT_COND)
+    condition_note = L(
+        lang,
+        "Do you have or have you had any of the following?",
+        "¿Tiene o ha tenido alguno de los siguientes?",
+    )
+    condition_steps = []
+    quarters = (
+        (left_a, "Health history: yes/no, part 1", "Historia de salud: sí/no, parte 1", "Conditions 1", "Condiciones 1", "health"),
+        (left_b, "Health history: yes/no, part 2", "Historia de salud: sí/no, parte 2", "Conditions 2", "Condiciones 2", ""),
+        (right_a, "Health history: yes/no, part 3", "Historia de salud: sí/no, parte 3", "Conditions 3", "Condiciones 3", ""),
+        (right_b, "Health history: yes/no, part 4", "Historia de salud: sí/no, parte 4", "Conditions 4", "Condiciones 4", ""),
+    )
+    for names, title_en, title_es, pill_en, pill_es, heading_id in quarters:
+        condition_steps.append(_headed(
+            lang, title_en, title_es,
+            f'<p>{e(condition_note)}</p>{condition_rows(lang, names)}',
+            pill_en, pill_es, heading_id,
+        ))
+    referral = _headed(
+        lang,
+        "Referral information",
+        "Información de remisión",
+        f'<p class="intro">{e(intro)}</p><p>{e(L(lang, "What brought you to visit us?", "¿Qué le convenció a que nos visite?"))}</p>'
         f'<div class="cols2">'
         f'{check("referral_from_person", L(lang, "Referral", "Remisión"))}{text_field("referral_who", L(lang, "Who?", "¿Quién?"))}'
         f'{check("referral_from_ad", L(lang, "Advertisement", "Publicidad"))}{text_field("referral_ad_which", L(lang, "Which one?", "¿Cuál?"))}'
         f'{check("referral_from_location", L(lang, "Location", "Ubicación"))}{text_field("referral_location", L(lang, "Where?", "¿Dónde?"))}'
         f'{check("referral_from_other", L(lang, "Other", "Otro"))}{text_field("referral_other", L(lang, "Please describe", "Por favor describa"))}'
-        f'</div>'
-        f'<h2 class="sec">{e(L(lang, "Patient information", "Información del paciente"))}</h2>'
-        f'{identity_block(lang)}'
-        f'{responsible_block(lang)}'
-        f'<h2 class="sec">{e(L(lang, "Insurance information", "Información del seguro"))}</h2>'
-        f'<p>{e(L(lang, "Only fill this out if you do not have a card we can scan. Secondary insurance is optional.", "Complételo si no trae la tarjeta. El seguro secundario es opcional."))}</p>'
-        f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
-        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}'
-        f'{card_uploads(lang)}'
-        f'<h2 class="sec" id="policies">{e(L(lang, "Our commitment to each other", "Políticas de oficina"))}</h2>'
+        f'</div>',
+        "Referral",
+        "Remisión",
+    )
+    patient = _headed(
+        lang, "Patient information", "Información del paciente",
+        identity_block(lang), "Patient", "Paciente",
+    )
+    insurance_note = L(
+        lang,
+        "Only fill this out if you do not have a card we can scan. Secondary insurance is optional.",
+        "Complételo si no trae la tarjeta. El seguro secundario es opcional.",
+    )
+    insurance_primary = _headed(
+        lang, "Insurance information", "Información del seguro",
+        f'<p>{e(insurance_note)}</p>{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}',
+        "Insurance", "Seguro",
+    )
+    insurance_secondary = _headed(
+        lang, "Insurance information, continued", "Información del seguro, continuación",
+        f'{insurance_set(lang, "secondary", L(lang, "Secondary insurance", "Seguro secundario"))}{card_uploads(lang)}',
+        "Insurance 2", "Seguro 2",
+    )
+    signature_policies = _headed(
+        lang, "Signature", "Firma",
         f'{policies(lang)}'
-        f'{check("consent_policies", L(lang, "I have read the warranty, privacy, consent, and payment policies above.", "He leído la garantía, la privacidad, el consentimiento y la política de pago."))}'
+        f'{check("consent_policies", L(lang, "I have read the warranty, privacy, consent, and payment policies above.", "He leído la garantía, la privacidad, el consentimiento y la política de pago."))}',
+        "Signature", "Firma", "policies",
+    )
+    signature_fields = _headed(
+        lang, "Signature, continued", "Firma, continuación",
         f'<div class="row3">'
         f'{text_field("guarantor_signature_name", L(lang, "Guarantor signature (type your name)", "Firma del responsable (escriba su nombre)"), required=True)}'
         f'{text_field("guarantor_signature_date", L(lang, "Date", "Fecha"), "date", True)}'
         f'{text_field("guarantor_relationship", L(lang, "Relationship to patient", "Relación con el paciente"))}'
-        f'</div>'
-        f'<h2 class="sec" id="health">{e(L(lang, "Health history", "Historia de salud"))}</h2>'
-        f'{health}'
-        f'<h2 class="sub">{e(L(lang, "Do you have or have you had any of the following?", "¿Tiene o ha tenido alguno de los siguientes?"))}</h2>'
-        f'{conditions(lang)}'
-        f'{check("hx_certified", L(lang, "I certify that my answers are accurate, and I will tell the dentist if my health or medications change.", "Certifico que mis respuestas son exactas y avisaré al dentista si cambia mi salud o mis medicamentos."))}'
-        f'<div class="row2">'
-        f'{text_field("signature_name", L(lang, "Signature (patient, guardian, or agent)", "Firma (paciente, guardián o agente)"), required=True)}'
-        f'{text_field("signature_date", L(lang, "Date", "Fecha"), "date", True)}'
-        f'</div>'
+        f'</div>',
+        "Sign", "Firmar",
     )
+    inner = "".join([
+        referral,
+        patient,
+        _pane(lang, responsible_block(lang), "Responsible party", "Responsable"),
+        insurance_primary,
+        insurance_secondary,
+        signature_policies,
+        signature_fields,
+        *condition_steps,
+        _headed(lang, "Health history: questions 1–2", "Historia de salud: preguntas 1–2", questions_1_2, "Questions 1–2", "Preguntas 1–2"),
+        _headed(lang, "Health history: questions 3–4", "Historia de salud: preguntas 3–4", questions_3_4, "Questions 3–4", "Preguntas 3–4"),
+        _headed(lang, "Health history: questions 5–8", "Historia de salud: preguntas 5–8", questions_5_8, "Questions 5–8", "Preguntas 5–8"),
+        _headed(lang, "Health history: questions 9–12", "Historia de salud: preguntas 9–12", questions_9_12, "Questions 9–12", "Preguntas 9–12"),
+        _headed(lang, "Health history signature", "Firma de la historia de salud", health_sign, "Health sign", "Firma salud"),
+    ])
     next_path = "/visit/forms/new-patient/done/" if lang == "en" else "/es/visita/formularios/paciente-nuevo/listo/"
     aliases = {}
     for cond_name, hx_name, _en, _es, detail, hx_detail in CONDITION_ROWS:
@@ -633,6 +717,9 @@ def render_new_patient(ctx) -> str:
     # Question 8 stays hx_interest_botox inside payload_json. The control name
     # cannot contain that word, or FormSubmit discards the post.
     aliases["hx_interest_botox"] = "hx_interest_q8"
+    lead = (
+        f'<p class="form-fill-prompt">{e(L(lang, "Type below and we’ll fill in the form for you", "Escribe abajo y llenaremos el formulario por ti"))}</p>'
+    )
     return shell(
         lang, "new-patient-form", "New Patient Intake", next_path, new_patient_keys(), inner,
         "new_patient_intake", version="3", aliases=aliases,
@@ -640,6 +727,7 @@ def render_new_patient(ctx) -> str:
         multipart=True, offices=NEW_PATIENT_OFFICES, file_guard=True,
         guided=True, leaf=ctx.a("/assets/leaf.png"),
         preview_pages=form_preview_pages(ctx, "new-patient", "New patient form" if lang == "en" else "Formulario de paciente nuevo", [(1224, 1584), (1224, 1584)]),
+        office_gate=True, lead=lead,
     )
 
 
@@ -673,7 +761,7 @@ def render_membership(ctx) -> str:
 <h2 class="sec">Plan de miembros</h2>
 """
         sizes = [("1", "1 miembro — $29 al mes o $348 al año"), ("2", "2 miembros (pareja) — $45 o $540"), ("3-4", "3–4 miembros — $59 o $708"), ("5-6", "5–6 miembros — $71 o $852"), ("7+", "7 o más — $83 o $996")]
-        limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede cancelar en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
+        limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede dejar el plan en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
     rates = '<div class="rates">' + "".join(
         f'<label><input type="radio" name="plan_size" value="{e(v)}"><span>{e(lab)}</span></label>' for v, lab in sizes
     ) + "</div>"

@@ -286,6 +286,7 @@ a.card:hover{border-color:var(--gold)}
 }
 .ctas{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
 .promise-grid{display:grid;gap:16px;align-items:stretch;margin-top:1.2rem}
+.promise-follow{margin-top:2.75rem}
 .promise-grid .card{height:100%}
 .promise-grid .card h3{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:1.35rem;line-height:1.2;margin:0 0 8px;color:var(--ink)}
 .promise-grid .card p{margin:0;color:var(--ink);font-size:1rem;line-height:1.45}
@@ -1201,31 +1202,32 @@ body.is-home .site-header .bar{flex-wrap:wrap;justify-content:center}
 body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 @media (min-width:861px){
   body.is-home .logo{margin:8px 0 16px;padding-bottom:0}
-  body.is-home .logo img{width:min(460px,32vw);height:auto}
+  body.is-home .logo img{width:min(322px,22.4vw);height:auto}
   body.is-home .nav-panel{flex:0 1 auto}
   body.is-home .header-tools{margin-left:12px}
   body.is-home .main-nav{justify-content:center}
 }
 @media (max-width:860px){
-  body.is-home .logo img{width:min(240px,68vw);height:auto}
+  body.is-home .logo img{width:min(168px,47.6vw);height:auto}
   body.is-home .menu-toggle{margin-right:auto}
 }
-.home-trio{display:grid;gap:16px;align-items:stretch}
+.home-trio{display:grid;gap:16px;align-items:start}
 @media (min-width:900px){.home-trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.home-link-box{display:flex;flex-direction:column;height:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:20px}
-.home-link-box h2{margin:0 0 .8rem;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(1.45rem,2vw,1.8rem)}
-.home-link-list button{
-  width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
-  display:flex;align-items:center;min-height:44px;padding:.7rem .9rem;
+.home-link-box{display:flex;flex-direction:column;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:20px 16px}
+.home-link-box h2{margin:0 0 .75rem;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(1.45rem,2vw,1.8rem)}
+.home-link-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+.home-link-list a,.home-link-list button,.home-link-list .soon{
+  width:100%;text-align:left;font:inherit;font-size:1rem;line-height:1.3;
+  color:inherit;cursor:pointer;text-decoration:none;overflow-wrap:break-word;
+  display:flex;align-items:center;min-height:44px;padding:.55rem .85rem;
   border:1px solid var(--line);border-radius:4px;background:var(--bg-3);
 }
-.home-see-all{margin:.9rem 0 0}
-.home-see-all a{font-weight:600}
-.home-link-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.home-link-list a,.home-link-list .soon{
-  display:flex;align-items:center;min-height:44px;padding:.7rem .9rem;
-  border:1px solid var(--line);border-radius:4px;background:var(--bg-3);
-  color:inherit;text-decoration:none;font-size:1rem;line-height:1.3;
+.home-link-list a:hover,.home-link-list a:focus-visible,
+.home-link-list button:hover,.home-link-list button:focus-visible{
+  border-color:var(--gold);color:var(--gold-300);
+}
+@media (max-width:899px){
+  .home-link-box{padding:16px}
 }
 .play-stack{margin-top:1.4rem}
 .play-stack h2{margin:1.2rem 0 .6rem}
