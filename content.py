@@ -1479,7 +1479,6 @@ PROMISES = {
         ("Payment plans", "Plans of 4 and 12 months. Some are at 0% interest on approved credit."),
         ("Modern imaging", "3D cone-beam x-rays that most general dentists do not have."),
         ("A classy family room", "Operatories with a waterfall, instruments kept out of sight, and massage chairs."),
-        ("A call after surgery", "Your doctor calls you after surgery."),
     ],
     "es": [
         ("Una persona, de principio a fin", "Un miembro del equipo lo recibe, permanece durante la visita y lo acompaña hasta la puerta."),
@@ -1492,7 +1491,6 @@ PROMISES = {
         ("Planes de pago", "Planes de 4 y de 12 meses. Algunos son al 0% de interés con crédito aprobado."),
         ("Imágenes modernas", "Radiografía 3D de haz cónico, que la mayoría de los dentistas generales no tiene."),
         ("Una sala familiar elegante", "Consultorios con una cascada, los instrumentos fuera de la vista y sillones con masaje."),
-        ("Una llamada después de la cirugía", "Su doctor le llama después de una cirugía."),
     ],
 }
 # Homepage strip: the four lines that read most directly as a promise.
