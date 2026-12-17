@@ -144,7 +144,7 @@
     return Array.prototype.slice.call(menu.querySelectorAll(":scope > .nav-item > a, :scope > .nav-item > button.nav-action"));
   }
 
-  var mobileNav = window.matchMedia("(max-width: 860px)");
+  var mobileNav = window.matchMedia("(max-width: 860px) and (orientation: portrait)");
   function syncNavInert() {
     if (!panel) return;
     var closedDrawer = mobileNav.matches && !panel.classList.contains("open");
@@ -194,8 +194,8 @@
       return ev.pointerType === "mouse" || ev.pointerType === "pen";
     }
     // pointerenter does not bubble, so the open timer has to sit on the
-    // whole item. The label, the caret, and the gap between them are all
-    // inside that box. Moving across them must not restart the timer.
+    // whole item. The trigger button (label, padding, gap, and caret) is
+    // inside that box. Moving across it must not restart the timer.
     item.addEventListener("pointerenter", function (ev) {
       if (!isPointing(ev)) return;
       clearTimer(closeTimers, item);
@@ -217,6 +217,13 @@
       closeTimers.set(item, setTimeout(function () {
         if (!item.contains(document.activeElement)) closeItem(item, false);
       }, 80));
+    });
+  });
+
+  document.addEventListener("click", function (ev) {
+    document.querySelectorAll(".nav-item.open").forEach(function (item) {
+      if (item.contains(ev.target)) return;
+      closeItem(item, false);
     });
   });
 
@@ -246,8 +253,9 @@
     }
     var nav = ev.target.closest && ev.target.closest(".main-nav");
     if (!nav) return;
-    if (ev.target.classList && ev.target.classList.contains("nav-sub-toggle") && (key === "ArrowDown" || key === "ArrowUp")) {
-      var parentItem = ev.target.closest(".nav-item");
+    var disclosure = ev.target.closest && ev.target.closest(".nav-sub-toggle");
+    if (disclosure && (key === "ArrowDown" || key === "ArrowUp")) {
+      var parentItem = disclosure.closest(".nav-item");
       var entries = menuEntries(parentItem.querySelector(":scope > .submenu"));
       if (!entries.length) return;
       ev.preventDefault();
@@ -278,7 +286,7 @@
       if (!owner || !owner.parentElement || !owner.parentElement.closest(".submenu")) return;
       ev.preventDefault();
       closeItem(owner, false);
-      var back = owner.querySelector(":scope > a, :scope > button.nav-action");
+      var back = owner.querySelector(":scope > .nav-sub-toggle, :scope > a, :scope > button.nav-action");
       if (back) back.focus();
     }
   });
