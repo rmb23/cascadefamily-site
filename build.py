@@ -566,9 +566,9 @@ def account_chat(lang: str) -> str:
     talk = "¿Prefiere hablar?" if es else "Prefer to talk"
     close = "Cerrar" if es else "Close"
     notice = (
-        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+        "Solo preguntas generales."
         if es else
-        "General questions only. Please don’t include personal health details."
+        "General questions only."
     )
     offline = (
         "El chat en vivo no está disponible en este momento."
@@ -605,7 +605,7 @@ def account_chat(lang: str) -> str:
 
 def office_chat(lang: str) -> str:
     es = lang == "es"
-    title = "Chatea con nuestra oficina" if es else "Chat with our office"
+    title = "Chatear con la oficina" if es else "Chat with office"
     close = "Cerrar" if es else "Close"
     greeting = (
         "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
@@ -616,9 +616,9 @@ def office_chat(lang: str) -> str:
     message_l = "Su mensaje" if es else "Your message"
     send = "Enviar" if es else "Send"
     notice = (
-        "Solo preguntas generales. Por favor no incluya datos personales de salud."
+        "Solo preguntas generales."
         if es else
-        "General questions only. Please don’t include personal health details."
+        "General questions only."
     )
     return f'''<dialog id="office-chat" class="account-chat" aria-labelledby="office-chat-title" data-emma-greeting="{esc(greeting)}">
   <button type="button" class="dialog-x" data-office-close aria-label="{esc(close)}"><span aria-hidden="true">×</span></button>
@@ -1242,7 +1242,7 @@ def check_links(pages: list[dict]) -> None:
     en_tools = [
         "Request a first time appointment",
         "Modify an appointment",
-        "Live chat with the office",
+        "Chat with office",
         "New patient form",
         "Membership plan",
         "Make a payment",
@@ -1252,7 +1252,7 @@ def check_links(pages: list[dict]) -> None:
     es_tools = [
         "Solicitar una primera cita",
         "Modificar una cita",
-        "Chat en vivo con la oficina",
+        "Chatear con la oficina",
         "Formulario para pacientes nuevos",
         "Plan de membresía",
         "Hacer un pago",
@@ -1300,8 +1300,12 @@ def check_links(pages: list[dict]) -> None:
         missing.append("English booking page missing the open-times box")
     if "Buscando los próximos horarios disponibles" not in book_slots_es or "Pronto verá aquí los horarios disponibles." not in book_slots_es or 'data-slots' not in book_slots_es:
         missing.append("Spanish booking page missing the open-times box")
-    if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
-        missing.append("Open-times box must stay display-only")
+    slots_en = book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]
+    slots_es = book_slots_es.split('data-slots', 1)[-1].split("</section>", 1)[0]
+    if "Chat with office to secure one of these appointments" not in slots_en:
+        missing.append("English openings list missing the chat button")
+    if "Chatear con la oficina para asegurar una de estas citas" not in slots_es:
+        missing.append("Spanish openings list missing the chat button")
     if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
         missing.append("Openings list must be a static list, not a scrolling viewport")
 
@@ -1314,12 +1318,16 @@ def check_links(pages: list[dict]) -> None:
     es_main = _main_html(book_slots_es)
     en_office = en_main.find('class="book-office-first"')
     es_office = es_main.find('class="book-office-first"')
-    if en_office < 0 or en_office > en_main.find("<h1>") or en_main.find("data-slots") > en_main.find("<h1>"):
-        missing.append("English booking page must open with the office picker and openings list")
-    if es_office < 0 or es_office > es_main.find("<h1>") or es_main.find("data-slots") > es_main.find("<h1>"):
-        missing.append("Spanish booking page must open with the office picker and openings list")
-    if "data-slots" in en_main.split('class="book-side"', 1)[-1][:800]:
-        missing.append("Openings list must sit above the form, not in the side column")
+    if en_office < 0 or en_office > en_main.find("<h1>"):
+        missing.append("English booking page must open with the office picker")
+    if es_office < 0 or es_office > es_main.find("<h1>"):
+        missing.append("Spanish booking page must open with the office picker")
+    if en_main.find('class="hours-glance"') < 0 or en_main.find("data-slots") < en_main.find('class="hours-glance"'):
+        missing.append("English openings list must follow office hours")
+    if es_main.find('class="hours-glance"') < 0 or es_main.find("data-slots") < es_main.find('class="hours-glance"'):
+        missing.append("Spanish openings list must follow office hours")
+    if en_main.find("data-slots") < en_main.find('class="book-office-first"'):
+        missing.append("English openings list must not sit directly after the office picker")
     for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
         picker = page_html.split('class="book-office-first"', 1)[-1].split("</select>", 1)[0]
         if "Payson" not in picker or "Springville" not in picker or "Spanish Fork" not in picker:

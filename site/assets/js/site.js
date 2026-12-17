@@ -719,14 +719,7 @@
 
   var messageForm = document.getElementById("message-form");
   if (messageForm) {
-    messageForm.addEventListener("submit", function (event) {
-      var office = messageForm.querySelector('[name="office"]');
-      if (office && !(office.value || "").trim()) {
-        event.preventDefault();
-        if (office.reportValidity) office.reportValidity();
-        office.focus();
-        return;
-      }
+    messageForm.addEventListener("submit", function () {
       var last = (messageForm.last_name.value || "").trim();
       var first = (messageForm.first_name.value || "").trim();
       var who = last && first ? last + ", " + first : (last || first);
@@ -734,6 +727,19 @@
       if (subject) subject.value = who ? "Website Message - [" + who + "]" : "Website Message";
     });
   }
+
+  document.querySelectorAll("[data-secure-appointments]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var root = btn.closest("[data-emma]") || document;
+      var composer = root.querySelector("[data-chat-composer]");
+      var chat = root.querySelector("[data-emma-chat]");
+      var target = (composer && !composer.hidden) ? composer : (chat && !chat.hidden) ? chat : root.querySelector("[data-chat-widget]");
+      if (!target) return;
+      target.scrollIntoView({ block: "nearest" });
+      var field = target.querySelector("input, textarea, button");
+      if (field) field.focus();
+    });
+  });
 
   function denverClock(date) {
     var fmt = new Intl.DateTimeFormat("en-US", {
@@ -1346,15 +1352,8 @@
           if (typePrompt) typePrompt.hidden = true;
         });
       });
-      officeForm.addEventListener("submit", function (event) {
-        if (pickedType()) {
-          if (typePrompt) typePrompt.hidden = true;
-          return;
-        }
-        event.preventDefault();
-        if (typePrompt) typePrompt.hidden = false;
-        var first = root.querySelector("[data-emma-pick]");
-        if (first) first.focus();
+      officeForm.addEventListener("submit", function () {
+        if (typePrompt) typePrompt.hidden = true;
       });
     }
   });

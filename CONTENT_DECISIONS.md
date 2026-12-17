@@ -74,7 +74,7 @@ Do not add a CNAME or point a custom domain until Robert says DNS points at GitH
 
 Do not market “family-owned in Utah County,” and do not sell the practice as three offices. Each office is the patient’s home office. Office pages and the office picker stay.
 
-Do not call the question panel a virtual assistant on the public pages. The only disclosure is inside the panel: “Automated assistant; our team confirms every appointment.” Spanish: “Asistente automatizado; nuestro equipo confirma cada cita.” Do not claim an appointment is booked until the team confirms it.
+Do not call the question panel a virtual assistant, an automated assistant, or a bot on the public pages. Do not say a team member confirms every appointment, and do not say the team will contact the patient to confirm a time. Patients chat with the office to secure an appointment. Do not claim a form books the visit by itself.
 
 Homepage jobs are get to know us, learn, and patient tools. The question tasks are request an appointment, modify an appointment, and new patient form. Do not use the words cancel or cancelar for an appointment. Make a payment goes to the existing payment page.
 
