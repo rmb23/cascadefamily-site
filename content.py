@@ -625,6 +625,8 @@ REDIRECTS = [
     ("/about/locations.html", "/contact/"),
     ("/about/staff.html", "/about/team/"),
     ("/about/difference.html", "/visit/comfort/"),
+    ("/about/our-promise/", "/visit/comfort/"),
+    ("/es/nosotros/nuestra-promesa/", "/es/visita/comodidad/"),
     ("/about/giving-back.html", "/about/giving-back/"),
     ("/about/franchise.html", "/about/"),
     ("/NewPatientForm.pdf", "/visit/forms/new-patient/"),
@@ -669,7 +671,7 @@ REDIRECTS = [
 _RAW_NAV = [
     {"en": "Home", "es": "Inicio", "en_url": "/", "es_url": "/es/", "section": "home"},
     {"en": "About Us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
-        {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
+        {"en": "How We Are Different", "es": "Qué nos hace diferentes", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
         {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
         {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
         {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
@@ -729,7 +731,8 @@ _RAW_NAV = [
 ]
 
 
-# The four Learn menu items, also used by the Learn hub and the homepage box.
+# Learn menu items. The header copies this list into NAV. The homepage Learn
+# box lists that same NAV menu, so adding or removing an item here updates both.
 # Services first, Kids Corner last. The aftercare URL stays /learn/after-your-visit/.
 LEARN_LINKS = [
     {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
@@ -750,9 +753,7 @@ def _regroup_nav(items):
         **about,
         "en": "About Us",
         "es": "Sobre nosotros",
-        "children": [
-            {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-        ] + about["children"] + [
+        "children": about["children"] + [
             feedback,
             {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
         ],
@@ -797,16 +798,8 @@ def _regroup_nav(items):
 
 NAV = _regroup_nav(_RAW_NAV)
 
-ABOUT_TOUR = [
-    {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-    {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
-    {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
-    {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
-    {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
-    {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
-    {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
-]
+# Homepage About box and the bottom tour use the same items as the About menu.
+ABOUT_TOUR = next(item["children"] for item in NAV if item["en"] == "About Us")
 
 
 def section_stepper(lang: str, path: str, href) -> str:
@@ -1531,57 +1524,48 @@ def promise_cards(items) -> str:
     )
 
 
-def render_our_promise(ctx):
+def _home_menu_control(ctx, item) -> str:
+    """One homepage-box control for a header-menu item, including nested items."""
     en = ctx.lang == "en"
-    items = PROMISES["en" if en else "es"]
-    intro = "These are the promises we make to every family." if en else "Estas son las promesas que hacemos a cada familia."
-    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
-    difference = "/visit/comfort/" if en else "/es/visita/comodidad/"
-    approach_l = "Our approach" if en else "Nuestro enfoque"
-    difference_l = "Our difference" if en else "Nuestra diferencia"
-    return (
-        f'<section class="section"><div class="wrap">'
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1><p>{e(intro)}</p>'
-        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p>'
-        f'<p><a href="{ctx.a(difference)}">{e(difference_l)}</a></p></div>'
-        f'<div class="promise-grid">{promise_cards(items)}</div>'
-        f'</div></section>'
-    )
+    label = e(item["en"] if en else item["es"])
+    action = item.get("action")
+    if action == "chat":
+        topic = html.escape(item.get("topic") or "account", quote=True)
+        return f'<button type="button" data-open-chat data-chat-topic="{topic}">{label}</button>'
+    if action == "office-chat":
+        return f'<button type="button" data-open-office-chat>{label}</button>'
+    if action == "message":
+        if item.get("emma") == "question":
+            text = "I have a question." if en else "Tengo una pregunta."
+        else:
+            _title, text = emma_task(ctx, item["emma"])
+        escaped = html.escape(text, quote=True)
+        return f'<button type="button" data-open-message data-emma-text="{escaped}">{label}</button>'
+    url = item["en_url"] if en else item["es_url"]
+    return f'<a href="{ctx.a(url)}">{label}</a>'
+
+
+def _home_menu_rows(ctx, nodes) -> str:
+    rows = []
+    for item in nodes:
+        rows.append(f"<li>{_home_menu_control(ctx, item)}</li>")
+        children = item.get("children") or []
+        if children and not item.get("action"):
+            rows.append(_home_menu_rows(ctx, children))
+    return "".join(rows)
 
 
 def home_menu_columns(ctx) -> str:
-    """Three matching homepage columns. Each shows four links and a See all link."""
+    """Three homepage columns. Each lists every item in its header menu, in the same order."""
     en = ctx.lang == "en"
-    see = "See all" if en else "Ver todo"
-    columns = [
-        ("About Us" if en else "Sobre nosotros", ABOUT_TOUR, "/about/" if en else "/es/nosotros/"),
-        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/"),
-        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/"),
-    ]
     blocks = []
-    for heading, items, hub in columns:
-        rows = []
-        for item in items[:4]:
-            if item.get("action") == "chat":
-                rows.append(
-                    f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            if item.get("action") == "office-chat":
-                rows.append(
-                    f'<li><button type="button" data-open-office-chat>'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            url = item["en_url"] if en else item["es_url"]
-            rows.append(f'<li><a href="{ctx.a(url)}">{e(item["en"] if en else item["es"])}</a></li>')
+    for node in NAV:
+        heading = node["en"] if en else node["es"]
         blocks.append(
             f'<div class="door home-link-box">'
-            f'<h2>{e(heading)}</h2>'
-            f'<ul class="home-link-list">{"".join(rows)}</ul>'
-            f'<p class="home-see-all"><a href="{ctx.a(hub)}">{e(see)}</a></p>'
-            f'</div>'
+            f"<h2>{e(heading)}</h2>"
+            f'<ul class="home-link-list">{_home_menu_rows(ctx, node.get("children") or [])}</ul>'
+            f"</div>"
         )
     return "".join(blocks)
 
@@ -1604,8 +1588,8 @@ def render_home(ctx):
         )
     promise_items = [PROMISES[ctx.lang][index] for index in HOME_PROMISE_INDEXES]
     promise_html = promise_cards(promise_items)
-    promise_url = "/about/our-promise/" if ctx.lang == "en" else "/es/nosotros/nuestra-promesa/"
-    promise_link = "See our full promise" if ctx.lang == "en" else "Ver nuestra promesa completa"
+    promise_url = "/visit/comfort/" if ctx.lang == "en" else "/es/visita/comodidad/"
+    promise_link = "See how we are different" if ctx.lang == "en" else "Ver qué nos hace diferentes"
     care_url = "/services/" if ctx.lang == "en" else "/es/servicios/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
@@ -1929,7 +1913,7 @@ def render_visit(ctx):
             ("/visit/chat/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
-            ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
+            ("/visit/comfort/", "How We Are Different", "The promises we make, plus massage chairs, a movie, and a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
     else:
@@ -1939,7 +1923,7 @@ def render_visit(ctx):
             ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
-            ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
+            ("/es/visita/comodidad/", "Qué nos hace diferentes", "Las promesas que hacemos, más sillones con masaje, una película y una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
@@ -2230,21 +2214,47 @@ def chat_offline(en: bool) -> str:
     )
 
 
-def book_chat_form(ctx) -> str:
-    en = ctx.lang == "en"
-    options = "".join(
+def book_office_options() -> str:
+    return "".join(
         f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
         for value, label in intake_forms.OFFICES
     )
+
+
+def book_office_field(ctx) -> str:
+    """Office choice still submits with the chat form."""
+    en = ctx.lang == "en"
+    office = "Office" if en else "Oficina"
+    choose = "Choose an office" if en else "Elija una oficina"
+    return (
+        f'<div class="book-office-first">'
+        f'<label>{e(office)}'
+        f'<select name="office" form="book-chat-form" required>'
+        f'<option value="">{e(choose)}</option>{book_office_options()}'
+        f'</select></label></div>'
+    )
+
+
+def book_office_lead(ctx) -> str:
+    """Picker and the static openings list, before the rest of the booking page."""
+    return (
+        f'<section class="section book-office-lead"><div class="wrap">'
+        f'<div class="book-office-block">{book_office_field(ctx)}{slots_box(ctx)}</div>'
+        f'</div></section>'
+    )
+
+
+def book_chat_form(ctx) -> str:
+    en = ctx.lang == "en"
     if en:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
-        email, office, choose = "Email", "Office", "Choose an office"
+        email = "Email"
         send = "Begin a chat"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
-        email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
+        email = "Correo electrónico"
         send = "Iniciar un chat"
     return f'''<div class="chat-widget" data-chat-widget>
         {chat_notice(en)}
@@ -2254,7 +2264,6 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
-        <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
       </form></div>'''
@@ -2277,10 +2286,11 @@ def slots_box(ctx) -> str:
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
+    gap = "No openings this week" if en else "Sin horarios esta semana"
     return (
-        f'<section class="slots-box" data-slots aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
         f'<div class="slots-head">'
-        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2290,7 +2300,6 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<div class="slots-viewport" data-slots-viewport hidden></div>'
         f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
@@ -2309,7 +2318,7 @@ def render_emma_book(ctx):
     body = (
         f'<div class="visit-with-hours book-layout">'
         f'<div class="prose">{book_chat_form(ctx)}</div>'
-        f'<div class="book-side">{hours_glance(ctx)}{slots_box(ctx)}</div>'
+        f'<div class="book-side">{hours_glance(ctx)}</div>'
         f'</div>'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
@@ -2398,7 +2407,7 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False) -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "") -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
@@ -2411,6 +2420,7 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
     launch = emma_launch(ctx, patient_type, context) if patient_type else ""
     return (
         f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
+        f'{before}'
         f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
         f'{lead}'
         f'<div class="prose">{p(intro)}{note_html}</div>'
@@ -2592,8 +2602,12 @@ def render_video(ctx):
 
 
 def render_comfort(ctx):
-    if ctx.lang == "en":
-        intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
+    en = ctx.lang == "en"
+    if en:
+        promise_h = "Our promise"
+        promise_intro = "These are the promises we make to every family."
+        comfort_h = "Comfort and the kids’ room"
+        comfort_intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
         items = [
             "A quiet waiting room with a waterfall.",
             "A soundproof kids’ room with a tree house, books, games, and toys.",
@@ -2605,7 +2619,10 @@ def render_comfort(ctx):
             "Evening hours Tuesday through Thursday.",
         ]
     else:
-        intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
+        promise_h = "Nuestra promesa"
+        promise_intro = "Estas son las promesas que hacemos a cada familia."
+        comfort_h = "Comodidad y el cuarto de niños"
+        comfort_intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
         items = [
             "Una sala de espera tranquila con una fuente.",
             "Un cuarto de niños insonorizado, con casa del árbol, libros, juegos y juguetes.",
@@ -2616,11 +2633,18 @@ def render_comfort(ctx):
             "“Visitas felices” cortas para niños de unos 2 a 4 años, para que el sillón sea familiar antes de cualquier tratamiento.",
             "Horario de tarde de martes a jueves.",
         ]
+    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
+    approach_l = "Our approach" if en else "Nuestro enfoque"
+    sedation = "/visit/sedation/" if en else "/es/visita/sedacion/"
+    sedation_l = "If you are nervous" if en else "Si está nervioso"
     lis = "".join(f"<li>{e(i)}</li>" for i in items)
-    sedation = "/visit/sedation/" if ctx.lang == "en" else "/es/visita/sedacion/"
-    sedation_l = "If you are nervous" if ctx.lang == "en" else "Si está nervioso"
+    cards = promise_cards(PROMISES["en" if en else "es"])
     return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul>'
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>'
+        f'<h2>{e(promise_h)}</h2>{p(promise_intro)}'
+        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p></div>'
+        f'<div class="promise-grid">{cards}</div>'
+        f'<div class="prose promise-follow"><h2>{e(comfort_h)}</h2>{p(comfort_intro)}<ul>{lis}</ul>'
         f'<p><a href="{ctx.a(sedation)}">{e(sedation_l)}</a></p></div>'
     )
 
@@ -4035,11 +4059,11 @@ def build_pages():
                "Cascade Teledental is for urgent dental concerns during office hours. Not for routine visits.",
                "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_video)
-    add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
-               "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
-               "Massage chairs, a waterfall, movies, and a kids’ room with a tree house.",
-               "Sillones con masaje, una fuente, películas y un cuarto de niños con casa del árbol.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_comfort)
+    add_simple("/visit/comfort/", "/es/visita/comodidad/", "about",
+               "How We Are Different", "Qué nos hace diferentes",
+               "The promises we make to every family, and the comforts of a quiet visit: massage chairs, a waterfall, movies, and a kids’ room.",
+               "Las promesas que hacemos a cada familia, y las comodidades de una visita en calma: sillones con masaje, una fuente, películas y un cuarto de niños.",
+               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_comfort)
     add_simple("/visit/sedation/", "/es/visita/sedacion/", "visit",
                "If you are nervous", "Si está nervioso",
                "Nitrous oxide and how Cascade talks about sedation.",
@@ -4194,11 +4218,6 @@ def build_pages():
                "Cascade Family Dental, founded in Payson in 2008.",
                "Cascade Family Dental, fundada en Payson en 2008.",
                [], [], render_about)
-    add_simple("/about/our-promise/", "/es/nosotros/nuestra-promesa/", "about",
-               "Our promise", "Nuestra promesa",
-               "The promises Cascade Family Dental makes to every family, in the same words as the homepage.",
-               "Las promesas que Cascade Family Dental hace a cada familia, con las mismas palabras de la página de inicio.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_our_promise)
     add_simple("/about/approach/", "/es/nosotros/enfoque/", "about",
                "Our approach", "Nuestro enfoque",
                "The mission, motto, concierge principle, and the words “we don’t sell, we educate,” quoted in full.",
