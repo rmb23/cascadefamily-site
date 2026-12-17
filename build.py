@@ -744,6 +744,11 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     ) if page.get("forms") else ""
     if page.get("ask"):
         ask_js = f'<script src="{versioned(ctx, "/assets/js/ask.js")}" defer></script>'
+    if page["en"] == "/" and translate and body.startswith("<section class=\"home-openings\""):
+        hero_at = body.find('<section class="home-hero">')
+        if hero_at > 0:
+            body = body[:hero_at] + translate + "\n" + body[hero_at:]
+            translate = ""
     json_ld = structured_data(page, lang)
     hero_preload = ""
     if page["en"] == "/":
@@ -1079,6 +1084,31 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking page missing the open-times box")
     if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
         missing.append("Open-times box must stay display-only")
+    if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
+        missing.append("Openings list must be a static list, not a scrolling viewport")
+
+    def _main_html(text: str) -> str:
+        start = text.find("<main")
+        end = text.find("</main>", start)
+        return text[start:end] if start >= 0 and end > start else ""
+
+    for page_html, label in ((home, "English homepage"), (es_home, "Spanish homepage")):
+        main = _main_html(page_html)
+        openings_at = main.find('class="home-openings"')
+        hero_at = main.find('class="home-hero"')
+        if openings_at < 0 or hero_at < 0 or openings_at > hero_at:
+            missing.append(f"{label} must open with the office list")
+            continue
+        if "data-slots-viewport" in main or "slots-viewport" in main:
+            missing.append(f"{label} openings must be a static list")
+        block = main[openings_at:hero_at]
+        if 'data-slots' not in block or 'data-office-select' not in block:
+            missing.append(f"{label} office list must include the openings and the office menu")
+        for name in ("Payson", "Springville", "Spanish Fork"):
+            if name not in block:
+                missing.append(f"{label} office list must include {name}")
+        if "HQ" in block or "Cascade HQ" in block or "headquarters" in block.lower():
+            missing.append(f"{label} office list must not offer Cascade HQ")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")

@@ -1718,7 +1718,26 @@ def render_home(ctx):
             f'<p class="ctas"><button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>'
             f'<a class="btn secondary" href="{e(maps)}" target="_blank" rel="noopener">{e(directions_l)}</a></p></article>'
         )
-    return f'''<section class="home-hero">
+    office_label = "Office" if ctx.lang == "en" else "Oficina"
+    office_choose = "Choose an office" if ctx.lang == "en" else "Elija una oficina"
+    openings_label = "Offices and open times" if ctx.lang == "en" else "Oficinas y horarios disponibles"
+    office_options = "".join(
+        f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
+        for value, label in intake_forms.OFFICES
+    )
+    openings = (
+        f'<section class="home-openings" aria-label="{e(openings_label)}">'
+        f'<div class="wrap">'
+        f'<div class="home-office-first">'
+        f'<label>{e(office_label)}'
+        f'<select name="office" data-office-select>'
+        f'<option value="">{e(office_choose)}</option>{office_options}'
+        f'</select></label></div>'
+        f'{slots_box(ctx, "p")}'
+        f'</div></section>'
+    )
+    return f'''{openings}
+<section class="home-hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>{e("Care that knows your family by name" if ctx.lang == "en" else "Un cuidado que conoce a su familia por su nombre")}</h1>
@@ -2259,7 +2278,7 @@ def book_chat_form(ctx) -> str:
       </form></div>'''
 
 
-def slots_box(ctx) -> str:
+def slots_box(ctx, title_tag: str = "h2") -> str:
     en = ctx.lang == "en"
     if en:
         title = "Next open new patient cleanings"
@@ -2267,19 +2286,23 @@ def slots_box(ctx) -> str:
         empty = "Open times will appear here soon. Begin a chat and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
         tell = "Tell us which office and time you'd like."
+        gap = "No openings this week"
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
         empty = "Pronto verá aquí los horarios disponibles. Inicie un chat y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Díganos qué oficina y horario prefiere."
+        gap = "Sin horarios esta semana"
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
+    # The homepage already has an h1 in the hero. A heading here would come first.
+    tag = "p" if title_tag == "p" else "h2"
     return (
-        f'<section class="slots-box" data-slots aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
         f'<div class="slots-head">'
-        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<{tag} id="slots-title" class="slots-heading">{e(title)}</{tag}>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2289,7 +2312,6 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<div class="slots-viewport" data-slots-viewport hidden></div>'
         f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
