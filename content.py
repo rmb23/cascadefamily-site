@@ -729,7 +729,8 @@ _RAW_NAV = [
 ]
 
 
-# The four Learn menu items, also used by the Learn hub and the homepage box.
+# Learn menu items. The header copies this list into NAV. The homepage Learn
+# box lists that same NAV menu, so adding or removing an item here updates both.
 LEARN_LINKS = [
     {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
@@ -1555,43 +1556,48 @@ def render_our_promise(ctx):
     )
 
 
-def home_menu_columns(ctx) -> str:
-    """Three homepage columns, each ending with a See all link.
-
-    About Us lists the same links as the About Us header menu. Learn and
-    Patient Tools keep a four-link preview.
-    """
+def _home_menu_control(ctx, item) -> str:
+    """One homepage-box control for a header-menu item, including nested items."""
     en = ctx.lang == "en"
-    see = "See all" if en else "Ver todo"
-    columns = [
-        ("About Us" if en else "Sobre nosotros", nav_by_label("About Us")["children"], "/about/" if en else "/es/nosotros/", None),
-        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/", 4),
-        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/", 4),
-    ]
+    label = e(item["en"] if en else item["es"])
+    action = item.get("action")
+    if action == "chat":
+        topic = html.escape(item.get("topic") or "account", quote=True)
+        return f'<button type="button" data-open-chat data-chat-topic="{topic}">{label}</button>'
+    if action == "office-chat":
+        return f'<button type="button" data-open-office-chat>{label}</button>'
+    if action == "message":
+        if item.get("emma") == "question":
+            text = "I have a question." if en else "Tengo una pregunta."
+        else:
+            _title, text = emma_task(ctx, item["emma"])
+        escaped = html.escape(text, quote=True)
+        return f'<button type="button" data-open-message data-emma-text="{escaped}">{label}</button>'
+    url = item["en_url"] if en else item["es_url"]
+    return f'<a href="{ctx.a(url)}">{label}</a>'
+
+
+def _home_menu_rows(ctx, nodes) -> str:
+    rows = []
+    for item in nodes:
+        rows.append(f"<li>{_home_menu_control(ctx, item)}</li>")
+        children = item.get("children") or []
+        if children and not item.get("action"):
+            rows.append(_home_menu_rows(ctx, children))
+    return "".join(rows)
+
+
+def home_menu_columns(ctx) -> str:
+    """Three homepage columns. Each lists every item in its header menu, in the same order."""
+    en = ctx.lang == "en"
     blocks = []
-    for heading, items, hub, limit in columns:
-        rows = []
-        for item in (items if limit is None else items[:limit]):
-            if item.get("action") == "chat":
-                rows.append(
-                    f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            if item.get("action") == "office-chat":
-                rows.append(
-                    f'<li><button type="button" data-open-office-chat>'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            url = item["en_url"] if en else item["es_url"]
-            rows.append(f'<li><a href="{ctx.a(url)}">{e(item["en"] if en else item["es"])}</a></li>')
+    for node in NAV:
+        heading = node["en"] if en else node["es"]
         blocks.append(
             f'<div class="door home-link-box">'
-            f'<h2>{e(heading)}</h2>'
-            f'<ul class="home-link-list">{"".join(rows)}</ul>'
-            f'<p class="home-see-all"><a href="{ctx.a(hub)}">{e(see)}</a></p>'
-            f'</div>'
+            f"<h2>{e(heading)}</h2>"
+            f'<ul class="home-link-list">{_home_menu_rows(ctx, node.get("children") or [])}</ul>'
+            f"</div>"
         )
     return "".join(blocks)
 
@@ -2240,21 +2246,47 @@ def chat_offline(en: bool) -> str:
     )
 
 
-def book_chat_form(ctx) -> str:
-    en = ctx.lang == "en"
-    options = "".join(
+def book_office_options() -> str:
+    return "".join(
         f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
         for value, label in intake_forms.OFFICES
     )
+
+
+def book_office_field(ctx) -> str:
+    """Office choice still submits with the chat form."""
+    en = ctx.lang == "en"
+    office = "Office" if en else "Oficina"
+    choose = "Choose an office" if en else "Elija una oficina"
+    return (
+        f'<div class="book-office-first">'
+        f'<label>{e(office)}'
+        f'<select name="office" form="book-chat-form" required>'
+        f'<option value="">{e(choose)}</option>{book_office_options()}'
+        f'</select></label></div>'
+    )
+
+
+def book_office_lead(ctx) -> str:
+    """Picker and the static openings list, before the rest of the booking page."""
+    return (
+        f'<section class="section book-office-lead"><div class="wrap">'
+        f'<div class="book-office-block">{book_office_field(ctx)}{slots_box(ctx)}</div>'
+        f'</div></section>'
+    )
+
+
+def book_chat_form(ctx) -> str:
+    en = ctx.lang == "en"
     if en:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
-        email, office, choose = "Email", "Office", "Choose an office"
+        email = "Email"
         send = "Begin a chat"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
-        email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
+        email = "Correo electrónico"
         send = "Iniciar un chat"
     return f'''<div class="chat-widget" data-chat-widget>
         {chat_notice(en)}
@@ -2264,7 +2296,6 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
-        <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
       </form></div>'''
@@ -2287,10 +2318,11 @@ def slots_box(ctx) -> str:
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
+    gap = "No openings this week" if en else "Sin horarios esta semana"
     return (
-        f'<section class="slots-box" data-slots aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
         f'<div class="slots-head">'
-        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2300,7 +2332,6 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<div class="slots-viewport" data-slots-viewport hidden></div>'
         f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
@@ -2319,7 +2350,7 @@ def render_emma_book(ctx):
     body = (
         f'<div class="visit-with-hours book-layout">'
         f'<div class="prose">{book_chat_form(ctx)}</div>'
-        f'<div class="book-side">{hours_glance(ctx)}{slots_box(ctx)}</div>'
+        f'<div class="book-side">{hours_glance(ctx)}</div>'
         f'</div>'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
@@ -2408,7 +2439,7 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False) -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "") -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
@@ -2421,6 +2452,7 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
     launch = emma_launch(ctx, patient_type, context) if patient_type else ""
     return (
         f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
+        f'{before}'
         f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
         f'{lead}'
         f'<div class="prose">{p(intro)}{note_html}</div>'
