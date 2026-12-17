@@ -2229,21 +2229,47 @@ def chat_offline(en: bool) -> str:
     )
 
 
-def book_chat_form(ctx) -> str:
-    en = ctx.lang == "en"
-    options = "".join(
+def book_office_options() -> str:
+    return "".join(
         f'<option value="{html.escape(value, quote=True)}">{e(label)}</option>'
         for value, label in intake_forms.OFFICES
     )
+
+
+def book_office_field(ctx) -> str:
+    """Office choice still submits with the chat form."""
+    en = ctx.lang == "en"
+    office = "Office" if en else "Oficina"
+    choose = "Choose an office" if en else "Elija una oficina"
+    return (
+        f'<div class="book-office-first">'
+        f'<label>{e(office)}'
+        f'<select name="office" form="book-chat-form" required>'
+        f'<option value="">{e(choose)}</option>{book_office_options()}'
+        f'</select></label></div>'
+    )
+
+
+def book_office_lead(ctx) -> str:
+    """Picker and the static openings list, before the rest of the booking page."""
+    return (
+        f'<section class="section book-office-lead"><div class="wrap">'
+        f'<div class="book-office-block">{book_office_field(ctx)}{slots_box(ctx)}</div>'
+        f'</div></section>'
+    )
+
+
+def book_chat_form(ctx) -> str:
+    en = ctx.lang == "en"
     if en:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
-        email, office, choose = "Email", "Office", "Choose an office"
+        email = "Email"
         send = "Begin a chat"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
-        email, office, choose = "Correo electrónico", "Oficina", "Elija una oficina"
+        email = "Correo electrónico"
         send = "Iniciar un chat"
     return f'''<div class="chat-widget" data-chat-widget>
         {chat_notice(en)}
@@ -2253,7 +2279,6 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
-        <label>{e(office)}<select name="office" required><option value="">{e(choose)}</option>{options}</select></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
       </form></div>'''
@@ -2276,10 +2301,11 @@ def slots_box(ctx) -> str:
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
+    gap = "No openings this week" if en else "Sin horarios esta semana"
     return (
-        f'<section class="slots-box" data-slots aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
         f'<div class="slots-head">'
-        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2289,7 +2315,6 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<div class="slots-viewport" data-slots-viewport hidden></div>'
         f'<ul class="slots-static" data-slots-static hidden></ul>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
@@ -2308,7 +2333,7 @@ def render_emma_book(ctx):
     body = (
         f'<div class="visit-with-hours book-layout">'
         f'<div class="prose">{book_chat_form(ctx)}</div>'
-        f'<div class="book-side">{hours_glance(ctx)}{slots_box(ctx)}</div>'
+        f'<div class="book-side">{hours_glance(ctx)}</div>'
         f'</div>'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
@@ -2397,7 +2422,7 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False) -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "") -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
@@ -2410,6 +2435,7 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
     launch = emma_launch(ctx, patient_type, context) if patient_type else ""
     return (
         f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
+        f'{before}'
         f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
         f'{lead}'
         f'<div class="prose">{p(intro)}{note_html}</div>'
