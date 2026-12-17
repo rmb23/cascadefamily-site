@@ -1079,6 +1079,28 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking page missing the open-times box")
     if "<button" in book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]:
         missing.append("Open-times box must stay display-only")
+    if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
+        missing.append("Openings list must be a static list, not a scrolling viewport")
+
+    def _main_html(text: str) -> str:
+        start = text.find("<main")
+        end = text.find("</main>", start)
+        return text[start:end] if start >= 0 and end > start else ""
+
+    en_main = _main_html(book_slots)
+    es_main = _main_html(book_slots_es)
+    en_office = en_main.find('class="book-office-first"')
+    es_office = es_main.find('class="book-office-first"')
+    if en_office < 0 or en_office > en_main.find("<h1>"):
+        missing.append("English booking page must open with office selection")
+    if es_office < 0 or es_office > es_main.find("<h1>"):
+        missing.append("Spanish booking page must open with office selection")
+    for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
+        picker = page_html.split('class="book-office-first"', 1)[-1].split("</select>", 1)[0]
+        if "Payson" not in picker or "Springville" not in picker or "Spanish Fork" not in picker:
+            missing.append(f"{label} office selection must list Payson, Springville, and Spanish Fork")
+        if "HQ" in picker or "Cascade HQ" in picker:
+            missing.append(f"{label} office selection must not offer Cascade HQ")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
