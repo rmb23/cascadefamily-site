@@ -889,8 +889,10 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 #message-form .message-grid>label,#request-form .message-grid>label,#ask-office-form .message-grid>label{min-width:0}
 #message-form input,#request-form input,#message-form select,#request-form select,#message-form textarea,#request-form textarea{width:100%}
 @media (max-width:520px){#message-form .message-grid,#request-form .message-grid,#ask-office-form .message-grid{grid-template-columns:1fr}}
+.book-office-lead{padding-bottom:0}
+.book-office-block{display:grid;gap:16px;margin:0}
 .book-office-first{
-  margin:0;padding:14px 12px;max-width:28rem;
+  margin:0;padding:14px 12px;max-width:36rem;
   border:1px solid #ADA679;border-radius:0;background:#434343;
 }
 .book-office-first label{
@@ -906,9 +908,9 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
   padding:14px 12px 12px;border:1px solid var(--line);border-radius:0;background:#434343;
 }
 .slots-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.slots-box h2{
+.slots-box .slots-title{
   font-family:"EB Garamond",Georgia,serif;font-size:clamp(1.45rem,2.4vw,1.9rem);
-  font-weight:500;margin:0 0 .7rem;
+  font-weight:500;line-height:1.2;margin:0 0 .7rem;color:var(--ink);
 }
 .slots-live{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .slots-live[hidden],.slots-static[hidden],.slots-sample[hidden],.slots-loading[hidden],.slots-empty[hidden],.slots-none[hidden],.slots-skel[hidden],[data-slots-updated][hidden]{display:none !important}

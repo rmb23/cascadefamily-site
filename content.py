@@ -2237,7 +2237,7 @@ def book_office_options() -> str:
 
 
 def book_office_field(ctx) -> str:
-    """Office choice sits above the rest of the booking page and still submits with the chat form."""
+    """Office choice still submits with the chat form."""
     en = ctx.lang == "en"
     office = "Office" if en else "Oficina"
     choose = "Choose an office" if en else "Elija una oficina"
@@ -2247,6 +2247,15 @@ def book_office_field(ctx) -> str:
         f'<select name="office" form="book-chat-form" required>'
         f'<option value="">{e(choose)}</option>{book_office_options()}'
         f'</select></label></div>'
+    )
+
+
+def book_office_lead(ctx) -> str:
+    """Picker and the static openings list, before the rest of the booking page."""
+    return (
+        f'<section class="section book-office-lead"><div class="wrap">'
+        f'<div class="book-office-block">{book_office_field(ctx)}{slots_box(ctx)}</div>'
+        f'</div></section>'
     )
 
 
@@ -2296,7 +2305,7 @@ def slots_box(ctx) -> str:
     return (
         f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
         f'<div class="slots-head">'
-        f'<h2 id="slots-title">{e(title)}</h2>'
+        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2324,10 +2333,10 @@ def render_emma_book(ctx):
     body = (
         f'<div class="visit-with-hours book-layout">'
         f'<div class="prose">{book_chat_form(ctx)}</div>'
-        f'<div class="book-side">{hours_glance(ctx)}{slots_box(ctx)}</div>'
+        f'<div class="book-side">{hours_glance(ctx)}</div>'
         f'</div>'
     )
-    return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body, before=book_office_field(ctx)))
+    return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
 
 
 def render_emma_change(ctx):
