@@ -729,7 +729,8 @@ _RAW_NAV = [
 ]
 
 
-# The four Learn menu items, also used by the Learn hub and the homepage box.
+# Learn menu items. The header copies this list into NAV. The homepage Learn
+# box lists that same NAV menu, so adding or removing an item here updates both.
 LEARN_LINKS = [
     {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
@@ -1548,39 +1549,48 @@ def render_our_promise(ctx):
     )
 
 
-def home_menu_columns(ctx) -> str:
-    """Three matching homepage columns. Each shows four links and a See all link."""
+def _home_menu_control(ctx, item) -> str:
+    """One homepage-box control for a header-menu item, including nested items."""
     en = ctx.lang == "en"
-    see = "See all" if en else "Ver todo"
-    columns = [
-        ("About Us" if en else "Sobre nosotros", ABOUT_TOUR, "/about/" if en else "/es/nosotros/"),
-        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/"),
-        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/"),
-    ]
+    label = e(item["en"] if en else item["es"])
+    action = item.get("action")
+    if action == "chat":
+        topic = html.escape(item.get("topic") or "account", quote=True)
+        return f'<button type="button" data-open-chat data-chat-topic="{topic}">{label}</button>'
+    if action == "office-chat":
+        return f'<button type="button" data-open-office-chat>{label}</button>'
+    if action == "message":
+        if item.get("emma") == "question":
+            text = "I have a question." if en else "Tengo una pregunta."
+        else:
+            _title, text = emma_task(ctx, item["emma"])
+        escaped = html.escape(text, quote=True)
+        return f'<button type="button" data-open-message data-emma-text="{escaped}">{label}</button>'
+    url = item["en_url"] if en else item["es_url"]
+    return f'<a href="{ctx.a(url)}">{label}</a>'
+
+
+def _home_menu_rows(ctx, nodes) -> str:
+    rows = []
+    for item in nodes:
+        rows.append(f"<li>{_home_menu_control(ctx, item)}</li>")
+        children = item.get("children") or []
+        if children and not item.get("action"):
+            rows.append(_home_menu_rows(ctx, children))
+    return "".join(rows)
+
+
+def home_menu_columns(ctx) -> str:
+    """Three homepage columns. Each lists every item in its header menu, in the same order."""
+    en = ctx.lang == "en"
     blocks = []
-    for heading, items, hub in columns:
-        rows = []
-        for item in items[:4]:
-            if item.get("action") == "chat":
-                rows.append(
-                    f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            if item.get("action") == "office-chat":
-                rows.append(
-                    f'<li><button type="button" data-open-office-chat>'
-                    f'{e(item["en"] if en else item["es"])}</button></li>'
-                )
-                continue
-            url = item["en_url"] if en else item["es_url"]
-            rows.append(f'<li><a href="{ctx.a(url)}">{e(item["en"] if en else item["es"])}</a></li>')
+    for node in NAV:
+        heading = node["en"] if en else node["es"]
         blocks.append(
             f'<div class="door home-link-box">'
-            f'<h2>{e(heading)}</h2>'
-            f'<ul class="home-link-list">{"".join(rows)}</ul>'
-            f'<p class="home-see-all"><a href="{ctx.a(hub)}">{e(see)}</a></p>'
-            f'</div>'
+            f"<h2>{e(heading)}</h2>"
+            f'<ul class="home-link-list">{_home_menu_rows(ctx, node.get("children") or [])}</ul>'
+            f"</div>"
         )
     return "".join(blocks)
 
