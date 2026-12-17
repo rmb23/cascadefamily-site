@@ -1391,6 +1391,66 @@ def check_links(pages: list[dict]) -> None:
             missing.append(f"{rel} header still links to careers")
         if label in box or "careers/" in box or "empleo/" in box:
             missing.append(f"{rel} homepage About box still links to careers")
+    difference = (SITE / "visit/comfort/index.html").read_text(encoding="utf-8")
+    difference_es = (SITE / "es/visita/comodidad/index.html").read_text(encoding="utf-8")
+    for phrase in (
+        "Guaranteed on-time appointments",
+        "affordable treatment options",
+        "investing significantly in continuing education",
+        "Full exam for every patient",
+        "Digital x-rays at 1/10 the exposure",
+        "DIAGNOdent laser cavity detection",
+        "VELscope oral cancer screening",
+        "3D treatment animations",
+        "Intraoral camera",
+        "Head-and-neck exams",
+        "3D cone-beam x-rays",
+        ">Comfort</h2>",
+        ">Value</h2>",
+        ">Excellence</h2>",
+        "Our promise",
+    ):
+        if phrase not in difference:
+            missing.append(f"How we are different missing {phrase}")
+    for phrase in (
+        "Citas puntuales garantizadas",
+        "opciones de tratamiento asequibles",
+        "invirtiendo de manera significativa en educación continua",
+        "Examen completo para cada paciente",
+        "Radiografías digitales a 1/10 de la exposición",
+        "DIAGNOdent",
+        "VELscope",
+        "Animaciones 3D del tratamiento",
+        "Cámara intraoral",
+        "Exámenes de cabeza y cuello",
+        "Radiografías 3D de haz cónico",
+        ">Comodidad</h2>",
+        ">Valor</h2>",
+        ">Excelencia</h2>",
+        "Nuestra promesa",
+    ):
+        if phrase not in difference_es:
+            missing.append(f"Spanish difference page missing {phrase}")
+    baird = (SITE / "about/team/robert-baird/index.html").read_text(encoding="utf-8")
+    baird_es = (SITE / "es/nosotros/equipo/robert-baird/index.html").read_text(encoding="utf-8")
+    if "loves working with children (he has 4)" not in baird or "takes referrals from other dentists and invested in specialist equipment" not in baird:
+        missing.append("Dr. Baird bio missing restored lines")
+    if "trabajar con niños (tiene 4)" not in baird_es or "referencias de otros dentistas" not in baird_es:
+        missing.append("Spanish Dr. Baird bio missing restored lines")
+    for rel in ("contact/index.html", "contact/payson/index.html", "contact/springville/index.html"):
+        if "Next to Walmart, Starbucks." not in (SITE / rel).read_text(encoding="utf-8"):
+            missing.append(f"{rel} missing Walmart, Starbucks landmark")
+    for rel in ("es/contacto/index.html", "es/contacto/payson/index.html", "es/contacto/springville/index.html"):
+        if "Junto a Walmart y Starbucks." not in (SITE / rel).read_text(encoding="utf-8"):
+            missing.append(f"{rel} missing Spanish Walmart y Starbucks landmark")
+    spanish_fork = (SITE / "contact/spanish-fork/index.html").read_text(encoding="utf-8")
+    spanish_fork_es = (SITE / "es/contacto/spanish-fork/index.html").read_text(encoding="utf-8")
+    if "Friday</th><td>7:00 a.m. – 2:00 p.m.</td>" not in spanish_fork:
+        missing.append("Spanish Fork Friday hours are not 7:00 a.m. – 2:00 p.m.")
+    if "Viernes</th><td>7:00 – 14:00</td>" not in spanish_fork_es:
+        missing.append("Spanish Fork Spanish Friday hours are not 7:00 – 14:00")
+    if '"dayOfWeek": "Friday", "opens": "07:00", "closes": "14:00"' not in spanish_fork:
+        missing.append("Spanish Fork schema Friday hours drifted")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")
