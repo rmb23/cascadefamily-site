@@ -27,7 +27,7 @@ The build copies that value into `site/assets/js/payment.js` as `PAYMENT_PORTAL_
 
 ## Photos
 
-Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the original width). EXIF was already stripped in the supplied files. Springville’s 2012 photos are not copied into the site. Payson has no approved photo, so those slots are a leaf mark and the words “Photograph coming soon.”
+Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the original width). EXIF was already stripped in the supplied files. Springville’s 2012 photos are not copied into the site. Payson has no approved photo, so those slots are a leaf mark.
 
 | Photo | English | Spanish | Where |
 |---|---|---|---|
@@ -53,15 +53,15 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 - Fluoride copy says water naturally contains fluoride, and that toothpaste and varnish are used. It does not discuss a ban or a controversy.
 - Fillings copy compares tooth-colored composite and silver amalgam as materials. It does not discuss composition or toxicity.
 - The English and Spanish on-screen new-patient forms are the supplied phone designs. They do not match each other line for line (for example the late-cancel window and the collection percentage). Both are reproduced as designed, not reconciled. Nothing typed into them is submitted.
-- The mission, the motto, the concierge principle, “We don’t sell, we educate,” and Giving Back are quoted in full on Our approach, including original spelling. Families are told to call rather than assume a discount. The public Giving Back page also retells the community list from the current website and labels the “over $100,000” figure as a historical note from that site.
-- Sedation instruction sheets are not published. The 2011 oral surgery packet is not published. The English extraction sheet that mentioned a personal cell phone is not published. Post-op topics without a finished sheet say “Coming soon. Call us with any questions.” and do not include draft instructions.
+- The team handbook is not published. Our approach does not quote it. The Giving Back page names local causes and does not state a dollar total.
+- Sedation instruction sheets are not published. The 2011 oral surgery packet is not published. The English extraction sheet that mentioned a personal cell phone is not published. Post-op topics without a finished sheet ask the family to call and do not include draft instructions.
 - There is no single practice phone number. Call opens a dialog with the three office numbers. The mobile header and the sticky bar do the same.
 - Online booking and online form submission are not connected to any server. The book page is a list of phone numbers.
 - Google review and old survey links were not republished. They were incomplete and out of date.
 - No map is embedded. Each office links to a Google Maps search so the page does not load a third-party frame.
 - This repository is not connected to a Cloudflare Pages project, and no Cloudflare token is available here. `.github/workflows/pages.yml` deploys `site/` with `actions/deploy-pages` on every push to `main`. The workflow is on `main`, but GitHub returned “Resource not accessible by integration” when the action tried to create the Pages site, and this environment’s token gets the same 403 from the Pages API. Someone with admin access on the repository has to turn on Pages (source: GitHub Actions) before a public URL exists. DNS and `www.cascadefamily.com` were not changed.
 - Old `/about/index.html` is the new About page, not a redirect, because a static host cannot serve `/about/` and also 301 `/about/index.html` somewhere else. The About page links on to Our approach. Every other old HTML path in the inventory map has a `_redirects` rule and a small HTML refresh page.
-- Spanish pages carry the note “Traducción en revisión.” The quoted principles on Our approach stay in English so the official wording is not shortened.
+- Spanish pages do not carry a “translation under review” banner.
 
 ## Placeholders still open
 
@@ -69,7 +69,7 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 - Doctor biographies and portraits.
 - Open Dental payment portal URL.
 - Online form submission and online booking.
-- Post-op sheets marked “Coming soon,” including sedation instructions.
+- Post-op sheets that are not ready yet, including sedation instructions. Those pages ask families to call.
 - A current Medicare sheet, and a Spanish edition of it.
 - Public review links, including Spanish Fork.
 - An office video library. The old Flash games and the empty “coming soon” service stubs are not republished.
