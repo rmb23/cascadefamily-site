@@ -704,6 +704,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["emergency"], page_url("emergency", lang)),
         (content.LINK_LABELS[lang]["forms"], "/visit/forms/" if lang == "en" else "/es/visita/formularios/"),
         (ui["pay"], page_url("pay", lang)),
+        (ui["cost"], page_url("cost", lang)),
         (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
     ]
     learn_links = [
@@ -715,10 +716,12 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["about"], page_url("about", lang)),
         (content.LINK_LABELS[lang]["team"], "/about/team/" if lang == "en" else "/es/nosotros/equipo/"),
         (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
+        ("Reviews" if lang == "en" else "Reseñas", "/about/reviews/" if lang == "en" else "/es/nosotros/resenas/"),
+        ("How we are different" if lang == "en" else "Qué nos hace diferentes", "/visit/comfort/" if lang == "en" else "/es/visita/comodidad/"),
     ]
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
-    translate = f'<div class="wrap"><p class="translate-note">{esc(ui["translate"])}</p></div>' if lang == "es" else ""
+    translate = ""
     css_forms = f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/forms.css")}">' if page.get("forms") else ""
     if page.get("prototype"):
         css_forms += f'<link rel="stylesheet" href="{versioned(ctx, "/assets/css/np-prototype.css")}">'
@@ -803,7 +806,6 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         <div class="nav-mobile-actions">
           <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
           <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
-          <a class="btn secondary" href="#message-emma" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
           <a class="btn secondary" href="{ctx.a("/emergency/" if lang == "en" else "/es/emergencia/")}">{esc(ui["emergency"])}</a>
         </div>
       </nav>
@@ -1190,11 +1192,28 @@ def check_links(pages: list[dict]) -> None:
                         continue
                 if target not in files and not (SITE / target).exists():
                     missing.append(f"{rel} -> {url} ({target})")
-    # Quotes must be complete on the English approach page.
-    approach = (SITE / "about/approach/index.html").read_text(encoding="utf-8")
-    for quote in content.VERBATIM:
-        if quote not in approach:
-            missing.append("Verbatim quote missing from about/approach")
+    # Editor notes, earlier-site talk, and the internal handbook must not be published.
+    banned_public = (
+        "handbook",
+        "manual del equipo",
+        "principio del manual",
+        "traducción en revisión",
+        "earlier website",
+        "old website",
+        "sitio anterior",
+        "right cosmetic",
+        "cascade humanitarian fund",
+        "adjective services",
+        "$100,000",
+        "photos coming soon",
+        "fotos próximamente",
+        "coming soon",
+    )
+    for path in SITE.rglob("*.html"):
+        lowered = path.read_text(encoding="utf-8").lower()
+        for phrase in banned_public:
+            if phrase in lowered:
+                missing.append(f"{path.relative_to(SITE)} still publishes {phrase}")
     # Hero is eager; other content photos are lazy.
     home = (SITE / "index.html").read_text(encoding="utf-8")
     if "hero-photo" not in home or "hero-1400.webp" not in home or "hero-watermark" in home or "lobby-03" in home:
@@ -1208,22 +1227,58 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish home missing logo hero")
     if "Un cuidado que conoce a su familia por su nombre" not in es_home:
         missing.append("Spanish home missing Spanish headline")
-    if "Traducción en revisión." not in es_home:
-        missing.append("Spanish review note missing")
+    if "Traducción en revisión." in es_home:
+        missing.append("Spanish review note still published")
     if "home-trio" not in home or "home-trio" not in es_home:
         missing.append("Homepage three columns missing")
     if "assets/css/site.css?v=" not in home or "assets/js/chat-config.js?v=" not in home or "assets/js/site.js?v=" not in home:
         missing.append("Homepage assets missing cache-busting version")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes the visit as video")
-    if 'href="visit/forms/index.html">New patient forms</a>' not in home:
-        missing.append("New patient forms must link to the forms page")
+    if 'href="visit/forms/new-patient/index.html">New patient form</a>' not in home:
+        missing.append("New patient form must link from the homepage Patient Tools box")
     tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
-    if 'href="../patients/ask/index.html">Ask a question</a>' not in tools_page and ">Ask a question</a>" not in tools_page:
-        missing.append("Ask a question must link from Patient Tools")
-    if ">Hacer una pregunta</a>" not in tools_es:
-        missing.append("Spanish ask link missing")
+    en_tools = [
+        "Request a first time appointment",
+        "Modify an appointment",
+        "Live chat with the office",
+        "New patient form",
+        "Membership plan",
+        "Make a payment",
+        "Start a teledental visit",
+        "Emergency help",
+    ]
+    es_tools = [
+        "Solicitar una primera cita",
+        "Modificar una cita",
+        "Chat en vivo con la oficina",
+        "Formulario para pacientes nuevos",
+        "Plan de membresía",
+        "Hacer un pago",
+        "Iniciar una visita teledental",
+        "Ayuda de emergencia",
+    ]
+
+    def tools_order(text: str, labels: list[str], where: str) -> None:
+        cursor = 0
+        for label in labels:
+            found = text.find(label, cursor)
+            if found < 0:
+                missing.append(f"{where} missing Patient Tools item: {label}")
+                return
+            cursor = found + len(label)
+
+    home_box = home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
+    es_box = es_home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
+    tools_sheet = tools_page.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
+    tools_sheet_es = tools_es.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
+    tools_order(home_box, en_tools, "Homepage Patient Tools box")
+    tools_order(es_box, es_tools, "Spanish homepage Patient Tools box")
+    tools_order(tools_sheet, en_tools, "Patient Tools page")
+    tools_order(tools_sheet_es, es_tools, "Spanish Patient Tools page")
+    if "New patient form (preview)" in tools_page or "prototipo-paciente-nuevo" in tools_page:
+        missing.append("New patient form preview is still listed in Patient Tools")
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
@@ -1281,8 +1336,8 @@ def check_links(pages: list[dict]) -> None:
     emma_pages = {
         "visit/chat/book/index.html": ("NEW PATIENT", "request appointment", "NEW PATIENT"),
         "es/visita/chat/reservar/index.html": ("NEW PATIENT", "request appointment", "PACIENTE NUEVO"),
-        "visit/chat/change/index.html": ("EXISTING PATIENT", "change/cancel", "EXISTING PATIENT"),
-        "es/visita/chat/cambiar/index.html": ("EXISTING PATIENT", "change/cancel", "PACIENTE ACTUAL"),
+        "visit/chat/change/index.html": ("EXISTING PATIENT", "change", "EXISTING PATIENT"),
+        "es/visita/chat/cambiar/index.html": ("EXISTING PATIENT", "change", "PACIENTE ACTUAL"),
         "visit/forms/index.html": ("NEW PATIENT", "new patient forms", "NEW PATIENT"),
         "es/visita/formularios/index.html": ("NEW PATIENT", "new patient forms", "PACIENTE NUEVO"),
         "patients/ask/index.html": ("BOTH", "ask us", "NEW PATIENT"),
@@ -1328,24 +1383,7 @@ def check_links(pages: list[dict]) -> None:
         missing.append("About page missing Join our team")
     if "empleo/" not in about_main_es or "Únase a nuestro equipo" not in about_main_es:
         missing.append("Spanish About page missing Join our team")
-    menu = [
-        (item.get("en"), item.get("es"), item.get("en_url"), item.get("es_url"))
-        for item in content.nav_by_label("About Us")["children"]
-    ]
-    tour = [
-        (item.get("en"), item.get("es"), item.get("en_url"), item.get("es_url"))
-        for item in content.ABOUT_TOUR[:-1]
-    ]
-    if menu != tour or content.ABOUT_TOUR[-1] is not content.ABOUT_CAREERS:
-        missing.append("About Us menu and homepage list drifted")
-    for _, _, en_url, es_url in menu:
-        for url in (en_url, es_url):
-            if url and ("careers" in url or "empleo" in url):
-                missing.append("About Us menu still includes careers")
-    for rel, label, names in (
-        ("index.html", "Join our team", [item[0] for item in menu]),
-        ("es/index.html", "Únase a nuestro equipo", [item[1] for item in menu]),
-    ):
+    for rel, label in (("index.html", "Join our team"), ("es/index.html", "Únase a nuestro equipo")):
         page_html = (SITE / rel).read_text(encoding="utf-8")
         nav = page_html.split('<nav class="main-nav"', 1)[1].split("</nav>", 1)[0]
         box = page_html.split('class="home-link-list"', 1)[1].split("</ul>", 1)[0]
@@ -1353,8 +1391,6 @@ def check_links(pages: list[dict]) -> None:
             missing.append(f"{rel} header still links to careers")
         if label in box or "careers/" in box or "empleo/" in box:
             missing.append(f"{rel} homepage About box still links to careers")
-        if re.findall(r"<a [^>]*>([^<]+)</a>", box) != names:
-            missing.append(f"{rel} homepage About box does not match the menu")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")

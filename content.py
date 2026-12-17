@@ -27,14 +27,14 @@ UI = {
         "visit": "Your Visit",
         "care": "Care",
         "learn": "Learn",
-        "cost": "Cost & Insurance",
-        "about": "About Us",
+        "cost": "Cost & insurance",
+        "about": "About us",
         "book": "Book a visit",
         "call": "Call",
         "menu": "Menu",
         "emergency": "Emergency help",
         "contact": "Contact & hours",
-        "pay": "Pay a bill",
+        "pay": "Make a payment",
         "lang": "Español",
         "helpful": "Helpful links",
         "main_nav": "Main",
@@ -44,7 +44,6 @@ UI = {
         "hours_short": "Mon 8–5, Tue–Thu 7–7, Fri 7–2. Sat–Sun closed.",
         "rights": "Cascade Family Dental. Payson, Spanish Fork, and Springville, Utah.",
         "privacy": "Privacy",
-        "translate": "",
         "call_title": "Call an office",
         "close": "Close",
         "coming_form": "This form is sent online to the office. You can also call us.",
@@ -52,7 +51,7 @@ UI = {
         "redflag_label": "Red flag",
         "redflag": "Call 911 or go to the ER for trouble breathing or swallowing, uncontrolled bleeding, or major facial injury.",
         "learn": "Learn",
-        "about_nav": "About Us",
+        "about_nav": "About us",
     },
     "es": {
         "skip": "Saltar al contenido",
@@ -67,7 +66,7 @@ UI = {
         "menu": "Menú",
         "emergency": "Ayuda de emergencia",
         "contact": "Contacto y horarios",
-        "pay": "Pagar una factura",
+        "pay": "Hacer un pago",
         "lang": "English",
         "helpful": "Enlaces útiles",
         "main_nav": "Principal",
@@ -77,7 +76,6 @@ UI = {
         "hours_short": "Lun 8–17, mar–jue 7–19, vie 7–14. Sáb–dom cerrado.",
         "rights": "Cascade Family Dental. Payson, Spanish Fork y Springville, Utah.",
         "privacy": "Privacidad",
-        "translate": "Traducción en revisión.",
         "call_title": "Llamar a una oficina",
         "close": "Cerrar",
         "coming_form": "Este formulario se envía en línea a la oficina. También puede llamarnos.",
@@ -91,16 +89,16 @@ UI = {
 
 LINK_LABELS = {
     "en": {
-        "forms": "Patient forms",
-        "after": "After your visit",
+        "forms": "New patient form",
+        "after": "Aftercare",
         "faq": "Common questions",
         "team": "Our doctors",
         "giving": "Giving back",
         "careers": "Join our team",
     },
     "es": {
-        "forms": "Formularios",
-        "after": "Después de su visita",
+        "forms": "Formulario para pacientes nuevos",
+        "after": "Cuidados posteriores",
         "faq": "Preguntas frecuentes",
         "team": "Nuestros doctores",
         "giving": "Comunidad",
@@ -578,15 +576,6 @@ FORM_LINKS = {
     },
 }
 
-# Handbook text, quoted in full from the team portal capture. Typos in the source are kept on purpose.
-VERBATIM = [
-    "Cascade Family Dental offers the full range of dental services available while focusing on value, care, and excellence.\n\nOur team is committed to fostering long term relationships with our patients and with their families and friends. We accept most insurances and forms of payment. As a family dentist, we serve patients of all ages.",
-    "Care: This includes: patient comfort, efforts to reduce pain, and taking time to give personal attention with good bedside manners and professionalism.\nIntegrity: This speaks to the importance of always doing the right thing. We take the time and effort necessary to do what is right. We strive to make sure the patient feels more than fairly dealt with in an honest manner.\nExcellence: We deliver the highest quality possible using only the best materials, techniques, and equipment. We continually seek to educate ourselves and our patients.\nValue: We continually strive to exceed our patient's and our own expectation's. We offer many value adding services at no additional cost to our patients. We also work hard to maximize our patients insurance benefits while maintaining an average price structure compared to others in our area.",
-    'Both the Assistant and Hygienist fill this role. Like a concierge at a nice hotel, they are all things to our patients.\nThey check them in, schedule them, and "bring others in as needed" to assist them (such as a Doctor for an exam or the Coordinator for financial/Insurance arrangements.) The Concierge remains with the patient all the way until the end, even walking the patient to the door if possible.\n\nHygienist may, if very thorough, handoff their patients to the Coordinator. Assistants will not handoff, but will stay with the patient and walk them to the door. Good examples of this principle in action include a team member waiting to greet the patent when they arrive, facilitate another team member to help accompanying children with TV or toys, assist a mother with young children to her car, or a receptionist who verifies insurance without an insurance card. It is our charge to find and enjoy ways to exceed our patient\'s expectations.',
-    "Many dental “Gurus” try to teach us to “sell dentistry” or find treatment to use up or “maximize” our patient's dental benefits. We are strongly against this type of behavior. Such behavior can often be self-serving and not very patient oriented.\n\nAs health care professionals, we strive to create a relationship of trust with our patients. The moment we start selling instead of diagnosing, our patients will lose trust in us and our treatment recommendations.\n\nConversely, trust will be established when we tailor our education to each patient's needs. We educate them so they can make educated healthcare decisions according to their family's value system. Remember that \"we work for them.\"\n\nWhen offering adjective services, we must very clearly separate such from treatment recommendations so as to not erode trust.",
-    'We believe strongly in giving back to our communities. Life is about "people helping people." Programs: Preschool Dental Education Field Trips (hygienist-led, goodie bags, No Cavity Kids Club T-shirt); Give Kids a Smile; Community Health Connect; Share a Smile; Medicaid (always take some portion of Medicaid patients); Local Churches (at least 60% off standard prices for church-assisted care); Current Patient Job Loss (free 6-month "Cobra"); Foster Children (everything free); Cascade Humanitarian Fund.',
-]
-
 REDIRECTS = [
     ("/education/index.html", "/learn/"),
     ("/education/fluoride.html", "/learn/prevention-kids/fluoride/"),
@@ -622,9 +611,12 @@ REDIRECTS = [
     ("/tools/PaysonSurvey.html", "/about/reviews/"),
     ("/tools/SpringvilleSurvey.html", "/about/reviews/"),
     ("/tools/comment.html", "/about/reviews/"),
+    ("/es/nosotros/comentarios/", "/es/nosotros/resenas/"),
     ("/about/locations.html", "/contact/"),
     ("/about/staff.html", "/about/team/"),
     ("/about/difference.html", "/visit/comfort/"),
+    ("/about/our-promise/", "/visit/comfort/"),
+    ("/es/nosotros/nuestra-promesa/", "/es/visita/comodidad/"),
     ("/about/giving-back.html", "/about/giving-back/"),
     ("/about/franchise.html", "/about/"),
     ("/NewPatientForm.pdf", "/visit/forms/new-patient/"),
@@ -668,12 +660,12 @@ REDIRECTS = [
 # suggestion=True so the report can list them for Robert.
 _RAW_NAV = [
     {"en": "Home", "es": "Inicio", "en_url": "/", "es_url": "/es/", "section": "home"},
-    {"en": "About Us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
-        {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
-        {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
-        {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
-        {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
-        {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
+    {"en": "About us", "es": "Nosotros", "en_url": "/about/", "es_url": "/es/nosotros/", "section": "about", "children": [
+        {"en": "How we are different", "es": "Qué nos hace diferentes", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
+        {"en": "Our locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
+        {"en": "Our doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
+        {"en": "Giving back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
+        {"en": "Our approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/", "suggestion": True},
     ]},
     {"en": "Services", "es": "Servicios", "en_url": "/care/", "es_url": "/es/cuidado/", "section": "care", "children": [
         {"en": "Comprehensive Exam", "es": "Examen completo", "en_url": "/care/prevention-kids/checkups/", "es_url": "/es/cuidado/prevencion-y-ninos/revisiones/"},
@@ -714,28 +706,29 @@ _RAW_NAV = [
         {"en": "Fluoride Information", "es": "Información sobre el flúor", "en_url": "/learn/prevention-kids/fluoride/", "es_url": "/es/aprender/prevencion-y-ninos/fluor/"},
         {"en": "Video Animations", "es": "Animaciones", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
         {"en": "Games", "es": "Juegos", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
-        {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/", "suggestion": True},
+        {"en": "Aftercare", "es": "Cuidados posteriores", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/", "suggestion": True},
         {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/", "suggestion": True},
     ]},
     {"en": "Tools", "es": "Herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/", "section": "tools", "children": [
-        {"en": "Patient Forms", "es": "Formularios", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
-        {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+        {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
+        {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
         {"en": "Schedule an appointment", "es": "Programar una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
         {"en": "Compare Locations", "es": "Comparar oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
         {"en": "New patients", "es": "Pacientes nuevos", "en_url": "/visit/new-patients/", "es_url": "/es/visita/pacientes-nuevos/", "suggestion": True},
-        {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/", "suggestion": True},
+        {"en": "Cost & insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/", "suggestion": True},
     ]},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/", "section": "about"},
+    {"en": "Reviews", "es": "Reseñas", "en_url": "/about/reviews/", "es_url": "/es/nosotros/resenas/", "section": "about"},
 ]
 
 
 # Learn menu items. The header copies this list into NAV. The homepage Learn
 # box lists that same NAV menu, so adding or removing an item here updates both.
+# Services first, Kids Corner last. The aftercare URL stays /learn/after-your-visit/.
 LEARN_LINKS = [
-    {"en": "After your visit", "es": "Después de su visita", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
-    {"en": "Services We Provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
+    {"en": "Services we provide", "es": "Servicios que ofrecemos", "en_url": "/services/", "es_url": "/es/servicios/"},
+    {"en": "Aftercare", "es": "Cuidados posteriores", "en_url": "/learn/after-your-visit/", "es_url": "/es/aprender/despues-de-su-visita/"},
     {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/"},
-    {"en": "Kids Corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
+    {"en": "Kids corner", "es": "Rincón de niños", "en_url": "/learn/prevention-kids/kids-corner/", "es_url": "/es/aprender/prevencion-y-ninos/rincon-de-ninos/"},
 ]
 
 # Care stays published. It is not a top-nav item; the care hub still lists its own pages.
@@ -744,16 +737,14 @@ CARE_NAV = None
 
 def _regroup_nav(items):
     global CARE_NAV
-    about, services, learn, tools, feedback = items[1:]
+    about, services, learn, tools, reviews = items[1:]
     CARE_NAV = {**services, "en": "Care", "es": "Cuidado"}
     about = {
         **about,
-        "en": "About Us",
+        "en": "About us",
         "es": "Sobre nosotros",
-        "children": [
-            {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-        ] + about["children"] + [
-            feedback,
+        "children": about["children"] + [
+            reviews,
         ],
     }
     learn = {
@@ -768,24 +759,21 @@ def _regroup_nav(items):
     # question panel with the existing prefilled text. They are not new pages.
     tools = {
         **tools,
-        "en": "Patient Tools",
+        "en": "Patient tools",
         "es": "Herramientas para pacientes",
         "children": [
-            {"en": "Request an Appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
-            {"en": "Change or Cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
-            {"en": "Questions About My Chart or Account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
-            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
-            {"en": "Membership Plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
-            {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+            {"en": "Request a first time appointment", "es": "Solicitar una primera cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
+            {"en": "Modify an appointment", "es": "Modificar una cita", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
+            {"en": "Live chat with the office", "es": "Chat en vivo con la oficina", "action": "office-chat"},
+            {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
+            {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
+            {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
-            {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
-            {"en": "Chat with our office", "es": "Chatea con nuestra oficina", "action": "office-chat"},
-            {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/"},
             {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/"},
         ],
     }
     services = {
-        "en": "Services We Provide",
+        "en": "Services we provide",
         "es": "Servicios que ofrecemos",
         "en_url": "/services/",
         "es_url": "/es/servicios/",
@@ -796,35 +784,26 @@ def _regroup_nav(items):
 
 NAV = _regroup_nav(_RAW_NAV)
 
-# Careers stays published. It is not in the header menu or the homepage box.
+# Careers stays on the About page and its tour. The header menu and the
+# homepage About box omit it.
 ABOUT_CAREERS = {
     "en": "Join our team",
     "es": "Únase a nuestro equipo",
     "en_url": "/about/careers/",
     "es_url": "/es/nosotros/empleo/",
 }
-
-ABOUT_TOUR = [
-    {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
-    {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
-    {"en": "Our Locations", "es": "Nuestras oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
-    {"en": "Our Doctors", "es": "Nuestros doctores", "en_url": "/about/team/", "es_url": "/es/nosotros/equipo/"},
-    {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
-    {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
-    {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
-    ABOUT_CAREERS,
-]
+ABOUT_TOUR = list(next(item["children"] for item in NAV if item["en"] == "About us")) + [ABOUT_CAREERS]
 
 
 def section_stepper(lang: str, path: str, href) -> str:
-    """Bottom tour for About Us (hub plus seven pages) and Learn topic pages."""
+    """Bottom tour for About us (hub plus seven pages) and Learn topic pages."""
     en = lang == "en"
     about_hub = "/about/" if en else "/es/nosotros/"
     learn_hub = "/learn/" if en else "/es/aprender/"
     about_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in ABOUT_TOUR]
     learn_steps = [(item["en_url"] if en else item["es_url"], item["en"] if en else item["es"]) for item in LEARN_LINKS]
     if path == about_hub or any(url == path for url, _ in about_steps):
-        steps, hub, hub_name = about_steps, about_hub, "About Us" if en else "Sobre nosotros"
+        steps, hub, hub_name = about_steps, about_hub, "About us" if en else "Sobre nosotros"
         group = hub_name
     elif any(url == path for url, _ in learn_steps):
         steps, hub, hub_name = learn_steps, learn_hub, "Learn" if en else "Aprender"
@@ -852,7 +831,7 @@ def section_stepper(lang: str, path: str, href) -> str:
             f'<a class="btn secondary section-step-btn" href="{href(nxt[0])}">'
             f'{html.escape(next_word)} <span>{html.escape(nxt[1])}</span></a>'
         )
-    label = "About Us sections" if group == ("About Us" if en else "Sobre nosotros") else ("Learn sections" if en else "Secciones de Aprender")
+    label = "About us sections" if group == ("About us" if en else "Sobre nosotros") else ("Learn sections" if en else "Secciones de Aprender")
     return (
         f'<nav class="section-step" aria-label="{html.escape(label)}">'
         f'<ol class="section-step-dots">{"".join(marks)}</ol>'
@@ -870,13 +849,13 @@ def _review_office(office_id: str) -> dict:
     return GOOGLE_REVIEWS[key]
 
 
-def _stars(rating: int) -> str:
-    label = f"{rating} out of 5 stars"
+def _stars(rating: int, en: bool = True) -> str:
+    label = f"{rating} out of 5 stars" if en else f"{rating} de 5 estrellas"
     marks = "★" * rating + "☆" * (5 - rating)
     return f'<p class="review-stars" role="img" aria-label="{e(label)}"><span aria-hidden="true">{marks}</span></p>'
 
 
-def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None) -> str:
+def _review_card(review: dict, office_name: str | None = None, read_url: str | None = None, en: bool = True) -> str:
     author = e(review["display_name"])
     author_url = review.get("author_url") or ""
     if author_url:
@@ -884,11 +863,12 @@ def _review_card(review: dict, office_name: str | None = None, read_url: str | N
     source = "Google"
     if read_url:
         source = f'<a href="{e(read_url)}" target="_blank" rel="noopener">Google</a>'
+    on_source = "Review on" if en else "Reseña en"
     return (
-        f'<article class="review-card">{_stars(int(review["rating"]))}'
+        f'<article class="review-card">{_stars(int(review["rating"]), en)}'
         f'<p class="review-text">{e(review["text"])}</p>'
         f'<p class="review-by"><strong>{author}</strong> <span>{e(review["date_label"])}</span></p>'
-        f'<p class="review-source">Review on {source}</p></article>'
+        f'<p class="review-source">{on_source} {source}</p></article>'
     )
 
 
@@ -929,7 +909,7 @@ def office_reviews(ctx, office) -> str:
     read_url = _office_read_url(office["id"], data)
     shown = _five_star_reviews(data)[:3]
     if shown:
-        cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url) for item in shown) + "</div>"
+        cards = '<div class="review-list">' + "".join(_review_card(item, read_url=read_url, en=en) for item in shown) + "</div>"
     elif office["id"] == "payson" and data.get("rating"):
         note = (
             f'{name} is rated {data["rating"]} on Google.'
@@ -1054,7 +1034,7 @@ def home_reviews(ctx) -> str:
         shown = _five_star_reviews(data)[:3]
         if shown:
             body = '<div class="review-strip">' + "".join(
-                _review_card(item, office["name"], read_url) for item in shown
+                _review_card(item, office["name"], read_url, en) for item in shown
             ) + "</div>"
         elif office["id"] == "payson" and data.get("rating"):
             note = (
@@ -1131,9 +1111,9 @@ def quick_access(ctx) -> str:
             "emergency_note": "Dental emergencies only.",
             "call_office": "Call an office",
             "callback": "Request a callback",
-            "pay": "Pay a bill",
+            "pay": "Make a payment",
             "pay_note": "Pay online on our secure card page.",
-            "forms": "New patient forms",
+            "forms": "New patient form",
             "forms_note": "Health history and office forms.",
             "visit": "Request an appointment",
             "visit_link": "See appointment options",
@@ -1160,9 +1140,9 @@ def quick_access(ctx) -> str:
             "emergency_note": "Solo emergencias dentales.",
             "call_office": "Llamar a una oficina",
             "callback": "Pedir que le llamemos",
-            "pay": "Pagar mi cuenta",
+            "pay": "Hacer un pago",
             "pay_note": "Pague en línea en nuestra página segura de tarjetas.",
-            "forms": "Formularios",
+            "forms": "Formulario para pacientes nuevos",
             "forms_note": "Historia de salud y formularios de la oficina.",
             "visit": "Pedir cita",
             "visit_link": "Ver opciones de cita",
@@ -1391,16 +1371,6 @@ def hero_visual(ctx) -> str:
         "/assets/photos/lobby-01-1600.jpg",
         "/assets/photos/reception-01-1333.jpg",
     ]
-    montage_lines = [
-        "RIGHT COSMETIC",
-        "DENTAL PROVIDER",
-        "YOU CAN TRUST.",
-        "I SPECIALIZE IN",
-        "IS CUSTOM",
-        "YOUR FACIAL FEATURES",
-        "OUR TEAM IS COMMITTED",
-        "",
-    ]
     slides = []
     for i, (alt, src) in enumerate(zip(alts, srcs)):
         if i == 0:
@@ -1421,12 +1391,6 @@ def hero_visual(ctx) -> str:
             media = (
                 f'<img class="hero-photo" src="{ctx.a(src)}" alt="{e(alt)}" width="1800" height="1200" loading="eager" decoding="async">'
             )
-        if i == 2:
-            spans = "".join(
-                f'<span>{e(line)}</span>' if line else '<span class="montage-leaf"></span>'
-                for line in montage_lines
-            )
-            media += f'<div class="montage-captions" aria-hidden="true">{spans}</div>'
         slides.append(f'<div class="hero-slide{" is-on" if i == 0 else ""}" data-hero-slide>{media}</div>')
     dots = []
     for i, alt in enumerate(alts):
@@ -1468,12 +1432,12 @@ def tool_actions(ctx) -> str:
     change = "/visit/chat/change/" if en else "/es/visita/chat/cambiar/"
     buttons = [
         f'<a class="card hit" href="{ctx.a(book)}">{e("Request an appointment" if en else "Pedir una cita")}</a>',
-        f'<a class="card hit" href="{ctx.a(change)}">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
+        f'<a class="card hit" href="{ctx.a(change)}">{e("Modify an appointment" if en else "Modificar una cita")}</a>',
         f'<button type="button" class="card hit" data-open-chat data-chat-topic="account">{e("Questions about my chart or account" if en else "Preguntas sobre mi expediente o cuenta")}</button>',
     ]
     forms = "/visit/forms/" if en else "/es/visita/formularios/"
     buttons.append(
-        f'<a class="card hit" href="{ctx.a(forms)}">{e("New patient forms" if en else "Formularios de paciente nuevo")}</a>'
+        f'<a class="card hit" href="{ctx.a(forms)}">{e("New patient form" if en else "Formulario para pacientes nuevos")}</a>'
     )
     member = "/visit/forms/membership/" if en else "/es/visita/formularios/membresia/"
     buttons.append(
@@ -1535,24 +1499,6 @@ def promise_cards(items) -> str:
     return "".join(
         f'<article class="card promise-card"><h3>{e(title)}</h3><p>{e(text)}</p></article>'
         for title, text in items
-    )
-
-
-def render_our_promise(ctx):
-    en = ctx.lang == "en"
-    items = PROMISES["en" if en else "es"]
-    intro = "These are the promises we make to every family." if en else "Estas son las promesas que hacemos a cada familia."
-    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
-    difference = "/visit/comfort/" if en else "/es/visita/comodidad/"
-    approach_l = "Our approach" if en else "Nuestro enfoque"
-    difference_l = "Our difference" if en else "Nuestra diferencia"
-    return (
-        f'<section class="section"><div class="wrap">'
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1><p>{e(intro)}</p>'
-        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p>'
-        f'<p><a href="{ctx.a(difference)}">{e(difference_l)}</a></p></div>'
-        f'<div class="promise-grid">{promise_cards(items)}</div>'
-        f'</div></section>'
     )
 
 
@@ -1620,8 +1566,8 @@ def render_home(ctx):
         )
     promise_items = [PROMISES[ctx.lang][index] for index in HOME_PROMISE_INDEXES]
     promise_html = promise_cards(promise_items)
-    promise_url = "/about/our-promise/" if ctx.lang == "en" else "/es/nosotros/nuestra-promesa/"
-    promise_link = "See our full promise" if ctx.lang == "en" else "Ver nuestra promesa completa"
+    promise_url = "/visit/comfort/" if ctx.lang == "en" else "/es/visita/comodidad/"
+    promise_link = "See how we are different" if ctx.lang == "en" else "Ver qué nos hace diferentes"
     care_url = "/services/" if ctx.lang == "en" else "/es/servicios/"
     learn_url = "/learn/" if ctx.lang == "en" else "/es/aprender/"
     home = ctx.a("/" if ctx.lang == "en" else "/es/")
@@ -1650,7 +1596,7 @@ def render_home(ctx):
     see_care = "See all services" if ctx.lang == "en" else "Ver todos los servicios"
     cosmetic_l = "Cosmetic dentistry" if ctx.lang == "en" else "Odontología cosmética"
     first_h = "Your first visit" if ctx.lang == "en" else "Su primera visita"
-    forms_l = "New patient forms" if ctx.lang == "en" else "Formularios de paciente nuevo"
+    forms_l = "New patient form" if ctx.lang == "en" else "Formulario para pacientes nuevos"
     tools_h = "Patient tools" if ctx.lang == "en" else "Herramientas para pacientes"
     find_h = "Your office" if ctx.lang == "en" else "Su oficina"
     directions_l = "Directions" if ctx.lang == "en" else "Cómo llegar"
@@ -1713,7 +1659,7 @@ def render_home(ctx):
         for a, b in smiles
     )
     tools = [
-        (pay_url, "Pay a bill" if ctx.lang == "en" else "Pagar una factura"),
+        (pay_url, "Make a payment" if ctx.lang == "en" else "Hacer un pago"),
         (forms_url, forms_l),
         (video_url, "Cascade Teledental"),
         ("#message-emma", message_l),
@@ -1750,28 +1696,6 @@ def render_home(ctx):
 </section>
 <section class="section doorways" id="patient-tools"><div class="wrap">
   <div class="home-trio">{home_menu_columns(ctx)}</div>
-</div></section>
-<section class="section"><div class="wrap form-preview">
-  <div class="prose">
-    <p class="eyebrow">{e("New patients" if ctx.lang=="en" else "Pacientes nuevos")}</p>
-    <h2>{e("A new patient form, on one sheet" if ctx.lang=="en" else "Un formulario de paciente nuevo, en una hoja")}</h2>
-    <p>{e("The same sections as our new-patient form: referral, your information, insurance, our commitment, and a health history. This preview does not send anything." if ctx.lang=="en" else "Las mismas secciones de nuestro formulario de paciente nuevo: remisión, sus datos, seguro, nuestro compromiso y la historia de salud. Esta vista previa no envía nada.")}</p>
-    <p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/" if ctx.lang=="en" else "/es/formularios/prototipo-paciente-nuevo/")}">{e("Try the new patient form" if ctx.lang=="en" else "Probar el formulario de paciente nuevo")}</a></p>
-  </div>
-  <div class="paper-mock" aria-hidden="true">
-    <p class="eyebrow">Cascade Family Dental</p>
-    <h3>{e("New patient intake" if ctx.lang=="en" else "Registro de paciente nuevo")}</h3>
-    <p class="mock-sec">{e("Referral" if ctx.lang=="en" else "Remisión")}</p>
-    <p class="mock-line">{e("Who referred you" if ctx.lang=="en" else "Quién lo refirió")}</p>
-    <p class="mock-sec">{e("Patient information" if ctx.lang=="en" else "Información del paciente")}</p>
-    <p class="mock-line">{e("Last name" if ctx.lang=="en" else "Apellido")}</p>
-    <p class="mock-line">{e("First name" if ctx.lang=="en" else "Nombre")}</p>
-    <p class="mock-line">{e("Birth date" if ctx.lang=="en" else "Fecha de nacimiento")}</p>
-    <p class="mock-sec">{e("Insurance" if ctx.lang=="en" else "Seguro")}</p>
-    <p class="mock-line">{e("Insurance card" if ctx.lang=="en" else "Tarjeta del seguro")}</p>
-    <p class="mock-sec">{e("Our commitment" if ctx.lang=="en" else "Nuestro compromiso")}</p>
-    <p class="mock-sec">{e("Health history" if ctx.lang=="en" else "Historia de salud")}</p>
-  </div>
 </div></section>
 <section class="section"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
@@ -1929,8 +1853,6 @@ def render_pay(ctx):
     # The visible href is the interim URL. payment.js resets it from PAYMENT_PORTAL_URL.
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(title_note)}'
-        f'<!-- PAYMENT_PORTAL_URL: interim CPTeller link from www.cascadefamily.com. '
-        f'Replace the constant in assets/js/payment.js with Open Dental\'s Payment Portal URL when it exists. -->'
         f'<p><a class="btn gold" data-payment-portal href="{PAYMENT_URL}" target="_blank" rel="noopener noreferrer">{e(button)}</a></p>'
         f'<p class="muted">{e("This opens the payment company in a new tab. We do not see your card number on this website.") if ctx.lang=="en" else "Esto abre la página de pagos en una pestaña nueva. Este sitio no ve el número de su tarjeta."}</p>'
         f'</div>'
@@ -1942,20 +1864,20 @@ def render_visit(ctx):
         intro = "A visit should feel calm and clear. Start here if you are new, if you need forms, or if you have an urgent dental concern."
         cards = [
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
-            ("/visit/chat/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
-            ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
+            ("/visit/chat/book/", "Book a visit", "Call the office you want."),
+            ("/visit/forms/", "New patient form", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
-            ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
+            ("/visit/comfort/", "How we are different", "The promises we make, plus massage chairs, a movie, and a tree house."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
     else:
         intro = "Una visita debe sentirse tranquila y clara. Empiece aquí si es nuevo, si necesita formularios, o si tiene un problema dental urgente."
         cards = [
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
-            ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
-            ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
+            ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera."),
+            ("/es/visita/formularios/", "Formulario para pacientes nuevos", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
-            ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
+            ("/es/visita/comodidad/", "Qué nos hace diferentes", "Las promesas que hacemos, más sillones con masaje, una película y una casa del árbol."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
@@ -1979,7 +1901,7 @@ def render_new_patients(ctx):
         ]
     lis = "".join(f"<li>{e(s)}</li>" for s in steps)
     forms = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
-    label = "Patient forms" if ctx.lang == "en" else "Formularios para pacientes"
+    label = "New patient form" if ctx.lang == "en" else "Formulario para pacientes nuevos"
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1><ol>{lis}</ol><p><a href="{ctx.a(forms)}">{e(label)}</a></p>'
         f'{book(ctx)}{ask_emma(ctx, "forms")}</div>'
@@ -1994,16 +1916,16 @@ EMMA_TASKS = {
         "es_text": "Pedir una cita. El equipo confirmará la hora.",
     },
     "change": {
-        "en_label": "Change or cancel an appointment",
-        "es_label": "Cambiar o cancelar una cita",
-        "en_text": "I'd like to change or cancel my appointment. The team will confirm the new time.",
-        "es_text": "Quisiera cambiar o cancelar mi cita. El equipo confirmará la nueva hora.",
+        "en_label": "Modify an appointment",
+        "es_label": "Modificar una cita",
+        "en_text": "I'd like to modify my appointment. The team will confirm the new time.",
+        "es_text": "Quisiera modificar mi cita. El equipo confirmará la nueva hora.",
     },
     "forms": {
-        "en_label": "New patient forms",
-        "es_label": "Formularios de paciente nuevo",
-        "en_text": "New patient forms",
-        "es_text": "Formularios de paciente nuevo",
+        "en_label": "New patient form",
+        "es_label": "Formulario para pacientes nuevos",
+        "en_text": "New patient form",
+        "es_text": "Formulario para pacientes nuevos",
     },
     "insurance": {
         "en_label": "Insurance and payment questions",
@@ -2038,7 +1960,7 @@ def emma_home(ctx) -> str:
     intro = "The office answers in English or Spanish, day or night." if en else "La oficina responde en inglés o en español, de día o de noche."
     note = "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta."
     cards = []
-    for key in ("appointment", "change", "forms", "insurance", "care"):
+    for key in ("appointment", "change", "forms", "insurance"):
         title, text = emma_task(ctx, key)
         cards.append(
             f'<button type="button" class="card emma-task" data-open-message data-emma-text="{html.escape(text, quote=True)}">{e(title)}</button>'
@@ -2090,7 +2012,7 @@ def message_form(ctx) -> str:
     }
     t = {key: e(value) for key, value in labels.items()}
     chips = []
-    for key in ("appointment", "change", "forms", "insurance", "care"):
+    for key in ("appointment", "change", "forms", "insurance"):
         title, text = emma_task(ctx, key)
         chips.append(
             f'<button type="button" class="emma-chip" data-emma-fill="{html.escape(text, quote=True)}" aria-pressed="false">{e(title)}</button>'
@@ -2133,14 +2055,14 @@ def request_form(ctx, preset="request") -> str:
         intro = "Send a request. Our team will contact you to confirm a time. Sending this form does not book the visit by itself."
         task = "What do you need?"
         request_opt = "Request an appointment"
-        change_opt = "Change or cancel an appointment"
+        change_opt = "Modify an appointment"
         note = "Anything we should know"
         send = "Send request"
     else:
         intro = "Envíe una solicitud. Nuestro equipo se comunicará con usted para confirmar una hora. Enviar este formulario no reserva la visita por sí solo."
         task = "¿Qué necesita?"
         request_opt = "Pedir una cita"
-        change_opt = "Cambiar o cancelar una cita"
+        change_opt = "Modificar una cita"
         note = "Algo que debamos saber"
         send = "Enviar solicitud"
     labels = {
@@ -2192,9 +2114,9 @@ def render_book(ctx):
 def render_schedule(ctx, preset):
     en = ctx.lang == "en"
     note = (
-        "Chat is not connected on this site yet. Send the request below, or call. Sending the form does not book the visit by itself."
+        "Send the request below, or call. Sending the form does not book the visit by itself."
         if en else
-        "El chat todavía no está conectado en este sitio. Envíe la solicitud de abajo, o llame. Enviar el formulario no reserva la visita por sí solo."
+        "Envíe la solicitud de abajo, o llame. Enviar el formulario no reserva la visita por sí solo."
     )
     phones = "".join(
         f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
@@ -2364,11 +2286,11 @@ def render_emma_change(ctx):
         "Díganos qué hay que cambiar. Nuestro equipo se comunica con usted para confirmar. Enviar el formulario no cambia la visita por sí solo."
     )
     note = (
-        "We verify your identity before we change or cancel an appointment."
+        "We verify your identity before we modify an appointment."
         if en else
-        "Verificamos su identidad antes de cambiar o cancelar una cita."
+        "Verificamos su identidad antes de modificar una cita."
     )
-    return _emma_request(ctx, "EXISTING PATIENT", "change/cancel", intro, "change", note)
+    return _emma_request(ctx, "EXISTING PATIENT", "change", intro, "change", note)
 
 
 def render_emma_membership(ctx):
@@ -2473,7 +2395,6 @@ def render_forms_hub(ctx):
         cards = [
             ("/visit/forms/new-patient/", "New patient form", "Referral, your information, insurance, office policies, and a health history."),
             ("/visit/forms/membership/", "Membership plan", "For a household without dental insurance."),
-            ("/forms/new-patient-prototype/", "New patient form (preview)", "An English preview. Nothing you type on that page is sent."),
         ]
     else:
         cards = [
@@ -2581,8 +2502,8 @@ def render_commitment_es(ctx):
 
 def render_membership_es(ctx):
     paras = [
-        "El plan de membresía es para familias sin seguro dental que vienen a sus limpiezas. Llame a la oficina para conocer las condiciones vigentes. Esta página no publica precios de exámenes ni de radiografías.",
-        "El formulario en español está en el sitio y se envía a la oficina.",
+        "El plan de membresía es para familias sin seguro dental que vienen a sus limpiezas. Llame a la oficina para conocer las condiciones vigentes.",
+        "El formulario se envía a la oficina.",
     ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
@@ -2634,8 +2555,12 @@ def render_video(ctx):
 
 
 def render_comfort(ctx):
-    if ctx.lang == "en":
-        intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
+    en = ctx.lang == "en"
+    if en:
+        promise_h = "Our promise"
+        promise_intro = "These are the promises we make to every family."
+        comfort_h = "Comfort and the kids’ room"
+        comfort_intro = "The offices are set up so a long appointment can still feel quiet."
         items = [
             "A quiet waiting room with a waterfall.",
             "A soundproof kids’ room with a tree house, books, games, and toys.",
@@ -2647,7 +2572,10 @@ def render_comfort(ctx):
             "Evening hours Tuesday through Thursday.",
         ]
     else:
-        intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
+        promise_h = "Nuestra promesa"
+        promise_intro = "Estas son las promesas que hacemos a cada familia."
+        comfort_h = "Comodidad y el cuarto de niños"
+        comfort_intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma."
         items = [
             "Una sala de espera tranquila con una fuente.",
             "Un cuarto de niños insonorizado, con casa del árbol, libros, juegos y juguetes.",
@@ -2658,11 +2586,18 @@ def render_comfort(ctx):
             "“Visitas felices” cortas para niños de unos 2 a 4 años, para que el sillón sea familiar antes de cualquier tratamiento.",
             "Horario de tarde de martes a jueves.",
         ]
+    approach = "/about/approach/" if en else "/es/nosotros/enfoque/"
+    approach_l = "Our approach" if en else "Nuestro enfoque"
+    sedation = "/visit/sedation/" if en else "/es/visita/sedacion/"
+    sedation_l = "If you are nervous" if en else "Si está nervioso"
     lis = "".join(f"<li>{e(i)}</li>" for i in items)
-    sedation = "/visit/sedation/" if ctx.lang == "en" else "/es/visita/sedacion/"
-    sedation_l = "If you are nervous" if ctx.lang == "en" else "Si está nervioso"
+    cards = promise_cards(PROMISES["en" if en else "es"])
     return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul>'
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>'
+        f'<h2>{e(promise_h)}</h2>{p(promise_intro)}'
+        f'<p><a href="{ctx.a(approach)}">{e(approach_l)}</a></p></div>'
+        f'<div class="promise-grid">{cards}</div>'
+        f'<div class="prose promise-follow"><h2>{e(comfort_h)}</h2>{p(comfort_intro)}<ul>{lis}</ul>'
         f'<p><a href="{ctx.a(sedation)}">{e(sedation_l)}</a></p></div>'
     )
 
@@ -2671,13 +2606,13 @@ def render_sedation(ctx):
     if ctx.lang == "en":
         paras = [
             "Many people are nervous in the dental chair. Tell us. We can often use nitrous oxide, sometimes called laughing gas, including for children who need help settling.",
-            "For some oral surgery, stronger sedation may be part of the plan. You will see a consent form and have time to ask questions before the day. We do not have a separate sedation instruction sheet in the form set on this site.",
+            "For some oral surgery, stronger sedation may be part of the plan. You will see a consent form and have time to ask questions before the day.",
             "Call us and we will walk through how to prepare. Do not follow instructions from an old printout if we have given you a newer one.",
         ]
     else:
         paras = [
             "Muchas personas se ponen nerviosas en el sillón. Díganoslo. A menudo podemos usar óxido nitroso, a veces llamado gas de la risa, también con niños que necesitan ayuda para calmarse.",
-            "En algunas cirugías orales, una sedación más profunda puede ser parte del plan. Verá un consentimiento y tendrá tiempo para preguntar antes del día. No tenemos una hoja aparte de instrucciones de sedación en los formularios de este sitio.",
+            "En algunas cirugías orales, una sedación más profunda puede ser parte del plan. Verá un consentimiento y tendrá tiempo para preguntar antes del día.",
             "Llámenos y repasamos cómo prepararse. No siga instrucciones de una hoja vieja si le dimos una más nueva.",
         ]
     return section(
@@ -2920,7 +2855,7 @@ LEARN_SERVICES = [
 
 def render_services_page(ctx):
     en = ctx.lang == "en"
-    intro = "Every service our offices provide. Each name opens the page we already have for it." if en else "Cada servicio que ofrecen nuestras oficinas. Cada nombre abre la página que ya tenemos para ese servicio."
+    intro = "Every service our offices provide." if en else "Cada servicio que ofrecen nuestras oficinas."
     items = "".join(
         f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h3>{e(item["en"] if en else item["es"])}</h3></a>'
         for item in LEARN_SERVICES
@@ -2948,7 +2883,7 @@ def render_learn_hub(ctx):
 
 
 def render_postop_hub(ctx):
-    intro = "Find the sheet for your procedure. If a sheet is not ready, call us. We will not post draft medical instructions." if ctx.lang == "en" else "Encuentre la hoja de su procedimiento. Si una hoja no está lista, llámenos. No publicamos instrucciones médicas en borrador."
+    intro = "Find the sheet for your procedure. If a sheet is not ready, call us." if ctx.lang == "en" else "Encuentre la hoja de su procedimiento. Si una hoja no está lista, llámenos."
     search = "Search sheets" if ctx.lang == "en" else "Buscar hojas"
     groups = {}
     for item in POSTOP:
@@ -2967,7 +2902,7 @@ def render_postop_hub(ctx):
             status = item["status"][0 if ctx.lang == "en" else 1]
             cards.append(f'<a class="card" data-filter-item="{e(title)} {e(status)}" href="{ctx.a(url)}"><h3>{e(title)}</h3><p>{e(status)}</p></a>')
         html_groups.append(f'<h2>{e(labels[ctx.lang][key])}</h2><div class="postop-list">{"".join(cards)}</div>')
-    sedation = "Sedation instructions: we do not have that sheet in this set. Call us with any questions." if ctx.lang == "en" else "Instrucciones de sedación: no tenemos esa hoja en este conjunto. Llámenos si tiene alguna pregunta."
+    sedation = "For sedation instructions, call us with any questions." if ctx.lang == "en" else "Para instrucciones de sedación, llámenos si tiene alguna pregunta."
     return section(
         f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}{after_hours_line(ctx)}<p class="soon">{e(sedation)}</p></div>'
         f'<p><label>{e(search)}<input class="search" data-filter type="search" autocomplete="off"></label></p>'
@@ -2979,8 +2914,8 @@ def render_postop(item):
     def _render(ctx):
         lang = 0 if ctx.lang == "en" else 1
         if item["soon"]:
-            line = "Coming soon. Call us with any questions." if ctx.lang == "en" else "Pronto. Llámenos si tiene alguna pregunta."
-            body = f'<p class="soon">{e(line)}</p>' + p("We are not publishing draft instructions for this." if ctx.lang == "en" else "No publicamos instrucciones en borrador para esto.")
+            line = "Call us with any questions." if ctx.lang == "en" else "Llámenos si tiene alguna pregunta."
+            body = p(line)
         else:
             body = "".join(p(x) for x in item["paras"][lang])
             links = []
@@ -2999,20 +2934,20 @@ def render_faq(ctx):
     if ctx.lang == "en":
         items = [
             ("Do you take my insurance?", "We accept most dental plans and we bill the plan for you. Call with the name on your card and we will help you understand what it says. Your plan, not our website, decides what it pays."),
-            ("I don’t have insurance.", "Ask about the membership plan. Call the office for the current terms. This site does not list prices for exams or x-rays."),
+            ("I don’t have insurance.", "Ask about the membership plan. Call the office for the current terms."),
             ("What should I bring?", "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team."),
             ("Do you see children?", "Yes. Families are the point of the practice. Little ones can come for a short happy visit around ages 2 to 4."),
             ("Can I use Cascade Teledental?", "Cascade Teledental is for urgent dental concerns during office hours, such as sudden pain, swelling, a broken tooth, or a problem after treatment. It isn't for routine checkups or general questions. Trouble breathing, uncontrolled bleeding, or a major injury belongs in the ER."),
-            ("How do I pay?", "Use Pay a bill for the secure card page. At the office we also take cash, checks, and CareCredit."),
+            ("How do I pay?", "Make a payment opens the secure card page. At the office we also take cash, checks, and CareCredit."),
         ]
     else:
         items = [
             ("¿Aceptan mi seguro?", "Aceptamos la mayoría de los planes dentales y facturamos al plan por usted. Llame con el nombre de su tarjeta y le ayudamos a entender lo que dice. Su plan, no este sitio, decide lo que paga."),
-            ("No tengo seguro.", "Pregunte por el plan de membresía. Llame a la oficina para conocer las condiciones vigentes. Este sitio no publica precios de exámenes ni de radiografías."),
+            ("No tengo seguro.", "Pregunte por el plan de membresía. Llame a la oficina para conocer las condiciones vigentes."),
             ("¿Qué debo traer?", "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo."),
             ("¿Atienden niños?", "Sí. Las familias son el centro de la práctica. Los pequeños pueden venir a una visita feliz corta alrededor de los 2 a 4 años."),
             ("¿Puedo usar Cascade Teledental?", "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina, como dolor repentino, hinchazón, un diente roto o un problema después de un tratamiento. No es para chequeos de rutina ni preguntas generales. La dificultad para respirar, el sangrado que no se controla o una lesión grave corresponden a urgencias."),
-            ("¿Cómo pago?", "Use Pagar una factura para la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
+            ("¿Cómo pago?", "Hacer un pago abre la página segura de tarjetas. En la oficina también aceptamos efectivo, cheques y CareCredit."),
         ]
     blocks = "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{blocks}</div>')
@@ -3026,7 +2961,7 @@ def render_cost(ctx):
             ("/cost/membership/", "Membership plan", "For patients without insurance. Call for current terms."),
             ("/cost/medicare/", "Medicare discount plan", "A printed plan for patients with Medicare and no dental coverage."),
             ("/cost/payment-options/", "Payment options", "Cards, CareCredit, cash, and checks."),
-            ("/pay/", "Pay a bill", "The secure card page."),
+            ("/pay/", "Make a payment", "The secure card page."),
         ]
     else:
         intro = "Preferimos que entienda el costo antes de empezar. Estas páginas explican el seguro, el plan de membresía, el plan de descuento de Medicare y las formas de pagar."
@@ -3035,7 +2970,7 @@ def render_cost(ctx):
             ("/es/costos-y-seguros/membresia/", "Plan de membresía", "Para pacientes sin seguro. Llame para conocer las condiciones vigentes."),
             ("/es/costos-y-seguros/medicare/", "Plan de descuento de Medicare", "Una hoja impresa para pacientes con Medicare y sin cobertura dental."),
             ("/es/costos-y-seguros/formas-de-pago/", "Formas de pago", "Tarjetas, CareCredit, efectivo y cheques."),
-            ("/es/pagar/", "Pagar una factura", "La página segura de tarjetas."),
+            ("/es/pagar/", "Hacer un pago", "La página segura de tarjetas."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
     return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{grid}</div>')
@@ -3064,12 +2999,12 @@ def render_membership(ctx):
     if ctx.lang == "en":
         paras = [
             "The membership plan is for patients who do not have dental insurance and who come for regular cleanings.",
-            "Call the office for the current terms. This page does not list prices for exams or x-rays.",
+            "Call the office for the current terms.",
         ]
     else:
         paras = [
             "El plan de membresía es para pacientes sin seguro dental que vienen a limpiezas regulares.",
-            "Llame a la oficina para conocer las condiciones vigentes. Esta página no publica precios de exámenes ni de radiografías.",
+            "Llame a la oficina para conocer las condiciones vigentes.",
         ]
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}'
@@ -3082,12 +3017,12 @@ def render_medicare(ctx):
     if ctx.lang == "en":
         paras = [
             "Medicare itself does not cover routine dental care. Ask the office about a discount plan for patients who have Medicare and no dental coverage.",
-            "Call for the current terms. This page does not list prices for exams or x-rays.",
+            "Call for the current terms.",
         ]
     else:
         paras = [
             "Medicare por sí mismo no cubre el cuidado dental de rutina. Pregunte en la oficina por un plan de descuento para pacientes que tienen Medicare y no tienen cobertura dental.",
-            "Llame para conocer las condiciones vigentes. Esta página no publica precios de exámenes ni de radiografías.",
+            "Llame para conocer las condiciones vigentes.",
         ]
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.calls()}</div>')
 
@@ -3097,13 +3032,13 @@ def render_payment_options(ctx):
         paras = [
             "At the office we accept cash, checks, MasterCard, Visa, Discover, American Express, and CareCredit.",
             "Ask the office what financing is available for your visit.",
-            "To pay a balance from home, use Pay a bill. That page opens the current secure card portal.",
+            "To pay a balance from home, use Make a payment. That page opens the current secure card portal.",
         ]
     else:
         paras = [
             "En la oficina aceptamos efectivo, cheques, MasterCard, Visa, Discover, American Express y CareCredit.",
             "Pregunte en la oficina qué financiamiento hay para su visita.",
-            "Para pagar un saldo desde casa, use Pagar una factura. Esa página abre el portal seguro de tarjetas que usamos ahora.",
+            "Para pagar un saldo desde casa, use Hacer un pago. Esa página abre el portal seguro de tarjetas que usamos ahora.",
         ]
     pay = "/pay/" if ctx.lang == "en" else "/es/pagar/"
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}<p><a class="btn gold" href="{ctx.a(pay)}">{e(ctx.t("pay"))}</a></p></div>')
@@ -3156,9 +3091,7 @@ def render_about(ctx):
         "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
     )
     here = "/about/" if en else "/es/nosotros/"
-    # The header menu and homepage box omit careers. This page still links to it.
-    about_links = list(nav_by_label("About Us")["children"]) + [ABOUT_CAREERS]
-    sheet = nav_sheet(ctx, about_links, here, "About Us" if en else "Sobre nosotros")
+    sheet = nav_sheet(ctx, ABOUT_TOUR, here, "About us" if en else "Sobre nosotros")
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
@@ -3167,18 +3100,9 @@ def render_about(ctx):
 
 
 def render_approach(ctx):
-    labels = {
-        "en": ["Mission", "Motto", "Concierge Principle", "We Don’t Sell, We Educate", "Giving Back"],
-        "es": ["Misión", "Lema", "Principio del conserje", "No vendemos, educamos", "Retribuir"],
-    }
-    note = "The handbook text below is quoted in full, in English, including the wording of the original." if ctx.lang == "en" else "El texto del manual se cita completo, en inglés, con la redacción original. La traducción de estas páginas está en revisión."
-    blocks = []
-    for label, quote in zip(labels[ctx.lang], VERBATIM):
-        blocks.append(f'<h2>{e(label)}</h2><blockquote class="verbatim" lang="en">{e(quote)}</blockquote>')
     return section(
-        f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(note)}</div>'
+        f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1></div>'
         f'{ctx.figure("mirror", "(max-width: 800px) 100vw, 420px")}</div>'
-        f'<div class="prose">{"".join(blocks)}</div>'
     )
 
 
@@ -3210,32 +3134,26 @@ def render_doctor(item):
 def render_giving(ctx):
     if ctx.lang == "en":
         paras = [
-            "The public site has long described Cascade as part of Utah County, not only a place that treats teeth. With patients’ support, the practice has contributed to local causes. The earlier website named a total of over $100,000. We are leaving that figure as a historical note from that site, not as a new tally.",
-            "Causes named there include Give Kids A Smile, the Utah Food Bank, local HOSA clubs, local FFA, Tintic High School sports, Payson city events, Santaquin parks and recreation, and the Payson chamber.",
-            "The team handbook’s Giving Back principle is quoted in full on Our approach. It names additional assistance programs. If you think one of them applies to your family, call the office and ask. Please don’t assume a discount from this page alone.",
+            "Cascade is part of Utah County, not only a place that treats teeth. With patients’ support, the practice has contributed to local causes.",
+            "Local causes include Give Kids A Smile, the Utah Food Bank, local HOSA clubs, local FFA, Tintic High School sports, Payson city events, Santaquin parks and recreation, and the Payson chamber.",
         ]
     else:
         paras = [
-            "El sitio público ha descrito a Cascade, desde hace años, como parte del condado de Utah, no solo como un lugar que trata dientes. Con el apoyo de los pacientes, la práctica ha contribuido a causas locales. El sitio anterior nombraba un total de más de $100,000. Dejamos esa cifra como una nota histórica de ese sitio, no como una cuenta nueva.",
-            "Las causas nombradas allí incluyen Give Kids A Smile, el Utah Food Bank, clubes locales de HOSA, FFA local, deportes de Tintic High School, eventos de la ciudad de Payson, parques y recreación de Santaquin, y la cámara de Payson.",
-            "El principio de retribuir del manual del equipo está citado completo en Nuestro enfoque. Nombra programas de ayuda adicionales. Si cree que uno aplica a su familia, llame a la oficina y pregunte. No dé por hecho un descuento solo con esta página.",
+            "Cascade es parte del condado de Utah, no solo un lugar que trata dientes. Con el apoyo de los pacientes, la práctica ha contribuido a causas locales.",
+            "Las causas locales incluyen Give Kids A Smile, el Utah Food Bank, clubes locales de HOSA, FFA local, deportes de Tintic High School, eventos de la ciudad de Payson, parques y recreación de Santaquin, y la cámara de Payson.",
         ]
-    approach = "/about/approach/" if ctx.lang == "en" else "/es/nosotros/enfoque/"
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}<p><a href="{ctx.a(approach)}">{e("Read the handbook principle" if ctx.lang=="en" else "Leer el principio del manual")}</a></p></div>')
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>')
 
 
 def render_reviews(ctx):
-    if ctx.lang == "en":
-        paras = [
-            "Praise and honest criticism both help. The old website pointed at surveys and Google review links for Payson and Springville only, and those links are out of date. Spanish Fork was not included. We are not republishing them.",
-            "For now, call the office or send a note to the office email. A person reads it. There is no chat bot on this site.",
-        ]
-    else:
-        paras = [
-            "El elogio y la crítica honesta ayudan. El sitio anterior apuntaba a encuestas y a enlaces de reseñas de Google solo para Payson y Springville, y esos enlaces están desactualizados. Spanish Fork no estaba incluido. No los volvemos a publicar.",
-            "Por ahora, llame a la oficina o envíe una nota al correo de la oficina. Una persona lo lee. En este sitio no hay un chat automático.",
-        ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{ctx.calls()}</div>')
+    en = ctx.lang == "en"
+    intro = (
+        "Patients review Cascade Family Dental on Google. These are reviews we have on file for each office."
+        if en else
+        "Los pacientes reseñan a Cascade Family Dental en Google. Estas son las reseñas que tenemos de cada oficina."
+    )
+    blocks = "".join(office_reviews(ctx, office) for office in OFFICES)
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{blocks}')
 
 
 def render_careers(ctx):
@@ -3256,14 +3174,14 @@ def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
             "When you send a form on this website, it is emailed to the office. Please don’t include more health detail than the form asks for.",
-            "There is no chat bot and no advertising tracker built into these pages. Paying a bill opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
+            "There is no chat bot and no advertising tracker built into these pages. Make a payment opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
             "Cuando envía un formulario en este sitio, se manda por correo a la oficina. Por favor no incluya más datos de salud de los que pide el formulario.",
-            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Pagar una factura abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
+            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Hacer un pago abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
@@ -3400,9 +3318,9 @@ CARE = [
             T("implants", "implantes", "Dental implants", "Implantes dentales",
               "A post in the bone, then a tooth.", "Un poste en el hueso, y después un diente.",
               ["An implant is a post placed in the jaw, with a tooth attached after the area has healed. It does not clasp the teeth beside it.",
-               "Some steps may be done with a specialist. We will tell you who does which part, and what the healing asks of you, before you decide. We are not naming a brand on this page."],
+               "Some steps may be done with a specialist. We will tell you who does which part, and what the healing asks of you, before you decide."],
               ["Un implante es un poste colocado en el hueso, con un diente que se fija después de que la zona sana. No se apoya en los dientes de al lado.",
-               "Algunos pasos pueden hacerlos con un especialista. Le diremos quién hace cada parte, y qué le pide la cicatrización, antes de que decida. En esta página no nombramos una marca."],
+               "Algunos pasos pueden hacerlos con un especialista. Le diremos quién hace cada parte, y qué le pide la cicatrización, antes de que decida."],
               learn=("/learn/missing-teeth/implants/", "/es/aprender/dientes-ausentes/implantes/")),
             T("dentures", "dentaduras", "Modern dentures", "Dentaduras modernas",
               "Replace several teeth, and keep them fitting.", "Reemplazar varios dientes y mantener el ajuste.",
@@ -3420,9 +3338,9 @@ CARE = [
             T("extractions", "extracciones", "Extractions", "Extracciones",
               "When keeping the tooth is not the kind choice.", "Cuando conservar el diente no es lo más amable.",
               ["Sometimes a tooth is too broken, too loose, or too infected to keep. We say why, what the visit is like, and how the area is cared for afterward.",
-               "Printed instructions, in English and Spanish, are on the After your visit page. Read them before the day if you can."],
+               "Printed instructions, in English and Spanish, are on the Aftercare page. Read them before the day if you can."],
               ["A veces un diente está demasiado roto, demasiado flojo o demasiado infectado para conservarlo. Decimos por qué, cómo es la visita y cómo se cuida la zona después.",
-               "Las instrucciones impresas, en inglés y en español, están en Después de su visita. Léalas antes del día si puede."]),
+               "Las instrucciones impresas, en inglés y en español, están en Cuidados posteriores. Léalas antes del día si puede."]),
             T("wisdom-teeth", "muelas-del-juicio", "Wisdom teeth removal", "Extracción de muelas del juicio",
               "Removed when they cause trouble, not by default.", "Se sacan cuando causan problemas, no por costumbre.",
               ["Wisdom teeth are the last molars. They come out when they hurt, when they are hard to clean, or when they crowd other teeth. A wisdom tooth that is quiet and cleanable can often stay.",
@@ -3599,11 +3517,9 @@ LEARN = [
                "Venga cuando usted también pueda estar en calma. Los niños toman el ánimo de la sala. Si quiere una visita feliz sin tratamiento planeado, dígalo cuando llame."],
               care=("/care/prevention-kids/children/", "/es/cuidado/prevencion-y-ninos/ninos/")),
             T("kids-corner", "rincon-de-ninos", "Kids’ corner", "Rincón de niños",
-              "No Flash games. A calmer way to get ready.", "Sin juegos en Flash. Una forma más tranquila de prepararse.",
-              ["The old website linked to four tooth games on the American Dental Association site. They were built for Flash, and those links no longer work. We took them down rather than send families to a dead page.",
-               "We also do not have an office video library posted yet. If you want to practice before a visit, read the first-visit note, or call and ask for a happy visit. The kids’ room, with its tree house, is there on the day."],
-              ["El sitio anterior enlazaba cuatro juegos de dientes en el sitio de la Asociación Dental Americana. Estaban hechos para Flash, y esos enlaces ya no funcionan. Los quitamos en lugar de enviar a las familias a una página muerta.",
-               "Tampoco tenemos todavía una videoteca de la oficina publicada. Si quiere practicar antes de una visita, lea la nota de la primera visita, o llame y pida una visita feliz. El cuarto de niños, con su casa del árbol, está ahí el día de la cita."]),
+              "A calmer way to get ready.", "Una forma más tranquila de prepararse.",
+              ["If you want to practice before a visit, read the first-visit note, or call and ask for a happy visit. The kids’ room, with its tree house, is there on the day."],
+              ["Si quiere practicar antes de una visita, lea la nota de la primera visita, o llame y pida una visita feliz. El cuarto de niños, con su casa del árbol, está ahí el día de la cita."]),
         ],
     },
     {
@@ -3630,9 +3546,9 @@ LEARN = [
             T("root-canal", "endodoncia", "What to expect with a root canal", "Qué esperar de una endodoncia",
               "The visit, in ordinary words.", "La visita, con palabras comunes.",
               ["The soft center of a tooth can become inflamed or infected. A root canal removes that tissue, cleans the canal, and seals it. The tooth can then stay in place.",
-               "The visit is done with numbing, the same way a filling is. Afterward the tooth may be tender for a few days. Many of these teeth need a crown so they do not crack later. Printed after-care for root canals is not on this site yet. Call us and we will tell you how to get through the first night."],
+               "The visit is done with numbing, the same way a filling is. Afterward the tooth may be tender for a few days. Many of these teeth need a crown so they do not crack later. Call us and we will tell you how to get through the first night."],
               ["El centro blando de un diente puede inflamarse o infectarse. Una endodoncia retira ese tejido, limpia el conducto y lo sella. El diente puede entonces quedarse en su lugar.",
-               "La visita se hace con anestesia, igual que un empaste. Después el diente puede estar sensible por unos días. Muchos de estos dientes necesitan una corona para que no se fracturen después. El cuidado escrito después de una endodoncia todavía no está en este sitio. Llámenos y le diremos cómo pasar la primera noche."],
+               "La visita se hace con anestesia, igual que un empaste. Después el diente puede estar sensible por unos días. Muchos de estos dientes necesitan una corona para que no se fracturen después. Llámenos y le diremos cómo pasar la primera noche."],
               care=("/care/restorative/root-canals/", "/es/cuidado/restauracion/endodoncia/")),
         ],
     },
@@ -3698,9 +3614,9 @@ LEARN = [
             T("whitening", "blanqueamiento", "Whitening: trays, the office, and the store", "Blanqueamiento: férulas, la oficina y la tienda",
               "What each one can and cannot do.", "Lo que cada uno puede y no puede hacer.",
               ["Custom trays hold the gel on your teeth and keep it off the gums. You wear them at home for a stretch of days. In-office whitening is faster and is still something we only do after we have checked that the teeth and gums are ready.",
-               "A one-size tray from a store leaks gel and can burn the gums. It also will not change a crown, a filling, or a white spot that is in the enamel itself. If a tooth is sensitive, we pause. The take-home bleaching sheet is linked from After your visit."],
+               "A one-size tray from a store leaks gel and can burn the gums. It also will not change a crown, a filling, or a white spot that is in the enamel itself. If a tooth is sensitive, we pause. The take-home bleaching sheet is linked from Aftercare."],
               ["Las férulas a medida sostienen el gel sobre los dientes y lo mantienen lejos de las encías. Se usan en casa durante unos días. El blanqueamiento en la oficina es más rápido y solo lo hacemos después de comprobar que los dientes y las encías están listos.",
-               "Una férula de talla única de la tienda deja escapar el gel y puede irritar las encías. Tampoco cambia una corona, un empaste o una mancha blanca que está en el propio esmalte. Si un diente está sensible, hacemos una pausa. La hoja de blanqueamiento para la casa está en Después de su visita."],
+               "Una férula de talla única de la tienda deja escapar el gel y puede irritar las encías. Tampoco cambia una corona, un empaste o una mancha blanca que está en el propio esmalte. Si un diente está sensible, hacemos una pausa. La hoja de blanqueamiento para la casa está en Cuidados posteriores."],
               care=("/care/cosmetic/whitening/", "/es/cuidado/estetica/blanqueamiento/")),
             T("veneers", "carillas", "Veneers and bonding", "Carillas y adhesión",
               "A lab cover, or a chairside repair.", "Una cubierta de laboratorio, o una reparación en el sillón.",
@@ -3735,9 +3651,9 @@ LEARN = [
             T("retainers", "retenedores", "Retainers", "Retenedores",
               "The part after the straightening.", "La parte de después de alinear.",
               ["Teeth remember where they were. A retainer holds the result. Some are clear trays worn at night. Some are a thin wire glued behind the front teeth.",
-               "If a retainer breaks or stops fitting, call. Waiting lets the teeth drift, and the drift is harder to undo than the repair of the retainer. The braces sheet under After your visit covers the everyday care of brackets. A separate retainer instruction sheet is not posted yet."],
+               "If a retainer breaks or stops fitting, call. Waiting lets the teeth drift, and the drift is harder to undo than the repair of the retainer. The braces sheet under Aftercare covers the everyday care of brackets."],
               ["Los dientes recuerdan dónde estaban. Un retenedor sostiene el resultado. Algunos son férulas transparentes para la noche. Otros son un alambre delgado pegado detrás de los dientes de adelante.",
-               "Si un retenedor se rompe o deja de ajustar, llame. Esperar deja que los dientes se muevan, y ese movimiento es más difícil de deshacer que la reparación del retenedor. La hoja de frenos en Después de su visita cubre el cuidado diario de los brackets. Una hoja aparte del retenedor todavía no está publicada."],
+               "Si un retenedor se rompe o deja de ajustar, llame. Esperar deja que los dientes se muevan, y ese movimiento es más difícil de deshacer que la reparación del retenedor. La hoja de frenos en Cuidados posteriores cubre el cuidado diario de los brackets."],
               care=("/care/orthodontics/braces/", "/es/cuidado/ortodoncia/frenos/")),
         ],
     },
@@ -3840,8 +3756,8 @@ POSTOP = [
            ["After a filling, the tooth can feel different for a few days. Call us if something worries you."],
            ["Después de un empaste, el diente puede sentirse distinto por unos días. Llámenos si algo le preocupa."],
        )),
-    Po("root-canals", "endodoncia", "restore", "Root canals", "Endodoncia", "Coming soon", "Pronto", soon=True),
-    Po("crowns", "coronas", "restore", "Crowns and temporaries", "Coronas y provisionales", "Coming soon", "Pronto", soon=True),
+    Po("root-canals", "endodoncia", "restore", "Root canals", "Endodoncia", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
+    Po("crowns", "coronas", "restore", "Crowns and temporaries", "Coronas y provisionales", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
     Po("implants", "implantes", "restore", "Implants and bone grafts", "Implantes e injertos de hueso", "After the visit", "Después de la visita",
        paras=(
            ["Take it really easy the first day, then avoid chewing on that area for about a week while the gums heal."],
@@ -3849,16 +3765,16 @@ POSTOP = [
        )),
     Po("deep-cleaning", "limpieza-profunda", "gums", "Deep cleaning", "Limpieza profunda", "SCRP / perio sheet", "Hoja de periodoncia",
        paras=_SHEET, pdfs=[("PerioPostOpInstuctions.pdf", "Deep cleaning instructions", "Instrucciones de limpieza profunda")]),
-    Po("new-dentures", "dentaduras-nuevas", "dentures", "New and immediate dentures", "Dentaduras nuevas e inmediatas", "Coming soon", "Pronto", soon=True),
+    Po("new-dentures", "dentaduras-nuevas", "dentures", "New and immediate dentures", "Dentaduras nuevas e inmediatas", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
     Po("denture-cleaning", "limpieza-de-dentadura", "dentures", "Denture cleaning", "Limpieza de la dentadura", "Printed sheet", "Hoja impresa",
        paras=_SHEET, pdfs=[("DentureCleaning.pdf", "Denture cleaning", "Limpieza de la dentadura")]),
-    Po("veneers", "carillas", "cosmetic", "Veneers and bonding", "Carillas y adhesión", "Coming soon", "Pronto", soon=True),
+    Po("veneers", "carillas", "cosmetic", "Veneers and bonding", "Carillas y adhesión", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
     Po("whitening", "blanqueamiento", "cosmetic", "Take-home whitening", "Blanqueamiento para la casa", "Printed sheet", "Hoja impresa",
        paras=_SHEET, pdfs=[("TakeHomeBleachingInstructions.pdf", "Take-home bleaching instructions", "Instrucciones de blanqueamiento para la casa")]),
     Po("braces", "frenos", "ortho", "Braces", "Frenos", "Printed sheet", "Hoja impresa",
        paras=_SHEET, pdfs=[("AboutYourBraces.pdf", "About your braces", "Acerca de sus frenos")]),
-    Po("night-guards", "protectores", "ortho", "Night guards", "Protectores nocturnos", "Coming soon", "Pronto", soon=True),
-    Po("sealants", "selladores", "kids", "Sealants and fluoride", "Selladores y flúor", "Coming soon", "Pronto", soon=True),
+    Po("night-guards", "protectores", "ortho", "Night guards", "Protectores nocturnos", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
+    Po("sealants", "selladores", "kids", "Sealants and fluoride", "Selladores y flúor", "Call us with any questions.", "Llámenos si tiene alguna pregunta.", soon=True),
 ]
 
 # Imported by the pay page without a circular import of the constant's value at function time.
@@ -3884,7 +3800,7 @@ def render_tools(ctx):
     intro = "Request a visit, send a form, pay a bill, or ask the office." if en else "Pida una visita, envíe un formulario, pague una cuenta o pregunte a la oficina."
     here = "/tools/" if en else "/es/herramientas/"
     label = "Patient tools" if en else "Herramientas para pacientes"
-    sheet = nav_sheet(ctx, nav_by_label("Patient Tools")["children"], here, label)
+    sheet = nav_sheet(ctx, nav_by_label("Patient tools")["children"], here, label)
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{sheet}')
 
 
@@ -3932,7 +3848,7 @@ def build_pages():
                "Before and after photos", "Fotos de antes y después",
                "Real results from our own dentists, and an honest talk about what is realistic.",
                "Resultados reales de nuestros propios dentistas, y una conversación honesta sobre lo que es realista.",
-               [("Services We Provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")], render_cosmetic)
+               [("Services we provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")], render_cosmetic)
     add_simple("/forms/new-patient-prototype/", "/es/formularios/prototipo-paciente-nuevo/", "tools",
                "New patient form (preview)", "Vista previa en inglés",
                "An English preview of a new patient form. Nothing you type is sent.",
@@ -3980,7 +3896,7 @@ def build_pages():
         ))
 
     add_simple("/pay/", "/es/pagar/", "pay",
-               "Pay a bill", "Pagar una factura",
+               "Make a payment", "Hacer un pago",
                "Pay a Cascade Family Dental bill on the secure card page.",
                "Pague una cuenta de Cascade Family Dental en la página segura de tarjetas.",
                [], [], render_pay, payment=True)
@@ -3989,24 +3905,24 @@ def build_pages():
                "Request an appointment", "Pedir una cita",
                "Request an appointment. If live chat is offline, call the office. The team confirms the time.",
                "Pida una cita. Si el chat en vivo no está disponible, llame a la oficina. El equipo confirma la hora.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
-               "Change or cancel an appointment", "Cambiar o cancelar una cita",
-               "Ask to change or cancel a visit. We verify identity first. Chat is not connected yet.",
-               "Pida cambiar o cancelar una visita. Verificamos la identidad primero. El chat todavía no está conectado.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
+               "Modify an appointment", "Modificar una cita",
+               "Ask to modify a visit. We verify identity first.",
+               "Pida modificar una visita. Verificamos la identidad primero.",
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
-               "New patient forms", "Formularios de paciente nuevo",
+               "New patient form", "Formulario para pacientes nuevos",
                "New-patient and membership forms. They are emailed to the office.",
                "Formularios de paciente nuevo y de membresía. Se envían por correo a la oficina.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_forms_hub, forms=True)
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_forms_hub, forms=True)
     add_simple("/patients/ask/", "/es/pacientes/preguntar/", "visit",
                "Ask a question", "Hacer una pregunta",
                "Questions about appointments, forms, bills, and your care. Choose new or existing, or call.",
                "Preguntas sobre citas, formularios, facturas y su cuidado. Elija paciente nuevo o actual, o llame.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_ask, ask=True)
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_ask, ask=True)
 
     def wrapped_form(ten, tes, den, des, renderer):
         return _wrap(ten, tes, den, des)(lambda ctx: f'<section class="section"><div class="wrap">{renderer(ctx)}</div></section>')
@@ -4017,8 +3933,8 @@ def build_pages():
                      "Referral, your information, office policies, and a health history.",
                      "Remisión, sus datos, las políticas y la historia de salud.",
                      intake_forms.render_new_patient),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
         forms=True,
     ))
 
@@ -4035,8 +3951,8 @@ def build_pages():
         _wrap("Our commitment", "Políticas de oficina",
               "The policies are part of the new-patient form.",
               "Las políticas son parte del formulario de paciente nuevo.")(section_pointer("#policies")),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
         forms=True,
     ))
     pages.append(P(
@@ -4044,8 +3960,8 @@ def build_pages():
         _wrap("Health history", "Historia de salud",
               "The health history is part of the new-patient form.",
               "La historia de salud es parte del formulario de paciente nuevo.")(section_pointer("#health")),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
         forms=True,
     ))
     pages.append(P(
@@ -4053,8 +3969,8 @@ def build_pages():
         _wrap("New-patient form sent", "Formulario de paciente nuevo enviado",
               "Your new-patient form was emailed to the office.",
               "Su formulario de paciente nuevo se envió a la oficina.")(intake_forms.render_thanks),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
     ))
     pages.append(P(
         "/visit/forms/membership/", "/es/visita/formularios/membresia/", "visit",
@@ -4062,8 +3978,8 @@ def build_pages():
                      "The membership form for a household that does not have dental insurance. Call for current terms.",
                      "El formulario de membresía para una familia sin seguro dental. Llame para las condiciones vigentes.",
                      render_emma_membership),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
         forms=True,
     ))
     pages.append(P(
@@ -4071,24 +3987,24 @@ def build_pages():
         _wrap("Membership form sent", "Formulario de membresía enviado",
               "Your membership form was emailed to the office.",
               "Su formulario de membresía se envió a la oficina.")(intake_forms.render_thanks),
-        [("Your Visit", "/visit/"), ("Patient forms", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formularios", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
     ))
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
                "Cascade Teledental", "Cascade Teledental",
                "Cascade Teledental is for urgent dental concerns during office hours. Not for routine visits.",
                "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_video)
-    add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
-               "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
-               "Massage chairs, a waterfall, movies, and a kids’ room with a tree house.",
-               "Sillones con masaje, una fuente, películas y un cuarto de niños con casa del árbol.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_comfort)
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_video)
+    add_simple("/visit/comfort/", "/es/visita/comodidad/", "about",
+               "How we are different", "Qué nos hace diferentes",
+               "The promises we make to every family, and the comforts of a quiet visit: massage chairs, a waterfall, movies, and a kids’ room.",
+               "Las promesas que hacemos a cada familia, y las comodidades de una visita en calma: sillones con masaje, una fuente, películas y un cuarto de niños.",
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_comfort)
     add_simple("/visit/sedation/", "/es/visita/sedacion/", "visit",
                "If you are nervous", "Si está nervioso",
                "Nitrous oxide and how Cascade talks about sedation.",
                "Óxido nitroso y cómo Cascade habla de la sedación.",
-               [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_sedation)
+               [("Patient tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_sedation)
 
     for group in CARE:
         for topic in group["topics"]:
@@ -4097,7 +4013,7 @@ def build_pages():
                 f'/care/{group["slug"]}/{topic["slug"]}/',
                 f'/es/cuidado/{group["es"]}/{topic["es"]}/',
                 "care", fn,
-                [("Services We Provide", "/services/")],
+                [("Services we provide", "/services/")],
                 [("Servicios que ofrecemos", "/es/servicios/")],
             ))
     short_pages = [
@@ -4140,13 +4056,13 @@ def build_pages():
     ]
     for en, es, ten, tes, den, des, paragraphs in short_pages:
         add_simple(en, es, "care", ten, tes, den, des,
-                   [("Services We Provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")], render_short(paragraphs))
+                   [("Services we provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")], render_short(paragraphs))
     add_simple(
         "/care/gums/gum-lift/", "/es/cuidado/encias/contorno/", "care",
         "Gum lift", "Contorno de encía",
         "Gum contouring is offered. We look at the smile and explain the change before you choose.",
         "Ofrecemos el contorno de encía. Miramos la sonrisa y explicamos el cambio antes de que usted elija.",
-        [("Services We Provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")],
+        [("Services we provide", "/services/")], [("Servicios que ofrecemos", "/es/servicios/")],
         render_short((
             ["We offer gum contouring. At a visit we look at how the gums frame the teeth and explain what a change would involve. There is no promise of a particular shape."],
             ["Ofrecemos el contorno de encía. En una visita miramos cómo las encías enmarcan los dientes y explicamos en qué consistiría un cambio. No prometemos una forma en particular."],
@@ -4154,14 +4070,14 @@ def build_pages():
     )
     add_simple(
         "/tools/", "/es/herramientas/", "tools",
-        "Patient Tools", "Herramientas para pacientes",
+        "Patient tools", "Herramientas para pacientes",
         "Forms, payment, and a request for an appointment.",
         "Formularios, pago y una solicitud de cita.",
         [], [], render_tools,
     )
 
     add_simple("/services/", "/es/servicios/", "services",
-               "Services We Provide", "Servicios que ofrecemos",
+               "Services we provide", "Servicios que ofrecemos",
                "Every dental service Cascade Family Dental provides, each with its own page.",
                "Cada servicio dental que ofrece Cascade Family Dental, cada uno con su página.",
                [], [], render_services_page)
@@ -4171,9 +4087,9 @@ def build_pages():
                "Notas en lenguaje claro de Cascade Family Dental.",
                [], [], render_learn_hub)
     add_simple("/learn/after-your-visit/", "/es/aprender/despues-de-su-visita/", "learn",
-               "After your visit", "Después de su visita",
-               "Post-operative sheets, and a clear note where a sheet is not ready yet.",
-               "Hojas postoperatorias, y una nota clara donde una hoja todavía no está lista.",
+               "Aftercare", "Cuidados posteriores",
+               "Post-operative sheets. Call the office if you are worried.",
+               "Hojas postoperatorias. Llame a la oficina si está preocupado.",
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_postop_hub)
     for item in POSTOP:
         fn = _wrap(
@@ -4185,8 +4101,8 @@ def build_pages():
             f'/learn/after-your-visit/{item["slug"]}/',
             f'/es/aprender/despues-de-su-visita/{item["es"]}/',
             "learn", fn,
-            [("Learn", "/learn/"), ("After your visit", "/learn/after-your-visit/")],
-            [("Aprender", "/es/aprender/"), ("Después de su visita", "/es/aprender/despues-de-su-visita/")],
+            [("Learn", "/learn/"), ("Aftercare", "/learn/after-your-visit/")],
+            [("Aprender", "/es/aprender/"), ("Cuidados posteriores", "/es/aprender/despues-de-su-visita/")],
         ))
     for group in LEARN:
         fn = _wrap(group["title"][0], group["title"][1], group["card"][0], group["card"][1])(render_group(group, "learn"))
@@ -4208,7 +4124,7 @@ def build_pages():
                [("Learn", "/learn/")], [("Aprender", "/es/aprender/")], render_faq)
 
     add_simple("/cost/", "/es/costos-y-seguros/", "cost",
-               "Cost and insurance", "Costos y seguros",
+               "Cost & insurance", "Costos y seguros",
                "Insurance, the membership plan, the Medicare discount, and ways to pay.",
                "Seguro, el plan de membresía, el descuento de Medicare y formas de pagar.",
                [], [], render_cost)
@@ -4216,65 +4132,60 @@ def build_pages():
                "Insurance", "Seguros",
                "Cascade accepts most dental plans and bills them for you.",
                "Cascade acepta la mayoría de los planes dentales y los factura por usted.",
-               [("Cost and insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_insurance)
+               [("Cost & insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_insurance)
     add_simple("/cost/membership/", "/es/costos-y-seguros/membresia/", "cost",
                "Membership plan", "Plan de membresía",
                "A plan for patients without dental insurance. Call for current terms.",
                "Un plan para pacientes sin seguro dental. Llame para conocer las condiciones vigentes.",
-               [("Cost and insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_membership)
+               [("Cost & insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_membership)
     add_simple("/cost/medicare/", "/es/costos-y-seguros/medicare/", "cost",
                "Medicare discount plan", "Plan de descuento de Medicare",
                "Ask about a Medicare discount plan. Call for current terms.",
                "Pregunte por un plan de descuento de Medicare. Llame para conocer las condiciones vigentes.",
-               [("Cost and insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_medicare)
+               [("Cost & insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_medicare)
     add_simple("/cost/payment-options/", "/es/costos-y-seguros/formas-de-pago/", "cost",
                "Payment options", "Formas de pago",
                "Cards, CareCredit, cash, and checks.",
                "Tarjetas, CareCredit, efectivo y cheques.",
-               [("Cost and insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_payment_options)
+               [("Cost & insurance", "/cost/")], [("Costos y seguros", "/es/costos-y-seguros/")], render_payment_options)
 
     add_simple("/about/", "/es/nosotros/", "about",
-               "About Us", "Sobre nosotros",
+               "About us", "Sobre nosotros",
                "Cascade Family Dental, founded in Payson in 2008.",
                "Cascade Family Dental, fundada en Payson en 2008.",
                [], [], render_about)
-    add_simple("/about/our-promise/", "/es/nosotros/nuestra-promesa/", "about",
-               "Our promise", "Nuestra promesa",
-               "The promises Cascade Family Dental makes to every family, in the same words as the homepage.",
-               "Las promesas que Cascade Family Dental hace a cada familia, con las mismas palabras de la página de inicio.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_our_promise)
     add_simple("/about/approach/", "/es/nosotros/enfoque/", "about",
                "Our approach", "Nuestro enfoque",
-               "The mission, motto, concierge principle, and the words “we don’t sell, we educate,” quoted in full.",
-               "La misión, el lema, el principio del conserje y las palabras “no vendemos, educamos”, citadas completas.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_approach)
+               "How we care for your family.",
+               "Cómo cuidamos a su familia.",
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_approach)
     add_simple("/about/team/", "/es/nosotros/equipo/", "about",
                "Our doctors", "Nuestros doctores",
                "The dentists at each Cascade office.",
                "Los dentistas de cada oficina de Cascade.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_team)
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_team)
     for item in DOCTORS:
         fn = _wrap(item["name"], item["name"], item["card_en"], item["card_es"])(render_doctor(item))
         pages.append(P(
             f'/about/team/{item["slug"]}/', f'/es/nosotros/equipo/{item["slug"]}/', "about", fn,
-            [("About Us", "/about/"), ("Our doctors", "/about/team/")],
+            [("About us", "/about/"), ("Our doctors", "/about/team/")],
             [("Sobre nosotros", "/es/nosotros/"), ("Nuestros doctores", "/es/nosotros/equipo/")],
         ))
     add_simple("/about/giving-back/", "/es/nosotros/comunidad/", "about",
                "Giving back", "Comunidad",
                "Community causes Cascade Family Dental has supported.",
                "Causas de la comunidad que Cascade Family Dental ha apoyado.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_giving)
-    add_simple("/about/reviews/", "/es/nosotros/comentarios/", "about",
-               "Reviews and feedback", "Comentarios",
-               "How to tell Cascade how a visit went.",
-               "Cómo decirle a Cascade cómo fue una visita.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_reviews)
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_giving)
+    add_simple("/about/reviews/", "/es/nosotros/resenas/", "about",
+               "Reviews", "Reseñas",
+               "Patient reviews of Cascade Family Dental in Payson, Spanish Fork, and Springville.",
+               "Reseñas de pacientes de Cascade Family Dental en Payson, Spanish Fork y Springville.",
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_reviews)
     add_simple("/about/careers/", "/es/nosotros/empleo/", "about",
                "Join our team", "Empleo",
                "Write to Cascade Family Dental about working with the team.",
                "Escriba a Cascade Family Dental si quiere trabajar con el equipo.",
-               [("About Us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_careers, noindex=True)
+               [("About us", "/about/")], [("Sobre nosotros", "/es/nosotros/")], render_careers, noindex=True)
     add_simple("/privacy/", "/es/privacidad/", "about",
                "Privacy", "Privacidad",
                "What this website does and does not collect.",

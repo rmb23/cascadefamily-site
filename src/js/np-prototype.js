@@ -26,7 +26,7 @@
     "We will bill your insurance as a courtesy; however, you are ultimately responsible for all services performed and charges received whether covered or not.",
     ["All copayments are due at time of service.", true],
     "We accept cash, credit cards, and checks. We offer 4 and 12 month payment plans, some at 0% interest OAC.",
-    ["We charge $75 for all missed appointments w/o 24 hr notice or if appointment canceled because of inability to pay at time of service.", true],
+    ["We charge $75 for all missed appointments w/o 24 hr notice or if appointment does not go forward because of inability to pay at time of service.", true],
     "You agree to pay $30 in late fees and interest charges assessed if your account becomes past due. If your account must be turned over to collections, you agree to pay up to a 40% collection fee and any legal fees incurred on any unpaid balance in accordance with Utah Code Annotated, sec 12-1-11."
   ];
   var CERT = "I hereby certify that my answers to the foregoing questions are accurate. Since a change in my medical conditions or medications can affect dental treatment, I agree to take the responsibility to notify the dentist of any changes at any subsequent appointment.";
