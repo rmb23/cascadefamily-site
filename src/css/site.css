@@ -1259,3 +1259,10 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 .section-step-btn{flex:1 1 12rem;justify-content:center;min-height:48px}
 .band-ivory .btn.secondary,.cta-band .btn.secondary{color:var(--ink-dark);border-color:var(--ink-dark);background:transparent}
 .cta-band,.cta-band h2,.cta-band p{color:var(--ink-dark)}
+.difference-grid{display:grid;gap:16px;align-items:stretch;margin:1.4rem 0 1.6rem}
+.difference-col{min-width:0;height:100%}
+.difference-col h2{margin:0 0 .55rem;font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:clamp(1.6rem,2vw,2rem);line-height:1.15}
+.difference-col p{margin:0 0 .7rem;color:var(--ink);font-size:1rem;line-height:1.45}
+.difference-col ul{margin:0;padding-left:1.15rem}
+.difference-col li{margin:0 0 .4rem;overflow-wrap:anywhere}
+@media (min-width:900px){.difference-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -339,8 +339,8 @@ OFFICES = [
         "tel": "+18014654490",
         "email": "payson@cascadefamily.com",
         "fax": "(801) 465-4259",
-        "near_en": "Next to Walmart.",
-        "near_es": "Junto a Walmart.",
+        "near_en": "Next to Walmart, Starbucks.",
+        "near_es": "Junto a Walmart y Starbucks.",
         "map": "https://www.google.com/maps/search/?api=1&query=822+Turf+Farm+Way+Suite+1+Payson+UT+84651",
         "lat": 40.0293534,
         "lng": -111.7565430,
@@ -371,8 +371,8 @@ OFFICES = [
         "tel": "+18014916920",
         "email": "springville@cascadefamily.com",
         "fax": "(801) 491-6921",
-        "near_en": "Next to Walmart.",
-        "near_es": "Junto a Walmart.",
+        "near_en": "Next to Walmart, Starbucks.",
+        "near_es": "Junto a Walmart y Starbucks.",
         "map": "https://www.google.com/maps/search/?api=1&query=1795+W+500+S+Suite+B2+Springville+UT+84663",
         "lat": 40.1601461,
         "lng": -111.6421220,
@@ -398,6 +398,8 @@ DOCTORS = [
             "Meanwhile, he settled his family in Payson and began working toward opening his own practice in Payson. After over a year of working on the project, he finally opened.",
             "Dr. Baird was very excited to begin a new practice in which he was able to take all that he had learned over the years and combine it with the latest advances in the dental field to create a truly unique dental experience.",
             "It is his goal to offer the best service available to you and become a dentist you truly trust and love.",
+            "He loves working with children (he has 4).",
+            "He takes referrals from other dentists and invested in specialist equipment.",
         ],
         "bio_es": [
             "Al Dr. Baird le encanta servir a las personas y ser parte de la comunidad. Creció en Utah y estudió en Brigham Young University. Después de BYU, el Dr. Baird se mudó con su familia a Filadelfia, Pensilvania, para asistir a Temple University.",
@@ -406,6 +408,8 @@ DOCTORS = [
             "Mientras tanto, estableció a su familia en Payson y empezó a trabajar para abrir su propia práctica en Payson. Después de más de un año de trabajo en el proyecto, por fin la abrió.",
             "Al Dr. Baird le entusiasmaba comenzar una práctica nueva en la que pudiera reunir todo lo que había aprendido a lo largo de los años y combinarlo con los avances más recientes de la odontología para crear una experiencia dental verdaderamente única.",
             "Su meta es ofrecerle el mejor servicio posible y ser un dentista en quien usted realmente confíe y a quien aprecie.",
+            "Le encanta trabajar con niños (tiene 4).",
+            "Recibe referencias de otros dentistas e invirtió en equipo de especialista.",
         ],
         "memberships": [
             "American Academy of Cosmetic Dentistry",
@@ -1928,7 +1932,7 @@ def render_visit(ctx):
             ("/visit/chat/book/", "Book a visit", "Call the office you want. Online booking is not open yet."),
             ("/visit/forms/", "Patient forms", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
-            ("/visit/comfort/", "Comfort and the kids’ room", "Massage chairs, a movie, a tree house."),
+            ("/visit/comfort/", "How we are different", "Comfort, value, and the technology we use."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
         ]
     else:
@@ -1938,7 +1942,7 @@ def render_visit(ctx):
             ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera. La reserva en línea aún no está abierta."),
             ("/es/visita/formularios/", "Formularios", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
-            ("/es/visita/comodidad/", "Comodidad y el cuarto de niños", "Sillones con masaje, una película, una casa del árbol."),
+            ("/es/visita/comodidad/", "En qué somos diferentes", "Comodidad, valor y la tecnología que usamos."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
     grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
@@ -2616,10 +2620,21 @@ def render_video(ctx):
     )
 
 
+def _difference_column(title, items, lead=""):
+    lead_html = f"<p>{e(lead)}</p>" if lead else ""
+    lis = "".join(f"<li>{e(item)}</li>" for item in items)
+    return (
+        f'<article class="card difference-col"><h2>{e(title)}</h2>'
+        f'{lead_html}<ul>{lis}</ul></article>'
+    )
+
+
 def render_comfort(ctx):
-    if ctx.lang == "en":
-        intro = "The offices are set up so a long appointment can still feel quiet. These are the comforts patients already know from our current site."
-        items = [
+    en = ctx.lang == "en"
+    if en:
+        intro = "A long appointment can still feel quiet. Comfort, value, and excellence are how a visit here is different."
+        comfort_title, value_title, excellence_title = "Comfort", "Value", "Excellence"
+        comfort = [
             "A quiet waiting room with a waterfall.",
             "A soundproof kids’ room with a tree house, books, games, and toys.",
             "Gentle massage built into the patient chairs.",
@@ -2629,9 +2644,30 @@ def render_comfort(ctx):
             "Short “happy visits” for children about 2 to 4, so the chair is familiar before any treatment.",
             "Evening hours Tuesday through Thursday.",
         ]
+        value = [
+            "Guaranteed on-time appointments.",
+            "We offer affordable treatment options.",
+            "Convenient hours, including early mornings and evenings.",
+            "Convenient location next to Walmart, Starbucks, and other retail outlets.",
+            "We take most insurance and bill it for you.",
+            "Plans of 4 and 12 months. Some are at 0% interest on approved credit.",
+            "Credit cards, cash, checks, and other ways to pay.",
+        ]
+        excellence_lead = "Our staff is investing significantly in continuing education."
+        excellence = [
+            "Full exam for every patient.",
+            "Digital x-rays at 1/10 the exposure.",
+            "DIAGNOdent laser cavity detection.",
+            "VELscope oral cancer screening.",
+            "3D treatment animations.",
+            "Intraoral camera.",
+            "Head-and-neck exams.",
+            "3D cone-beam x-rays.",
+        ]
     else:
-        intro = "Las oficinas están pensadas para que una cita larga pueda sentirse en calma. Estas son las comodidades que los pacientes ya conocen de nuestro sitio actual."
-        items = [
+        intro = "Una cita larga puede sentirse en calma. La comodidad, el valor y la excelencia son lo que hace distinta una visita aquí."
+        comfort_title, value_title, excellence_title = "Comodidad", "Valor", "Excelencia"
+        comfort = [
             "Una sala de espera tranquila con una fuente.",
             "Un cuarto de niños insonorizado, con casa del árbol, libros, juegos y juguetes.",
             "Masaje suave en los sillones.",
@@ -2641,12 +2677,37 @@ def render_comfort(ctx):
             "“Visitas felices” cortas para niños de unos 2 a 4 años, para que el sillón sea familiar antes de cualquier tratamiento.",
             "Horario de tarde de martes a jueves.",
         ]
-    lis = "".join(f"<li>{e(i)}</li>" for i in items)
-    sedation = "/visit/sedation/" if ctx.lang == "en" else "/es/visita/sedacion/"
-    sedation_l = "If you are nervous" if ctx.lang == "en" else "Si está nervioso"
+        value = [
+            "Citas puntuales garantizadas.",
+            "Ofrecemos opciones de tratamiento asequibles.",
+            "Horario conveniente, con mañanas tempranas y tardes.",
+            "Ubicación conveniente, junto a Walmart, Starbucks y otras tiendas.",
+            "Aceptamos la mayoría de los seguros y los facturamos por usted.",
+            "Planes de 4 y de 12 meses. Algunos son al 0% de interés con crédito aprobado.",
+            "Tarjetas de crédito, efectivo, cheques y otras formas de pago.",
+        ]
+        excellence_lead = "Nuestro equipo está invirtiendo de manera significativa en educación continua."
+        excellence = [
+            "Examen completo para cada paciente.",
+            "Radiografías digitales a 1/10 de la exposición.",
+            "Detección de caries con láser DIAGNOdent.",
+            "Detección de cáncer oral con VELscope.",
+            "Animaciones 3D del tratamiento.",
+            "Cámara intraoral.",
+            "Exámenes de cabeza y cuello.",
+            "Radiografías 3D de haz cónico.",
+        ]
+    columns = "".join((
+        _difference_column(comfort_title, comfort),
+        _difference_column(value_title, value),
+        _difference_column(excellence_title, excellence, excellence_lead),
+    ))
+    sedation = "/visit/sedation/" if en else "/es/visita/sedacion/"
+    sedation_l = "If you are nervous" if en else "Si está nervioso"
     return section(
-        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}<ul>{lis}</ul>'
-        f'<p><a href="{ctx.a(sedation)}">{e(sedation_l)}</a></p></div>'
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
+        f'<div class="difference-grid">{columns}</div>'
+        f'<div class="prose"><p><a href="{ctx.a(sedation)}">{e(sedation_l)}</a></p></div>'
     )
 
 
@@ -4061,9 +4122,9 @@ def build_pages():
                "Cascade Teledental es para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_video)
     add_simple("/visit/comfort/", "/es/visita/comodidad/", "visit",
-               "Comfort and the kids’ room", "Comodidad y el cuarto de niños",
-               "Massage chairs, a waterfall, movies, and a kids’ room with a tree house.",
-               "Sillones con masaje, una fuente, películas y un cuarto de niños con casa del árbol.",
+               "How we are different", "En qué somos diferentes",
+               "Comfort, value, and excellence, including the technology used at every visit.",
+               "Comodidad, valor y excelencia, incluida la tecnología de cada visita.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")], render_comfort)
     add_simple("/visit/sedation/", "/es/visita/sedacion/", "visit",
                "If you are nervous", "Si está nervioso",
