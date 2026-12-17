@@ -703,6 +703,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["emergency"], page_url("emergency", lang)),
         (content.LINK_LABELS[lang]["forms"], "/visit/forms/" if lang == "en" else "/es/visita/formularios/"),
         (ui["pay"], page_url("pay", lang)),
+        (ui["cost"], page_url("cost", lang)),
         (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
     ]
     learn_links = [
@@ -714,6 +715,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["about"], page_url("about", lang)),
         (content.LINK_LABELS[lang]["team"], "/about/team/" if lang == "en" else "/es/nosotros/equipo/"),
         (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
+        ("Reviews" if lang == "en" else "Reseñas", "/about/reviews/" if lang == "en" else "/es/nosotros/comentarios/"),
+        ("How we are different" if lang == "en" else "Qué nos hace diferentes", "/visit/comfort/" if lang == "en" else "/es/visita/comodidad/"),
     ]
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
@@ -800,7 +803,6 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         <div class="nav-mobile-actions">
           <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
           <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
-          <a class="btn secondary" href="#message-emma" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
           <a class="btn secondary" href="{ctx.a("/emergency/" if lang == "en" else "/es/emergencia/")}">{esc(ui["emergency"])}</a>
         </div>
       </nav>
@@ -1048,7 +1050,7 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Homepage assets missing cache-busting version")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes the visit as video")
-    if 'href="visit/forms/index.html">New patient forms</a>' not in home:
+    if 'href="visit/forms/index.html">New patient form</a>' not in home:
         missing.append("New patient forms must link to the forms page")
     tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
@@ -1089,8 +1091,8 @@ def check_links(pages: list[dict]) -> None:
     emma_pages = {
         "visit/chat/book/index.html": ("NEW PATIENT", "request appointment", "NEW PATIENT"),
         "es/visita/chat/reservar/index.html": ("NEW PATIENT", "request appointment", "PACIENTE NUEVO"),
-        "visit/chat/change/index.html": ("EXISTING PATIENT", "change/cancel", "EXISTING PATIENT"),
-        "es/visita/chat/cambiar/index.html": ("EXISTING PATIENT", "change/cancel", "PACIENTE ACTUAL"),
+        "visit/chat/change/index.html": ("EXISTING PATIENT", "change", "EXISTING PATIENT"),
+        "es/visita/chat/cambiar/index.html": ("EXISTING PATIENT", "change", "PACIENTE ACTUAL"),
         "visit/forms/index.html": ("NEW PATIENT", "new patient forms", "NEW PATIENT"),
         "es/visita/formularios/index.html": ("NEW PATIENT", "new patient forms", "PACIENTE NUEVO"),
         "patients/ask/index.html": ("BOTH", "ask us", "NEW PATIENT"),

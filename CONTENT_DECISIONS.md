@@ -58,7 +58,7 @@ Version 3 adds optional `insurance_card_front` and `insurance_card_back` file in
 
 ## Online forms and payment
 
-The homepage Pay a bill tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma and the membership form are version 2. The sports mouth-guard form was removed. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
+The homepage Make a payment tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma and the membership form are version 2. The sports mouth-guard form was removed. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.
 
 ## Doctors
 
@@ -76,7 +76,7 @@ Do not market “family-owned in Utah County,” and do not sell the practice as
 
 Do not call the question panel a virtual assistant on the public pages. The only disclosure is inside the panel: “Automated assistant; our team confirms every appointment.” Spanish: “Asistente automatizado; nuestro equipo confirma cada cita.” Do not claim an appointment is booked until the team confirms it.
 
-Homepage jobs are get to know us, learn, and patient tools. The question tasks are request an appointment, change or cancel, new patient forms, and ask a question. Make a payment goes to the existing payment page.
+Homepage jobs are get to know us, learn, and patient tools. The question tasks are request an appointment, modify an appointment, and new patient form. Do not use the words cancel or cancelar for an appointment. Make a payment goes to the existing payment page.
 
 Marketing may say: we don’t sell, we educate; no nickel-and-diming; nothing new after the numbing shot; we help maximize insurance benefits, and we accept most insurance, including Medicaid; if we run late, we track the exact times of every visit from start to finish, and we have several things in place to take care of you (Si nos atrasamos, registramos los horarios exactos de cada visita de principio a fin, y tenemos varias medidas para atenderle bien); if work fails from a technique or material error we replace it at no cost while six-month visits continue; payment plans of 4 and 12 months, some at 0% interest on approved credit; 3D cone-beam imaging; operatories like a classy family room with a waterfall, instruments out of sight, and massage chairs; the doctor calls after surgery. Do not market the economic engine, Saturday hours, ratings, or the missed-appointment fee.
 

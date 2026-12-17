@@ -524,7 +524,7 @@ def policies(lang: str) -> str:
 <li>We will bill your insurance as a courtesy; however, you are ultimately responsible for all services performed and charges received whether covered or not.</li>
 <li>All copayments are due at time of service.</li>
 <li>We accept cash, credit cards, and checks. We offer 4 and 12 month payment plans, some at 0% interest OAC.</li>
-<li>We charge $75 for all missed appointments without 24 hour notice, or if an appointment is canceled because of inability to pay at time of service.</li>
+<li>We charge $75 for all missed appointments without 24 hour notice, or if an appointment does not go forward because of inability to pay at time of service.</li>
 <li>You agree to pay $30 in late fees and interest charges assessed if your account becomes past due. If your account must be turned over to collections, you agree to pay up to a 40% collection fee and any legal fees incurred on any unpaid balance in accordance with Utah Code Annotated, sec 12-1-11.</li>
 </ul>
 """
@@ -673,7 +673,7 @@ def render_membership(ctx) -> str:
 <h2 class="sec">Plan de miembros</h2>
 """
         sizes = [("1", "1 miembro — $29 al mes o $348 al año"), ("2", "2 miembros (pareja) — $45 o $540"), ("3-4", "3–4 miembros — $59 o $708"), ("5-6", "5–6 miembros — $71 o $852"), ("7+", "7 o más — $83 o $996")]
-        limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede cancelar en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
+        limits = "En la hoja impresa no hay máximo anual ni período de espera. Hay $75 para registrar. Es un contrato anual que se renueva salvo que usted avise. Puede dejar el plan en intervalos de 6 meses si no está satisfecho, obtiene otro seguro o se muda. El copago se paga al tiempo del servicio."
     rates = '<div class="rates">' + "".join(
         f'<label><input type="radio" name="plan_size" value="{e(v)}"><span>{e(lab)}</span></label>' for v, lab in sizes
     ) + "</div>"
