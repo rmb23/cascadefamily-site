@@ -74,6 +74,8 @@
   var showRegion = function () {};
 
   function sectionTitle(section) {
+    var custom = section.getAttribute("data-step-label");
+    if (custom) return custom.replace(/\s+/g, " ").trim();
     var heading = section.querySelector("h2");
     if (heading) return heading.textContent.replace(/\s+/g, " ").trim();
     var label = section.querySelector("label.f > span, label > span");
@@ -109,7 +111,12 @@
     });
     steps.appendChild(item);
   });
-  if (paper) {
+  var officeGate = root.querySelector(".office-gate");
+  if (officeGate && officeGate.parentNode) {
+    var afterGate = officeGate.nextSibling;
+    officeGate.parentNode.insertBefore(steps, afterGate);
+    officeGate.parentNode.insertBefore(count, afterGate);
+  } else if (paper) {
     paper.insertBefore(count, paper.firstChild);
     paper.insertBefore(steps, paper.firstChild);
   }
@@ -145,15 +152,21 @@
     return heading;
   }
 
+  function scrollToFormTop() {
+    var anchor = root.querySelector(".form-fill-prompt") || panel || root;
+    var header = document.querySelector(".site-header");
+    var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+    var top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  }
+
   function show(index) {
     current = index;
     setActive(index);
     paintSteps();
-    if (panel && panel.scrollIntoView) {
-      panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    }
+    scrollToFormTop();
     var heading = headingOf(sections[index]);
-    if (heading) heading.focus();
+    if (heading && heading.focus) heading.focus({ preventScroll: true });
     showRegion(index);
   }
 
@@ -212,12 +225,39 @@
   });
 
   root.classList.add("is-stepped");
-  if (sections.length) {
+  showRegion = mountPaperPreview(root, form, es, reduce);
+
+  var officeField = form ? form.querySelector('[name="office"]') : null;
+  function officeReady() {
+    if (!root.hasAttribute("data-office-gate")) return true;
+    return !!(officeField && (officeField.value || "").trim());
+  }
+  function syncOfficeGate() {
+    var ready = officeReady();
+    steps.hidden = !ready;
+    count.hidden = !ready;
+    if (moves) moves.hidden = !ready;
+    if (!ready) {
+      sections.forEach(function (section) {
+        section.classList.remove("is-current");
+        section.classList.remove("is-active");
+      });
+      delete root.dataset.gateOpened;
+      return;
+    }
+    if (!root.dataset.gateOpened && sections.length) {
+      root.dataset.gateOpened = "1";
+      show(0);
+    }
+  }
+  if (root.hasAttribute("data-office-gate")) {
+    if (officeField) officeField.addEventListener("change", syncOfficeGate);
+    syncOfficeGate();
+  } else if (sections.length) {
     setActive(0);
     paintSteps();
+    showRegion(current);
   }
-  showRegion = mountPaperPreview(root, form, es, reduce);
-  showRegion(current);
 
   function mountPaperPreview(root, form, es, reduce) {
     var catalog = window.FORM_PREVIEW;

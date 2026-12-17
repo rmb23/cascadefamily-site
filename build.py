@@ -1048,14 +1048,50 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Homepage assets missing cache-busting version")
     if "by video" in home or "por video" in es_home or "Doxy" in home or "Doxy" in es_home:
         missing.append("Homepage still describes the visit as video")
-    if 'href="visit/forms/index.html">New patient forms</a>' not in home:
-        missing.append("New patient forms must link to the forms page")
+    if 'href="visit/forms/new-patient/index.html">New patient form</a>' not in home:
+        missing.append("New patient form must link from the homepage Patient Tools box")
     tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
-    if 'href="../patients/ask/index.html">Ask a question</a>' not in tools_page and ">Ask a question</a>" not in tools_page:
-        missing.append("Ask a question must link from Patient Tools")
-    if ">Hacer una pregunta</a>" not in tools_es:
-        missing.append("Spanish ask link missing")
+    en_tools = [
+        "Request a first time appointment",
+        "Modify an appointment",
+        "Live chat with the office",
+        "New patient form",
+        "Membership plan",
+        "Make a payment",
+        "Start a teledental visit",
+        "Emergency help",
+    ]
+    es_tools = [
+        "Solicitar una primera cita",
+        "Modificar una cita",
+        "Chat en vivo con la oficina",
+        "Formulario de paciente nuevo",
+        "Plan de membresía",
+        "Hacer un pago",
+        "Iniciar una visita teledental",
+        "Ayuda de emergencia",
+    ]
+
+    def tools_order(text: str, labels: list[str], where: str) -> None:
+        cursor = 0
+        for label in labels:
+            found = text.find(label, cursor)
+            if found < 0:
+                missing.append(f"{where} missing Patient Tools item: {label}")
+                return
+            cursor = found + len(label)
+
+    home_box = home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
+    es_box = es_home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
+    tools_sheet = tools_page.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
+    tools_sheet_es = tools_es.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
+    tools_order(home_box, en_tools, "Homepage Patient Tools box")
+    tools_order(es_box, es_tools, "Spanish homepage Patient Tools box")
+    tools_order(tools_sheet, en_tools, "Patient Tools page")
+    tools_order(tools_sheet_es, es_tools, "Spanish Patient Tools page")
+    if "New patient form (preview)" in tools_page or "prototipo-paciente-nuevo" in tools_page:
+        missing.append("New patient form preview is still listed in Patient Tools")
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")

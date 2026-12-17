@@ -771,16 +771,13 @@ def _regroup_nav(items):
         "en": "Patient Tools",
         "es": "Herramientas para pacientes",
         "children": [
-            {"en": "Request an Appointment", "es": "Pedir una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
-            {"en": "Change or Cancel", "es": "Cambiar o cancelar", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
-            {"en": "Questions About My Chart or Account", "es": "Preguntas sobre mi expediente o cuenta", "action": "chat", "topic": "account"},
-            {"en": "New patient forms", "es": "Formularios de paciente nuevo", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
-            {"en": "Membership Plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
-            {"en": "Make a Payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
+            {"en": "Request a first time appointment", "es": "Solicitar una primera cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
+            {"en": "Modify an appointment", "es": "Modificar una cita", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
+            {"en": "Live chat with the office", "es": "Chat en vivo con la oficina", "action": "office-chat"},
+            {"en": "New patient form", "es": "Formulario de paciente nuevo", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
+            {"en": "Membership plan", "es": "Plan de membresía", "en_url": "/visit/forms/membership/", "es_url": "/es/visita/formularios/membresia/"},
+            {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
             {"en": "Start a teledental visit", "es": "Iniciar una visita teledental", "en_url": "/visit/video-visits/", "es_url": "/es/visita/consulta-por-video/"},
-            {"en": "Ask a question", "es": "Hacer una pregunta", "en_url": "/patients/ask/", "es_url": "/es/pacientes/preguntar/"},
-            {"en": "Chat with our office", "es": "Chatea con nuestra oficina", "action": "office-chat"},
-            {"en": "Cost and insurance", "es": "Costos y seguros", "en_url": "/cost/", "es_url": "/es/costos-y-seguros/"},
             {"en": "Emergency help", "es": "Ayuda de emergencia", "en_url": "/emergency/", "es_url": "/es/emergencia/"},
         ],
     }
@@ -1460,7 +1457,7 @@ def tool_actions(ctx) -> str:
     change = "/visit/chat/change/" if en else "/es/visita/chat/cambiar/"
     buttons = [
         f'<a class="card hit" href="{ctx.a(book)}">{e("Request an appointment" if en else "Pedir una cita")}</a>',
-        f'<a class="card hit" href="{ctx.a(change)}">{e("Change or cancel an appointment" if en else "Cambiar o cancelar una cita")}</a>',
+        f'<a class="card hit" href="{ctx.a(change)}">{e("Modify an appointment" if en else "Modificar una cita")}</a>',
         f'<button type="button" class="card hit" data-open-chat data-chat-topic="account">{e("Questions about my chart or account" if en else "Preguntas sobre mi expediente o cuenta")}</button>',
     ]
     forms = "/visit/forms/" if en else "/es/visita/formularios/"
@@ -1549,18 +1546,19 @@ def render_our_promise(ctx):
 
 
 def home_menu_columns(ctx) -> str:
-    """Three matching homepage columns. Each shows four links and a See all link."""
+    """Homepage columns. About and Learn show four links. Patient Tools shows the full menu."""
     en = ctx.lang == "en"
     see = "See all" if en else "Ver todo"
+    tools = nav_by_label("Patient Tools")["children"]
     columns = [
-        ("About Us" if en else "Sobre nosotros", ABOUT_TOUR, "/about/" if en else "/es/nosotros/"),
-        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/"),
-        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/"),
+        ("About Us" if en else "Sobre nosotros", ABOUT_TOUR, "/about/" if en else "/es/nosotros/", 4),
+        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/", 4),
+        ("Patient Tools" if en else "Herramientas para pacientes", tools, "/tools/" if en else "/es/herramientas/", len(tools)),
     ]
     blocks = []
-    for heading, items, hub in columns:
+    for heading, items, hub, limit in columns:
         rows = []
-        for item in items[:4]:
+        for item in items[:limit]:
             if item.get("action") == "chat":
                 rows.append(
                     f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
@@ -1733,28 +1731,6 @@ def render_home(ctx):
 </section>
 <section class="section doorways" id="patient-tools"><div class="wrap">
   <div class="home-trio">{home_menu_columns(ctx)}</div>
-</div></section>
-<section class="section"><div class="wrap form-preview">
-  <div class="prose">
-    <p class="eyebrow">{e("New patients" if ctx.lang=="en" else "Pacientes nuevos")}</p>
-    <h2>{e("A new patient form, on one sheet" if ctx.lang=="en" else "Un formulario de paciente nuevo, en una hoja")}</h2>
-    <p>{e("The same sections as our new-patient form: referral, your information, insurance, our commitment, and a health history. This preview does not send anything." if ctx.lang=="en" else "Las mismas secciones de nuestro formulario de paciente nuevo: remisión, sus datos, seguro, nuestro compromiso y la historia de salud. Esta vista previa no envía nada.")}</p>
-    <p><a class="btn" href="{ctx.a("/forms/new-patient-prototype/" if ctx.lang=="en" else "/es/formularios/prototipo-paciente-nuevo/")}">{e("Try the new patient form" if ctx.lang=="en" else "Probar el formulario de paciente nuevo")}</a></p>
-  </div>
-  <div class="paper-mock" aria-hidden="true">
-    <p class="eyebrow">Cascade Family Dental</p>
-    <h3>{e("New patient intake" if ctx.lang=="en" else "Registro de paciente nuevo")}</h3>
-    <p class="mock-sec">{e("Referral" if ctx.lang=="en" else "Remisión")}</p>
-    <p class="mock-line">{e("Who referred you" if ctx.lang=="en" else "Quién lo refirió")}</p>
-    <p class="mock-sec">{e("Patient information" if ctx.lang=="en" else "Información del paciente")}</p>
-    <p class="mock-line">{e("Last name" if ctx.lang=="en" else "Apellido")}</p>
-    <p class="mock-line">{e("First name" if ctx.lang=="en" else "Nombre")}</p>
-    <p class="mock-line">{e("Birth date" if ctx.lang=="en" else "Fecha de nacimiento")}</p>
-    <p class="mock-sec">{e("Insurance" if ctx.lang=="en" else "Seguro")}</p>
-    <p class="mock-line">{e("Insurance card" if ctx.lang=="en" else "Tarjeta del seguro")}</p>
-    <p class="mock-sec">{e("Our commitment" if ctx.lang=="en" else "Nuestro compromiso")}</p>
-    <p class="mock-sec">{e("Health history" if ctx.lang=="en" else "Historia de salud")}</p>
-  </div>
 </div></section>
 <section class="section"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
@@ -1977,10 +1953,10 @@ EMMA_TASKS = {
         "es_text": "Pedir una cita. El equipo confirmará la hora.",
     },
     "change": {
-        "en_label": "Change or cancel an appointment",
-        "es_label": "Cambiar o cancelar una cita",
-        "en_text": "I'd like to change or cancel my appointment. The team will confirm the new time.",
-        "es_text": "Quisiera cambiar o cancelar mi cita. El equipo confirmará la nueva hora.",
+        "en_label": "Modify an appointment",
+        "es_label": "Modificar una cita",
+        "en_text": "I'd like to modify my appointment. The team will confirm the new time.",
+        "es_text": "Quisiera modificar mi cita. El equipo confirmará la nueva hora.",
     },
     "forms": {
         "en_label": "New patient forms",
@@ -2116,14 +2092,14 @@ def request_form(ctx, preset="request") -> str:
         intro = "Send a request. Our team will contact you to confirm a time. Sending this form does not book the visit by itself."
         task = "What do you need?"
         request_opt = "Request an appointment"
-        change_opt = "Change or cancel an appointment"
+        change_opt = "Modify an appointment"
         note = "Anything we should know"
         send = "Send request"
     else:
         intro = "Envíe una solicitud. Nuestro equipo se comunicará con usted para confirmar una hora. Enviar este formulario no reserva la visita por sí solo."
         task = "¿Qué necesita?"
         request_opt = "Pedir una cita"
-        change_opt = "Cambiar o cancelar una cita"
+        change_opt = "Modificar una cita"
         note = "Algo que debamos saber"
         send = "Enviar solicitud"
     labels = {
@@ -2322,9 +2298,9 @@ def render_emma_change(ctx):
         "Díganos qué hay que cambiar. Nuestro equipo se comunica con usted para confirmar. Enviar el formulario no cambia la visita por sí solo."
     )
     note = (
-        "We verify your identity before we change or cancel an appointment."
+        "We verify your identity before we modify an appointment."
         if en else
-        "Verificamos su identidad antes de cambiar o cancelar una cita."
+        "Verificamos su identidad antes de modificar una cita."
     )
     return _emma_request(ctx, "EXISTING PATIENT", "change/cancel", intro, "change", note)
 
@@ -2430,7 +2406,6 @@ def render_forms_hub(ctx):
         cards = [
             ("/visit/forms/new-patient/", "New patient form", "Referral, your information, insurance, office policies, and a health history."),
             ("/visit/forms/membership/", "Membership plan", "For a household without dental insurance."),
-            ("/forms/new-patient-prototype/", "New patient form (preview)", "An English preview. Nothing you type on that page is sent."),
         ]
     else:
         cards = [
@@ -3947,9 +3922,9 @@ def build_pages():
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_book)
     add_simple("/visit/chat/change/", "/es/visita/chat/cambiar/", "visit",
-               "Change or cancel an appointment", "Cambiar o cancelar una cita",
-               "Ask to change or cancel a visit. We verify identity first. Chat is not connected yet.",
-               "Pida cambiar o cancelar una visita. Verificamos la identidad primero. El chat todavía no está conectado.",
+               "Modify an appointment", "Modificar una cita",
+               "Ask to modify a visit. We verify identity first. Chat is not connected yet.",
+               "Pida modificar una visita. Verificamos la identidad primero. El chat todavía no está conectado.",
                [("Patient Tools", "/tools/")], [("Herramientas para pacientes", "/es/herramientas/")],
                render_emma_change)
     add_simple("/visit/forms/", "/es/visita/formularios/", "visit",
