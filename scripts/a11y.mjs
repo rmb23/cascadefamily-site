@@ -6,7 +6,7 @@ import { chromium } from "playwright-core";
 import axe from "axe-core";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
-const pages = ["/", "/es/", "/services/", "/visit/chat/book/", "/contact/payson/", "/cosmetic/"];
+const pages = ["/", "/es/", "/services/", "/visit/chat/book/", "/contact/payson/", "/cosmetic/", "/about/reviews/", "/es/nosotros/resenas/"];
 
 function serve() {
   return new Promise((resolve) => {
