@@ -1206,13 +1206,13 @@ body.is-home .site-header .bar{flex-wrap:wrap;justify-content:center}
 body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 @media (min-width:861px){
   body.is-home .logo{margin:8px 0 16px;padding-bottom:0}
-  body.is-home .logo img{width:min(460px,32vw);height:auto}
+  body.is-home .logo img{width:min(322px,22.4vw);height:auto}
   body.is-home .nav-panel{flex:0 1 auto}
   body.is-home .header-tools{margin-left:12px}
   body.is-home .main-nav{justify-content:center}
 }
 @media (max-width:860px){
-  body.is-home .logo img{width:min(240px,68vw);height:auto}
+  body.is-home .logo img{width:min(168px,47.6vw);height:auto}
   body.is-home .menu-toggle{margin-right:auto}
 }
 .home-trio{display:grid;gap:16px;align-items:stretch}
