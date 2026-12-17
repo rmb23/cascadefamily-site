@@ -753,7 +753,6 @@ def _regroup_nav(items):
             {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
         ] + about["children"] + [
             feedback,
-            {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
         ],
     }
     learn = {
@@ -796,6 +795,14 @@ def _regroup_nav(items):
 
 NAV = _regroup_nav(_RAW_NAV)
 
+# Careers stays published. It is not in the header menu or the homepage box.
+ABOUT_CAREERS = {
+    "en": "Join our team",
+    "es": "Únase a nuestro equipo",
+    "en_url": "/about/careers/",
+    "es_url": "/es/nosotros/empleo/",
+}
+
 ABOUT_TOUR = [
     {"en": "Our Promise", "es": "Nuestra promesa", "en_url": "/about/our-promise/", "es_url": "/es/nosotros/nuestra-promesa/"},
     {"en": "Our Difference", "es": "Nuestra diferencia", "en_url": "/visit/comfort/", "es_url": "/es/visita/comodidad/"},
@@ -804,7 +811,7 @@ ABOUT_TOUR = [
     {"en": "Giving Back", "es": "Comunidad", "en_url": "/about/giving-back/", "es_url": "/es/nosotros/comunidad/"},
     {"en": "Our Approach", "es": "Nuestro enfoque", "en_url": "/about/approach/", "es_url": "/es/nosotros/enfoque/"},
     {"en": "Feedback", "es": "Comentarios", "en_url": "/about/reviews/", "es_url": "/es/nosotros/comentarios/"},
-    {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
+    ABOUT_CAREERS,
 ]
 
 
@@ -1549,18 +1556,22 @@ def render_our_promise(ctx):
 
 
 def home_menu_columns(ctx) -> str:
-    """Three matching homepage columns. Each shows four links and a See all link."""
+    """Three homepage columns, each ending with a See all link.
+
+    About Us lists the same links as the About Us header menu. Learn and
+    Patient Tools keep a four-link preview.
+    """
     en = ctx.lang == "en"
     see = "See all" if en else "Ver todo"
     columns = [
-        ("About Us" if en else "Sobre nosotros", ABOUT_TOUR, "/about/" if en else "/es/nosotros/"),
-        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/"),
-        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/"),
+        ("About Us" if en else "Sobre nosotros", nav_by_label("About Us")["children"], "/about/" if en else "/es/nosotros/", None),
+        ("Learn" if en else "Aprender", LEARN_LINKS, "/learn/" if en else "/es/aprender/", 4),
+        ("Patient Tools" if en else "Herramientas para pacientes", nav_by_label("Patient Tools")["children"], "/tools/" if en else "/es/herramientas/", 4),
     ]
     blocks = []
-    for heading, items, hub in columns:
+    for heading, items, hub, limit in columns:
         rows = []
-        for item in items[:4]:
+        for item in (items if limit is None else items[:limit]):
             if item.get("action") == "chat":
                 rows.append(
                     f'<li><button type="button" data-open-chat data-chat-topic="{e(item.get("topic") or "account")}">'
@@ -3113,7 +3124,9 @@ def render_about(ctx):
         "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
     )
     here = "/about/" if en else "/es/nosotros/"
-    sheet = nav_sheet(ctx, nav_by_label("About Us")["children"], here, "About Us" if en else "Sobre nosotros")
+    # The header menu and homepage box omit careers. This page still links to it.
+    about_links = list(nav_by_label("About Us")["children"]) + [ABOUT_CAREERS]
+    sheet = nav_sheet(ctx, about_links, here, "About Us" if en else "Sobre nosotros")
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'

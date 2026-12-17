@@ -1130,10 +1130,39 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Careers pages still in sitemap")
     about_page = (SITE / "about/index.html").read_text(encoding="utf-8")
     about_es = (SITE / "es/nosotros/index.html").read_text(encoding="utf-8")
-    if "careers/" not in about_page or "Join our team" not in about_page:
+    about_main = about_page.split("<main", 1)[1].split("</main>", 1)[0]
+    about_main_es = about_es.split("<main", 1)[1].split("</main>", 1)[0]
+    if "careers/" not in about_main or "Join our team" not in about_main:
         missing.append("About page missing Join our team")
-    if "empleo/" not in about_es:
+    if "empleo/" not in about_main_es or "Únase a nuestro equipo" not in about_main_es:
         missing.append("Spanish About page missing Join our team")
+    menu = [
+        (item.get("en"), item.get("es"), item.get("en_url"), item.get("es_url"))
+        for item in content.nav_by_label("About Us")["children"]
+    ]
+    tour = [
+        (item.get("en"), item.get("es"), item.get("en_url"), item.get("es_url"))
+        for item in content.ABOUT_TOUR[:-1]
+    ]
+    if menu != tour or content.ABOUT_TOUR[-1] is not content.ABOUT_CAREERS:
+        missing.append("About Us menu and homepage list drifted")
+    for _, _, en_url, es_url in menu:
+        for url in (en_url, es_url):
+            if url and ("careers" in url or "empleo" in url):
+                missing.append("About Us menu still includes careers")
+    for rel, label, names in (
+        ("index.html", "Join our team", [item[0] for item in menu]),
+        ("es/index.html", "Únase a nuestro equipo", [item[1] for item in menu]),
+    ):
+        page_html = (SITE / rel).read_text(encoding="utf-8")
+        nav = page_html.split('<nav class="main-nav"', 1)[1].split("</nav>", 1)[0]
+        box = page_html.split('class="home-link-list"', 1)[1].split("</ul>", 1)[0]
+        if label in nav or "careers/" in nav or "empleo/" in nav:
+            missing.append(f"{rel} header still links to careers")
+        if label in box or "careers/" in box or "empleo/" in box:
+            missing.append(f"{rel} homepage About box still links to careers")
+        if re.findall(r"<a [^>]*>([^<]+)</a>", box) != names:
+            missing.append(f"{rel} homepage About box does not match the menu")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")
