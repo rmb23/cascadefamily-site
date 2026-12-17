@@ -372,8 +372,13 @@ def figure(ctx: Ctx, key: str, sizes: str, eager: bool = False) -> str:
 
 def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
     seq = {"n": 0}
+    caret = (
+        '<svg viewBox="0 0 12 8" aria-hidden="true" focusable="false">'
+        '<path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        "</svg>"
+    )
 
-    def one(node: dict) -> str:
+    def one(node: dict, depth: int = 0) -> str:
         seq["n"] += 1
         label = node["en"] if lang == "en" else node["es"]
         if node.get("action") == "chat":
@@ -408,20 +413,30 @@ def render_nav_links(ctx: Ctx, page: dict, lang: str) -> str:
             if page.get("section") in sections:
                 classes.append("is-section")
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
-        link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
         if not children:
+            link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
             return f'<div class="nav-item">{link}</div>'
         sid = f"nav-sub-{seq['n']}"
+        nested = "".join(one(child, depth + 1) for child in children)
+        submenu = f'<div class="submenu" id="{sid}" role="group" aria-label="{esc(label)}">{nested}</div>'
+        # The menu-bar control is one button. Label, padding, gap, and caret all toggle
+        # the submenu. The hub page stays linked from the footer, breadcrumbs, and the
+        # section stepper, so removing this label link does not orphan it.
+        if depth == 0:
+            toggle_classes = " ".join(["nav-sub-toggle", *classes])
+            return (
+                f'<div class="nav-item has-sub">'
+                f'<button class="{toggle_classes}" type="button" aria-expanded="false" aria-controls="{sid}"{attrs}>'
+                f'<span class="nav-sub-label">{esc(label)}</span>{caret}</button>'
+                f"{submenu}</div>"
+            )
+        link = f'<a href="{ctx.a(url)}"{class_attr}{attrs}>{esc(label)}</a>'
         show = "Show menu" if lang == "en" else "Mostrar menú"
-        nested = "".join(one(child) for child in children)
         return (
             f'<div class="nav-item has-sub">{link}'
             f'<button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="{sid}" '
-            f'aria-label="{esc(show)}: {esc(label)}">'
-            f'<svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
-            f'</button>'
-            f'<div class="submenu" id="{sid}" role="group" aria-label="{esc(label)}">{nested}</div>'
-            f'</div>'
+            f'aria-label="{esc(show)}: {esc(label)}">{caret}</button>'
+            f"{submenu}</div>"
         )
 
     return "".join(one(node) for node in content.NAV)
@@ -1208,6 +1223,10 @@ def check_links(pages: list[dict]) -> None:
         "photos coming soon",
         "fotos próximamente",
         "coming soon",
+        "call after surgery",
+        "calls you after surgery",
+        "llamada después de la cirugía",
+        "llama después de una cirugía",
     )
     for path in SITE.rglob("*.html"):
         lowered = path.read_text(encoding="utf-8").lower()
@@ -1385,10 +1404,80 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Careers pages still in sitemap")
     about_page = (SITE / "about/index.html").read_text(encoding="utf-8")
     about_es = (SITE / "es/nosotros/index.html").read_text(encoding="utf-8")
-    if "careers/" not in about_page or "Join our team" not in about_page:
+    about_main = about_page.split("<main", 1)[1].split("</main>", 1)[0]
+    about_main_es = about_es.split("<main", 1)[1].split("</main>", 1)[0]
+    if "careers/" not in about_main or "Join our team" not in about_main:
         missing.append("About page missing Join our team")
-    if "empleo/" not in about_es:
+    if "empleo/" not in about_main_es or "Únase a nuestro equipo" not in about_main_es:
         missing.append("Spanish About page missing Join our team")
+    for rel, label in (("index.html", "Join our team"), ("es/index.html", "Únase a nuestro equipo")):
+        page_html = (SITE / rel).read_text(encoding="utf-8")
+        nav = page_html.split('<nav class="main-nav"', 1)[1].split("</nav>", 1)[0]
+        box = page_html.split('class="home-link-list"', 1)[1].split("</ul>", 1)[0]
+        if label in nav or "careers/" in nav or "empleo/" in nav:
+            missing.append(f"{rel} header still links to careers")
+        if label in box or "careers/" in box or "empleo/" in box:
+            missing.append(f"{rel} homepage About box still links to careers")
+    difference = (SITE / "visit/comfort/index.html").read_text(encoding="utf-8")
+    difference_es = (SITE / "es/visita/comodidad/index.html").read_text(encoding="utf-8")
+    for phrase in (
+        "Guaranteed on-time appointments",
+        "affordable treatment options",
+        "investing significantly in continuing education",
+        "Full exam for every patient",
+        "Digital x-rays at 1/10 the exposure",
+        "DIAGNOdent laser cavity detection",
+        "VELscope oral cancer screening",
+        "3D treatment animations",
+        "Intraoral camera",
+        "Head-and-neck exams",
+        "3D cone-beam x-rays",
+        ">Comfort</h2>",
+        ">Value</h2>",
+        ">Excellence</h2>",
+        "Our promise",
+    ):
+        if phrase not in difference:
+            missing.append(f"How we are different missing {phrase}")
+    for phrase in (
+        "Citas puntuales garantizadas",
+        "opciones de tratamiento asequibles",
+        "invirtiendo de manera significativa en educación continua",
+        "Examen completo para cada paciente",
+        "Radiografías digitales a 1/10 de la exposición",
+        "DIAGNOdent",
+        "VELscope",
+        "Animaciones 3D del tratamiento",
+        "Cámara intraoral",
+        "Exámenes de cabeza y cuello",
+        "Radiografías 3D de haz cónico",
+        ">Comodidad</h2>",
+        ">Valor</h2>",
+        ">Excelencia</h2>",
+        "Nuestra promesa",
+    ):
+        if phrase not in difference_es:
+            missing.append(f"Spanish difference page missing {phrase}")
+    baird = (SITE / "about/team/robert-baird/index.html").read_text(encoding="utf-8")
+    baird_es = (SITE / "es/nosotros/equipo/robert-baird/index.html").read_text(encoding="utf-8")
+    if "loves working with children (he has 4)" not in baird or "takes referrals from other dentists and invested in specialist equipment" not in baird:
+        missing.append("Dr. Baird bio missing restored lines")
+    if "trabajar con niños (tiene 4)" not in baird_es or "referencias de otros dentistas" not in baird_es:
+        missing.append("Spanish Dr. Baird bio missing restored lines")
+    for rel in ("contact/index.html", "contact/payson/index.html", "contact/springville/index.html"):
+        if "Next to Walmart, Starbucks." not in (SITE / rel).read_text(encoding="utf-8"):
+            missing.append(f"{rel} missing Walmart, Starbucks landmark")
+    for rel in ("es/contacto/index.html", "es/contacto/payson/index.html", "es/contacto/springville/index.html"):
+        if "Junto a Walmart y Starbucks." not in (SITE / rel).read_text(encoding="utf-8"):
+            missing.append(f"{rel} missing Spanish Walmart y Starbucks landmark")
+    spanish_fork = (SITE / "contact/spanish-fork/index.html").read_text(encoding="utf-8")
+    spanish_fork_es = (SITE / "es/contacto/spanish-fork/index.html").read_text(encoding="utf-8")
+    if "Friday</th><td>7:00 a.m. – 2:00 p.m.</td>" not in spanish_fork:
+        missing.append("Spanish Fork Friday hours are not 7:00 a.m. – 2:00 p.m.")
+    if "Viernes</th><td>7:00 – 14:00</td>" not in spanish_fork_es:
+        missing.append("Spanish Fork Spanish Friday hours are not 7:00 – 14:00")
+    if '"dayOfWeek": "Friday", "opens": "07:00", "closes": "14:00"' not in spanish_fork:
+        missing.append("Spanish Fork schema Friday hours drifted")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")
