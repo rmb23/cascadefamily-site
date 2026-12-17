@@ -80,4 +80,18 @@ Homepage jobs are get to know us, learn, and patient tools. The question tasks a
 
 Marketing may say: we don’t sell, we educate; no nickel-and-diming; nothing new after the numbing shot; we help maximize insurance benefits, and we accept most insurance, including Medicaid; if we run late, we track the exact times of every visit from start to finish, and we have several things in place to take care of you (Si nos atrasamos, registramos los horarios exactos de cada visita de principio a fin, y tenemos varias medidas para atenderle bien); if work fails from a technique or material error we replace it at no cost while six-month visits continue; payment plans of 4 and 12 months, some at 0% interest on approved credit; 3D cone-beam imaging; operatories like a classy family room with a waterfall, instruments out of sight, and massage chairs. Do not market the economic engine, Saturday hours, ratings, or the missed-appointment fee.
 
-Hours confirmed December 15, 2026. Payson and Springville: Monday 8–5, Tuesday–Thursday 7–7, Friday 7–2. Spanish Fork: Monday 8–5, Tuesday 8–7, Wednesday 8–7, Thursday 7–5, Friday 7–2. Closed Saturday and Sunday. No after-hours phone number.
+Hours confirmed December 15, 2026. Payson and Springville: Monday 8–5, Tuesday–Thursday 7–7, Friday 7–2. Spanish Fork: Monday 8–5, Tuesday 8–7, Wednesday 8–7, Thursday 7–5, Friday 7–2. Closed Saturday and Sunday. No after-hours phone number. Older public pages that said Friday 7–4, or Spanish Fork Friday 8–12, are not used. Spanish Fork Friday is 7:00 a.m.–2:00 p.m. everywhere it is shown.
+
+## How we are different
+
+`/visit/comfort/` and `/es/visita/comodidad/` are the How we are different page, in English and Spanish. Three columns sit side by side: Comfort, Value, and Excellence (Comodidad, Valor, Excelencia).
+
+Comfort keeps the waterfall, kids’ room, massage chairs, movie, warm towel, changing table, happy visits, and evening hours.
+
+Value includes the lines “Guaranteed on-time appointments” and “affordable treatment options,” plus convenient hours and a location next to Walmart, Starbucks, and other retail outlets. It does not restore a percentage-off membership, round-the-clock emergency care, or a product discount, and it does not name powered toothbrush or water-flosser brands.
+
+Excellence says the staff is investing significantly in continuing education. The technology list is a full exam for every patient, digital x-rays at 1/10 the exposure, DIAGNOdent laser cavity detection, VELscope oral cancer screening, 3D treatment animations, an intraoral camera, head-and-neck exams, and 3D cone-beam x-rays.
+
+Payson and Springville landmarks say “Next to Walmart, Starbucks.” Spanish: “Junto a Walmart y Starbucks.” Spanish Fork stays “Across the street from Walmart.”
+
+Dr. Baird’s biography says he loves working with children (he has 4) and that he takes referrals from other dentists and invested in specialist equipment. Spanish: “Le encanta trabajar con niños (tiene 4).” and “Recibe referencias de otros dentistas e invirtió en equipo de especialista.”
