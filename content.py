@@ -745,7 +745,6 @@ def _regroup_nav(items):
         "es": "Sobre nosotros",
         "children": about["children"] + [
             reviews,
-            {"en": "Join our team", "es": "Únase a nuestro equipo", "en_url": "/about/careers/", "es_url": "/es/nosotros/empleo/"},
         ],
     }
     learn = {
@@ -785,8 +784,15 @@ def _regroup_nav(items):
 
 NAV = _regroup_nav(_RAW_NAV)
 
-# Homepage About box and the bottom tour use the same items as the About menu.
-ABOUT_TOUR = next(item["children"] for item in NAV if item["en"] == "About us")
+# Careers stays on the About page and its tour. The header menu and the
+# homepage About box omit it.
+ABOUT_CAREERS = {
+    "en": "Join our team",
+    "es": "Únase a nuestro equipo",
+    "en_url": "/about/careers/",
+    "es_url": "/es/nosotros/empleo/",
+}
+ABOUT_TOUR = list(next(item["children"] for item in NAV if item["en"] == "About us")) + [ABOUT_CAREERS]
 
 
 def section_stepper(lang: str, path: str, href) -> str:
@@ -3085,7 +3091,7 @@ def render_about(ctx):
         "Cascade Family Dental atendió a su primer paciente el 2 de enero de 2008, en Payson. Springville abrió en 2010, y Spanish Fork abrió después. Dondequiera que lo atiendan, explicamos las opciones y dejamos que la familia decida."
     )
     here = "/about/" if en else "/es/nosotros/"
-    sheet = nav_sheet(ctx, nav_by_label("About us")["children"], here, "About us" if en else "Sobre nosotros")
+    sheet = nav_sheet(ctx, ABOUT_TOUR, here, "About us" if en else "Sobre nosotros")
     return section(
         f'<div class="split"><div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>'
         f'{ctx.figure("operatory-01", "(max-width: 800px) 100vw, 480px")}</div>'
