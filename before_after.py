@@ -16,25 +16,19 @@ def load() -> dict:
     return yaml.safe_load(DATA.read_text(encoding="utf-8"))
 
 
-def _labels(en: bool) -> tuple[str, str, str, str]:
+def _labels(en: bool) -> tuple[str, str, str]:
     if en:
-        return "Before", "After", "Photos coming soon", "Before and after"
-    return "Antes", "Después", "Fotos próximamente", "Antes y después"
+        return "Before", "After", "Before and after"
+    return "Antes", "Después", "Antes y después"
 
 
 def _pair(ctx, e, item: dict, service: str) -> str:
     en = ctx.lang == "en"
-    before_l, after_l, soon, both = _labels(en)
+    before_l, after_l, both = _labels(en)
     before = (item.get("before") or "").strip()
     after = (item.get("after") or "").strip()
     if not before and not after:
-        return (
-            f'<figure class="ba ba-slot">'
-            f'<div class="ba-ph"><p>{e(soon)}</p></div>'
-            f'<div class="ba-ph"><p>{e(soon)}</p></div>'
-            f'<figcaption><span>{e(before_l)}</span><span>{e(after_l)}</span></figcaption>'
-            f'</figure>'
-        )
+        return ""
     def img(name: str, side: str) -> str:
         alt = f"{service}, {side}" if service else side
         return (
@@ -69,8 +63,9 @@ def render_slots(ctx, e) -> str:
     blocks = []
     for group in load().get("slots") or []:
         title = group["doctor"] if en else group.get("doctor_es") or group["doctor"]
-        figures = [_pair(ctx, e, pair, "") for pair in group.get("pairs") or []]
-        blocks.append(_group(ctx, e, title, figures))
+        figures = [figure for pair in group.get("pairs") or [] if (figure := _pair(ctx, e, pair, ""))]
+        if figures:
+            blocks.append(_group(ctx, e, title, figures))
     return "".join(blocks)
 
 
@@ -85,8 +80,10 @@ def archived_groups(ctx, e, page: str) -> str:
         if service not in index:
             index[service] = len(grouped)
             grouped.append((service, []))
-        grouped[index[service]][1].append(_pair(ctx, e, item, service))
-    return "".join(_group(ctx, e, title, figures) for title, figures in grouped)
+        figure = _pair(ctx, e, item, service)
+        if figure:
+            grouped[index[service]][1].append(figure)
+    return "".join(_group(ctx, e, title, figures) for title, figures in grouped if figures)
 
 
 def render_archived(ctx, e, page: str) -> str:
