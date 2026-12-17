@@ -1,4 +1,118 @@
 (function () {
+  var OFFICE_IDS = ["payson", "springville", "spanish_fork"];
+  var OFFICE_NAMES = {payson: "Payson", springville: "Springville", spanish_fork: "Spanish Fork"};
+
+  function closeOfficeMenu(root) {
+    if (!root) return;
+    var menu = root.querySelector(".office-switch-menu");
+    var btn = root.querySelector("[data-office-change]");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function paintOfficeSwitch() {
+    var root = document.querySelector("[data-office-switch]");
+    if (!root) return;
+    var id = document.documentElement.getAttribute("data-office") || "";
+    var btn = root.querySelector("[data-office-change]");
+    var nameEl = root.querySelector("[data-office-name]");
+    var wordEl = root.querySelector("[data-office-word]");
+    var pic = root.querySelector("[data-office-pic]");
+    var name = OFFICE_NAMES[id] || "";
+    var choose = btn ? (btn.getAttribute("data-choose-label") || "Choose") : "Choose";
+    var change = btn ? (btn.getAttribute("data-change-label") || "Change") : "Change";
+    if (nameEl) nameEl.textContent = name;
+    if (wordEl) wordEl.textContent = id ? change : choose;
+    if (pic) pic.setAttribute("aria-label", name || choose);
+    if (btn) btn.setAttribute("aria-label", id && name ? change + ", " + name : choose);
+    root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
+      var on = choice.getAttribute("data-office-choice") === id;
+      if (on) choice.setAttribute("aria-current", "true");
+      else choice.removeAttribute("aria-current");
+    });
+  }
+
+  function syncOfficeFields(id) {
+    if (!id) return;
+    document.querySelectorAll('select[name="office"]').forEach(function (sel) {
+      var has = false;
+      Array.prototype.forEach.call(sel.options, function (opt) {
+        if (opt.value === id) has = true;
+      });
+      if (has) sel.value = id;
+    });
+  }
+
+  function matchBookCards() {
+    var hours = document.querySelector(".book-stack .hours-glance");
+    var card = document.querySelector(".book-stack .request-compact");
+    if (!hours || !card) return;
+    hours.style.minHeight = "";
+    card.style.minHeight = "";
+    var height = Math.max(hours.offsetHeight, card.offsetHeight);
+    if (!height) return;
+    hours.style.minHeight = height + "px";
+    card.style.minHeight = height + "px";
+  }
+
+  function applyOffice(id, persist) {
+    if (OFFICE_IDS.indexOf(id) < 0) id = "";
+    if (id) document.documentElement.setAttribute("data-office", id);
+    else document.documentElement.removeAttribute("data-office");
+    if (persist && id) {
+      document.cookie = "cascade_office=" + encodeURIComponent(id) + "; Path=/; Max-Age=15552000; SameSite=Lax";
+    }
+    syncOfficeFields(id);
+    paintOfficeSwitch();
+    document.dispatchEvent(new CustomEvent("cascade-office"));
+    matchBookCards();
+  }
+
+  function initOfficeChoice() {
+    var root = document.querySelector("[data-office-switch]");
+    if (root) {
+      var btn = root.querySelector("[data-office-change]");
+      var menu = root.querySelector(".office-switch-menu");
+      if (btn && menu) {
+        btn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var willOpen = menu.hidden;
+          menu.hidden = !willOpen;
+          btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      }
+      root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
+        choice.addEventListener("click", function () {
+          applyOffice(choice.getAttribute("data-office-choice") || "", true);
+          closeOfficeMenu(root);
+        });
+      });
+    }
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll("[data-office-switch]").forEach(function (switcher) {
+        if (!switcher.contains(event.target)) closeOfficeMenu(switcher);
+      });
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll("[data-office-switch]").forEach(closeOfficeMenu);
+    });
+    document.addEventListener("change", function (event) {
+      var sel = event.target;
+      if (!sel || !sel.matches || !sel.matches('select[name="office"]')) return;
+      if (OFFICE_IDS.indexOf(sel.value) < 0) return;
+      applyOffice(sel.value, true);
+    });
+    var fromUrl = "";
+    try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
+    if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
+    else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
+    window.addEventListener("resize", matchBookCards);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(matchBookCards);
+  }
+
+  initOfficeChoice();
+
   function relayBase() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
@@ -56,6 +170,7 @@
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
       });
     }
+    matchBookCards();
   }
   function postChat(url, body) {
     var controller = new AbortController();
@@ -1526,9 +1641,16 @@
     function renderStatic() {
       if (!staticList) return;
       staticList.textContent = "";
-      var any = slots.length > 0;
+      var chosen = document.documentElement.getAttribute("data-office") || "";
+      var chosenName = OFFICE_NAMES[chosen] || "";
+      var offices = chosenName ? [chosenName] : OFFICE_ORDER.slice();
+      var visible = [];
+      slots.forEach(function (slot) {
+        if (!chosenName || slot.office === chosenName) visible.push(slot);
+      });
+      var any = visible.length > 0;
       if (none) none.hidden = any;
-      OFFICE_ORDER.forEach(function (office) {
+      offices.forEach(function (office) {
         var row = document.createElement("li");
         row.className = "slots-row";
         var name = document.createElement("p");
@@ -1559,6 +1681,10 @@
         staticList.appendChild(row);
       });
     }
+
+    document.addEventListener("cascade-office", function () {
+      if (haveData) renderStatic();
+    });
 
     function signature(list) {
       return list.map(function (slot) { return slot.office + "|" + slot.start; }).join("\n");
@@ -1777,4 +1903,5 @@
     frame.setAttribute("allowfullscreen", "");
     btn.replaceWith(frame);
   });
+  matchBookCards();
 })();
