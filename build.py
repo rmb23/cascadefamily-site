@@ -353,7 +353,7 @@ def call_links(ctx: Ctx) -> str:
     parts = []
     for office in content.OFFICES:
         parts.append(
-            f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} {esc(office["phone"])}</a>'
+            f'<a class="btn" data-office-id="{content.office_form_id(office)}" href="tel:{office["tel"]}">{esc(office["name"])} {esc(office["phone"])}</a>'
         )
     return f'<div class="ctas">{"".join(parts)}</div>'
 
@@ -707,7 +707,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             for day, when in content.hours_compact(office["id"], lang)
         )
         offices_footer.append(
-            f'<div class="foot-office">'
+            f'<div class="foot-office" data-office-id="{content.office_form_id(office)}">'
             f'<p class="foot-name"><a href="{ctx.a(office_url)}">{esc(office["name"])}</a></p>'
             f'<p class="foot-address">{esc(office["street"])}<br>{esc(office["city"])}</p>'
             f'<p class="foot-phone"><a href="tel:{office["tel"]}">{esc(office["phone"])}</a></p>'
@@ -744,8 +744,28 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     if page.get("prototype"):
         payment_js += f'<script src="{versioned(ctx, "/assets/js/np-prototype.js")}" defer></script>'
     call_buttons = "".join(
-        f'<a class="btn" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
+        f'<a class="btn" data-office-id="{content.office_form_id(office)}" href="tel:{office["tel"]}">{esc(office["name"])} · {esc(office["phone"])}</a>'
         for office in content.OFFICES
+    )
+    if lang == "en":
+        choose_office, change_office, office_word = "Choose", "Change", "Office"
+    else:
+        choose_office, change_office, office_word = "Elegir", "Cambiar", "Oficina"
+    office_choices = "".join(
+        f'<button type="button" data-office-choice="{content.office_form_id(office)}">{esc(office["name"])}</button>'
+        for office in content.OFFICES
+    )
+    office_switch = (
+        f'<div class="office-switch" data-office-switch>'
+        f'<span class="office-switch-pic" role="img" data-office-pic aria-label="{esc(office_word)}"></span>'
+        f'<button type="button" class="office-switch-change" data-office-change '
+        f'data-choose-label="{esc(choose_office)}" data-change-label="{esc(change_office)}" '
+        f'aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu">'
+        f'<span class="office-switch-name" data-office-name></span>'
+        f'<span class="office-switch-word" data-office-word>{esc(choose_office)}</span>'
+        f'</button>'
+        f'<div class="office-switch-menu" id="office-switch-menu" hidden>{office_choices}</div>'
+        f'</div>'
     )
     close_x = (
         f'<button type="button" class="dialog-x" data-close-message aria-label="{esc(ui["close"])}">'
@@ -805,6 +825,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <link rel="preload" href="{ctx.a("/assets/fonts/kontora-light.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="preload" href="{ctx.a("/assets/fonts/kontora-regular.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
+<script>(function(){{var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);}})();</script>
 <link rel="stylesheet" href="{versioned(ctx, "/assets/css/site.css")}">
 {css_forms}
 {("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">')}
@@ -826,6 +847,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
       </nav>
     </div>
     <div class="header-tools">
+      {office_switch}
       <div class="lang-pill" aria-label="Language">{lang_pill}</div>
       <button class="btn secondary desktop-only" type="button" data-open-call>{esc(ui["call"])}</button>
       <a class="btn desktop-only" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>

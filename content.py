@@ -261,6 +261,11 @@ def hours_compact(office_id: str | None, lang: str) -> list[tuple[str, str]]:
     return rows
 
 
+def office_form_id(office) -> str:
+    """Form and cookie value. spanish-fork in the page data is spanish_fork on forms."""
+    return office["id"].replace("-", "_")
+
+
 def hours_glance(ctx) -> str:
     """One table for all three offices, grouped from HOURS so it matches the footer."""
     en = ctx.lang == "en"
@@ -286,20 +291,30 @@ def hours_glance(ctx) -> str:
         days = group["shorts"]
         label = days[0] if len(days) == 1 else f"{days[0]}–{days[-1]}"
         cells = []
-        for clock in group["clocks"]:
+        for office, clock in zip(OFFICES, group["clocks"]):
             closed = clock in ("Closed", "Cerrado")
             cls = ' class="is-closed"' if closed else ""
-            cells.append(f"<td{cls}>{e(clock)}</td>")
+            cells.append(f'<td data-office-id="{office_form_id(office)}"{cls}>{e(clock)}</td>')
         body.append(
             f'<tr data-days="{" ".join(group["weekdays"])}">'
             f'<th scope="row">{e(label)}</th>{"".join(cells)}</tr>'
         )
-    heads = "".join(f'<th scope="col">{e(office["name"])}</th>' for office in OFFICES)
+    cols = "".join(
+        f'<col class="glance-office" data-office-id="{office_form_id(office)}">' for office in OFFICES
+    )
+    heads = "".join(
+        f'<th scope="col" data-office-id="{office_form_id(office)}">{e(office["name"])}</th>'
+        for office in OFFICES
+    )
+    one_heads = "".join(
+        f'<span class="hours-one" data-office-id="{office_form_id(office)}">{e(office["name"])}</span>'
+        for office in OFFICES
+    )
     directions = "Directions" if en else "Cómo llegar"
     links = []
     for office in OFFICES:
         links.append(
-            f'<td><p class="glance-links">'
+            f'<td data-office-id="{office_form_id(office)}"><p class="glance-links">'
             f'<a href="tel:{office["tel"]}">{e(office["phone"])}</a>'
             f'<a href="{e(office["map"])}" target="_blank" rel="noopener">{e(directions)}</a>'
             f'</p></td>'
@@ -315,9 +330,9 @@ def hours_glance(ctx) -> str:
     return (
         f'<article class="hours-glance" data-hours-glance data-today-label="{e(today)}">'
         f'<p class="eyebrow">{e(eyebrow)}</p>'
-        f'<h2>{e(title)}</h2>'
+        f'<h2><span class="hours-all">{e(title)}</span>{one_heads}</h2>'
         f'<table>'
-        f'<colgroup><col class="glance-day"><col><col><col></colgroup>'
+        f'<colgroup><col class="glance-day">{cols}</colgroup>'
         f'<thead><tr><th scope="col"><span class="sr">{e("Day" if en else "Día")}</span></th>{heads}</tr></thead>'
         f'<tbody>{"".join(body)}</tbody>'
         f'<tfoot><tr><th scope="row"><span class="sr">{e("Phone" if en else "Teléfono")}</span></th>{"".join(links)}</tr></tfoot>'
@@ -931,7 +946,7 @@ def office_reviews(ctx, office) -> str:
     )
     buttons = _review_actions(en, read_url, data.get("write_review_url") or "")
     return (
-        f'<section class="google-reviews" aria-labelledby="reviews-{office["id"]}">'
+        f'<section class="google-reviews" data-office-id="{office_form_id(office)}" aria-labelledby="reviews-{office["id"]}">'
         f'<h2 id="reviews-{office["id"]}">{e(heading)}</h2>{cards}'
         f'<p class="review-caption">{e(caption)}</p>{buttons}</section>'
     )
@@ -1050,7 +1065,7 @@ def home_reviews(ctx) -> str:
         else:
             body = ""
         blocks.append(
-            f'<div class="review-office"><h3>{e(office["name"])}</h3>{body}'
+            f'<div class="review-office" data-office-id="{office_form_id(office)}"><h3>{e(office["name"])}</h3>{body}'
             f'{_review_actions(en, read_url, data.get("write_review_url") or "")}</div>'
         )
     return (
@@ -1080,7 +1095,7 @@ def after_hours_line(ctx) -> str:
 def office_picker(list_id: str, button: str, group_label: str) -> str:
     """Three office phone links. The button is hidden until JS collapses the list."""
     links = "".join(
-        f'<a class="btn gold" href="tel:{office["tel"]}">{e(office["name"] + " " + office["phone"])}</a>'
+        f'<a class="btn gold" data-office-id="{office_form_id(office)}" href="tel:{office["tel"]}">{e(office["name"] + " " + office["phone"])}</a>'
         for office in OFFICES
     )
     return (
@@ -1557,7 +1572,7 @@ def render_home(ctx):
         else:
             media = ctx.placeholder(office["name"])
         cards.append(
-            f'<a class="card office-card" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
+            f'<a class="card office-card" data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
             f'<p>{e(office["phone"])}</p></a>'
         )
     promise_items = [PROMISES[ctx.lang][index] for index in HOME_PROMISE_INDEXES]
@@ -1671,7 +1686,7 @@ def render_home(ctx):
         media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px") if office["id"] == "spanish-fork" else f'<div class="leaf-panel" aria-hidden="true"></div>'
         maps = office["map"]
         office_html.append(
-            f'<article class="card office-card" data-office-hours>'
+            f'<article class="card office-card" data-office-hours data-office-id="{office_form_id(office)}">'
             f'{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
             f'<p class="ctas"><button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>'
@@ -1791,7 +1806,7 @@ def render_contact(ctx):
             for day, when in hours_rows(office["id"], ctx.lang)
         )
         cards.append(
-            f'<article class="card">{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
+            f'<article class="card" data-office-id="{office_form_id(office)}">{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
             f'<p><a href="tel:{office["tel"]}">{e(office["phone"])}</a><br>'
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
@@ -2109,7 +2124,7 @@ def render_schedule(ctx, preset):
         "Envíe la solicitud de abajo, o llame. Enviar el formulario no reserva la visita por sí solo."
     )
     phones = "".join(
-        f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
+        f'<a class="btn secondary" data-office-id="{office_form_id(office)}" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
         for office in OFFICES
     )
     topic = "change" if preset == "change" else "book"
@@ -2260,19 +2275,26 @@ def slots_box(ctx) -> str:
 
 def render_emma_book(ctx):
     en = ctx.lang == "en"
-    intro = (
-        "Tell us the visit you need. Sending this form does not book the visit by itself."
+    title = "Request an appointment" if en else "Pedir una cita"
+    line = (
+        "Chat with us here to get one of these appointments."
         if en else
-        "Díganos qué visita necesita. Enviar este formulario no reserva la visita por sí solo."
+        "Chatee con nosotros aquí para obtener una de estas citas."
+    )
+    eyebrow = "NEW PATIENT" if en else "PACIENTE NUEVO"
+    request = (
+        f'<article class="request-compact">'
+        f'<p class="eyebrow">{e(eyebrow)}</p>'
+        f'<h1>{e(title)}</h1>'
+        f'<p class="request-line">{e(line)}</p>'
+        f'{book_chat_form(ctx)}'
+        f'</article>'
     )
     body = (
-        f'<div class="visit-with-hours book-layout">'
-        f'<div class="prose">{book_chat_form(ctx)}</div>'
-        f'<div class="book-side">{hours_glance(ctx)}</div>'
-        f'</div>'
+        f'<div class="book-stack">{hours_glance(ctx)}{request}</div>'
         f'{slots_box(ctx)}'
     )
-    return section(emma_landing(ctx, "NEW PATIENT", "request appointment", intro, body))
+    return section(emma_landing(ctx, "NEW PATIENT", "request appointment", "", body, show_heading=False))
 
 
 def render_emma_change(ctx):
@@ -2358,23 +2380,25 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "") -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "", show_heading: bool = True) -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
         visible = "NEW PATIENT" if en else "PACIENTE NUEVO"
     elif patient_type == "EXISTING PATIENT":
         visible = "EXISTING PATIENT" if en else "PACIENTE ACTUAL"
-    eyebrow = f'<p class="eyebrow">{e(visible)}</p>' if visible else ""
+    eyebrow = f'<p class="eyebrow">{e(visible)}</p>' if visible and show_heading else ""
     note_html = p(note) if note else ""
+    title_html = f'<h1>{e(ctx.page_title)}</h1>' if show_heading else ""
+    prose = f'<div class="prose">{p(intro)}{note_html}</div>' if (intro or note) else ""
     type_attr = f' data-patient-type="{e(patient_type)}"' if patient_type else ""
     launch = emma_launch(ctx, patient_type, context) if patient_type else ""
     return (
         f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
         f'{before}'
-        f'{eyebrow}<h1>{e(ctx.page_title)}</h1>'
+        f'{eyebrow}{title_html}'
         f'{lead}'
-        f'<div class="prose">{p(intro)}{note_html}</div>'
+        f'{prose}'
         f'{launch}{emma_chat(ctx, message)}{body}{emma_call(ctx)}'
         f'</div>'
     )
@@ -2440,7 +2464,7 @@ def render_ask(ctx):
         for value, label in intake_forms.OFFICES
     )
     phones = "".join(
-        f'<a class="btn secondary" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
+        f'<a class="btn secondary" data-office-id="{office_form_id(office)}" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
         for office in OFFICES
     )
     form = f'''<form id="ask-office-form" class="ask-office-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="{e(subject)}" data-emma-office-form>
@@ -3161,7 +3185,10 @@ def render_team(ctx):
     blocks = []
     for office in OFFICES:
         cards = "".join(doctor_card(ctx, doctor_by_id(slug)) for slug in office["doctors"])
-        blocks.append(f'<h2>{e(office["name"])}</h2><div class="doctor-grid">{cards}</div>')
+        blocks.append(
+            f'<div class="office-block" data-office-id="{office_form_id(office)}">'
+            f'<h2>{e(office["name"])}</h2><div class="doctor-grid">{cards}</div></div>'
+        )
     return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{"".join(blocks)}')
 
 
@@ -3171,7 +3198,9 @@ def render_doctor(item):
         for office_id in item.get("offices") or []:
             office = office_by_id(office_id)
             url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-            links.append(f'<a href="{ctx.a(url)}">{e(office["name"])}</a>')
+            links.append(
+                f'<a data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{e(office["name"])}</a>'
+            )
         office_bit = f'<p>{" · ".join(links)}</p>' if links else ""
         return section(
             f'<article class="bio-card"><div class="doc">{doctor_portrait(ctx, item)}'
