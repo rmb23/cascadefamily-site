@@ -2899,7 +2899,6 @@ CARE_HERO_PHOTOS = {
     "whitening": ("whiten1b.jpg", "Whitening, after", "Blanqueamiento, después"),
     "bonding": ("bondingb.jpg", "Bonding, after", "Adhesión dental, después"),
     "white-spots": ("whitespotb.jpg", "White spots, after", "Manchas blancas, después"),
-    "gum-lift": ("gums1b.jpg", "Gum contouring, after", "Contorno de encía, después"),
     "fillings": ("whitefilling1b.jpg", "Tooth-colored filling, after", "Empaste del color del diente, después"),
     "chipped-teeth": ("veneer1b.jpg", "A chipped tooth repaired, after", "Un diente astillado reparado, después"),
     "implants": ("implant1b.jpg", "Dental implant, after", "Implante dental, después"),
