@@ -15,11 +15,15 @@
     if (!root) return;
     var id = document.documentElement.getAttribute("data-office") || "";
     var btn = root.querySelector("[data-office-change]");
-    var name = OFFICE_NAMES[id] || "";
+    var lead = root.querySelector("[data-office-lead]");
+    var shown = OFFICE_NAMES[id] || OFFICE_NAMES.payson;
+    if (lead) {
+      var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
+      lead.textContent = pattern.replace("{name}", shown);
+    }
     if (btn) {
-      var plain = btn.getAttribute("data-change-label") || "Change office";
-      var named = btn.getAttribute("data-change-named") || plain;
-      btn.setAttribute("aria-label", id && name ? named.replace("{name}", name) : plain);
+      var named = btn.getAttribute("data-change-named") || "Change office, {name}";
+      btn.setAttribute("aria-label", named.replace("{name}", shown));
     }
     root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
       var on = choice.getAttribute("data-office-choice") === id;

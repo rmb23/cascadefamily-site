@@ -748,18 +748,18 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         for office in content.OFFICES
     )
     if lang == "en":
-        office_lead, office_change = "Pace and office – ", "change"
-        office_aria, office_aria_named = "Change office", "Change office, {name}"
+        office_lead, office_pattern, office_change = "Payson office – ", "{name} office – ", "change"
+        office_aria, office_aria_named = "Change office, Payson", "Change office, {name}"
     else:
-        office_lead, office_change = "Pace y oficina – ", "cambiar"
-        office_aria, office_aria_named = "Cambiar de oficina", "Cambiar de oficina, {name}"
+        office_lead, office_pattern, office_change = "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"
+        office_aria, office_aria_named = "Cambiar de oficina, Payson", "Cambiar de oficina, {name}"
     office_choices = "".join(
         f'<button type="button" data-office-choice="{content.office_form_id(office)}">{esc(office["name"])}</button>'
         for office in content.OFFICES
     )
     office_switch = (
         f'<div class="office-switch" data-office-switch>'
-        f'<span class="office-switch-lead">{esc(office_lead)}</span>'
+        f'<span class="office-switch-lead" data-office-lead data-lead-pattern="{esc(office_pattern)}">{esc(office_lead)}</span>'
         f'<button type="button" class="office-switch-change" data-office-change '
         f'data-change-label="{esc(office_aria)}" data-change-named="{esc(office_aria_named)}" '
         f'aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu" '
@@ -1510,21 +1510,28 @@ def check_links(pages: list[dict]) -> None:
 def check_header() -> None:
     """The shared header drops the leaf and the desktop appointment button."""
     samples = (
-        ("index.html", "Pace and office – ", "change"),
-        ("es/index.html", "Pace y oficina – ", "cambiar"),
-        ("contact/payson/index.html", "Pace and office – ", "change"),
-        ("es/contacto/payson/index.html", "Pace y oficina – ", "cambiar"),
-        ("care/missing-teeth/implants/index.html", "Pace and office – ", "change"),
-        ("es/cuidado/dientes-ausentes/implantes/index.html", "Pace y oficina – ", "cambiar"),
-        ("services/implants.html", "Pace and office – ", "change"),
+        ("index.html", "Payson office – ", "{name} office – ", "change"),
+        ("es/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
+        ("contact/payson/index.html", "Payson office – ", "{name} office – ", "change"),
+        ("es/contacto/payson/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
+        ("care/missing-teeth/implants/index.html", "Payson office – ", "{name} office – ", "change"),
+        ("es/cuidado/dientes-ausentes/implantes/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
+        ("services/implants.html", "Payson office – ", "{name} office – ", "change"),
     )
     problems = []
-    for rel, lead, word in samples:
+    for rel, lead, pattern, word in samples:
         text = (SITE / rel).read_text(encoding="utf-8")
         header = text.split("</header>", 1)[0]
         if "office-switch-pic" in header or "data-office-pic" in header:
             problems.append(f"{rel} header still has the leaf control")
-        if f'<span class="office-switch-lead">{lead}</span>' not in header:
+        expected = (
+            '<span class="office-switch-lead" data-office-lead data-lead-pattern="'
+            + pattern
+            + '">'
+            + lead
+            + "</span>"
+        )
+        if expected not in header:
             problems.append(f"{rel} header lead is not {lead!r}")
         if f"<em>{word}</em>" not in header:
             problems.append(f"{rel} header is missing italic {word}")
