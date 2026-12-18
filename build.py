@@ -748,21 +748,23 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         for office in content.OFFICES
     )
     if lang == "en":
-        choose_office, change_office, office_word = "Choose", "Change", "Office"
+        office_lead, office_change = "Pace and office – ", "change"
+        office_aria, office_aria_named = "Change office", "Change office, {name}"
     else:
-        choose_office, change_office, office_word = "Elegir", "Cambiar", "Oficina"
+        office_lead, office_change = "Pace y oficina – ", "cambiar"
+        office_aria, office_aria_named = "Cambiar de oficina", "Cambiar de oficina, {name}"
     office_choices = "".join(
         f'<button type="button" data-office-choice="{content.office_form_id(office)}">{esc(office["name"])}</button>'
         for office in content.OFFICES
     )
     office_switch = (
         f'<div class="office-switch" data-office-switch>'
-        f'<span class="office-switch-pic" role="img" data-office-pic aria-label="{esc(office_word)}"></span>'
+        f'<span class="office-switch-lead">{esc(office_lead)}</span>'
         f'<button type="button" class="office-switch-change" data-office-change '
-        f'data-choose-label="{esc(choose_office)}" data-change-label="{esc(change_office)}" '
-        f'aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu">'
-        f'<span class="office-switch-name" data-office-name></span>'
-        f'<span class="office-switch-word" data-office-word>{esc(choose_office)}</span>'
+        f'data-change-label="{esc(office_aria)}" data-change-named="{esc(office_aria_named)}" '
+        f'aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu" '
+        f'aria-label="{esc(office_aria)}">'
+        f'<em>{esc(office_change)}</em>'
         f'</button>'
         f'<div class="office-switch-menu" id="office-switch-menu" hidden>{office_choices}</div>'
         f'</div>'
@@ -847,10 +849,11 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
       </nav>
     </div>
     <div class="header-tools">
-      {office_switch}
-      <div class="lang-pill" aria-label="Language">{lang_pill}</div>
       <button class="btn secondary desktop-only" type="button" data-open-call>{esc(ui["call"])}</button>
-      <a class="btn desktop-only" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
+      <div class="header-locale">
+        {office_switch}
+        <div class="lang-pill" aria-label="Language">{lang_pill}</div>
+      </div>
     </div>
   </div>
 </header>
@@ -973,8 +976,6 @@ def write_redirects(pages: list[dict]) -> None:
         if outfile in live:
             continue
         dest = SITE / outfile
-        if dest.exists():
-            continue
         page = {
             "en": "/contact/",
             "es": "/es/contacto/",
@@ -1506,6 +1507,36 @@ def check_links(pages: list[dict]) -> None:
     print(f"OK {len(list(SITE.rglob('*.html')))} html files, links resolved")
 
 
+def check_header() -> None:
+    """The shared header drops the leaf and the desktop appointment button."""
+    samples = (
+        ("index.html", "Pace and office – ", "change"),
+        ("es/index.html", "Pace y oficina – ", "cambiar"),
+        ("contact/payson/index.html", "Pace and office – ", "change"),
+        ("es/contacto/payson/index.html", "Pace y oficina – ", "cambiar"),
+        ("care/missing-teeth/implants/index.html", "Pace and office – ", "change"),
+        ("es/cuidado/dientes-ausentes/implantes/index.html", "Pace y oficina – ", "cambiar"),
+        ("services/implants.html", "Pace and office – ", "change"),
+    )
+    problems = []
+    for rel, lead, word in samples:
+        text = (SITE / rel).read_text(encoding="utf-8")
+        header = text.split("</header>", 1)[0]
+        if "office-switch-pic" in header or "data-office-pic" in header:
+            problems.append(f"{rel} header still has the leaf control")
+        if f'<span class="office-switch-lead">{lead}</span>' not in header:
+            problems.append(f"{rel} header lead is not {lead!r}")
+        if f"<em>{word}</em>" not in header:
+            problems.append(f"{rel} header is missing italic {word}")
+        if 'class="btn desktop-only"' in header:
+            problems.append(f"{rel} header still has the desktop appointment link")
+        if 'class="header-locale"' not in header:
+            problems.append(f"{rel} header locale group is missing")
+    if problems:
+        print("\n".join(problems))
+        raise SystemExit(f"{len(problems)} header problems")
+
+
 def main() -> None:
     if content.PAYMENT_URL != PAYMENT_PORTAL_URL:
         raise SystemExit("PAYMENT_PORTAL_URL and content.PAYMENT_URL drifted")
@@ -1517,6 +1548,7 @@ def main() -> None:
     prepare_assets()
     pages = render_all()
     check_home_menu_symmetry()
+    check_header()
     check_links(pages)
     print(f"Wrote {SITE}")
 
