@@ -620,7 +620,7 @@ def account_chat(lang: str) -> str:
 
 def office_chat(lang: str) -> str:
     es = lang == "es"
-    title = "Chatear con la oficina" if es else "Chat with office"
+    title = "Chatea con nuestra oficina" if es else "Chat with our office"
     close = "Cerrar" if es else "Close"
     greeting = (
         "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
@@ -717,7 +717,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     patient_links = [
         ("Patient tools" if lang == "en" else "Herramientas para pacientes", "/tools/" if lang == "en" else "/es/herramientas/"),
         (ui["emergency"], page_url("emergency", lang)),
-        (content.LINK_LABELS[lang]["forms"], "/visit/forms/" if lang == "en" else "/es/visita/formularios/"),
+        (content.LINK_LABELS[lang]["forms"], "/visit/forms/new-patient/" if lang == "en" else "/es/visita/formularios/paciente-nuevo/"),
         (ui["pay"], page_url("pay", lang)),
         (ui["cost"], page_url("cost", lang)),
         (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
@@ -1282,7 +1282,7 @@ def check_links(pages: list[dict]) -> None:
     tools_page = (SITE / "tools/index.html").read_text(encoding="utf-8")
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
     en_tools = [
-        "Chat with office",
+        "Chat with our office",
         "Request a first time appointment",
         "Modify an appointment",
         "New patient form",
@@ -1292,7 +1292,7 @@ def check_links(pages: list[dict]) -> None:
         "Emergency help",
     ]
     es_tools = [
-        "Chatear con la oficina",
+        "Chatea con nuestra oficina",
         "Solicitar una primera cita",
         "Modificar una cita",
         "Formulario para pacientes nuevos",
@@ -1311,14 +1311,34 @@ def check_links(pages: list[dict]) -> None:
                 return
             cursor = found + len(label)
 
+    en_tools_page = [
+        "Request a first time appointment",
+        "New patient form",
+        "Membership plan",
+        "Modify an appointment",
+        "Make a payment",
+        "Chat with our office",
+        "Start a teledental visit",
+        "Emergency help",
+    ]
+    es_tools_page = [
+        "Solicitar una primera cita",
+        "Formulario para pacientes nuevos",
+        "Plan de membresía",
+        "Modificar una cita",
+        "Hacer un pago",
+        "Chatea con nuestra oficina",
+        "Iniciar una visita teledental",
+        "Ayuda de emergencia",
+    ]
     home_box = home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
     es_box = es_home.split('id="patient-tools"', 1)[-1].split("</section>", 1)[0]
     tools_sheet = tools_page.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
     tools_sheet_es = tools_es.split('class="about-nav"', 1)[-1].split("</nav>", 1)[0]
     tools_order(home_box, en_tools, "Homepage Patient Tools box")
     tools_order(es_box, es_tools, "Spanish homepage Patient Tools box")
-    tools_order(tools_sheet, en_tools, "Patient Tools page")
-    tools_order(tools_sheet_es, es_tools, "Spanish Patient Tools page")
+    tools_order(tools_sheet, en_tools_page, "Patient Tools page")
+    tools_order(tools_sheet_es, es_tools_page, "Spanish Patient Tools page")
     if "New patient form (preview)" in tools_page or "prototipo-paciente-nuevo" in tools_page:
         missing.append("New patient form preview is still listed in Patient Tools")
     if 'class="dialog-x"' not in home:
@@ -1344,9 +1364,9 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking page missing the open-times box")
     slots_en = book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]
     slots_es = book_slots_es.split('data-slots', 1)[-1].split("</section>", 1)[0]
-    if "Chat with office to secure one of these appointments" not in slots_en:
+    if "Chat with our office to secure one of these appointments" not in slots_en:
         missing.append("English openings list missing the chat button")
-    if "Chatear con la oficina para asegurar una de estas citas" not in slots_es:
+    if "Chatea con nuestra oficina para asegurar una de estas citas" not in slots_es:
         missing.append("Spanish openings list missing the chat button")
     if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
         missing.append("Openings list must be a static list, not a scrolling viewport")

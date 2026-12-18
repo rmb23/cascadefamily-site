@@ -105,6 +105,13 @@
   var count = document.createElement("p");
   count.className = "step-count";
   count.setAttribute("aria-live", "polite");
+  var bar = document.createElement("div");
+  bar.className = "step-progress";
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", "1");
+  bar.setAttribute("aria-valuemax", String(sections.length || 1));
+  var fill = document.createElement("span");
+  bar.appendChild(fill);
   sections.forEach(function (section, index) {
     var item = document.createElement("button");
     item.type = "button";
@@ -118,11 +125,13 @@
   var officeGate = root.querySelector(".office-gate");
   if (officeGate && officeGate.parentNode) {
     var afterGate = officeGate.nextSibling;
-    officeGate.parentNode.insertBefore(steps, afterGate);
     officeGate.parentNode.insertBefore(count, afterGate);
+    officeGate.parentNode.insertBefore(bar, afterGate);
+    officeGate.parentNode.insertBefore(steps, afterGate);
   } else if (paper) {
-    paper.insertBefore(count, paper.firstChild);
     paper.insertBefore(steps, paper.firstChild);
+    paper.insertBefore(bar, paper.firstChild);
+    paper.insertBefore(count, paper.firstChild);
   }
 
   function paintSteps() {
@@ -136,9 +145,13 @@
       else item.removeAttribute("aria-current");
       item.tabIndex = done || on ? 0 : -1;
     });
+    var stepNumber = current + 1;
     count.textContent = es
-      ? "Paso " + (current + 1) + " de " + sections.length
-      : "Step " + (current + 1) + " of " + sections.length;
+      ? "Paso " + stepNumber + " de " + sections.length
+      : "Step " + stepNumber + " of " + sections.length;
+    bar.setAttribute("aria-valuenow", String(stepNumber));
+    bar.setAttribute("aria-valuemax", String(sections.length || 1));
+    fill.style.width = (sections.length ? Math.round((stepNumber / sections.length) * 100) : 0) + "%";
     if (back) back.disabled = current === 0;
     if (next && submit) {
       next.textContent = current === sections.length - 1
@@ -240,6 +253,7 @@
     var ready = officeReady();
     steps.hidden = !ready;
     count.hidden = !ready;
+    bar.hidden = !ready;
     if (moves) moves.hidden = !ready;
     if (!ready) {
       sections.forEach(function (section) {

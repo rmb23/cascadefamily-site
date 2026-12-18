@@ -283,7 +283,7 @@ def identity_block(lang: str) -> str:
         f'</div>'
         f'<div class="row2">'
         f'{select_field("sex", L(lang, "Sex", "Sexo"), [("", L(lang, "Select", "Seleccione")), ("female", L(lang, "Female", "Femenino")), ("male", L(lang, "Male", "Masculino")), ("other", L(lang, "Other", "Otro")), ("prefer_not_to_say", L(lang, "Prefer not to say", "Prefiero no decir"))])}'
-        f'{text_field("ssn", L(lang, "SS#", "SS#"))}'
+        f'{text_field("ssn", L(lang, "SS# (optional)", "SS# (opcional)"))}'
         f'</div>'
         f'<fieldset><legend>{e(L(lang, "Marital status", "Estado civil"))}</legend><div class="chips">'
         + "".join(

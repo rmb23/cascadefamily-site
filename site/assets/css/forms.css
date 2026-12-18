@@ -6,6 +6,12 @@
 .paper .steps button:disabled{opacity:.55}
 .paper .steps button:focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
 .step-count{margin:0 0 6px;font-weight:600;font-size:13px}
+.step-progress{height:8px;margin:0 0 10px;background:#e4dece;border-radius:999px;overflow:hidden}
+.step-progress > span{display:block;height:100%;background:#ADA679;width:0}
+.paper .steps[hidden],.step-count[hidden],.step-progress[hidden]{display:none !important}
+@media (max-width:759px){
+  .paper .steps{display:none !important}
+}
 .form-fill-prompt{margin:0 0 8px;font-family:"EB Garamond",Georgia,serif;font-size:1.45rem;line-height:1.25;color:#241f1a}
 .paper h1.title{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:2rem;text-align:center;margin:10px 0 4px;color:#241f1a}
 .paper p.intro{text-align:center;margin:8px 0 6px}
