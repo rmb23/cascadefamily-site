@@ -116,6 +116,45 @@
   function relayBase() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
+  var lastLocal = "";
+  var lastLocalAt = 0;
+  function chatLog(form) {
+    var root = form.closest("dialog, .emma-chat, .ask-chat");
+    if (!root) return null;
+    return root.querySelector("[data-office-log], [data-emma-log], .ask-log, .account-log");
+  }
+  function answerLocally(log, message, input) {
+    if (typeof CascadeChat === "undefined" || !CascadeChat.localAnswer) return false;
+    var answer = CascadeChat.localAnswer(message);
+    if (!answer) return false;
+    var now = Date.now();
+    if (message === lastLocal && now - lastLocalAt < 400) {
+      if (input) input.value = "";
+      return true;
+    }
+    lastLocal = message;
+    lastLocalAt = now;
+    if (CascadeChat.stopListening) CascadeChat.stopListening();
+    if (log) {
+      CascadeChat.bubble(log, "user", message);
+      CascadeChat.bubble(log, "emma", answer);
+      var last = log.lastElementChild;
+      if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest" });
+    }
+    if (input) input.value = "";
+    return true;
+  }
+  document.addEventListener("click", function (event) {
+    var button = event.target && event.target.closest ? event.target.closest("button") : null;
+    if (!button || button.type === "button") return;
+    var form = button.form;
+    if (!form || !form.querySelector("[data-chat-mic]")) return;
+    var field = form.querySelector("textarea[name=message]");
+    var message = field ? (field.value || "").trim() : "";
+    if (!message) return;
+    if (!answerLocally(chatLog(form), message, field)) return;
+    event.preventDefault();
+  });
   var chatProbe = null;
   var PROBE_MS = 45000;
   var PROBE_TRIES = 3;
@@ -483,6 +522,7 @@
           var last = (accountForm.last_name.value || "").trim();
           var es = document.documentElement.lang === "es";
           var name = [first, last].filter(Boolean).join(" ");
+          if (answerLocally(accountPanel.querySelector(".account-log"), message, accountForm.message)) return;
           if (!name) {
             accountForm.first_name.focus();
             return;
@@ -550,6 +590,8 @@
           var first = (officeForm.first_name.value || "").trim();
           var last = (officeForm.last_name.value || "").trim();
           var name = [first, last].filter(Boolean).join(" ");
+          var officeLog = officePanel.querySelector("[data-office-log]");
+          if (message && answerLocally(officeLog, message, officeForm.message)) return;
           if (!name) {
             officeForm.first_name.focus();
             return;
@@ -570,7 +612,7 @@
             return;
           }
           var es = document.documentElement.lang === "es";
-          var log = officePanel.querySelector("[data-office-log]");
+          var log = officeLog;
           if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
           officeForm.message.value = "";
           var typing = (log && typeof CascadeChat !== "undefined")
@@ -1322,6 +1364,7 @@
       });
     }
   }
+  if (typeof CascadeChat !== "undefined" && CascadeChat.bindSpeech) CascadeChat.bindSpeech(document);
   probeChat().then(applyChatAvailability);
   document.querySelectorAll("[data-emma]").forEach(function (root) {
     var endpoint = relayBase();
@@ -1390,6 +1433,7 @@
           return;
         }
         var log = root.querySelector("[data-emma-log]");
+        if (question && answerLocally(log, question, messageInput)) return;
         if (!endpoint || typeof CascadeChat === "undefined") {
           if (log) {
             var preview = document.createElement("p");

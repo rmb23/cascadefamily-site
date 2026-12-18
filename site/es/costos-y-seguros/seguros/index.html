@@ -22,7 +22,7 @@
 <link rel="preload" href="../../../assets/fonts/kontora-regular.woff2" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="../../../assets/favicon.png" type="image/png">
 <script>(function(){var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);})();</script>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=3718aa30-6c6bb054">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=3d9c56a2-7e051db8">
 
 <link rel="alternate" hreflang="en" href="../../../cost/insurance/index.html">
 <link rel="alternate" hreflang="es" href="index.html">
@@ -125,7 +125,7 @@
     </div>
     <div class="account-log" role="log" aria-live="polite"></div>
     <label class="account-message">Su mensaje<textarea name="message"></textarea></label>
-    <button class="btn" type="submit">Enviar</button>
+    <div class="chat-actions"><button class="btn" type="button" data-chat-mic aria-pressed="false" aria-describedby="account-speech-note">Hablar</button><button class="btn" type="button" data-chat-speak aria-pressed="false">Leer en voz alta</button><button class="btn" type="submit">Enviar</button></div><p class="chat-speech-note" id="account-speech-note" data-speech-note>La función de voz del navegador puede enviar la grabación a Apple o a Google.</p>
     <p><button type="button" class="text-link" data-open-call>¿Prefiere hablar?</button></p>
   </form>
 </dialog>
@@ -140,7 +140,7 @@
       <label>Apellido<input name="last_name" autocomplete="family-name" required></label>
     </div>
     <label class="account-message">Su mensaje<textarea name="message" required></textarea></label>
-    <button class="btn" type="submit">Enviar</button>
+    <div class="chat-actions"><button class="btn" type="button" data-chat-mic aria-pressed="false" aria-describedby="office-speech-note">Hablar</button><button class="btn" type="button" data-chat-speak aria-pressed="false">Leer en voz alta</button><button class="btn" type="submit">Enviar</button></div><p class="chat-speech-note" id="office-speech-note" data-speech-note>La función de voz del navegador puede enviar la grabación a Apple o a Google.</p>
   </form>
 </dialog>
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
@@ -149,9 +149,9 @@
   <div class="ctas" style="flex-direction:column"><a class="btn" data-office-id="payson" href="tel:+18014654490">Payson · (801) 465-4490</a><a class="btn" data-office-id="spanish_fork" href="tel:+18017945428">Spanish Fork · (801) 794-5428</a><a class="btn" data-office-id="springville" href="tel:+18014916920">Springville · (801) 491-6920</a></div>
   <button class="btn" type="button" data-close-call>Cerrar</button>
 </dialog>
-<script src="../../../assets/js/office-hours.js?v=3718aa30-6c6bb054" defer></script>
-<script src="../../../assets/js/chat-config.js?v=3718aa30-6c6bb054" defer></script>
-<script src="../../../assets/js/site.js?v=3718aa30-6c6bb054" defer></script>
+<script src="../../../assets/js/office-hours.js?v=3d9c56a2-7e051db8" defer></script>
+<script src="../../../assets/js/chat-config.js?v=3d9c56a2-7e051db8" defer></script>
+<script src="../../../assets/js/site.js?v=3d9c56a2-7e051db8" defer></script>
 
 
 </body>
