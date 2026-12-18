@@ -2132,7 +2132,7 @@ def render_schedule(ctx, preset):
         f'<form class="ask-chat" data-ask-chat data-chat-composer hidden data-topic="{topic}">'
         f'<div class="ask-log" role="log" aria-live="polite"></div>'
         f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
-        f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button></form>'
+        f'{chat_actions(en, "Send" if en else "Enviar", "ask-speech-note")}</form>'
     )
     return section(
         f'<div class="visit-with-hours" data-chat-topic="{topic}">'
@@ -2151,6 +2151,25 @@ def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str,
         f'</div>'
     )
     return section(emma_landing(ctx, patient_type, context, intro, body, note))
+
+
+def chat_actions(en: bool, send_label: str, note_id: str) -> str:
+    """Mic, speaker, and send. One button class so the three match."""
+    mic = "Speak" if en else "Hablar"
+    speak = "Read aloud" if en else "Leer en voz alta"
+    note = (
+        "The browser's speech feature may send the recording to Apple or Google."
+        if en else
+        "La función de voz del navegador puede enviar la grabación a Apple o a Google."
+    )
+    return (
+        f'<div class="chat-actions">'
+        f'<button class="btn" type="button" data-chat-mic aria-pressed="false" aria-describedby="{e(note_id)}">{e(mic)}</button>'
+        f'<button class="btn" type="button" data-chat-speak aria-pressed="false">{e(speak)}</button>'
+        f'<button class="btn" type="submit">{e(send_label)}</button>'
+        f'</div>'
+        f'<p class="chat-speech-note" id="{e(note_id)}" data-speech-note>{e(note)}</p>'
+    )
 
 
 def chat_notice(en: bool) -> str:
@@ -2334,9 +2353,11 @@ def emma_chat(ctx, with_message=False) -> str:
         "¡Hola! Gracias por comunicarse con Cascade Family Dental. ¿En qué le podemos ayudar?"
     )
     question = ""
+    actions = f'<button class="btn" type="submit">{e(send)}</button>'
     if with_message:
         label = "Your question" if en else "Su pregunta"
         question = f'<label>{e(label)}<textarea name="message" required></textarea></label>'
+        actions = chat_actions(en, send, "emma-speech-note")
     return (
         f'<div class="emma-chat" data-emma-chat hidden>'
         f'<h2>{e(title)}</h2>'
@@ -2346,7 +2367,7 @@ def emma_chat(ctx, with_message=False) -> str:
         f'<form data-emma-send>'
         f'<label>{e(name)}<input name="name" autocomplete="name" required></label>'
         f'{question}'
-        f'<button class="btn" type="submit">{e(send)}</button>'
+        f'{actions}'
         f'</form>'
         f'</div>'
     )

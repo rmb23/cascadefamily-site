@@ -35,6 +35,13 @@
     var first = (chat.first_name && chat.first_name.value || "").trim();
     var last = (chat.last_name && chat.last_name.value || "").trim();
     var name = [first, last].filter(Boolean).join(" ");
+    if (typeof CascadeChat.localAnswer === "function" && CascadeChat.localAnswer(message)) {
+      if (CascadeChat.stopListening) CascadeChat.stopListening();
+      CascadeChat.bubble(log, "user", message);
+      chat.message.value = "";
+      CascadeChat.bubble(log, "emma", CascadeChat.localAnswer(message));
+      return;
+    }
     if (!name) {
       if (chat.first_name) chat.first_name.focus();
       return;

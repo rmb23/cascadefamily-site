@@ -18,7 +18,8 @@ var CascadeChat = (function () {
   var KEY = "cascade-emma-session";
   var TTL = 24 * 60 * 60 * 1000;
   var IDLE = 15 * 60 * 1000;
-  var POLL = 4000;
+  var POLL = 1000;
+  var SPEAK_KEY = "cascade-chat-speak";
   var session = "";
   var after = 0;
   var timer = null;
@@ -207,16 +208,354 @@ var CascadeChat = (function () {
     if (fn && (session || restore())) startPolling();
     if (!fn) stop();
   }
+  function pageLang() {
+    return document.documentElement.lang === "es" ? "es" : "en";
+  }
+  function fold(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[¿?¡!.,;:'"()]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  // Facts copied from the site, not invented.
+  // Hours: content.py HOURS short strings (standard = Payson and Springville; spanish-fork differs).
+  // Addresses, phones, landmarks: content.py OFFICES.
+  // What to bring: FAQ "What should I bring?" / "¿Qué debo traer?" in render_faq.
+  // How to request: first-visit step in render_home / render_new_patients, plus the book page.
+  var HOURS_EN = "Payson and Springville: Mon 8–5, Tue–Thu 7–7, Fri 7–2. Sat–Sun closed. Spanish Fork: Mon 8–5, Tue–Wed 8–7, Thu 7–5, Fri 7–2. Sat–Sun closed.";
+  var HOURS_ES = "Payson y Springville: Lun 8–17, mar–jue 7–19, vie 7–14. Sáb–dom cerrado. Spanish Fork: Lun 8–17, mar–mié 8–19, jue 7–17, vie 7–14. Sáb–dom cerrado.";
+  var ADDR_EN = "Payson: 822 Turf Farm Way, Suite 1, Payson, UT 84651. (801) 465-4490. Next to Walmart, Starbucks.\nSpanish Fork: 1265 N. Canyon Creek Parkway, Spanish Fork, UT 84660. (801) 794-5428. Across the street from Walmart.\nSpringville: 1795 W. 500 S., Suite B2, Springville, UT 84663. (801) 491-6920. Next to Walmart, Starbucks.";
+  var ADDR_ES = "Payson: 822 Turf Farm Way, Suite 1, Payson, UT 84651. (801) 465-4490. Junto a Walmart y Starbucks.\nSpanish Fork: 1265 N. Canyon Creek Parkway, Spanish Fork, UT 84660. (801) 794-5428. Al otro lado de la calle de Walmart.\nSpringville: 1795 W. 500 S., Suite B2, Springville, UT 84663. (801) 491-6920. Junto a Walmart y Starbucks.";
+  var BRING_EN = "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team.";
+  var BRING_ES = "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo.";
+  var BOOK_EN = "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself. <https://cascadefamily.com/visit/chat/book/|Request an appointment>";
+  var BOOK_ES = "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo. <https://cascadefamily.com/es/visita/chat/reservar/|Pedir una cita>";
+  var CHANGE_Q = /\b(cancel|change|modify|reschedule|move my|cambiar|cancelar|modificar|reprogramar)\b/;
+  function asksHours(q) {
+    if (/\b(after hours|fuera de horario)\b/.test(q)) return false;
+    var clear = /\b(office hours|business hours|opening hours|hours of operation|what are your hours|when are you open|when do you open|when do you close|what time do you|how late are you|a que hora abren|a que hora cierran|cuando abren|cuando cierran|hasta que hora|hora de atencion|horario de la oficina|horario de atencion|estan abiertos|estan abiertas)\b/.test(q);
+    var loose = /\b(your hours|horario|horarios)\b/.test(q);
+    if (CHANGE_Q.test(q) || /\b(mi cita|my appointment)\b/.test(q)) return clear;
+    return clear || loose;
+  }
+  function asksAddress(q) {
+    if (/\b(my address|mi direccion|email address|my phone|mi telefono)\b/.test(q)) return false;
+    if (/\b(address|addresses|office location|where are you|where is the office|where are the offices|where are you located|phone number|your phone|your number)\b/.test(q)) return true;
+    return /\b(direccion|direcciones|donde estan|donde queda|donde quedan|ubicacion|numero de telefono|su telefono|telefono de la oficina|cual es su telefono|cual es el telefono|los telefonos)\b/.test(q);
+  }
+  function asksBring(q) {
+    if (/\b(what should i bring|what do i bring|what to bring|what do i need to bring|what should i take)\b/.test(q)) return true;
+    if (/\bbring\b/.test(q) && /\bfirst (visit|appointment)\b/.test(q)) return true;
+    return /\b(que debo traer|que traigo|que tengo que traer|que debo llevar|que llevar|que necesito traer|traer a la primera|para la primera visita)\b/.test(q);
+  }
+  function asksHowToBook(q) {
+    if (CHANGE_Q.test(q)) return false;
+    var howEn = /\b(how (do|can|to)|how to|where do i|where can i)\b/.test(q)
+      && /\b(request|book|schedule|make|get)\b/.test(q)
+      && /\b(appointment|visit)\b/.test(q);
+    var howEs = /\b(como|donde)\b/.test(q)
+      && /\b(pido|pide|pedir|solicito|solicita|solicitar|reservo|reserva|reservar|hago|hacer|programo|programar|agendo|agendar)\b/.test(q)
+      && /\b(cita|visita)\b/.test(q);
+    return howEn || howEs;
+  }
+  function localAnswer(text) {
+    var q = fold(text);
+    if (!q) return "";
+    var es = pageLang() === "es";
+    if (asksBring(q)) return es ? BRING_ES : BRING_EN;
+    if (asksAddress(q)) return es ? ADDR_ES : ADDR_EN;
+    if (asksHours(q)) return es ? HOURS_ES : HOURS_EN;
+    if (asksHowToBook(q)) return es ? BOOK_ES : BOOK_EN;
+    return "";
+  }
+  function decodeEntities(text) {
+    return String(text || "").replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, function (all, body) {
+      var lower = String(body).toLowerCase();
+      if (lower === "amp") return "&";
+      if (lower === "lt") return "<";
+      if (lower === "gt") return ">";
+      if (lower === "quot") return "\"";
+      if (lower === "apos") return "'";
+      if (lower === "nbsp") return "\u00a0";
+      var hex = lower.charAt(1) === "x";
+      var code = hex ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      if (!isFinite(code) || code < 0 || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) return all;
+      try { return String.fromCodePoint(code); } catch (error) { return all; }
+    });
+  }
+  function indexOfLink(source, from) {
+    var start = from;
+    while (start < source.length) {
+      var at = source.indexOf("<http", start);
+      if (at < 0) return -1;
+      if (/^<(https?:\/\/[^|>\s]+)(?:\|([^>]*))?>/.test(source.slice(at))) return at;
+      start = at + 1;
+    }
+    return -1;
+  }
+  function indexOfBold(source, from) {
+    var start = from;
+    while (start < source.length) {
+      var at = source.indexOf("*", start);
+      if (at < 0) return -1;
+      var close = source.indexOf("*", at + 1);
+      if (close > at + 1 && source.slice(at + 1, close).indexOf("\n") < 0) return at;
+      start = at + 1;
+    }
+    return -1;
+  }
+  function linkFrom(source, at) {
+    return /^<(https?:\/\/[^|>\s]+)(?:\|([^>]*))?>/.exec(source.slice(at));
+  }
+  function appendLink(parent, href, label) {
+    var link = document.createElement("a");
+    link.href = href;
+    appendParts(link, (label || href).replace(/\s+/g, " ").trim() || href);
+    try {
+      var absolute = new URL(href, location.origin);
+      if (absolute.origin !== location.origin) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    } catch (error) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    parent.appendChild(link);
+  }
+  function appendParts(parent, source) {
+    var i = 0;
+    while (i < source.length) {
+      var linkAt = indexOfLink(source, i);
+      var boldAt = indexOfBold(source, i);
+      var next = -1;
+      var kind = "";
+      if (linkAt >= 0 && (boldAt < 0 || linkAt <= boldAt)) {
+        next = linkAt;
+        kind = "link";
+      } else if (boldAt >= 0) {
+        next = boldAt;
+        kind = "bold";
+      }
+      if (next < 0) {
+        parent.appendChild(document.createTextNode(source.slice(i)));
+        return;
+      }
+      if (next > i) parent.appendChild(document.createTextNode(source.slice(i, next)));
+      if (kind === "link") {
+        var match = linkFrom(source, next);
+        appendLink(parent, match[1], match[2] || match[1]);
+        i = next + match[0].length;
+      } else {
+        var close = source.indexOf("*", next + 1);
+        var strong = document.createElement("strong");
+        appendParts(strong, source.slice(next + 1, close));
+        parent.appendChild(strong);
+        i = close + 1;
+      }
+    }
+  }
+  function appendRich(parent, text) {
+    appendParts(parent, decodeEntities(text));
+    if (!parent.lastChild || parent.lastChild.nodeType !== 3) {
+      parent.appendChild(document.createTextNode(""));
+    }
+  }
+  function slackToPlain(text) {
+    return decodeEntities(text)
+      .replace(/<(https?:\/\/[^|>\s]+)(?:\|([^>]*))?>/g, function (_all, url, label) {
+        var name = (label || "").replace(/\s+/g, " ").trim();
+        return name || url;
+      })
+      .replace(/\*([^*\n]+)\*/g, "$1");
+  }
+  var WAIT_MS = 20000;
+  var OFFICE_PHONES = [
+    { name: "Payson", phone: "(801) 465-4490", tel: "+18014654490" },
+    { name: "Spanish Fork", phone: "(801) 794-5428", tel: "+18017945428" },
+    { name: "Springville", phone: "(801) 491-6920", tel: "+18014916920" }
+  ];
+  function waitPhoneBlock() {
+    var es = pageLang() === "es";
+    var box = document.createElement("div");
+    box.className = "chat-wait-phones";
+    box.setAttribute("data-chat-wait", "phones");
+    var lead = document.createElement("p");
+    lead.textContent = es ? "O llame a una oficina." : "Or call an office.";
+    box.appendChild(lead);
+    OFFICE_PHONES.forEach(function (office) {
+      var line = document.createElement("p");
+      var link = document.createElement("a");
+      link.href = "tel:" + office.tel;
+      link.textContent = office.name + " · " + office.phone;
+      line.appendChild(link);
+      box.appendChild(line);
+    });
+    return box;
+  }
+  function armWaitPhones(item) {
+    var timer = setTimeout(function () {
+      if (!item.isConnected || item.querySelector("[data-chat-wait]")) return;
+      item.appendChild(waitPhoneBlock());
+    }, WAIT_MS);
+    if (!window.MutationObserver || !item.parentNode) return;
+    var obs = new MutationObserver(function () {
+      if (!item.isConnected) {
+        clearTimeout(timer);
+        obs.disconnect();
+      }
+    });
+    obs.observe(item.parentNode, { childList: true });
+  }
+  function speakOn() {
+    try { return sessionStorage.getItem(SPEAK_KEY) === "1"; } catch (error) { return false; }
+  }
+  function setSpeakOn(on) {
+    try { sessionStorage.setItem(SPEAK_KEY, on ? "1" : "0"); } catch (error) {}
+  }
+  function voiceLang() {
+    return pageLang() === "es" ? "es-US" : "en-US";
+  }
+  function pickVoice(lang) {
+    if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var want = lang.toLowerCase();
+    var prefix = want.slice(0, 2);
+    var exact = null;
+    var regional = null;
+    for (var i = 0; i < voices.length; i++) {
+      var id = String(voices[i].lang || "").toLowerCase().replace("_", "-");
+      if (id === want) exact = exact || voices[i];
+      else if (id === prefix || id.indexOf(prefix + "-") === 0) regional = regional || voices[i];
+    }
+    return exact || regional;
+  }
+  function speakOffice(text) {
+    if (!speakOn() || !window.speechSynthesis) return;
+    var plain = slackToPlain(text).replace(/\s+/g, " ").trim();
+    if (!plain) return;
+    var utter = new SpeechSynthesisUtterance(plain);
+    utter.lang = voiceLang();
+    var voice = pickVoice(utter.lang);
+    if (voice) utter.voice = voice;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utter);
+    } catch (error) {}
+  }
+  function stopSpeaking() {
+    if (!window.speechSynthesis) return;
+    try { window.speechSynthesis.cancel(); } catch (error) {}
+  }
+  var listening = [];
+  function stopListening() {
+    listening.splice(0).forEach(function (rec) {
+      try { rec.stop(); } catch (error) {}
+    });
+  }
+  function syncSpeakButtons(root) {
+    var on = speakOn();
+    (root || document).querySelectorAll("[data-chat-speak]").forEach(function (button) {
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function bindSpeech(root) {
+    var scope = root || document;
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    scope.querySelectorAll("[data-chat-mic]").forEach(function (button) {
+      if (button.getAttribute("data-speech-bound")) return;
+      button.setAttribute("data-speech-bound", "1");
+      var form = button.closest("form");
+      var input = form && form.querySelector("textarea[name=message]");
+      var note = form && form.querySelector("[data-speech-note]");
+      if (!Recognition || !input) {
+        button.hidden = true;
+        if (note) note.hidden = true;
+        return;
+      }
+      button.addEventListener("click", function () {
+        var current = button._cascadeRec;
+        if (current) {
+          try { current.stop(); } catch (error) {}
+          return;
+        }
+        var rec = new Recognition();
+        button._cascadeRec = rec;
+        listening.push(rec);
+        rec.lang = voiceLang();
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        button.setAttribute("aria-pressed", "true");
+        rec.onresult = function (event) {
+          var said = "";
+          for (var i = 0; i < event.results.length; i++) {
+            said += event.results[i][0].transcript;
+          }
+          input.value = said.replace(/\s+/g, " ").trim();
+        };
+        function finish() {
+          button._cascadeRec = null;
+          var at = listening.indexOf(rec);
+          if (at >= 0) listening.splice(at, 1);
+          button.setAttribute("aria-pressed", "false");
+        }
+        rec.onerror = finish;
+        rec.onend = function () {
+          finish();
+          input.focus();
+        };
+        try {
+          rec.start();
+        } catch (error) {
+          finish();
+        }
+      });
+    });
+    scope.querySelectorAll("[data-chat-speak]").forEach(function (button) {
+      if (button.getAttribute("data-speech-bound")) return;
+      button.setAttribute("data-speech-bound", "1");
+      button.addEventListener("click", function () {
+        var on = !speakOn();
+        setSpeakOn(on);
+        syncSpeakButtons(document);
+        if (!on) {
+          stopSpeaking();
+          return;
+        }
+        if (!window.speechSynthesis) return;
+        var primer = new SpeechSynthesisUtterance(" ");
+        primer.volume = 0;
+        primer.lang = voiceLang();
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(primer);
+        } catch (error) {}
+      });
+    });
+    syncSpeakButtons(scope);
+    scope.querySelectorAll("dialog").forEach(function (dialog) {
+      if (dialog.getAttribute("data-speech-close")) return;
+      dialog.setAttribute("data-speech-close", "1");
+      dialog.addEventListener("close", stopListening);
+    });
+  }
   function bubble(log, kind, text) {
     var item = document.createElement("p");
     item.className = "ask-bubble " + kind;
     if (kind === "emma") {
       var who = document.createElement("span");
       who.className = "emma-name";
-      who.textContent = document.documentElement.lang === "es" ? "Oficina" : "Office";
+      who.textContent = pageLang() === "es" ? "Oficina" : "Office";
       item.appendChild(who);
+      appendRich(item, text);
+      if (text) speakOffice(text);
+    } else {
+      item.appendChild(document.createTextNode(text));
     }
-    item.appendChild(document.createTextNode(text));
     log.appendChild(item);
     return item;
   }
@@ -226,6 +565,7 @@ var CascadeChat = (function () {
     var dots = item.lastChild;
     dots.textContent = "…";
     if (label) item.setAttribute("aria-label", label);
+    armWaitPhones(item);
     return item;
   }
   return {
@@ -236,7 +576,11 @@ var CascadeChat = (function () {
     stop: stop,
     restore: restore,
     bubble: bubble,
-    typing: typing
+    typing: typing,
+    localAnswer: localAnswer,
+    bindSpeech: bindSpeech,
+    stopListening: stopListening,
+    speakOn: speakOn
   };
 })();
 // Headquarters teledental room. Online when start <= Denver time < close.
