@@ -2290,9 +2290,9 @@ def render_emma_book(ctx):
         f'{book_chat_form(ctx)}'
         f'</article>'
     )
+    # Hours stay full width. Openings come next (right column on a wide screen).
     body = (
-        f'<div class="book-stack">{hours_glance(ctx)}{request}</div>'
-        f'{slots_box(ctx)}'
+        f'<div class="book-stack">{hours_glance(ctx)}{slots_box(ctx)}{request}</div>'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", "", body, show_heading=False))
 
