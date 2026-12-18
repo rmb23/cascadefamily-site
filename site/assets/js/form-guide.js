@@ -6,9 +6,13 @@
   var fold = root.querySelector("[data-sheet-fold]");
   var back = root.querySelector("[data-section-back]");
   var next = root.querySelector("[data-section-next]");
-  var wide = window.matchMedia("(min-width: 960px)");
-  if (fold) fold.open = wide.matches;
-  wide.addEventListener("change", function (event) { if (fold) fold.open = event.matches; });
+  /* Keep in sync with the side-by-side rule in forms.css. */
+  var wide = window.matchMedia("(min-width: 760px)");
+  function syncFold() {
+    if (fold && wide.matches) fold.open = true;
+  }
+  syncFold();
+  wide.addEventListener("change", syncFold);
 
   function textOf(node) {
     var span = node.querySelector(":scope > span");
@@ -342,18 +346,15 @@
 
     function reveal(node) {
       if (!preview || !node) return;
-      if (preview.scrollHeight > preview.clientHeight + 8) {
-        var top = 0;
-        var cursor = node;
-        while (cursor && cursor !== preview) {
-          top += cursor.offsetTop;
-          cursor = cursor.offsetParent;
-        }
-        var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
-        preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
-        return;
+      if (preview.scrollHeight <= preview.clientHeight + 8) return;
+      var top = 0;
+      var cursor = node;
+      while (cursor && cursor !== preview) {
+        top += cursor.offsetTop;
+        cursor = cursor.offsetParent;
       }
-      if (node.scrollIntoView) node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
+      preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
     }
 
     form.addEventListener("input", function (event) {
