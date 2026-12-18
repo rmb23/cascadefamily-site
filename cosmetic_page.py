@@ -87,7 +87,7 @@ def render(ctx, e, book, offices) -> str:
             ("Does whitening hurt?", "Some teeth feel sensitive for a few days. That usually fades."),
             ("How long do veneers or bonding last?", "It depends on the material, your bite, and habits such as grinding or what you drink. We will say what we expect for your teeth. We do not promise a number of years."),
             ("Will my result look like the photos?", "The photos show what is possible. Your result will be your own. They are not a promise."),
-            ("How do I start?", "Book a visit. There is no pressure to decide that day."),
+            ("How do I start?", "Request an appointment. There is no pressure to decide that day."),
         ]
         cta_h = "Start with a visit"
         cta_p = "Call the office that is easiest, or request an appointment. Payson, Springville, and Spanish Fork."
@@ -109,7 +109,7 @@ def render(ctx, e, book, offices) -> str:
             ("¿Duele el blanqueamiento?", "Algunos dientes se sienten sensibles por unos días. Eso suele pasar."),
             ("¿Cuánto duran las carillas o la adhesión?", "Depende del material, de su mordida y de hábitos como apretar los dientes o lo que bebe. Le diremos qué esperamos para sus dientes. No prometemos un número de años."),
             ("¿Mi resultado se verá como las fotos?", "Las fotos muestran lo que es posible. Su resultado será el suyo. No son una promesa."),
-            ("¿Cómo empiezo?", "Reserve una visita. No hay presión para decidir ese día."),
+            ("¿Cómo empiezo?", "Pida una cita. No hay presión para decidir ese día."),
         ]
         cta_h = "Empiece con una visita"
         cta_p = "Llame a la oficina que le quede más fácil, o pida una cita. Payson, Springville y Spanish Fork."

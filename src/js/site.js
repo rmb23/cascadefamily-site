@@ -15,16 +15,16 @@
     if (!root) return;
     var id = document.documentElement.getAttribute("data-office") || "";
     var btn = root.querySelector("[data-office-change]");
-    var nameEl = root.querySelector("[data-office-name]");
-    var wordEl = root.querySelector("[data-office-word]");
-    var pic = root.querySelector("[data-office-pic]");
-    var name = OFFICE_NAMES[id] || "";
-    var choose = btn ? (btn.getAttribute("data-choose-label") || "Choose") : "Choose";
-    var change = btn ? (btn.getAttribute("data-change-label") || "Change") : "Change";
-    if (nameEl) nameEl.textContent = name;
-    if (wordEl) wordEl.textContent = id ? change : choose;
-    if (pic) pic.setAttribute("aria-label", name || choose);
-    if (btn) btn.setAttribute("aria-label", id && name ? change + ", " + name : choose);
+    var lead = root.querySelector("[data-office-lead]");
+    var shown = OFFICE_NAMES[id] || OFFICE_NAMES.payson;
+    if (lead) {
+      var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
+      lead.textContent = pattern.replace("{name}", shown);
+    }
+    if (btn) {
+      var named = btn.getAttribute("data-change-named") || "Change office, {name}";
+      btn.setAttribute("aria-label", named.replace("{name}", shown));
+    }
     root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
       var on = choice.getAttribute("data-office-choice") === id;
       if (on) choice.setAttribute("aria-current", "true");
@@ -43,18 +43,6 @@
     });
   }
 
-  function matchBookCards() {
-    var hours = document.querySelector(".book-stack .hours-glance");
-    var card = document.querySelector(".book-stack .request-compact");
-    if (!hours || !card) return;
-    hours.style.minHeight = "";
-    card.style.minHeight = "";
-    var height = Math.max(hours.offsetHeight, card.offsetHeight);
-    if (!height) return;
-    hours.style.minHeight = height + "px";
-    card.style.minHeight = height + "px";
-  }
-
   function applyOffice(id, persist) {
     if (OFFICE_IDS.indexOf(id) < 0) id = "";
     if (id) document.documentElement.setAttribute("data-office", id);
@@ -65,7 +53,6 @@
     syncOfficeFields(id);
     paintOfficeSwitch();
     document.dispatchEvent(new CustomEvent("cascade-office"));
-    matchBookCards();
   }
 
   function initOfficeChoice() {
@@ -107,8 +94,6 @@
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
     if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
-    window.addEventListener("resize", matchBookCards);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(matchBookCards);
   }
 
   initOfficeChoice();
@@ -170,7 +155,6 @@
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
       });
     }
-    matchBookCards();
   }
   function postChat(url, body) {
     var controller = new AbortController();
@@ -1441,6 +1425,10 @@
         var officeField = bookChat.elements ? bookChat.elements.namedItem("office") : null;
         var office = officeField && officeField.value ? officeField.value : "";
         var note = (lang === "es" ? "Quiero pedir una cita" : "I would like to request an appointment") + (office ? " (" + office + ")." : ".");
+        var pickedLine = (bookChat.dataset.picked || "").trim();
+        if (pickedLine) {
+          note += (lang === "es" ? " Usted eligió: " : " You picked: ") + pickedLine + ".";
+        }
         var text = "[topic: book | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
@@ -1874,6 +1862,56 @@
         if (opt.value === wanted) officePick.value = wanted;
       });
     }
+
+    function applyPick() {
+      var officeKey = params.get("office") || "";
+      var start = params.get("start") || "";
+      if (!officeKey || !start) return;
+      var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+      var name = OFFICES[lookup] || "";
+      var when = new Date(start);
+      if (!name || isNaN(when.getTime())) return;
+      var line = name + ", " + formatWhen({office: name, start: start});
+      var banner = document.querySelector("[data-slot-picked]");
+      var text = banner && banner.querySelector("[data-slot-picked-text]");
+      if (text) {
+        text.textContent = (lang === "es" ? "Usted eligió: " : "You picked: ") + line;
+        banner.hidden = false;
+      }
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = start;
+      if (form) form.dataset.picked = line;
+      var target = document.querySelector(".request-compact") || form;
+      if (target) {
+        window.requestAnimationFrame(function () {
+          var header = document.querySelector(".site-header");
+          var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+          var top = target.getBoundingClientRect().top + window.scrollY - headerH - 12;
+          window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+        });
+      }
+    }
+    applyPick();
+    document.addEventListener("click", function (event) {
+      var change = event.target.closest && event.target.closest("[data-slot-change]");
+      if (!change) return;
+      event.preventDefault();
+      params.delete("office");
+      params.delete("start");
+      var next = params.toString();
+      history.replaceState(null, "", location.pathname + (next ? "?" + next : "") + location.hash);
+      var banner = document.querySelector("[data-slot-picked]");
+      if (banner) banner.hidden = true;
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = "";
+      if (form) delete form.dataset.picked;
+      if (box && box.scrollIntoView) {
+        var header = document.querySelector(".site-header");
+        var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+        var top = box.getBoundingClientRect().top + window.scrollY - headerH - 12;
+        window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+      }
+    });
     if (endpoint || mocking) {
       window.setInterval(function () {
         if (!document.hidden) pull();
@@ -1890,6 +1928,175 @@
     if (remembered) apply(remembered);
     pull();
   })();
+  (function loadCompactOpenings() {
+    var widgets = document.querySelectorAll("[data-next-openings]");
+    if (!widgets.length) return;
+    var lang = document.documentElement.lang === "es" ? "es" : "en";
+    var locale = lang === "es" ? "es-US" : "en-US";
+    var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
+    var params = new URLSearchParams(location.search);
+    var host = location.hostname;
+    var mocking = (host === "localhost" || host === "127.0.0.1" || host === "[::1]") && params.get("mockslots") === "1";
+    var NAMES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
+    var ORDER = [
+      {id: "payson", name: "Payson"},
+      {id: "springville", name: "Springville"},
+      {id: "spanish_fork", name: "Spanish Fork"}
+    ];
+    var gap = lang === "es" ? "No hay citas esta semana" : "No openings this week";
+
+    function adapt(payload) {
+      if (!payload || !Array.isArray(payload.slots)) return null;
+      var now = Date.now();
+      var next = [];
+      payload.slots.forEach(function (item) {
+        if (!item) return;
+        var office = NAMES[String(item.office || "").trim().toLowerCase()];
+        var start = String(item.start || "").trim();
+        var when = new Date(start).getTime();
+        if (!office || !start || isNaN(when) || when <= now) return;
+        if (item.provider_type && item.provider_type !== "hygienist") return;
+        next.push({office: office, start: start});
+      });
+      next.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      return next;
+    }
+
+    function formatWhen(start) {
+      var parsed = new Date(start);
+      if (lang !== "en") {
+        return new Intl.DateTimeFormat(locale, {
+          timeZone: "America/Denver",
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(parsed);
+      }
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(parsed).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map.weekday + " " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
+    }
+
+    function paint(slots) {
+      widgets.forEach(function (widget) {
+        var list = widget.querySelector("[data-next-list]");
+        var status = widget.querySelector("[data-next-status]");
+        var empty = widget.querySelector("[data-next-empty]");
+        if (!list) return;
+        var only = widget.getAttribute("data-opening-office") || "";
+        var limit = parseInt(widget.getAttribute("data-next-limit") || "2", 10);
+        if (!limit || limit < 1) limit = 2;
+        var book = widget.getAttribute("data-book") || "";
+        var offices = ORDER.filter(function (office) { return !only || office.id === only; });
+        list.textContent = "";
+        var any = false;
+        offices.forEach(function (office) {
+          var card = document.createElement("article");
+          card.className = "next-office";
+          var heading = document.createElement("h3");
+          heading.textContent = office.name;
+          card.appendChild(heading);
+          var mine = [];
+          slots.forEach(function (slot) {
+            if (slot.office === office.name) mine.push(slot);
+          });
+          mine = mine.slice(0, limit);
+          if (!mine.length) {
+            var blank = document.createElement("p");
+            blank.className = "next-gap";
+            blank.textContent = gap;
+            card.appendChild(blank);
+          } else {
+            any = true;
+            var times = document.createElement("ul");
+            times.className = "next-times";
+            mine.forEach(function (slot) {
+              var item = document.createElement("li");
+              var link = document.createElement("a");
+              var when = formatWhen(slot.start);
+              link.href = book + "?office=" + encodeURIComponent(office.id) + "&start=" + encodeURIComponent(slot.start);
+              link.textContent = when;
+              link.setAttribute("aria-label", office.name + ", " + when);
+              item.appendChild(link);
+              times.appendChild(item);
+            });
+            card.appendChild(times);
+          }
+          list.appendChild(card);
+        });
+        list.hidden = false;
+        if (empty) empty.hidden = true;
+        if (status) {
+          status.hidden = !mocking;
+          if (mocking) status.textContent = lang === "es" ? "Muestra" : "Sample";
+        }
+      });
+    }
+
+    function showEmpty() {
+      widgets.forEach(function (widget) {
+        var status = widget.querySelector("[data-next-status]");
+        var empty = widget.querySelector("[data-next-empty]");
+        var list = widget.querySelector("[data-next-list]");
+        if (status) status.hidden = true;
+        if (list) list.hidden = true;
+        if (empty) empty.hidden = false;
+      });
+    }
+
+    function shiftFuture(iso) {
+      var start = new Date(iso);
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var guard = 0;
+      while (start.getTime() <= Date.now() && guard < 80) {
+        start = new Date(start.getTime() + week);
+        guard += 1;
+      }
+      return start.toISOString();
+    }
+
+    if (mocking) {
+      paint(adapt({slots: [
+        {office: "Payson", start: shiftFuture("2026-12-17T15:00:00Z"), provider_type: "hygienist"},
+        {office: "Springville", start: shiftFuture("2026-12-17T16:00:00Z"), provider_type: "hygienist"},
+        {office: "Spanish Fork", start: shiftFuture("2026-12-18T15:00:00Z"), provider_type: "hygienist"}
+      ]}) || []);
+      return;
+    }
+    if (!endpoint) {
+      showEmpty();
+      return;
+    }
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, 45000);
+    fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+      .then(function (response) {
+        window.clearTimeout(timer);
+        if (!response.ok) throw new Error("status");
+        return response.json();
+      })
+      .then(function (data) {
+        var slots = adapt(data);
+        if (!slots) throw new Error("shape");
+        if (!slots.length) showEmpty();
+        else paint(slots);
+      })
+      .catch(function () {
+        window.clearTimeout(timer);
+        showEmpty();
+      });
+  })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
     if (!btn) return;
@@ -1903,5 +2110,4 @@
     frame.setAttribute("allowfullscreen", "");
     btn.replaceWith(frame);
   });
-  matchBookCards();
 })();

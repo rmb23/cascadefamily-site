@@ -6,9 +6,13 @@
   var fold = root.querySelector("[data-sheet-fold]");
   var back = root.querySelector("[data-section-back]");
   var next = root.querySelector("[data-section-next]");
-  var wide = window.matchMedia("(min-width: 960px)");
-  if (fold) fold.open = wide.matches;
-  wide.addEventListener("change", function (event) { if (fold) fold.open = event.matches; });
+  /* Keep in sync with the side-by-side rule in forms.css. */
+  var wide = window.matchMedia("(min-width: 760px)");
+  function syncFold() {
+    if (fold && wide.matches) fold.open = true;
+  }
+  syncFold();
+  wide.addEventListener("change", syncFold);
 
   function textOf(node) {
     var span = node.querySelector(":scope > span");
@@ -101,6 +105,13 @@
   var count = document.createElement("p");
   count.className = "step-count";
   count.setAttribute("aria-live", "polite");
+  var bar = document.createElement("div");
+  bar.className = "step-progress";
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", "1");
+  bar.setAttribute("aria-valuemax", String(sections.length || 1));
+  var fill = document.createElement("span");
+  bar.appendChild(fill);
   sections.forEach(function (section, index) {
     var item = document.createElement("button");
     item.type = "button";
@@ -114,11 +125,13 @@
   var officeGate = root.querySelector(".office-gate");
   if (officeGate && officeGate.parentNode) {
     var afterGate = officeGate.nextSibling;
-    officeGate.parentNode.insertBefore(steps, afterGate);
     officeGate.parentNode.insertBefore(count, afterGate);
+    officeGate.parentNode.insertBefore(bar, afterGate);
+    officeGate.parentNode.insertBefore(steps, afterGate);
   } else if (paper) {
-    paper.insertBefore(count, paper.firstChild);
     paper.insertBefore(steps, paper.firstChild);
+    paper.insertBefore(bar, paper.firstChild);
+    paper.insertBefore(count, paper.firstChild);
   }
 
   function paintSteps() {
@@ -132,9 +145,13 @@
       else item.removeAttribute("aria-current");
       item.tabIndex = done || on ? 0 : -1;
     });
+    var stepNumber = current + 1;
     count.textContent = es
-      ? "Paso " + (current + 1) + " de " + sections.length
-      : "Step " + (current + 1) + " of " + sections.length;
+      ? "Paso " + stepNumber + " de " + sections.length
+      : "Step " + stepNumber + " of " + sections.length;
+    bar.setAttribute("aria-valuenow", String(stepNumber));
+    bar.setAttribute("aria-valuemax", String(sections.length || 1));
+    fill.style.width = (sections.length ? Math.round((stepNumber / sections.length) * 100) : 0) + "%";
     if (back) back.disabled = current === 0;
     if (next && submit) {
       next.textContent = current === sections.length - 1
@@ -236,6 +253,7 @@
     var ready = officeReady();
     steps.hidden = !ready;
     count.hidden = !ready;
+    bar.hidden = !ready;
     if (moves) moves.hidden = !ready;
     if (!ready) {
       sections.forEach(function (section) {
@@ -342,18 +360,15 @@
 
     function reveal(node) {
       if (!preview || !node) return;
-      if (preview.scrollHeight > preview.clientHeight + 8) {
-        var top = 0;
-        var cursor = node;
-        while (cursor && cursor !== preview) {
-          top += cursor.offsetTop;
-          cursor = cursor.offsetParent;
-        }
-        var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
-        preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
-        return;
+      if (preview.scrollHeight <= preview.clientHeight + 8) return;
+      var top = 0;
+      var cursor = node;
+      while (cursor && cursor !== preview) {
+        top += cursor.offsetTop;
+        cursor = cursor.offsetParent;
       }
-      if (node.scrollIntoView) node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
+      preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
     }
 
     form.addEventListener("input", function (event) {
