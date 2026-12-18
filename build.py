@@ -1367,6 +1367,19 @@ def check_links(pages: list[dict]) -> None:
         missing.append("English openings list must follow office hours")
     if es_main.find('class="hours-glance"') < 0 or es_main.find("data-slots") < es_main.find('class="hours-glance"'):
         missing.append("Spanish openings list must follow office hours")
+
+    def _openings_follow_hours(main: str, label: str) -> None:
+        stack = main.find('class="book-stack"')
+        hours = main.find('class="hours-glance"')
+        slots = main.find("data-slots")
+        form = main.find('class="request-compact"')
+        if stack < 0 or not (stack < hours < slots < form):
+            missing.append(
+                f"{label} openings list must follow office hours inside the booking stack, before the request"
+            )
+
+    _openings_follow_hours(en_main, "English")
+    _openings_follow_hours(es_main, "Spanish")
     if en_main.find("data-slots") < en_main.find('class="book-office-first"'):
         missing.append("English openings list must not sit directly after the office picker")
     for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
