@@ -15,16 +15,16 @@
     if (!root) return;
     var id = document.documentElement.getAttribute("data-office") || "";
     var btn = root.querySelector("[data-office-change]");
-    var nameEl = root.querySelector("[data-office-name]");
-    var wordEl = root.querySelector("[data-office-word]");
-    var pic = root.querySelector("[data-office-pic]");
-    var name = OFFICE_NAMES[id] || "";
-    var choose = btn ? (btn.getAttribute("data-choose-label") || "Choose") : "Choose";
-    var change = btn ? (btn.getAttribute("data-change-label") || "Change") : "Change";
-    if (nameEl) nameEl.textContent = name;
-    if (wordEl) wordEl.textContent = id ? change : choose;
-    if (pic) pic.setAttribute("aria-label", name || choose);
-    if (btn) btn.setAttribute("aria-label", id && name ? change + ", " + name : choose);
+    var lead = root.querySelector("[data-office-lead]");
+    var shown = OFFICE_NAMES[id] || OFFICE_NAMES.payson;
+    if (lead) {
+      var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
+      lead.textContent = pattern.replace("{name}", shown);
+    }
+    if (btn) {
+      var named = btn.getAttribute("data-change-named") || "Change office, {name}";
+      btn.setAttribute("aria-label", named.replace("{name}", shown));
+    }
     root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
       var on = choice.getAttribute("data-office-choice") === id;
       if (on) choice.setAttribute("aria-current", "true");
