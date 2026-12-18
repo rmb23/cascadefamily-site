@@ -43,18 +43,6 @@
     });
   }
 
-  function matchBookCards() {
-    var hours = document.querySelector(".book-stack .hours-glance");
-    var card = document.querySelector(".book-stack .request-compact");
-    if (!hours || !card) return;
-    hours.style.minHeight = "";
-    card.style.minHeight = "";
-    var height = Math.max(hours.offsetHeight, card.offsetHeight);
-    if (!height) return;
-    hours.style.minHeight = height + "px";
-    card.style.minHeight = height + "px";
-  }
-
   function applyOffice(id, persist) {
     if (OFFICE_IDS.indexOf(id) < 0) id = "";
     if (id) document.documentElement.setAttribute("data-office", id);
@@ -65,7 +53,6 @@
     syncOfficeFields(id);
     paintOfficeSwitch();
     document.dispatchEvent(new CustomEvent("cascade-office"));
-    matchBookCards();
   }
 
   function initOfficeChoice() {
@@ -107,8 +94,6 @@
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
     if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
-    window.addEventListener("resize", matchBookCards);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(matchBookCards);
   }
 
   initOfficeChoice();
@@ -170,7 +155,6 @@
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
       });
     }
-    matchBookCards();
   }
   function postChat(url, body) {
     var controller = new AbortController();
@@ -1903,5 +1887,4 @@
     frame.setAttribute("allowfullscreen", "");
     btn.replaceWith(frame);
   });
-  matchBookCards();
 })();
