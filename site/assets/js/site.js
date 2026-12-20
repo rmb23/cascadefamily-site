@@ -1988,6 +1988,7 @@
 
     function carriedLine() {
       var about = (params.get("about") || "").trim();
+      if (about === "This page has moved" || about === "Esta página se movió") about = "";
       var start = params.get("start") || "";
       var officeKey = params.get("office") || "";
       if (!officeKey && (about || start)) {

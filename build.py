@@ -797,8 +797,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     if page["en"] != "/":
         cta_h = "We'd love to meet your family." if lang == "en" else "Nos encantaría conocer a su familia."
         about = ""
+        moved = page.get("title", {}).get("en") == "This page has moved"
         if (
-            page.get("section") in ("care", "learn")
+            not moved
+            and page.get("section") in ("care", "learn")
             and page["en"] not in ("/care/", "/learn/", "/learn/faq/")
             and "/after-your-visit/" not in page["en"]
         ):
