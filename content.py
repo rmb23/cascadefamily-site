@@ -1649,7 +1649,7 @@ def render_home(ctx):
     cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
+            "Request a time on the appointment page, or tap an opening. Chat with our office to secure it. The request does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
@@ -1669,7 +1669,7 @@ def render_home(ctx):
         call_office = "Call your office"
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
+            "Pida una hora en la página de citas, o toque un horario disponible. Chatee con nuestra oficina para asegurarlo. La solicitud no reserva la visita por sí sola.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
@@ -1950,14 +1950,14 @@ def render_visit(ctx):
 def render_new_patients(ctx):
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
+            "Request a time on the appointment page, or tap an opening. Chat with our office to secure it. The request does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
         ]
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
+            "Pida una hora en la página de citas, o toque un horario disponible. Chatee con nuestra oficina para asegurarlo. La solicitud no reserva la visita por sí sola.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
@@ -2561,7 +2561,6 @@ def render_ask(ctx):
         <label>{e(message_l)}<textarea name="message"></textarea></label>
         <div class="ask-send-row">
           <button class="btn" type="submit">{e(send_l)}</button>
-          <p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>
         </div>
       </form>'''
     status_on = "Online" if en else "En línea"
@@ -2578,7 +2577,9 @@ def render_ask(ctx):
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div></div>'
     )
-    return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us"), True))
+    type_prompt = f'<p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>'
+    landing = emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us") + type_prompt, True)
+    return section(f'<div class="ask-stack">{landing}{hours_glance(ctx)}</div>')
 
 
 def render_commitment_es(ctx):

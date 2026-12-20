@@ -196,6 +196,9 @@
       document.querySelectorAll("[data-open-emma]").forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
       });
+      document.querySelectorAll(".emma-page.is-live-chat").forEach(function (node) {
+        node.classList.remove("is-live-chat");
+      });
     }
   }
   function postChat(url, body) {
@@ -1368,9 +1371,18 @@
     function openLiveChat(focus) {
       if (!chat) return;
       chat.hidden = false;
+      if (root.querySelector("#ask-office-form")) root.classList.add("is-live-chat");
       if (!focus) return;
       var name = chat.querySelector("[name=name]");
       if (name) name.focus();
+    }
+    function needsPatientType() {
+      return !!root.querySelector("[data-emma-pick]") && !root.querySelector('[data-emma-pick][aria-pressed="true"]');
+    }
+    function showTypePrompt() {
+      root.querySelectorAll("[data-ask-type-prompt]").forEach(function (node) {
+        node.hidden = false;
+      });
     }
     launchers.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1403,6 +1415,10 @@
     if (send) {
       send.addEventListener("submit", function (event) {
         event.preventDefault();
+        if (needsPatientType()) {
+          showTypePrompt();
+          return;
+        }
         var nameInput = send.querySelector("[name=name]");
         var name = nameInput ? nameInput.value.trim() : "";
         if (!name) {
@@ -1538,18 +1554,19 @@
     }
     var officeForm = root.querySelector("[data-emma-office-form]");
     if (officeForm) {
-      var typePrompt = officeForm.querySelector("[data-ask-type-prompt]");
-      function pickedType() {
-        return root.querySelector('[data-emma-pick][aria-pressed="true"]');
-      }
       launchers.forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) return;
         btn.addEventListener("click", function () {
-          if (typePrompt) typePrompt.hidden = true;
+          root.querySelectorAll("[data-ask-type-prompt]").forEach(function (node) {
+            node.hidden = true;
+          });
         });
       });
-      officeForm.addEventListener("submit", function () {
-        if (typePrompt) typePrompt.hidden = true;
+      officeForm.addEventListener("submit", function (event) {
+        if (needsPatientType()) {
+          event.preventDefault();
+          showTypePrompt();
+        }
       });
     }
   });
