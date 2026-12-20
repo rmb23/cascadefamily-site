@@ -424,17 +424,25 @@ html[data-office] .office-gate{display:none!important}
 @media (min-width:900px){
   .book-stack{
     display:grid;
-    grid-template-columns:minmax(0,1fr) min(420px,38%);
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr);
     grid-template-areas:
-      "hours hours"
+      "form hours"
       "form slots";
     column-gap:16px;
     row-gap:12px;
     align-items:start;
   }
   .book-stack .hours-glance{grid-area:hours}
-  .book-stack .request-compact{grid-area:form}
+  .book-stack .request-compact{grid-area:form;align-self:start}
   .book-stack .slots-box{grid-area:slots}
+  .book-stack .hours-glance col.glance-day{width:62px}
+  .book-stack .hours-glance th,
+  .book-stack .hours-glance td{font-size:12px;padding:5px 3px}
+  .book-stack .hours-glance thead th{font-size:14px}
+  .book-stack .hours-glance .glance-links a{overflow-wrap:anywhere}
+  .book-stack .slots-table th,
+  .book-stack .slots-table td{font-size:12px;padding:5px 3px}
+  .book-stack .slots-table thead th{font-size:14px}
 }
 .request-compact{
   margin:0;border:1px solid var(--line);border-radius:4px;background:var(--bg-3);
