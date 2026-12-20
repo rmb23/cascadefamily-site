@@ -1425,10 +1425,9 @@
         var officeField = bookChat.elements ? bookChat.elements.namedItem("office") : null;
         var office = officeField && officeField.value ? officeField.value : "";
         var note = (lang === "es" ? "Quiero pedir una cita" : "I would like to request an appointment") + (office ? " (" + office + ")." : ".");
-        var pickedLine = (bookChat.dataset.picked || "").trim();
-        if (pickedLine) {
-          note += (lang === "es" ? " Usted eligió: " : " You picked: ") + pickedLine + ".";
-        }
+        var requestField = document.querySelector("[data-slot-request]");
+        var pickedLine = requestField ? (requestField.value || "").trim() : "";
+        if (pickedLine) note = pickedLine;
         var text = "[topic: book | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
@@ -1499,7 +1498,7 @@
     var CACHE_MS = 30 * 60 * 1000;
     var CACHE_KEY = "cascade-open-slots";
     var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
-    var OFFICE_ORDER = ["Payson", "Springville", "Spanish Fork"];
+    var OFFICE_ORDER = ["Payson", "Spanish Fork", "Springville"];
     var gapText = box.getAttribute("data-slots-gap") || "No openings this week";
 
     // Shape adapter. Confirmed feed:
@@ -1581,11 +1580,66 @@
       updatedEl.textContent = (lang === "es" ? "Actualizado " : "Updated ") + clock;
     }
 
+    function denverParts(iso) {
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date(iso)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map;
+    }
+
+    function formatTime(iso) {
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(new Date(iso)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map.hour + ":" + map.minute + " " + map.dayPeriod;
+    }
+
+    function formatDay(iso) {
+      if (lang === "es") {
+        return new Intl.DateTimeFormat("es-US", {
+          timeZone: "America/Denver",
+          weekday: "short",
+          day: "numeric",
+          month: "short"
+        }).format(new Date(iso)).replace(/\./g, "").replace(/,/g, "").replace(/\sde\s/g, " ");
+      }
+      var map = denverParts(iso);
+      return map.weekday + " " + map.month + " " + map.day;
+    }
+
+    function requestSentence(name, start) {
+      if (lang === "es") {
+        var date = new Intl.DateTimeFormat("es-US", {
+          timeZone: "America/Denver",
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        }).format(new Date(start)).replace(",", "");
+        return "Quisiera pedir una cita en " + name + ", " + date + ", " + formatTime(start) + ".";
+      }
+      return "I would like to request " + name + ", " + formatWhen({office: name, start: start}) + ".";
+    }
+
     function cardFor(slot) {
       var link = document.createElement("a");
       link.className = "slots-card";
       link.href = slotHref(slot);
-      link.textContent = formatWhen(slot);
+      link.textContent = formatTime(slot.start);
       link.setAttribute("aria-label", formatLine(slot));
       return link;
     }
@@ -1629,45 +1683,65 @@
     function renderStatic() {
       if (!staticList) return;
       staticList.textContent = "";
-      var chosen = document.documentElement.getAttribute("data-office") || "";
-      var chosenName = OFFICE_NAMES[chosen] || "";
-      var offices = chosenName ? [chosenName] : OFFICE_ORDER.slice();
-      var visible = [];
-      slots.forEach(function (slot) {
-        if (!chosenName || slot.office === chosenName) visible.push(slot);
-      });
-      var any = visible.length > 0;
+      var any = slots.length > 0;
       if (none) none.hidden = any;
-      offices.forEach(function (office) {
-        var row = document.createElement("li");
-        row.className = "slots-row";
-        var name = document.createElement("p");
-        name.className = "slots-office";
-        name.textContent = office;
-        var times = document.createElement("ul");
-        times.className = "slots-times";
-        var mine = [];
-        slots.forEach(function (slot) {
-          if (slot.office === office) mine.push(slot);
-        });
-        if (!mine.length) {
-          if (any) {
-            var blank = document.createElement("li");
-            blank.className = "slots-time";
-            blank.textContent = gapText;
-            times.appendChild(blank);
-          }
-        } else {
-          mine.forEach(function (slot) {
-            var item = document.createElement("li");
-            item.appendChild(cardFor(slot));
-            times.appendChild(item);
-          });
+      if (!any) return;
+      var days = [];
+      var byDay = {};
+      slots.forEach(function (slot) {
+        var parts = denverParts(slot.start);
+        var key = parts.year + "-" + parts.month + "-" + parts.day;
+        if (!byDay[key]) {
+          byDay[key] = {label: formatDay(slot.start), offices: {}};
+          days.push(key);
         }
-        row.appendChild(name);
-        row.appendChild(times);
-        staticList.appendChild(row);
+        if (!byDay[key].offices[slot.office]) byDay[key].offices[slot.office] = [];
+        byDay[key].offices[slot.office].push(slot);
       });
+      var table = document.createElement("table");
+      table.className = "slots-table";
+      var head = document.createElement("thead");
+      var headRow = document.createElement("tr");
+      var dayHead = document.createElement("th");
+      dayHead.scope = "col";
+      var dayLabel = document.createElement("span");
+      dayLabel.className = "sr";
+      dayLabel.textContent = lang === "es" ? "Día" : "Day";
+      dayHead.appendChild(dayLabel);
+      headRow.appendChild(dayHead);
+      OFFICE_ORDER.forEach(function (office) {
+        var th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = office;
+        headRow.appendChild(th);
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      var body = document.createElement("tbody");
+      days.forEach(function (key) {
+        var day = byDay[key];
+        var row = document.createElement("tr");
+        var label = document.createElement("th");
+        label.scope = "row";
+        label.textContent = day.label;
+        row.appendChild(label);
+        OFFICE_ORDER.forEach(function (office) {
+          var cell = document.createElement("td");
+          var mine = day.offices[office] || [];
+          if (!mine.length) {
+            cell.className = "slots-dash";
+            cell.textContent = "–";
+          } else {
+            mine.forEach(function (slot) {
+              cell.appendChild(cardFor(slot));
+            });
+          }
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      staticList.appendChild(table);
     }
 
     document.addEventListener("cascade-office", function () {
@@ -1762,13 +1836,38 @@
     }
 
     function mockPayload() {
+      var raw = [
+        ["Payson", "2026-12-21T14:00:00-07:00"],
+        ["Spanish Fork", "2026-12-21T11:00:00-07:00"],
+        ["Spanish Fork", "2026-12-21T15:00:00-07:00"],
+        ["Springville", "2026-12-21T08:00:00-07:00"],
+        ["Springville", "2026-12-21T10:00:00-07:00"],
+        ["Springville", "2026-12-21T14:00:00-07:00"],
+        ["Springville", "2026-12-21T15:00:00-07:00"],
+        ["Springville", "2026-12-21T16:00:00-07:00"],
+        ["Payson", "2026-12-22T07:00:00-07:00"],
+        ["Payson", "2026-12-22T08:00:00-07:00"],
+        ["Payson", "2026-12-22T09:00:00-07:00"],
+        ["Payson", "2026-12-22T10:00:00-07:00"],
+        ["Payson", "2026-12-22T11:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T13:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T14:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T15:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T16:00:00-07:00"],
+        ["Springville", "2026-12-29T11:00:00-07:00"]
+      ];
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var shift = 0;
+      while (new Date(raw[0][1]).getTime() + shift <= Date.now() && shift < 520 * week) shift += week;
       return {
-        slots: [
-          {office: "Payson", start: shiftFuture("2026-12-17T08:00:00-07:00"), provider_type: "hygienist"},
-          {office: "Springville", start: shiftFuture("2026-12-17T09:00:00-07:00"), provider_type: "hygienist"},
-          {office: "Spanish Fork", start: shiftFuture("2026-12-18T08:00:00-07:00"), provider_type: "hygienist"}
-        ],
-        updated: shiftFuture("2026-12-16T12:05:00-07:00")
+        slots: raw.map(function (item) {
+          return {
+            office: item[0],
+            start: shift ? new Date(new Date(item[1]).getTime() + shift).toISOString() : item[1],
+            provider_type: "hygienist"
+          };
+        }),
+        updated: new Date().toISOString()
       };
     }
 
@@ -1871,11 +1970,11 @@
       var name = OFFICES[lookup] || "";
       var when = new Date(start);
       if (!name || isNaN(when.getTime())) return;
-      var line = name + ", " + formatWhen({office: name, start: start});
+      var line = requestSentence(name, start);
       var banner = document.querySelector("[data-slot-picked]");
-      var text = banner && banner.querySelector("[data-slot-picked-text]");
-      if (text) {
-        text.textContent = (lang === "es" ? "Usted eligió: " : "You picked: ") + line;
+      var field = banner && banner.querySelector("[data-slot-request]");
+      if (field) {
+        field.value = line;
         banner.hidden = false;
       }
       var hidden = document.querySelector('[name="requested_start"]');
@@ -1901,7 +2000,11 @@
       var next = params.toString();
       history.replaceState(null, "", location.pathname + (next ? "?" + next : "") + location.hash);
       var banner = document.querySelector("[data-slot-picked]");
-      if (banner) banner.hidden = true;
+      if (banner) {
+        banner.hidden = true;
+        var field = banner.querySelector("[data-slot-request]");
+        if (field) field.value = "";
+      }
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = "";
       if (form) delete form.dataset.picked;

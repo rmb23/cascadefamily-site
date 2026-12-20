@@ -2251,12 +2251,14 @@ def book_chat_form(ctx) -> str:
         email = "Correo electrónico"
         send = "Chatea con nuestra oficina"
     change = "Change" if en else "Cambiar"
+    request_label = "Your request" if en else "Su solicitud"
     book_url = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
     picked = (
-        f'<p class="slot-picked" data-slot-picked hidden>'
-        f'<span data-slot-picked-text></span> '
+        f'<div class="slot-picked" data-slot-picked hidden>'
+        f'<label>{e(request_label)}'
+        f'<textarea name="request_line" data-slot-request rows="3"></textarea></label>'
         f'<a class="text-link" href="{ctx.a(book_url)}" data-slot-change>{e(change)}</a>'
-        f'</p>'
+        f'</div>'
     )
     return f'''<div class="chat-widget" data-chat-widget>
         {picked}
@@ -2294,10 +2296,13 @@ def slots_box(ctx) -> str:
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
     gap = "No openings this week" if en else "Sin horarios esta semana"
+    eyebrow = "Next openings" if en else "Próximas citas"
+    tap = "Tap a time to request it." if en else "Toque una hora para pedirla."
     return (
         f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
+        f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<div class="slots-head">'
-        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
+        f'<h2 class="slots-title" id="slots-title">{e(title)}</h2>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2307,9 +2312,10 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<ul class="slots-static" data-slots-static hidden></ul>'
+        f'<div class="slots-static" data-slots-static hidden></div>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
+        f'<p class="slots-tap">{e(tap)}</p>'
         f'<p class="slots-tell">{e(tell)}</p>'
         f'<p class="slots-secure">{e(secure)}</p>'
         f'<p class="slots-secure-cta"><button type="button" class="btn" data-secure-appointments>{e(secure_btn)}</button></p>'
