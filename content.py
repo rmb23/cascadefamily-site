@@ -6,6 +6,7 @@ import html
 import json
 import unicodedata
 from pathlib import Path
+from urllib.parse import quote
 
 import before_after
 import intake_forms
@@ -1243,9 +1244,25 @@ def render_message_thanks(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
-def book(ctx, url_en="/visit/chat/book/", url_es="/es/visita/chat/reservar/") -> str:
-    url = url_en if ctx.lang == "en" else url_es
-    return f'<p class="ctas"><a class="btn gold" href="{ctx.a(url)}">{e(ctx.t("book"))}</a></p>'
+def book_href(ctx, about: str | None = None, office: str | None = None) -> str:
+    """Appointment link. Query values are added after the relative path."""
+    path = "/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/"
+    href = ctx.a(path)
+    params = []
+    if office:
+        params.append("office=" + office)
+    if about:
+        params.append("about=" + quote(about))
+    return href + (("?" + "&".join(params)) if params else "")
+
+
+def book(ctx, url_en="/visit/chat/book/", url_es="/es/visita/chat/reservar/", about: str | None = None) -> str:
+    if about and url_en == "/visit/chat/book/":
+        href = book_href(ctx, about=about)
+    else:
+        url = url_en if ctx.lang == "en" else url_es
+        href = ctx.a(url)
+    return f'<p class="ctas"><a class="btn gold" href="{href}">{e(ctx.t("book"))}</a></p>'
 
 
 def couch(ctx) -> str:
@@ -2956,18 +2973,18 @@ def render_topic(group, topic, kind):
             return (
                 f'<section class="{hero_class}"><div class="wrap"><div><h1>{e(topic["title"][lang])}</h1>'
                 f'<p class="lede">{e(lede)}</p>'
-                f'<div class="ctas"><a class="btn" href="{ctx.a("/visit/chat/book/" if ctx.lang=="en" else "/es/visita/chat/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<div class="ctas"><a class="btn" href="{book_href(ctx, about=topic["title"][lang])}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button></div></div>'
                 f'{media}</div></section>'
                 f'<div class="wrap service-layout"><div class="prose">{paras}{extra}</div>'
                 f'<aside class="talk"><h2>{e("Talk to us" if ctx.lang=="en" else "Hable con nosotros")}</h2>'
-                f'<a class="btn" href="{ctx.a("/visit/chat/book/" if ctx.lang=="en" else "/es/visita/chat/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<a class="btn" href="{book_href(ctx, about=topic["title"][lang])}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button>'
-                f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
+                f'<a class="btn secondary" href="#message-emma" data-open-message data-emma-text="{e("I have a question about " + topic["title"][lang] + "." if ctx.lang=="en" else "Tengo una pregunta sobre " + topic["title"][lang] + ".")}">{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
                 f'{related}</aside></div>'
                 f'{gallery}'
             )
-        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx)}</div>')
+        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx, about=topic["title"][lang])}</div>')
     return _render
 
 

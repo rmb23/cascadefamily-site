@@ -796,9 +796,16 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     page_cta = ""
     if page["en"] != "/":
         cta_h = "We'd love to meet your family." if lang == "en" else "Nos encantaría conocer a su familia."
+        about = ""
+        if (
+            page.get("section") in ("care", "learn")
+            and page["en"] not in ("/care/", "/learn/", "/learn/faq/")
+            and "/after-your-visit/" not in page["en"]
+        ):
+            about = page["title"][lang]
         page_cta = (
             f'<section class="cta-band"><div class="wrap"><h2>{esc(cta_h)}</h2>'
-            f'<p class="ctas"><a class="btn ink" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>'
+            f'<p class="ctas"><a class="btn ink" href="{content.book_href(ctx, about=about or None)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>'
             f'<button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button></p></div></section>'
         )
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"

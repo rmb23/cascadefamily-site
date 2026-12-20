@@ -94,6 +94,30 @@
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
     if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
+    showCarriedOffice();
+    document.addEventListener("cascade-office", showCarriedOffice);
+  }
+
+  function showCarriedOffice() {
+    var id = document.documentElement.getAttribute("data-office") || "";
+    var name = OFFICE_NAMES[id] || "";
+    document.querySelectorAll("[data-carried-office]").forEach(function (node) {
+      node.remove();
+    });
+    if (!name) return;
+    var es = document.documentElement.lang === "es";
+    document.querySelectorAll('select[name="office"]').forEach(function (sel) {
+      var gate = sel.closest(".office-gate") || sel.closest(".book-office-first");
+      if (!gate || !gate.parentNode) return;
+      if (gate.getClientRects().length) return;
+      var note = document.createElement("p");
+      note.className = "carried-office";
+      note.setAttribute("data-carried-office", "");
+      note.textContent = es
+        ? "Este formulario irá a la oficina de " + name + ". Puede cambiar la oficina arriba."
+        : "This form will go to the " + name + " office. You can change the office at the top of the page.";
+      gate.parentNode.insertBefore(note, gate);
+    });
   }
 
   initOfficeChoice();
@@ -1962,24 +1986,52 @@
       });
     }
 
-    function applyPick() {
-      var officeKey = params.get("office") || "";
+    function carriedLine() {
+      var about = (params.get("about") || "").trim();
       var start = params.get("start") || "";
-      if (!officeKey || !start) return;
-      var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
-      var name = OFFICES[lookup] || "";
-      var when = new Date(start);
-      if (!name || isNaN(when.getTime())) return;
-      var line = requestSentence(name, start);
+      var officeKey = params.get("office") || "";
+      if (!officeKey && (about || start)) {
+        officeKey = document.documentElement.getAttribute("data-office") || "";
+      }
+      var name = "";
+      if (officeKey) {
+        var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+        name = OFFICES[lookup] || "";
+      }
+      var line = "";
+      if (name && start && !isNaN(new Date(start).getTime())) {
+        line = requestSentence(name, start);
+        if (about) line = line.replace(/\.$/, "") + (lang === "es" ? ", sobre " : ", about ") + about + ".";
+      } else if (about && name) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita en " + name + " sobre " + about + "."
+          : "I would like to request an appointment at " + name + " about " + about + ".";
+      } else if (about) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita sobre " + about + "."
+          : "I would like to request an appointment about " + about + ".";
+      } else if (params.get("office") && name) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita en " + name + "."
+          : "I would like to request an appointment at " + name + ".";
+      }
+      return line;
+    }
+
+    function applyPick() {
+      var line = carriedLine();
+      if (!line) return;
       var banner = document.querySelector("[data-slot-picked]");
       var field = banner && banner.querySelector("[data-slot-request]");
       if (field) {
         field.value = line;
         banner.hidden = false;
       }
+      var start = params.get("start") || "";
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = start;
       if (form) form.dataset.picked = line;
+      if (!start) return;
       var target = document.querySelector(".request-compact") || form;
       if (target) {
         window.requestAnimationFrame(function () {
@@ -1997,6 +2049,7 @@
       event.preventDefault();
       params.delete("office");
       params.delete("start");
+      params.delete("about");
       var next = params.toString();
       history.replaceState(null, "", location.pathname + (next ? "?" + next : "") + location.hash);
       var banner = document.querySelector("[data-slot-picked]");
