@@ -29,6 +29,16 @@ var CascadeChat = (function () {
   function endpoint() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
+  function mocking() {
+    var host = location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") return false;
+    try {
+      return new URLSearchParams(location.search).get("mockchat") === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+  var mockReply = "";
   function fail(status) {
     var error = new Error("status");
     error.status = status || 0;
@@ -89,6 +99,7 @@ var CascadeChat = (function () {
     return true;
   }
   function online() {
+    if (mocking()) return Promise.resolve(true);
     var base = endpoint();
     if (!base) return Promise.resolve(false);
     return request(base + "/start", { method: "GET" }).then(function () {
@@ -134,6 +145,16 @@ var CascadeChat = (function () {
     });
   }
   function send(patientType, name, text) {
+    if (mocking()) {
+      session = session || "mock-session";
+      var es = document.documentElement.lang === "es";
+      var who = String(name || "").trim();
+      mockReply = who
+        ? (es ? "Gracias, " + who + ". ¿Qué teléfono y correo debe usar la oficina?" : "Thanks, " + who + ". What phone number and email should the office use?")
+        : (es ? "Puedo ayudar con esa solicitud. ¿Cuál es su nombre, teléfono y correo?" : "I can help with that request. What is your name, phone number, and email?");
+      writeStore(patientType, who);
+      return Promise.resolve({ ts: Date.now() });
+    }
     var tried = false;
     function go() {
       return ensure(patientType, name).then(function () {
@@ -172,6 +193,14 @@ var CascadeChat = (function () {
     if (replies.length) writeStore();
   }
   function pollOnce(retried) {
+    if (mocking()) {
+      if (mockReply) {
+        var reply = mockReply;
+        mockReply = "";
+        deliver([{ text: reply, ts: Date.now() }]);
+      }
+      return Promise.resolve();
+    }
     if (!session) return Promise.resolve();
     var url = endpoint() + "/poll?session=" + encodeURIComponent(session) + "&after=" + encodeURIComponent(after || 0);
     return request(url, { method: "GET" }).then(function (data) {

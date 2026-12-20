@@ -2280,6 +2280,7 @@ def book_chat_form(ctx) -> str:
     return f'''<div class="chat-widget" data-chat-widget>
         {picked}
         {chat_offline(en)}
+        <div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
         <input type="hidden" name="requested_start" value="">
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>

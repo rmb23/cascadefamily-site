@@ -144,6 +144,9 @@
     });
   }
   function probeChat() {
+    var host = location.hostname;
+    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    if (local && new URLSearchParams(location.search).get("mockchat") === "1") return Promise.resolve(true);
     var base = relayBase();
     if (!base) return Promise.resolve(false);
     if (chatProbe) return chatProbe;
@@ -1433,6 +1436,11 @@
     if (bookChat) {
       bookChat.addEventListener("submit", function (event) {
         event.preventDefault();
+        if (bookChat.dataset.slotSent) {
+          bookChat.querySelectorAll("[required]").forEach(function (field) {
+            field.required = false;
+          });
+        }
         if (bookChat.reportValidity && !bookChat.reportValidity()) return;
         var status = bookChat.querySelector("[data-book-status]");
         function say(text) {
@@ -1441,7 +1449,7 @@
         var first = (bookChat.first_name.value || "").trim();
         var last = (bookChat.last_name.value || "").trim();
         var name = [first, last].filter(Boolean).join(" ");
-        if (!name) {
+        if (!name && !bookChat.dataset.slotSent) {
           bookChat.first_name.focus();
           return;
         }
@@ -1452,12 +1460,20 @@
         var requestField = document.querySelector("[data-slot-request]");
         var pickedLine = requestField ? (requestField.value || "").trim() : "";
         if (pickedLine) note = pickedLine;
+        if (bookChat.dataset.slotSent) {
+          var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
+          var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
+          var details = [name, phone, email].filter(Boolean);
+          if (!details.length) return;
+          note = details.join(", ");
+        }
         var text = "[topic: book | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;
         }
-        var log = bookChat.querySelector(".ask-log");
+        var log = document.querySelector("[data-book-log]") || bookChat.querySelector(".ask-log");
+        if (log) log.hidden = false;
         if (log) CascadeChat.bubble(log, "user", note);
         var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
@@ -2019,7 +2035,89 @@
       return line;
     }
 
+    function scrollRequest() {
+      var target = document.querySelector(".request-compact") || form;
+      if (!target) return;
+      window.requestAnimationFrame(function () {
+        var header = document.querySelector(".site-header");
+        var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+        var top = target.getBoundingClientRect().top + window.scrollY - headerH - 12;
+        window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+      });
+    }
+
+    function typedName() {
+      if (!form) return "";
+      var first = form.first_name ? (form.first_name.value || "").trim() : "";
+      var last = form.last_name ? (form.last_name.value || "").trim() : "";
+      return [first, last].filter(Boolean).join(" ");
+    }
+
+    function sendSlotRequest(officeKey, start) {
+      var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+      var officeName = OFFICES[lookup] || "";
+      if (!officeName || !start || isNaN(new Date(start).getTime())) return;
+      var line = requestSentence(officeName, start);
+      var banner = document.querySelector("[data-slot-picked]");
+      if (banner) {
+        banner.hidden = true;
+        var field = banner.querySelector("[data-slot-request]");
+        if (field) field.value = "";
+      }
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = start;
+      if (form) {
+        form.dataset.picked = line;
+        form.dataset.slotSent = line;
+      }
+      var log = document.querySelector("[data-book-log]");
+      if (log) log.hidden = false;
+      scrollRequest();
+      probeChat().then(function (ok) {
+        if (!ok || typeof CascadeChat === "undefined") {
+          applyChatAvailability(false);
+          return;
+        }
+        applyChatAvailability(true);
+        if (log) CascadeChat.bubble(log, "user", line);
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+        var text = "[topic: book | lang: " + lang + "] " + line;
+        CascadeChat.send("new", typedName(), text).then(function () {
+          try { sessionStorage.setItem("cascade-slot-sent", officeKey + "|" + start); } catch (error) {}
+          CascadeChat.setSink(function (reply) {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            typing = null;
+            if (log) CascadeChat.bubble(log, "emma", reply.text);
+            scrollRequest();
+          });
+          CascadeChat.startPolling();
+        }).catch(function () {
+          if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+          applyChatAvailability(false);
+        });
+      });
+    }
+
     function applyPick() {
+      var start = params.get("start") || "";
+      var officeKey = params.get("office") || "";
+      if (start && officeKey) {
+        var sent = "";
+        try { sent = sessionStorage.getItem("cascade-slot-sent") || ""; } catch (error) { sent = ""; }
+        if (sent === officeKey + "|" + start) {
+          var log = document.querySelector("[data-book-log]");
+          var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+          var officeName = OFFICES[lookup] || "";
+          if (log && officeName) {
+            log.hidden = false;
+            if (typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", requestSentence(officeName, start));
+          }
+          scrollRequest();
+          return;
+        }
+        sendSlotRequest(officeKey, start);
+        return;
+      }
       var line = carriedLine();
       if (!line) return;
       var banner = document.querySelector("[data-slot-picked]");
@@ -2028,22 +2126,22 @@
         field.value = line;
         banner.hidden = false;
       }
-      var start = params.get("start") || "";
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = start;
       if (form) form.dataset.picked = line;
-      if (!start) return;
-      var target = document.querySelector(".request-compact") || form;
-      if (target) {
-        window.requestAnimationFrame(function () {
-          var header = document.querySelector(".site-header");
-          var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
-          var top = target.getBoundingClientRect().top + window.scrollY - headerH - 12;
-          window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
-        });
-      }
     }
     applyPick();
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest(".slots-table a.slots-card");
+      if (!link) return;
+      event.preventDefault();
+      var next = new URL(link.href, location.href);
+      var officeKey = next.searchParams.get("office") || "";
+      var start = next.searchParams.get("start") || "";
+      history.replaceState(null, "", next.pathname + next.search + next.hash);
+      params = new URLSearchParams(location.search);
+      sendSlotRequest(officeKey, start);
+    });
     document.addEventListener("click", function (event) {
       var change = event.target.closest && event.target.closest("[data-slot-change]");
       if (!change) return;
