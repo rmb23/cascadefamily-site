@@ -1519,6 +1519,16 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 .slot-picked[hidden]{display:none !important}
 .request-compact .book-log{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
 .request-compact .book-log[hidden]{display:none !important}
+.request-compact.is-chatting #book-chat-form,
+.request-compact.is-chatting [data-slot-picked]{display:none !important}
+.request-compact .book-reply{display:flex;flex-direction:column;gap:8px;margin:10px 0 0}
+.request-compact .book-reply[hidden]{display:none !important}
+.request-compact .book-reply label{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:600;font-size:13px;line-height:1.2}
+.request-compact .book-reply textarea{
+  width:100%;min-width:0;min-height:72px;padding:6px 8px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font:inherit;font-size:16px;
+}
+.request-compact .book-reply .btn{min-height:40px;margin:0;width:100%;max-width:100%}
 .slot-picked label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;line-height:1.2;margin:0 0 4px}
 .slot-picked textarea{
   width:100%;min-height:72px;font-size:16px;padding:8px;border-radius:4px;

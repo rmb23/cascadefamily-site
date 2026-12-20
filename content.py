@@ -2289,6 +2289,10 @@ def book_chat_form(ctx) -> str:
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
+      </form>
+        <form class="book-reply" data-book-reply hidden>
+        <label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">{e("Send" if en else "Enviar")}</button>
       </form></div>'''
 
 

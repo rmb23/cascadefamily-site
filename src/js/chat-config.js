@@ -149,9 +149,14 @@ var CascadeChat = (function () {
       session = session || "mock-session";
       var es = document.documentElement.lang === "es";
       var who = String(name || "").trim();
-      mockReply = who
-        ? (es ? "Gracias, " + who + ". ¿Qué teléfono y correo debe usar la oficina?" : "Thanks, " + who + ". What phone number and email should the office use?")
-        : (es ? "Puedo ayudar con esa solicitud. ¿Cuál es su nombre, teléfono y correo?" : "I can help with that request. What is your name, phone number, and email?");
+      if (sessionStorage.getItem("cascade-mock-replied") === "1") {
+        mockReply = es ? "Gracias. Ya tengo eso." : "Thanks. I have that.";
+      } else {
+        mockReply = who
+          ? (es ? "Gracias, " + who + ". ¿Qué teléfono y correo debe usar la oficina?" : "Thanks, " + who + ". What phone number and email should the office use?")
+          : (es ? "Puedo ayudar con esa solicitud. ¿Cuál es su nombre, teléfono y correo?" : "I can help with that request. What is your name, phone number, and email?");
+        try { sessionStorage.setItem("cascade-mock-replied", "1"); } catch (error) {}
+      }
       writeStore(patientType, who);
       return Promise.resolve({ ts: Date.now() });
     }

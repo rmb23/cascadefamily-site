@@ -161,6 +161,20 @@
     chatProbe = attempt(1);
     return chatProbe;
   }
+  function showBookChat() {
+    var card = document.querySelector(".request-compact");
+    if (!card) return;
+    card.classList.add("is-chatting");
+    var form = card.querySelector("[data-book-chat]");
+    if (form) form.hidden = true;
+    var picked = card.querySelector("[data-slot-picked]");
+    if (picked) picked.hidden = true;
+    var log = card.querySelector("[data-book-log]");
+    if (log) log.hidden = false;
+    var reply = card.querySelector("[data-book-reply]");
+    if (reply) reply.hidden = false;
+  }
+
   function applyChatAvailability(ok) {
     document.querySelectorAll("[data-chat-status]").forEach(function (badge) {
       var word = badge.querySelector(".status-word");
@@ -174,7 +188,8 @@
       node.hidden = !!ok;
     });
     document.querySelectorAll("[data-chat-composer]").forEach(function (node) {
-      node.hidden = !ok;
+      var chatting = node.closest(".request-compact.is-chatting");
+      node.hidden = !ok || !!chatting;
     });
     if (!ok) {
       document.querySelectorAll("[data-emma-chat]").forEach(function (node) { node.hidden = true; });
@@ -1472,6 +1487,7 @@
           applyChatAvailability(false);
           return;
         }
+        showBookChat();
         var log = document.querySelector("[data-book-log]") || bookChat.querySelector(".ask-log");
         if (log) log.hidden = false;
         if (log) CascadeChat.bubble(log, "user", note);
@@ -1489,6 +1505,36 @@
           applyChatAvailability(false);
         });
       });
+      var reply = document.querySelector("[data-book-reply]");
+      if (reply) {
+        reply.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var message = (reply.message.value || "").trim();
+          if (!message) {
+            reply.message.focus();
+            return;
+          }
+          if (typeof CascadeChat === "undefined") return;
+          var log = document.querySelector("[data-book-log]");
+          var first = bookChat.first_name ? (bookChat.first_name.value || "").trim() : "";
+          var last = bookChat.last_name ? (bookChat.last_name.value || "").trim() : "";
+          var name = [first, last].filter(Boolean).join(" ");
+          if (log) CascadeChat.bubble(log, "user", message);
+          reply.message.value = "";
+          var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+          CascadeChat.send("new", name, "[topic: book | lang: " + lang + "] " + message).then(function () {
+            CascadeChat.setSink(function (replyMsg) {
+              if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+              typing = null;
+              if (log) CascadeChat.bubble(log, "emma", replyMsg.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            applyChatAvailability(false);
+          });
+        });
+      }
     }
     var officeForm = root.querySelector("[data-emma-office-form]");
     if (officeForm) {
@@ -2079,6 +2125,7 @@
           return;
         }
         applyChatAvailability(true);
+        showBookChat();
         if (log) CascadeChat.bubble(log, "user", line);
         var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         var text = "[topic: book | lang: " + lang + "] " + line;
@@ -2109,7 +2156,7 @@
           var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
           var officeName = OFFICES[lookup] || "";
           if (log && officeName) {
-            log.hidden = false;
+            showBookChat();
             if (typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", requestSentence(officeName, start));
           }
           scrollRequest();
