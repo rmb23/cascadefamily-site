@@ -869,6 +869,39 @@ def _review_office(office_id: str) -> dict:
     return GOOGLE_REVIEWS[key]
 
 
+def request_ratings(ctx, office_id: str | None = None) -> str:
+    """Stored Google rating and review count beside Request."""
+    en = ctx.lang == "en"
+    offices = [office_by_id(office_id)] if office_id else OFFICES
+    links = []
+    for office in offices:
+        data = _review_office(office["id"])
+        rating = data.get("rating")
+        if rating is None:
+            continue
+        count = data.get("review_count")
+        url = _office_read_url(office["id"], data)
+        if isinstance(count, int):
+            label = (
+                f'{office["name"]} {rating} on Google ({count} reviews)'
+                if en else
+                f'{office["name"]} {rating} en Google ({count} reseñas)'
+            )
+        else:
+            label = (
+                f'{office["name"]} {rating} on Google'
+                if en else
+                f'{office["name"]} {rating} en Google'
+            )
+        links.append(
+            f'<a class="request-rating" href="{e(url)}" target="_blank" rel="noopener">{e(label)}</a>'
+        )
+    if not links:
+        return ""
+    heading = "Google rating" if en else "Calificación de Google"
+    return f'<p class="request-ratings"><span class="sr">{e(heading)}</span>{"".join(links)}</p>'
+
+
 def _stars(rating: int, en: bool = True) -> str:
     label = f"{rating} out of 5 stars" if en else f"{rating} de 5 estrellas"
     marks = "★" * rating + "☆" * (5 - rating)
@@ -967,14 +1000,15 @@ def home_videos(ctx) -> str:
     cards = [
         f'<article class="meet-clip">'
         f'<div class="clip-player">'
-        f'<video class="clip-video" muted autoplay loop playsinline preload="metadata" tabindex="0" '
+        f'<video class="clip-video" muted loop playsinline preload="none" tabindex="0" '
         f'poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" width="720" height="1280" '
-        f'data-play-label="{e(play)}" data-pause-label="{e(pause)}" aria-label="{e(pause)}">'
-        f'<source src="{ctx.a("/assets/video/dr-clark.mp4")}" type="video/mp4"></video>'
+        f'data-src="{ctx.a("/assets/video/dr-clark.mp4")}" '
+        f'data-play-label="{e(play)}" data-pause-label="{e(pause)}" aria-label="{e(play)}">'
+        f'</video>'
         f'<button type="button" class="clip-sound" aria-label="{e(unmute)}" aria-pressed="false">'
         f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9h3.2L12 5.2v13.6L7.2 15H4V9zm11.2 3a3.2 3.2 0 0 0-1.7-2.8v5.6a3.2 3.2 0 0 0 1.7-2.8z"/></svg>'
         f'</button>'
-        f'<button type="button" class="clip-start" hidden>{e(play)}</button>'
+        f'<button type="button" class="clip-start">{e(play)}</button>'
         f'<div class="clip-progress" aria-hidden="true"><span></span></div>'
         f'</div>'
         f'<p>{e(clark)}</p>'
@@ -1324,8 +1358,10 @@ def doctor_portrait(ctx, item):
     if photo:
         alt = item.get("photo_alt") or ""
         family = " doctor-family" if photo == "winward.jpg" else ""
+        webp = photo.rsplit(".", 1)[0] + ".webp"
         return (
-            f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96">'
+            f'<picture><source type="image/webp" srcset="{ctx.a("/assets/doctors/" + webp)}">'
+            f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96"></picture>'
         )
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
 
@@ -1414,13 +1450,12 @@ def hero_visual(ctx) -> str:
             play = "Play Dr. Clark's video with sound" if en else "Reproducir el video del Dr. Clark con sonido"
             media = (
                 f'<button type="button" class="hero-video-open" data-hero-open aria-label="{e(play)}">'
-                f'<video class="hero-photo" muted playsinline preload="metadata" poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" '
-                f'data-src="{ctx.a("/assets/video/dr-clark.mp4")}" aria-hidden="true"></video></button>'
+                f'<picture><source type="image/webp" srcset="{ctx.a("/assets/img/dr-clark-poster.webp")}">'
+                f'<img class="hero-photo" src="{ctx.a("/assets/img/dr-clark-poster.jpg")}" alt="" '
+                f'width="720" height="1280" loading="lazy" decoding="async"></picture></button>'
             )
         else:
-            media = (
-                f'<img class="hero-photo" src="{ctx.a(src)}" alt="{e(alt)}" width="1800" height="1200" loading="eager" decoding="async">'
-            )
+            media = ctx.hero_slide_img(src, alt)
         slides.append(f'<div class="hero-slide{" is-on" if i == 0 else ""}" data-hero-slide>{media}</div>')
     dots = []
     for i, alt in enumerate(alts):
@@ -1599,13 +1634,16 @@ def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
 
 def render_home(ctx):
     if ctx.lang == "en":
-        lead = "A classy, homey office, with modern technology. We accept most insurance, including Medicaid. We explain your options, and the choice stays yours."
+        lead = "We explain what we see. You decide what to do."
     else:
-        lead = "Una oficina elegante y hogareña, con tecnología moderna. Aceptamos la mayoría de los seguros, incluido Medicaid. Explicamos sus opciones, y la decisión sigue siendo suya."
+        lead = "Explicamos lo que vemos. Usted decide qué hacer."
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        media = '<div class="leaf-panel" aria-hidden="true"></div>'
+        if office["id"] == "spanish-fork":
+            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
+        else:
+            media = '<div class="leaf-panel" aria-hidden="true"></div>'
         cards.append(
             f'<a class="card office-card" data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
             f'<p>{e(office["phone"])}</p></a>'
@@ -1718,7 +1756,10 @@ def render_home(ctx):
     office_html = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        media = '<div class="leaf-panel" aria-hidden="true"></div>'
+        if office["id"] == "spanish-fork":
+            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
+        else:
+            media = '<div class="leaf-panel" aria-hidden="true"></div>'
         maps = office["map"]
         office_html.append(
             f'<article class="card office-card" data-office-hours data-office-id="{office_form_id(office)}">'
@@ -1736,6 +1777,7 @@ def render_home(ctx):
         <a class="btn" href="{ctx.a(book_url)}">{e(request)}</a>
         <button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>
       </div>
+      {request_ratings(ctx)}
     </div>
     <div class="hero-frame">{hero_visual(ctx)}</div>
   </div>
@@ -1901,6 +1943,7 @@ def render_office(office):
             f'<p class="eyebrow">{"NEW PATIENT" if ctx.lang == "en" else "PACIENTE NUEVO"}</p>'
             f'<h1>{e(office["name"])}</h1>'
             f'<p class="request-line">{e(title)}. {e(line)}</p>'
+            f'{request_ratings(ctx, office["id"])}'
             f'<p class="carried-office" data-request-office></p>'
             f'{book_chat_form(ctx)}'
             f'</article>'

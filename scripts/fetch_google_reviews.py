@@ -86,11 +86,13 @@ def main() -> int:
             office["google_maps_url"] = maps
         print(f"{office_id}: kept {len(office['reviews'])} five-star reviews")
     data["generated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Keep each office's stored rating, review_count, and review_count_read.
     data["notes"] = (
         "Places API (New) returns at most 5 reviews per place. Google chooses "
         "those five by relevance, not as every newest review. This file keeps "
         "the five-star reviews that include text, sorted by publishTime, newest "
-        "first. The office pages show the first three."
+        "first. The office pages show the first three. Rating, review_count, "
+        "and review_count_read stay as last read from each office's Google Maps listing."
     )
     DATA.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
