@@ -1096,42 +1096,31 @@
     var start = box.querySelector(".clip-start");
     var bar = box.querySelector(".clip-progress > span");
     if (!video || !sound || !bar) return;
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var playLabel = video.getAttribute("data-play-label") || "Play";
     var pauseLabel = video.getAttribute("data-pause-label") || "Pause";
     function setPlayState() {
       var playing = !video.paused && !video.ended;
       video.setAttribute("aria-label", playing ? pauseLabel : playLabel);
-      if (start) start.hidden = !reduce || playing;
+      if (start) start.hidden = playing;
+    }
+    function ensureSrc() {
+      if (video.getAttribute("src") || video.querySelector("source")) return;
+      var src = video.getAttribute("data-src");
+      if (!src) return;
+      video.src = src;
+      video.load();
     }
     function togglePlay() {
       if (video.paused || video.ended) {
+        ensureSrc();
         var pending = video.play();
         if (pending && pending.catch) pending.catch(function () {});
       } else {
         video.pause();
       }
     }
-    if (reduce) {
-      video.removeAttribute("autoplay");
-      video.pause();
-      if (start) start.hidden = false;
-    } else {
-      video.pause();
-      if ("IntersectionObserver" in window) {
-        var watch = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              var pending = video.play();
-              if (pending && pending.catch) pending.catch(function () {});
-            } else {
-              video.pause();
-            }
-          });
-        }, { threshold: 0.45 });
-        watch.observe(box);
-      }
-    }
+    video.pause();
+    if (start) start.hidden = false;
     video.addEventListener("click", function (event) {
       event.preventDefault();
       togglePlay();
@@ -1144,6 +1133,7 @@
     if (start) {
       start.addEventListener("click", function (event) {
         event.stopPropagation();
+        ensureSrc();
         var pending = video.play();
         if (pending && pending.catch) pending.catch(function () {});
       });
@@ -1157,6 +1147,7 @@
       sound.setAttribute("aria-label", video.muted ? (spanish ? "Activar sonido" : "Unmute") : (spanish ? "Silenciar" : "Mute"));
       sound.setAttribute("aria-pressed", video.muted ? "false" : "true");
       if (!video.muted && video.paused) {
+        ensureSrc();
         var pending = video.play();
         if (pending && pending.catch) pending.catch(function () {});
       }
@@ -1299,26 +1290,15 @@
     var timer = null;
     var paused = false;
     var INTERVAL = 3000;
-    function videoEl() {
-      return show.querySelector("video[data-src]");
-    }
-    function armVideo() {
-      var video = videoEl();
-      if (!video || video.getAttribute("src")) return;
-      video.src = video.getAttribute("data-src");
-      video.muted = true;
-      video.load();
-    }
     function preload() {
-      slides.forEach(function (slide) {
-        slide.querySelectorAll("img").forEach(function (img) {
-          var src = img.currentSrc || img.getAttribute("src");
-          if (!src) return;
-          var pre = new Image();
-          pre.src = src;
-        });
+      var next = slides[1];
+      if (!next) return;
+      next.querySelectorAll("img").forEach(function (img) {
+        var src = img.currentSrc || img.getAttribute("src");
+        if (!src) return;
+        var pre = new Image();
+        pre.src = src;
       });
-      armVideo();
     }
     function go(next) {
       index = ((next % slides.length) + slides.length) % slides.length;
@@ -1328,17 +1308,6 @@
         dot.setAttribute("aria-selected", on ? "true" : "false");
         dot.tabIndex = on ? 0 : -1;
       });
-      var video = videoEl();
-      if (video) {
-        if (index === 3) {
-          armVideo();
-          video.muted = true;
-          var pending = video.play();
-          if (pending && pending.catch) pending.catch(function () {});
-        } else {
-          video.pause();
-        }
-      }
     }
     function stop() {
       if (timer) {
