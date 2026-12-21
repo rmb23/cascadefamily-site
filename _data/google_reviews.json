@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-15",
-  "notes": "Reviews were captured verbatim from Birdeye's public mirror of Google reviews (Birdeye shows only the 5 latest per listing). No Google Places API key/tool was available, and google.com/maps pages return no review data to a plain fetch. Birdeye pages were crawled at an unknown time on or before 2026-12-15 (latest SF review 2026-12-03). Verify against live Google before launch.",
+  "generated": "2026-12-21",
+  "notes": "Reviews read 2026-12-21 from each office's official Google Maps listing, sorted by Newest. Text, reviewer name, and relative date label are stored exactly as shown. Only 5-star reviews with text are kept. HQ is out of scope.",
   "payson": {
     "name": "Cascade Family Dental",
     "address": "822 Turf Farm Rd (Way) #1/#2, Payson, UT 84651 (Google/directories list '822 Turf Farm Rd #2'; Birdeye '822 Turf Farm Rd #1, Ste 1'; old/closed listing '1392 W Turf Farm Way Ste 1')",
@@ -14,17 +14,52 @@
     "review_count": "conflicting: 780 (Exa, Nov 2026), 652 (utahdentistfinder), 606 (Dentillo)",
     "reviews": [
       {
-        "reviewer_name_as_shown": "Jessica Wilson",
-        "display_name": "Jessica W.",
+        "reviewer_name_as_shown": "Aspen Allred",
+        "display_name": "Aspen Allred",
         "rating": 5,
-        "date": "2026-01",
-        "date_label": "Jan 2026",
-        "text": "Been going here for over 6 years now I believe and they are amazing",
-        "source": "Public Google review text on Utah Dentist Finder",
-        "source_url": "https://utahdentistfinder.com/listing/cascade-family-dental-payson"
+        "date_label": "4 days ago",
+        "text": "They got 5 members of my family and out within an hour!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Dorothy Chatwin",
+        "display_name": "Dorothy Chatwin",
+        "rating": 5,
+        "date_label": "Edited 4 days ago",
+        "text": "Very professional and caring dental care! Love Cascade Dental! Fantastic professional service!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Strider V",
+        "display_name": "Strider V",
+        "rating": 5,
+        "date_label": "a week ago",
+        "text": "Excellent service. Would highly recommend to all my friends.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Grandpa Ken Hughes",
+        "display_name": "Grandpa Ken Hughes",
+        "rating": 5,
+        "date_label": "Edited a week ago",
+        "text": "Very friendly and personal staff. The doctor is a true pro with a great \"bedside manner\" that makes you feel a lot more comfortable in the chair. HIs assistant and hygienist were also very professional and made the experience a lot less stressful.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Sarah Dallinga",
+        "display_name": "Sarah Dallinga",
+        "rating": 5,
+        "date_label": "a week ago",
+        "text": "An amazing first time experience! So nice and considerate and are very helpful with any dental care needed. They were amazing with my 2 year old wanting to be right there by his mom! Highly recommend!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       }
     ],
-    "gap": "Utah Dentist Finder also shows Rebecca Gabbitas and Gregory Mouritsen in Feb 2026, but those sentences are cut off on the public page, so they are not stored."
+    "excluded": [
+      {
+        "reviewer": "Rachel Almond",
+        "reason": "1-star, not eligible"
+      }
+    ]
   },
   "springville": {
     "name": "Cascade Family Dental",
@@ -39,62 +74,56 @@
     "review_count": "617 (dental.me, Aug 6 2026); 639 (Exa, Nov 27 2026)",
     "reviews": [
       {
-        "reviewer_name_as_shown": "Mike Underwood",
-        "display_name": "Mike U.",
+        "reviewer_name_as_shown": "Bri Halls",
+        "display_name": "Bri Halls",
         "rating": 5,
-        "date": "2026-11-10",
-        "date_label": "Nov 10, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "Very professional.",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-148221732322212"
+        "date_label": "2 days ago",
+        "text": "They always get us in quickly and are great with my kids!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
-        "reviewer_name_as_shown": "Whitney Sommers",
-        "display_name": "Whitney S.",
+        "reviewer_name_as_shown": "Meg H",
+        "display_name": "Meg H",
         "rating": 5,
-        "date": "2026-11-10",
-        "date_label": "Nov 10, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "It's a great environment. They create a comfortable dental experience",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-148221732322212"
+        "date_label": "3 days ago",
+        "text": "Everyone there treated me and my kids well and made sure it was a good experience for all of us.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
-        "reviewer_name_as_shown": "Nicole Davis",
-        "display_name": "Nicole D.",
+        "reviewer_name_as_shown": "Nancy Torres",
+        "display_name": "Nancy Torres",
         "rating": 5,
-        "date": "2026-11-05",
-        "date_label": "Nov 05, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "We love coming here!! Always have had great hygienists and doctors!",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-148221732322212"
+        "date_label": "5 days ago",
+        "text": "I have always had a great experience at Cascade in Springville. I take all my kids too. The Dr’s are all really great. They all know what they are doing and are very kind. And help when I have highly anxious kids. I recommend them to everyone.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
-        "reviewer_name_as_shown": "Tammy Scofield",
-        "display_name": "Tammy S.",
+        "reviewer_name_as_shown": "Keri Gull",
+        "display_name": "Keri Gull",
         "rating": 5,
-        "date": "2026-11-04",
-        "date_label": "Nov 04, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "I was so impressed how friendly everyone was. I had a cleaning and check up. I needed some work done on a tooth and got in for an appointment the next day. Again, everyone was so friendly and Dr. Jensen made sure I was comfortable and kept checking to make sure. Appreciated the sincere care",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-148221732322212"
+        "date_label": "a week ago",
+        "text": "I have really enjoyed this dentist office. I love how they have a massage chair you lay down on. Office staff have been awesome.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
-        "reviewer_name_as_shown": "Astrid Asay",
-        "display_name": "Astrid A.",
+        "reviewer_name_as_shown": "Destiny J.",
+        "display_name": "Destiny J.",
         "rating": 5,
-        "date": "2026-10-27",
-        "date_label": "Oct 28, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "My appointment was at 4pm and they were on time, staff are friendly and make you feel welcome.",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-148221732322212"
+        "date_label": "Edited a week ago",
+        "text": "Cascade is the BEST! My daughter gets extremely nervous about getting any dental work done. Dr. Flinders was so kind & patient with her. His staff also went above and beyond to make her feel comfortable. We have been to so many pediatric dentists & none have ever matched the level of kindness that cascade dental has. 10/10 recommend.",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       }
     ],
-    "gap": "Birdeye's own count (65) is stale; its 5 most recent reviews are dated Oct 28 - Nov 10, 2026 (likely a month+ old)."
+    "excluded": [
+      {
+        "reviewer": "Daxton White",
+        "reason": "rating-only, no text"
+      },
+      {
+        "reviewer": "Erik Gardner",
+        "reason": "rating-only, no text"
+      }
+    ]
   },
   "spanish_fork": {
     "name": "Cascade Family Dental",
@@ -109,51 +138,59 @@
     "review_count": "564 (Birdeye, Dec 2026); 492 (Exa, Nov 2026)",
     "reviews": [
       {
-        "reviewer_name_as_shown": "Nancy Stuart",
-        "display_name": "Nancy S.",
+        "reviewer_name_as_shown": "Kylee Nelson",
+        "display_name": "Kylee Nelson",
         "rating": 5,
-        "date": "2026-12-02",
-        "date_label": "Dec 03, 2026",
-        "relative_at_crawl": "a week ago",
+        "date_label": "2 days ago",
+        "text": "Lindsey did my cleaning and did a great job. She was quick and thorough and so helpful for whatever questions I had!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Nancy Stuart",
+        "display_name": "Nancy Stuart",
+        "rating": 5,
+        "date_label": "2 weeks ago",
         "text": "The first time I came in, it had been several years since I’d been to the dentist. Everyone helped to make me feel comfortable and at ease. It’s continued to be like that and that makes it all worth it.",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-168895182679850"
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
+      },
+      {
+        "reviewer_name_as_shown": "Cory Cozzens",
+        "display_name": "Cory Cozzens",
+        "rating": 5,
+        "date_label": "Edited 4 weeks ago",
+        "text": "Always have a great experience here. They’ve also really helped my daughter adjust to going to the dentist because she’s only 5. It’s been a great dentist office for us!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
         "reviewer_name_as_shown": "Cathryn Bailey",
-        "display_name": "Cathryn B.",
+        "display_name": "Cathryn Bailey",
         "rating": 5,
-        "date": "2026-11-18",
-        "date_label": "Nov 18, 2026",
-        "relative_at_crawl": "3 weeks ago",
+        "date_label": "a month ago",
         "text": "We have been so happy with Cascade Family Dental. The staff is always so friendly and accommodating. The environment is clean, calm, and welcoming. They have always gotten me in and out in a timely manner. I highly recommend them to anyone looking for a great dental office!",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-168895182679850"
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       },
       {
-        "reviewer_name_as_shown": "Michael Blackhurst",
-        "display_name": "Michael B.",
+        "reviewer_name_as_shown": "Katelyn Goodfellow Crump",
+        "display_name": "Katelyn Goodfellow Crump",
         "rating": 5,
-        "date": "2026-11-10",
-        "date_label": "Nov 11, 2026",
-        "relative_at_crawl": "a month ago",
-        "text": "The staff was friendly and courteous. The offices are very clean and pleasing to the eye. Kallie made my teeth feel smooth and clean",
-        "source": "Google review, mirrored by Birdeye",
-        "source_url": "https://reviews.birdeye.com/cascade-family-dental-168895182679850"
+        "date_label": "Edited a month ago",
+        "text": "Great experience, thank you!",
+        "source": "Google Maps listing, sorted by Newest, read 2026-12-21"
       }
     ],
     "excluded": [
       {
-        "reviewer": "Megan Hawley",
-        "date": "2026-11-21",
-        "reason": "5-star but rating-only, no text"
+        "reviewer": "Tyler Young",
+        "reason": "1-star, not eligible"
       },
       {
-        "reviewer": "Tyler Young",
-        "date": "2026-11-18",
-        "reason": "1-star, not eligible"
+        "reviewer": "Dianne Stoneman",
+        "reason": "rating-only, no text"
+      },
+      {
+        "reviewer": "Megan Hawley",
+        "reason": "5-star but rating-only, no text"
       }
-    ],
-    "gap": "Only 4 of the latest 5 reviews are 5-star with text."
+    ]
   }
 }
