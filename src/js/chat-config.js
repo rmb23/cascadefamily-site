@@ -30,6 +30,16 @@ var CascadeChat = (function () {
   function endpoint() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
+  function mocking() {
+    var host = location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") return false;
+    try {
+      return new URLSearchParams(location.search).get("mockchat") === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+  var mockReply = "";
   function fail(status) {
     var error = new Error("status");
     error.status = status || 0;
@@ -90,6 +100,7 @@ var CascadeChat = (function () {
     return true;
   }
   function online() {
+    if (mocking()) return Promise.resolve(true);
     var base = endpoint();
     if (!base) return Promise.resolve(false);
     return request(base + "/start", { method: "GET" }).then(function () {
@@ -135,6 +146,21 @@ var CascadeChat = (function () {
     });
   }
   function send(patientType, name, text) {
+    if (mocking()) {
+      session = session || "mock-session";
+      var es = document.documentElement.lang === "es";
+      var who = String(name || "").trim();
+      if (sessionStorage.getItem("cascade-mock-replied") === "1") {
+        mockReply = es ? "Gracias. Ya tengo eso." : "Thanks. I have that.";
+      } else {
+        mockReply = who
+          ? (es ? "Gracias, " + who + ". ¿Qué teléfono y correo debe usar la oficina?" : "Thanks, " + who + ". What phone number and email should the office use?")
+          : (es ? "Puedo ayudar con esa solicitud. ¿Cuál es su nombre, teléfono y correo?" : "I can help with that request. What is your name, phone number, and email?");
+        try { sessionStorage.setItem("cascade-mock-replied", "1"); } catch (error) {}
+      }
+      writeStore(patientType, who);
+      return Promise.resolve({ ts: Date.now() });
+    }
     var tried = false;
     function go() {
       return ensure(patientType, name).then(function () {
@@ -173,6 +199,14 @@ var CascadeChat = (function () {
     if (replies.length) writeStore();
   }
   function pollOnce(retried) {
+    if (mocking()) {
+      if (mockReply) {
+        var reply = mockReply;
+        mockReply = "";
+        deliver([{ text: reply, ts: Date.now() }]);
+      }
+      return Promise.resolve();
+    }
     if (!session) return Promise.resolve();
     var url = endpoint() + "/poll?session=" + encodeURIComponent(session) + "&after=" + encodeURIComponent(after || 0);
     return request(url, { method: "GET" }).then(function (data) {
@@ -231,8 +265,8 @@ var CascadeChat = (function () {
   var ADDR_ES = "Payson: 822 Turf Farm Way, Suite 1, Payson, UT 84651. (801) 465-4490. Junto a Walmart y Starbucks.\nSpanish Fork: 1265 N. Canyon Creek Parkway, Spanish Fork, UT 84660. (801) 794-5428. Al otro lado de la calle de Walmart.\nSpringville: 1795 W. 500 S., Suite B2, Springville, UT 84663. (801) 491-6920. Junto a Walmart y Starbucks.";
   var BRING_EN = "A photo ID, your insurance card if you have one, a list of medicines, and the new-patient forms if you filled them out. You can send those forms online. They are emailed to our team.";
   var BRING_ES = "Una identificación con foto, su tarjeta del seguro si tiene una, una lista de medicamentos, y los formularios de paciente nuevo si los llenó. Puede enviar esos formularios en línea. Se mandan por correo a nuestro equipo.";
-  var BOOK_EN = "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself. <https://cascadefamily.com/visit/chat/book/|Request an appointment>";
-  var BOOK_ES = "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo. <https://cascadefamily.com/es/visita/chat/reservar/|Pedir una cita>";
+  var BOOK_EN = "Request a time on the appointment page, or tap an opening. Chat with our office to secure it. The request does not book the visit by itself. <https://cascadefamily.com/visit/chat/book/|Request an appointment>";
+  var BOOK_ES = "Pida una hora en la página de citas, o toque un horario disponible. Chatee con nuestra oficina para asegurarlo. La solicitud no reserva la visita por sí sola. <https://cascadefamily.com/es/visita/chat/reservar/|Pedir una cita>";
   var CHANGE_Q = /\b(cancel|change|modify|reschedule|move my|cambiar|cancelar|modificar|reprogramar)\b/;
   function asksHours(q) {
     if (/\b(after hours|fuera de horario)\b/.test(q)) return false;
