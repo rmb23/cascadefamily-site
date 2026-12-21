@@ -1862,7 +1862,12 @@ def render_contact(ctx):
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
             f'<p>{e(near)}</p><div class="loc-hours-list">{hours}</div></article>'
         )
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}<div class="grid cards">{"".join(cards)}</div>')
+    return section(
+        f'<div class="contact-stack"><div class="contact-main">'
+        f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}'
+        f'<div class="grid cards">{"".join(cards)}</div></div>'
+        f'{hours_glance(ctx)}</div>'
+    )
 
 
 def render_office(office):
@@ -1885,19 +1890,33 @@ def render_office(office):
             fax = f"<p>{label}: {e(office['fax'])}</p>"
         maps = "Open in maps" if ctx.lang == "en" else "Abrir en el mapa"
         gallery_html = f"<h2>{e(gallery_h)}</h2>{gallery}" if gallery else ""
+        title = "Request an appointment" if ctx.lang == "en" else "Pedir una cita"
+        line = (
+            "Chat with us here to get one of these appointments."
+            if ctx.lang == "en" else
+            "Chatee con nosotros aquí para obtener una de estas citas."
+        )
+        request = (
+            f'<article class="request-compact">'
+            f'<p class="eyebrow">{"NEW PATIENT" if ctx.lang == "en" else "PACIENTE NUEVO"}</p>'
+            f'<h1>{e(office["name"])}</h1>'
+            f'<p class="request-line">{e(title)}. {e(line)}</p>'
+            f'<p class="carried-office" data-request-office></p>'
+            f'{book_chat_form(ctx)}'
+            f'</article>'
+        )
         return (
             f'<section class="office-top"><div class="wrap">{hero}'
-            f'<h1>{e(office["name"])}</h1>'
-            f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
-            f'<p class="ctas"><a class="btn" href="{ctx.a("/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/")}?office={e(office_form_id(office))}">{e("Request an appointment" if ctx.lang == "en" else "Pedir cita")}</a>'
-            f'<a class="btn secondary" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
+            f'<div class="book-stack" data-emma data-patient-type="NEW PATIENT" data-context="request appointment" data-page-office="{e(office_form_id(office))}">{hours_glance(ctx)}{slots_box(ctx)}{request}</div>'
+            f'<p class="ctas"><a class="btn secondary" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
             f'<a class="btn secondary" href="{office["map"]}" target="_blank" rel="noopener">{e(directions)}</a>'
             f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p>'
-            f'{next_openings(ctx, office["id"], limit=4)}</div></section>'
+            f'</div></section>'
             f'<div class="wrap office-facts">'
             f'<article class="card"><h2>{e(ctx.t("hours_heading"))}</h2>{ctx.office_hours(office)}</article>'
             f'<article class="card"><h2>{e("Address" if ctx.lang=="en" else "Dirección")}</h2>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p><p>{e(near)}</p>'
+            f'<p><a href="tel:{office["tel"]}">{e(office["phone"])}</a></p>'
             f'<p><a href="mailto:{office["email"]}">{e(office["email"])}</a></p>{fax}'
             f'<p><a href="{office["map"]}" target="_blank" rel="noopener noreferrer">{e(maps)}</a></p></article></div>'
             f'<section class="section"><div class="wrap">{office_doctors(ctx, office)}{gallery_html}'
@@ -2283,6 +2302,7 @@ def book_chat_form(ctx) -> str:
         <div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
         <input type="hidden" name="requested_start" value="">
+        <input type="hidden" name="office" value="">
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
@@ -2359,6 +2379,7 @@ def render_emma_book(ctx):
         f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<h1>{e(title)}</h1>'
         f'<p class="request-line">{e(line)}</p>'
+        f'<p class="carried-office" data-request-office></p>'
         f'{book_chat_form(ctx)}'
         f'</article>'
     )
@@ -2381,7 +2402,48 @@ def render_emma_change(ctx):
         if en else
         "Verificamos su identidad mediante un código enviado a su teléfono o correo electrónico antes de modificar una cita."
     )
-    return _emma_request(ctx, "EXISTING PATIENT", "change", intro, "change", note)
+    title = "Modify an appointment" if en else "Modificar una cita"
+    stay = (
+        "Sending this request does not change the appointment by itself."
+        if en else
+        "Enviar esta solicitud no cambia la cita por sí sola."
+    )
+    first, last = ("First name", "Last name") if en else ("Nombre", "Apellido")
+    phone = "Phone number" if en else "Teléfono"
+    email = "Email" if en else "Correo electrónico"
+    detail = "What should we change?" if en else "¿Qué debemos cambiar?"
+    send = "Chat with our office" if en else "Chatea con nuestra oficina"
+    request = (
+        f'<article class="request-compact">'
+        f'<p class="eyebrow">{"EXISTING PATIENT" if en else "PACIENTE ACTUAL"}</p>'
+        f'<h1>{e(title)}</h1>'
+        f'<p class="request-line">{e(intro)}</p>'
+        f'<p class="request-line">{e(note)}</p>'
+        f'<p class="request-line">{e(stay)}</p>'
+        f'<p class="carried-office" data-request-office></p>'
+        f'<div class="chat-widget" data-chat-widget>'
+        f'{chat_offline(en)}'
+        f'<div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>'
+        f'<form id="book-chat-form" data-book-chat data-change-chat data-chat-composer hidden>'
+        f'<input type="hidden" name="office" value="">'
+        f'<label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>'
+        f'<label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>'
+        f'<label>{e(phone)}<input name="phone" type="tel" autocomplete="tel" required></label>'
+        f'<label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>'
+        f'<label class="change-detail">{e(detail)}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e(send)}</button>'
+        f'<p class="book-status" data-book-status role="status"></p>'
+        f'</form>'
+        f'<form class="book-reply" data-book-reply hidden>'
+        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button>'
+        f'</form></div></article>'
+    )
+    return section(emma_landing(
+        ctx, "EXISTING PATIENT", "change", "",
+        f'<div class="book-stack book-stack-hours">{hours_glance(ctx)}{request}</div>',
+        show_heading=False,
+    ))
 
 
 def render_emma_membership(ctx):
@@ -2578,8 +2640,16 @@ def render_ask(ctx):
         f'<div class="ctas">{phones}</div></div></div>'
     )
     type_prompt = f'<p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>'
-    landing = emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us") + type_prompt, True)
-    return section(f'<div class="ask-stack">{landing}{hours_glance(ctx)}</div>')
+    reserve = (
+        f'<article class="request-compact ask-reserve">'
+        f'<p class="eyebrow">{"APPOINTMENT" if en else "CITA"}</p>'
+        f'<h2>{e("Request an appointment" if en else "Pedir una cita")}</h2>'
+        f'<p class="carried-office" data-request-office></p>'
+        f'{book_chat_form(ctx)}'
+        f'</article>'
+    )
+    landing = emma_landing(ctx, "", "ask us", intro, form + phones_block + reserve, note, emma_pick(ctx, "ask us") + type_prompt, True)
+    return section(f'<div class="ask-stack">{landing}{hours_glance(ctx)}{slots_box(ctx)}</div>')
 
 
 def render_commitment_es(ctx):

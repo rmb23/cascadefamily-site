@@ -464,21 +464,41 @@ html[data-office] .office-gate{display:none!important}
 .request-compact .field-hint{font-size:11px}
 .request-compact .book-status{margin:0}
 .request-compact .book-status:empty{display:none}
-.ask-stack{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
-.ask-stack .hours-glance{margin:0;min-width:0}
+.emma-page:has([data-book-chat]) .emma-launch{display:none}
+.contact-stack .cards{grid-template-columns:1fr}
+.ask-stack,.contact-stack{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
+.ask-stack .hours-glance,.ask-stack .slots-box,.contact-stack .hours-glance{margin:0;min-width:0}
 .ask-stack .emma-chat{max-width:none}
+.ask-reserve{display:none}
+.ask-reserve.is-chatting{display:flex}
+.emma-page:has(.ask-reserve.is-chatting) > :not(.ask-reserve){display:none}
+.carried-office:empty{display:none}
+.request-compact #book-chat-form .change-detail{grid-column:1 / -1}
+.request-compact #book-chat-form textarea{width:100%;min-width:0;min-height:88px}
 @media (min-width:900px){
-  .ask-stack{
+  .ask-stack,.contact-stack{
     display:grid;
     grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    grid-template-areas:"work hours" "work slots";
     gap:16px;
     align-items:start;
   }
-  .ask-stack .hours-glance col.glance-day{width:62px}
+  .ask-stack .emma-page,.contact-stack .contact-main{grid-area:work}
+  .ask-stack .hours-glance,.contact-stack .hours-glance{grid-area:hours}
+  .ask-stack .slots-box{grid-area:slots}
+  .ask-stack .hours-glance col.glance-day,
+  .contact-stack .hours-glance col.glance-day{width:62px}
   .ask-stack .hours-glance th,
-  .ask-stack .hours-glance td{font-size:12px;padding:5px 3px}
-  .ask-stack .hours-glance thead th{font-size:14px}
-  .ask-stack .hours-glance .glance-links a{overflow-wrap:anywhere}
+  .ask-stack .hours-glance td,
+  .ask-stack .slots-table th,
+  .ask-stack .slots-table td,
+  .contact-stack .hours-glance th,
+  .contact-stack .hours-glance td{font-size:12px;padding:5px 3px}
+  .ask-stack .hours-glance thead th,
+  .ask-stack .slots-table thead th,
+  .contact-stack .hours-glance thead th{font-size:14px}
+  .ask-stack .hours-glance .glance-links a,
+  .contact-stack .hours-glance .glance-links a{overflow-wrap:anywhere}
 }
 .emma-page.is-live-chat #ask-office-form{display:none}
 .visit-with-hours{display:grid;gap:16px;align-items:start}

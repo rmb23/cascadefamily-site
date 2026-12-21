@@ -92,10 +92,36 @@
     });
     var fromUrl = "";
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
+    var pageNode = document.querySelector("[data-page-office]");
+    var pageOffice = pageNode ? (pageNode.getAttribute("data-page-office") || "") : "";
     if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
+    else if (OFFICE_IDS.indexOf(pageOffice) >= 0) applyOffice(pageOffice, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
     showCarriedOffice();
-    document.addEventListener("cascade-office", showCarriedOffice);
+    paintRequestOffice();
+    document.addEventListener("cascade-office", function () {
+      showCarriedOffice();
+      paintRequestOffice();
+    });
+  }
+
+  function headerOfficeId() {
+    var id = document.documentElement.getAttribute("data-office") || "";
+    return OFFICE_IDS.indexOf(id) >= 0 ? id : "payson";
+  }
+
+  function paintRequestOffice() {
+    var id = headerOfficeId();
+    var name = OFFICE_NAMES[id] || "Payson";
+    var es = document.documentElement.lang === "es";
+    document.querySelectorAll("[data-request-office]").forEach(function (node) {
+      node.textContent = es
+        ? "Esta solicitud irá a la oficina de " + name + ". Puede cambiar la oficina arriba."
+        : "This request will go to the " + name + " office. You can change the office at the top of the page.";
+    });
+    document.querySelectorAll('form[data-book-chat] input[name="office"]').forEach(function (field) {
+      field.value = id;
+    });
   }
 
   function showCarriedOffice() {
@@ -1485,12 +1511,19 @@
           return;
         }
         var kind = root.getAttribute("data-patient-type") === "EXISTING PATIENT" ? "existing" : "new";
-        var officeField = bookChat.elements ? bookChat.elements.namedItem("office") : null;
-        var office = officeField && officeField.value ? officeField.value : "";
-        var note = (lang === "es" ? "Quiero pedir una cita" : "I would like to request an appointment") + (office ? " (" + office + ")." : ".");
+        var officeId = headerOfficeId();
+        var officeName = OFFICE_NAMES[officeId] || "Payson";
+        if (bookChat.elements && bookChat.elements.namedItem("office")) bookChat.elements.namedItem("office").value = officeId;
+        var note = (lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".";
+        if (bookChat.hasAttribute("data-change-chat")) {
+          kind = "existing";
+          var detail = bookChat.message ? (bookChat.message.value || "").trim() : "";
+          note = (lang === "es" ? "Quisiera modificar mi cita en " : "I would like to modify my appointment at ") + officeName + ".";
+          if (detail) note += " " + detail;
+        }
         var requestField = document.querySelector("[data-slot-request]");
         var pickedLine = requestField ? (requestField.value || "").trim() : "";
-        if (pickedLine) note = pickedLine;
+        if (pickedLine && !bookChat.hasAttribute("data-change-chat")) note = pickedLine;
         if (bookChat.dataset.slotSent) {
           var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
           var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
@@ -1498,7 +1531,8 @@
           if (!details.length) return;
           note = details.join(", ");
         }
-        var text = "[topic: book | lang: " + lang + "] " + note;
+        var topic = bookChat.hasAttribute("data-change-chat") ? "change" : "book";
+        var text = "[topic: " + topic + " | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;

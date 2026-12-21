@@ -812,7 +812,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         )
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
     title_en = page.get("title", {}).get("en", "") if isinstance(page.get("title"), dict) else ""
-    office_lead = content.book_office_lead(ctx) if page["en"] == "/visit/chat/book/" and title_en == "Request an appointment" else ""
+    office_lead = ""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -1387,12 +1387,12 @@ def check_links(pages: list[dict]) -> None:
 
     en_main = _main_html(book_slots)
     es_main = _main_html(book_slots_es)
-    en_office = en_main.find('class="book-office-first"')
-    es_office = es_main.find('class="book-office-first"')
-    if en_office < 0 or en_office > en_main.find("<h1>"):
-        missing.append("English booking page must open with the office picker")
-    if es_office < 0 or es_office > es_main.find("<h1>"):
-        missing.append("Spanish booking page must open with the office picker")
+    if "book-office-lead" in book_slots or "book-office-first" in book_slots:
+        missing.append("English booking page still has the extra office chooser")
+    if "book-office-lead" in book_slots_es or "book-office-first" in book_slots_es:
+        missing.append("Spanish booking page still has the extra office chooser")
+    if 'name="office"' not in book_slots or 'name="office"' not in book_slots_es:
+        missing.append("Booking form missing the office field")
     if en_main.find('class="hours-glance"') < 0 or en_main.find("data-slots") < en_main.find('class="hours-glance"'):
         missing.append("English openings list must follow office hours")
     if es_main.find('class="hours-glance"') < 0 or es_main.find("data-slots") < es_main.find('class="hours-glance"'):
@@ -1410,14 +1410,9 @@ def check_links(pages: list[dict]) -> None:
 
     _openings_follow_hours(en_main, "English")
     _openings_follow_hours(es_main, "Spanish")
-    if en_main.find("data-slots") < en_main.find('class="book-office-first"'):
-        missing.append("English openings list must not sit directly after the office picker")
     for page_html, label in ((en_main, "English"), (es_main, "Spanish")):
-        picker = page_html.split('class="book-office-first"', 1)[-1].split("</select>", 1)[0]
-        if "Payson" not in picker or "Springville" not in picker or "Spanish Fork" not in picker:
-            missing.append(f"{label} office selection must list Payson, Springville, and Spanish Fork")
-        if "HQ" in picker or "Cascade HQ" in picker:
-            missing.append(f"{label} office selection must not offer Cascade HQ")
+        if "Payson" not in page_html or "Springville" not in page_html or "Spanish Fork" not in page_html:
+            missing.append(f"{label} booking page must still name all three offices")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
