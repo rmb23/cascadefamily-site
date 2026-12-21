@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Reviews read 2026-12-21 from each office's official Google Maps listing, sorted by Newest. Text, reviewer name, and relative date label are stored exactly as shown. Only 5-star reviews with text are kept. HQ is out of scope. Ratings were read again on 2026-12-21 from each office's Google Maps listing: Payson 4.8, Springville 4.9, Spanish Fork 4.9. The limited Maps view did not show a review count, so review_count stays the earlier conflicting third-party notes and is not published.",
+  "notes": "Reviews read 2026-12-21 from each office's official Google Maps listing, sorted by Newest. Text, reviewer name, and relative date label are stored exactly as shown. Only 5-star reviews with text are kept. HQ is out of scope. Ratings and review counts were read on 2026-12-21 from each office's public Google Maps listing in the mobile web view: Payson 4.8 and 826 reviews, Springville 4.9 and 659 reviews, Spanish Fork 4.9 and 509 reviews.",
   "payson": {
     "name": "Cascade Family Dental",
     "address": "822 Turf Farm Rd (Way) #1/#2, Payson, UT 84651 (Google/directories list '822 Turf Farm Rd #2'; Birdeye '822 Turf Farm Rd #1, Ste 1'; old/closed listing '1392 W Turf Farm Way Ste 1')",
@@ -11,7 +11,8 @@
     "read_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJ7eL47CikTYcRk7wlKfJYB4M",
     "write_review_url": "https://search.google.com/local/writereview?placeid=ChIJ7eL47CikTYcRk7wlKfJYB4M",
     "rating": 4.8,
-    "review_count": "conflicting: 780 (Exa, Nov 2026), 652 (utahdentistfinder), 606 (Dentillo)",
+    "review_count": 826,
+    "review_count_read": "2026-12-21",
     "reviews": [
       {
         "reviewer_name_as_shown": "Aspen Allred",
@@ -71,7 +72,8 @@
     "read_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJrSl1EWC9TYcR5XanmXfIPBI",
     "write_review_url": "https://search.google.com/local/writereview?placeid=ChIJrSl1EWC9TYcR5XanmXfIPBI",
     "rating": 4.9,
-    "review_count": "617 (dental.me, Aug 6 2026); 639 (Exa, Nov 27 2026)",
+    "review_count": 659,
+    "review_count_read": "2026-12-21",
     "reviews": [
       {
         "reviewer_name_as_shown": "Bri Halls",
@@ -135,7 +137,8 @@
     "read_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJef3beuW9TYcRo2yIi5GM348",
     "write_review_url": "https://search.google.com/local/writereview?placeid=ChIJef3beuW9TYcRo2yIi5GM348",
     "rating": 4.9,
-    "review_count": "564 (Birdeye, Dec 2026); 492 (Exa, Nov 2026)",
+    "review_count": 509,
+    "review_count_read": "2026-12-21",
     "reviews": [
       {
         "reviewer_name_as_shown": "Kylee Nelson",

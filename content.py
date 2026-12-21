@@ -870,7 +870,7 @@ def _review_office(office_id: str) -> dict:
 
 
 def request_ratings(ctx, office_id: str | None = None) -> str:
-    """Stored Google rating beside Request. Review counts stay off unless Google itself shows one."""
+    """Stored Google rating and review count beside Request."""
     en = ctx.lang == "en"
     offices = [office_by_id(office_id)] if office_id else OFFICES
     links = []
@@ -879,12 +879,20 @@ def request_ratings(ctx, office_id: str | None = None) -> str:
         rating = data.get("rating")
         if rating is None:
             continue
+        count = data.get("review_count")
         url = _office_read_url(office["id"], data)
-        label = (
-            f'{office["name"]} {rating} on Google'
-            if en else
-            f'{office["name"]} {rating} en Google'
-        )
+        if isinstance(count, int):
+            label = (
+                f'{office["name"]} {rating} on Google ({count} reviews)'
+                if en else
+                f'{office["name"]} {rating} en Google ({count} reseñas)'
+            )
+        else:
+            label = (
+                f'{office["name"]} {rating} on Google'
+                if en else
+                f'{office["name"]} {rating} en Google'
+            )
         links.append(
             f'<a class="request-rating" href="{e(url)}" target="_blank" rel="noopener">{e(label)}</a>'
         )
