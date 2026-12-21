@@ -6,6 +6,7 @@ import html
 import json
 import unicodedata
 from pathlib import Path
+from urllib.parse import quote
 
 import before_after
 import intake_forms
@@ -29,7 +30,7 @@ UI = {
         "learn": "Learn",
         "cost": "Cost & insurance",
         "about": "About us",
-        "book": "Book a visit",
+        "book": "Request an appointment",
         "call": "Call",
         "menu": "Menu",
         "emergency": "Emergency help",
@@ -61,7 +62,7 @@ UI = {
         "learn": "Aprender",
         "cost": "Costos y seguros",
         "about": "Sobre nosotros",
-        "book": "Reservar una visita",
+        "book": "Pedir cita",
         "call": "Llamar",
         "menu": "Menú",
         "emergency": "Ayuda de emergencia",
@@ -729,7 +730,7 @@ _RAW_NAV = [
         {"en": "Common questions", "es": "Preguntas frecuentes", "en_url": "/learn/faq/", "es_url": "/es/aprender/preguntas/", "suggestion": True},
     ]},
     {"en": "Tools", "es": "Herramientas", "en_url": "/tools/", "es_url": "/es/herramientas/", "section": "tools", "children": [
-        {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/", "es_url": "/es/visita/formularios/"},
+        {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
         {"en": "Make a payment", "es": "Hacer un pago", "en_url": "/pay/", "es_url": "/es/pagar/"},
         {"en": "Schedule an appointment", "es": "Programar una cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
         {"en": "Compare Locations", "es": "Comparar oficinas", "en_url": "/contact/", "es_url": "/es/contacto/"},
@@ -781,7 +782,7 @@ def _regroup_nav(items):
         "en": "Patient tools",
         "es": "Herramientas para pacientes",
         "children": [
-            {"en": "Chat with office", "es": "Chatear con la oficina", "action": "office-chat"},
+            {"en": "Chat with our office", "es": "Chatea con nuestra oficina", "action": "office-chat"},
             {"en": "Request a first time appointment", "es": "Solicitar una primera cita", "en_url": "/visit/chat/book/", "es_url": "/es/visita/chat/reservar/"},
             {"en": "Modify an appointment", "es": "Modificar una cita", "en_url": "/visit/chat/change/", "es_url": "/es/visita/chat/cambiar/"},
             {"en": "New patient form", "es": "Formulario para pacientes nuevos", "en_url": "/visit/forms/new-patient/", "es_url": "/es/visita/formularios/paciente-nuevo/"},
@@ -1110,7 +1111,7 @@ def office_picker(list_id: str, button: str, group_label: str) -> str:
 def quick_access(ctx) -> str:
     """Six tiles under the homepage hero. Call tiles open the three office numbers."""
     en = ctx.lang == "en"
-    forms = ctx.a("/visit/forms/" if en else "/es/visita/formularios/")
+    forms = ctx.a("/visit/forms/new-patient/" if en else "/es/visita/formularios/paciente-nuevo/")
     book_url = ctx.a("/visit/chat/book/" if en else "/es/visita/chat/reservar/")
     places = ctx.a("/contact/" if en else "/es/contacto/")
     home = ctx.a("/" if en else "/es/")
@@ -1124,7 +1125,7 @@ def quick_access(ctx) -> str:
     if en:
         heading = "How can we help?"
         tiles = {
-            "message": "Chat with office",
+            "message": "Chat with our office",
             "message_note": "The office answers during business hours.",
             "emergency": "Teledental for emergencies",
             "emergency_note": "Dental emergencies only.",
@@ -1146,12 +1147,12 @@ def quick_access(ctx) -> str:
             "message_label": "Message",
             "office": "Office",
             "choose": "Choose an office",
-            "send": "Chat with office",
+            "send": "Chat with our office",
         }
     else:
         heading = "¿Cómo le ayudamos?"
         tiles = {
-            "message": "Chatear con la oficina",
+            "message": "Chatea con nuestra oficina",
             "message_note": "La oficina responde en el horario de atención.",
             "emergency": "Teledental para emergencias dentales",
             "emergency_note": "Solo emergencias dentales.",
@@ -1173,7 +1174,7 @@ def quick_access(ctx) -> str:
             "message_label": "Mensaje",
             "office": "Oficina",
             "choose": "Elija una oficina",
-            "send": "Chatear con la oficina",
+            "send": "Chatea con nuestra oficina",
         }
     t = {key: e(value) for key, value in tiles.items()}
     heading_e = e(heading)
@@ -1243,9 +1244,25 @@ def render_message_thanks(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
 
 
-def book(ctx, url_en="/visit/chat/book/", url_es="/es/visita/chat/reservar/") -> str:
-    url = url_en if ctx.lang == "en" else url_es
-    return f'<p class="ctas"><a class="btn gold" href="{ctx.a(url)}">{e(ctx.t("book"))}</a></p>'
+def book_href(ctx, about: str | None = None, office: str | None = None) -> str:
+    """Appointment link. Query values are added after the relative path."""
+    path = "/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/"
+    href = ctx.a(path)
+    params = []
+    if office:
+        params.append("office=" + office)
+    if about:
+        params.append("about=" + quote(about))
+    return href + (("?" + "&".join(params)) if params else "")
+
+
+def book(ctx, url_en="/visit/chat/book/", url_es="/es/visita/chat/reservar/", about: str | None = None) -> str:
+    if about and url_en == "/visit/chat/book/":
+        href = book_href(ctx, about=about)
+    else:
+        url = url_en if ctx.lang == "en" else url_es
+        href = ctx.a(url)
+    return f'<p class="ctas"><a class="btn gold" href="{href}">{e(ctx.t("book"))}</a></p>'
 
 
 def couch(ctx) -> str:
@@ -1448,7 +1465,7 @@ def tool_actions(ctx) -> str:
         f'<a class="card hit" href="{ctx.a(change)}">{e("Modify an appointment" if en else "Modificar una cita")}</a>',
         f'<button type="button" class="card hit" data-open-chat data-chat-topic="account">{e("Questions about my chart or account" if en else "Preguntas sobre mi expediente o cuenta")}</button>',
     ]
-    forms = "/visit/forms/" if en else "/es/visita/formularios/"
+    forms = "/visit/forms/new-patient/" if en else "/es/visita/formularios/paciente-nuevo/"
     buttons.append(
         f'<a class="card hit" href="{ctx.a(forms)}">{e("New patient form" if en else "Formulario para pacientes nuevos")}</a>'
     )
@@ -1559,6 +1576,27 @@ def home_menu_columns(ctx) -> str:
     return "".join(blocks)
 
 
+def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
+    """Compact live openings. The booking page keeps the full list."""
+    en = ctx.lang == "en"
+    title = "Next openings" if en else "Próximas citas"
+    loading = "Looking for next available appointment times" if en else "Buscando los próximos horarios disponibles"
+    empty = "Open times will appear here soon." if en else "Pronto verá aquí los horarios disponibles."
+    book = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
+    office_attr = ""
+    if office_id:
+        office_attr = f' data-opening-office="{e(office_form_id(office_by_id(office_id)))}"'
+    return (
+        f'<div class="next-openings" data-next-openings data-book="{e(ctx.a(book))}" '
+        f'data-next-limit="{limit}"{office_attr}>'
+        f'<h2>{e(title)}</h2>'
+        f'<p class="next-openings-status" data-next-status>{e(loading)}</p>'
+        f'<p class="next-openings-empty" data-next-empty hidden>{e(empty)}</p>'
+        f'<div class="next-openings-grid" data-next-list hidden></div>'
+        f'</div>'
+    )
+
+
 def render_home(ctx):
     if ctx.lang == "en":
         lead = "A classy, homey office, with modern technology. We accept most insurance, including Medicaid. We explain your options, and the choice stays yours."
@@ -1567,10 +1605,7 @@ def render_home(ctx):
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        if office["id"] == "spanish-fork":
-            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
-        else:
-            media = ctx.placeholder(office["name"])
+        media = '<div class="leaf-panel" aria-hidden="true"></div>'
         cards.append(
             f'<a class="card office-card" data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
             f'<p>{e(office["phone"])}</p></a>'
@@ -1591,7 +1626,7 @@ def render_home(ctx):
     )
     book_url = "/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/"
     visit_url = "/visit/" if ctx.lang == "en" else "/es/visita/"
-    forms_url = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
+    forms_url = "/visit/forms/new-patient/" if ctx.lang == "en" else "/es/visita/formularios/paciente-nuevo/"
     new_url = "/visit/new-patients/" if ctx.lang == "en" else "/es/visita/pacientes-nuevos/"
     pay_url = "/pay/" if ctx.lang == "en" else "/es/pagar/"
     video_url = "/visit/video-visits/" if ctx.lang == "en" else "/es/visita/consulta-por-video/"
@@ -1600,7 +1635,7 @@ def render_home(ctx):
     eyebrow = "Cascade Family Dental"
     request = "Request an appointment" if ctx.lang == "en" else "Pedir cita"
     call_l = "Call" if ctx.lang == "en" else "Llamar"
-    message_l = "Chat with office" if ctx.lang == "en" else "Chatear con la oficina"
+    message_l = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
     way_eye = "Our promise" if ctx.lang == "en" else "Nuestra promesa"
     way_h = "We don't sell, we educate" if ctx.lang == "en" else "No vendemos, educamos"
     care_h = "Care for every smile in your family" if ctx.lang == "en" else "Cuidado para cada sonrisa de su familia"
@@ -1614,7 +1649,7 @@ def render_home(ctx):
     cta_h = "We'd love to meet your family." if ctx.lang == "en" else "Nos encantaría conocer a su familia."
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
+            "Request a time on the appointment page, or tap an opening. Chat with our office to secure it. The request does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
@@ -1634,7 +1669,7 @@ def render_home(ctx):
         call_office = "Call your office"
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
+            "Pida una hora en la página de citas, o toque un horario disponible. Chatee con nuestra oficina para asegurarlo. La solicitud no reserva la visita por sí sola.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
@@ -1683,7 +1718,7 @@ def render_home(ctx):
     office_html = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px") if office["id"] == "spanish-fork" else f'<div class="leaf-panel" aria-hidden="true"></div>'
+        media = '<div class="leaf-panel" aria-hidden="true"></div>'
         maps = office["map"]
         office_html.append(
             f'<article class="card office-card" data-office-hours data-office-id="{office_form_id(office)}">'
@@ -1707,6 +1742,9 @@ def render_home(ctx):
 </section>
 <section class="section doorways" id="patient-tools"><div class="wrap">
   <div class="home-trio">{home_menu_columns(ctx)}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  {next_openings(ctx, limit=2)}
 </div></section>
 <section class="section"><div class="wrap">
   <p class="eyebrow">{e(way_eye)}</p>
@@ -1757,10 +1795,22 @@ def render_emergency_hub(ctx):
         cards.append(f'<a class="card" href="{ctx.a(url)}"><h3>{e(title)}</h3><p>{e(item["card"][0 if ctx.lang == "en" else 1])}</p></a>')
     after = "/emergency/after-hours/" if ctx.lang == "en" else "/es/emergencia/fuera-de-horario/"
     after_label = "After hours: who to call" if ctx.lang == "en" else "Fuera de horario: a quién llamar"
+    calls = []
+    for office in OFFICES:
+        hours = " · ".join(
+            f"{day} {when}" for day, when in hours_compact(office["id"], ctx.lang)
+        )
+        calls.append(
+            f'<div class="emergency-office">'
+            f'<a class="btn" href="tel:{office["tel"]}">{e(office["name"])} · {e(office["phone"])}</a>'
+            f'<p class="emergency-hours">{e(hours)}</p></div>'
+        )
+    call_row = f'<div class="emergency-calls">{"".join(calls)}</div>'
     return section(
         f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}{after_hours_line(ctx)}</div>{flag(ctx)}'
+        f'{call_row}'
         f'<div class="grid cards">{"".join(cards)}'
-        f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_label)}</h3></a></div>{ctx.calls()}'
+        f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_label)}</h3></a></div>'
     )
 
 
@@ -1812,7 +1862,12 @@ def render_contact(ctx):
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
             f'<p>{e(near)}</p><div class="loc-hours-list">{hours}</div></article>'
         )
-    return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}<div class="grid cards">{"".join(cards)}</div>')
+    return section(
+        f'<div class="contact-stack"><div class="contact-main">'
+        f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{ask_emma(ctx, "care")}'
+        f'<div class="grid cards">{"".join(cards)}</div></div>'
+        f'{hours_glance(ctx)}</div>'
+    )
 
 
 def render_office(office):
@@ -1826,7 +1881,7 @@ def render_office(office):
             gallery = '<div class="gallery">' + "".join(ctx.figure(k, "(max-width: 700px) 100vw, 46vw") for k in gallery_keys) + "</div>"
             gallery_h = "Inside the office" if ctx.lang == "en" else "Dentro de la oficina"
         else:
-            hero = ctx.placeholder(office["name"])
+            hero = ""
             gallery = ""
             gallery_h = ""
         fax = ""
@@ -1835,17 +1890,33 @@ def render_office(office):
             fax = f"<p>{label}: {e(office['fax'])}</p>"
         maps = "Open in maps" if ctx.lang == "en" else "Abrir en el mapa"
         gallery_html = f"<h2>{e(gallery_h)}</h2>{gallery}" if gallery else ""
+        title = "Request an appointment" if ctx.lang == "en" else "Pedir una cita"
+        line = (
+            "Chat with us here to get one of these appointments."
+            if ctx.lang == "en" else
+            "Chatee con nosotros aquí para obtener una de estas citas."
+        )
+        request = (
+            f'<article class="request-compact">'
+            f'<p class="eyebrow">{"NEW PATIENT" if ctx.lang == "en" else "PACIENTE NUEVO"}</p>'
+            f'<h1>{e(office["name"])}</h1>'
+            f'<p class="request-line">{e(title)}. {e(line)}</p>'
+            f'<p class="carried-office" data-request-office></p>'
+            f'{book_chat_form(ctx)}'
+            f'</article>'
+        )
         return (
             f'<section class="office-top"><div class="wrap">{hero}'
-            f'<h1>{e(office["name"])}</h1>'
-            f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
-            f'<p class="ctas"><a class="btn" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
+            f'<div class="book-stack" data-emma data-patient-type="NEW PATIENT" data-context="request appointment" data-page-office="{e(office_form_id(office))}">{hours_glance(ctx)}{slots_box(ctx, office_form_id(office))}{request}</div>'
+            f'<p class="ctas"><a class="btn secondary" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
             f'<a class="btn secondary" href="{office["map"]}" target="_blank" rel="noopener">{e(directions)}</a>'
-            f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p></div></section>'
+            f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p>'
+            f'</div></section>'
             f'<div class="wrap office-facts">'
             f'<article class="card"><h2>{e(ctx.t("hours_heading"))}</h2>{ctx.office_hours(office)}</article>'
             f'<article class="card"><h2>{e("Address" if ctx.lang=="en" else "Dirección")}</h2>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p><p>{e(near)}</p>'
+            f'<p><a href="tel:{office["tel"]}">{e(office["phone"])}</a></p>'
             f'<p><a href="mailto:{office["email"]}">{e(office["email"])}</a></p>{fax}'
             f'<p><a href="{office["map"]}" target="_blank" rel="noopener noreferrer">{e(maps)}</a></p></article></div>'
             f'<section class="section"><div class="wrap">{office_doctors(ctx, office)}{gallery_html}'
@@ -1875,8 +1946,8 @@ def render_visit(ctx):
         intro = "A visit should feel calm and clear. Start here if you are new, if you need forms, or if you have an urgent dental concern."
         cards = [
             ("/visit/new-patients/", "New patients", "What to expect the first time."),
-            ("/visit/chat/book/", "Book a visit", "Call the office you want."),
-            ("/visit/forms/", "New patient form", "Phone-friendly forms. They are emailed to the office."),
+            ("/visit/chat/book/", "Request an appointment", "Call the office you want."),
+            ("/visit/forms/new-patient/", "New patient form", "Phone-friendly forms. They are emailed to the office."),
             ("/visit/video-visits/", "Cascade Teledental", "For urgent dental concerns during office hours. Not for routine visits."),
             ("/visit/comfort/", "How we are different", "Comfort, value, and excellence, plus the promises we make."),
             ("/visit/sedation/", "Nervous about the dentist?", "Nitrous, and how we talk about sedation."),
@@ -1885,8 +1956,8 @@ def render_visit(ctx):
         intro = "Una visita debe sentirse tranquila y clara. Empiece aquí si es nuevo, si necesita formularios, o si tiene un problema dental urgente."
         cards = [
             ("/es/visita/pacientes-nuevos/", "Pacientes nuevos", "Qué esperar la primera vez."),
-            ("/es/visita/chat/reservar/", "Reservar una visita", "Llame a la oficina que prefiera."),
-            ("/es/visita/formularios/", "Formulario para pacientes nuevos", "Formularios para el teléfono. Se envían por correo a la oficina."),
+            ("/es/visita/chat/reservar/", "Pedir cita", "Llame a la oficina que prefiera."),
+            ("/es/visita/formularios/paciente-nuevo/", "Formulario para pacientes nuevos", "Formularios para el teléfono. Se envían por correo a la oficina."),
             ("/es/visita/consulta-por-video/", "Cascade Teledental", "Para problemas dentales urgentes en el horario de la oficina. No es para visitas de rutina."),
             ("/es/visita/comodidad/", "Qué nos hace diferentes", "Comodidad, valor y excelencia, y las promesas que hacemos."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
@@ -1898,20 +1969,20 @@ def render_visit(ctx):
 def render_new_patients(ctx):
     if ctx.lang == "en":
         steps = [
-            "Send a request from the appointment form. Chat with our office to secure a time. The form does not book the visit by itself.",
+            "Request a time on the appointment page, or tap an opening. Chat with our office to secure it. The request does not book the visit by itself.",
             "Fill out the new-patient forms online. When you send them, they are emailed to our team. You can also call and we will help.",
             "Bring a photo ID and your insurance card if you have one. No insurance? Ask about the membership plan.",
             "The first visit is a checkup and a conversation. We explain what we see. You decide what to do.",
         ]
     else:
         steps = [
-            "Envíe una solicitud en el formulario de citas. Chatee con nuestra oficina para asegurar una hora. El formulario no reserva la visita por sí solo.",
+            "Pida una hora en la página de citas, o toque un horario disponible. Chatee con nuestra oficina para asegurarlo. La solicitud no reserva la visita por sí sola.",
             "Llene los formularios de paciente nuevo en línea. Al enviarlos, se mandan por correo a nuestro equipo. También puede llamar y le ayudamos.",
             "Traiga una identificación con foto y su tarjeta del seguro si tiene una. ¿Sin seguro? Pregunte por el plan de membresía.",
             "La primera visita es una revisión y una conversación. Explicamos lo que vemos. Usted decide qué hacer.",
         ]
     lis = "".join(f"<li>{e(s)}</li>" for s in steps)
-    forms = "/visit/forms/" if ctx.lang == "en" else "/es/visita/formularios/"
+    forms = "/visit/forms/new-patient/" if ctx.lang == "en" else "/es/visita/formularios/paciente-nuevo/"
     label = "New patient form" if ctx.lang == "en" else "Formulario para pacientes nuevos"
     return section(
         f'<div class="prose"><h1>{e(ctx.page_title)}</h1><ol>{lis}</ol><p><a href="{ctx.a(forms)}">{e(label)}</a></p>'
@@ -1967,7 +2038,7 @@ def emma_task(ctx, key: str) -> tuple[str, str]:
 
 def emma_home(ctx) -> str:
     en = ctx.lang == "en"
-    heading = "Chat with office" if en else "Chatear con la oficina"
+    heading = "Chat with our office" if en else "Chatea con nuestra oficina"
     intro = "The office answers in English or Spanish, day or night." if en else "La oficina responde en inglés o en español, de día o de noche."
     note = "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta."
     cards = []
@@ -2013,7 +2084,7 @@ def message_form(ctx) -> str:
         "office": "Office" if en else "Oficina",
         "choose": "Choose an office" if en else "Elija una oficina",
         "message_label": "Message" if en else "Mensaje",
-        "send": "Chat with office" if en else "Chatear con la oficina",
+        "send": "Chat with our office" if en else "Chatea con nuestra oficina",
         "call": "Prefer to talk? Call" if en else "¿Prefiere hablar? Llamar",
         "chips": "Ways to reach the office" if en else "Formas de contactar a la oficina",
         "account_note": "The office sends a verification code to a parent on the account first." if en else "La oficina envía primero un código de verificación a un padre o madre de la cuenta.",
@@ -2209,26 +2280,43 @@ def book_chat_form(ctx) -> str:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
         email = "Email"
-        send = "Chat with office"
+        send = "Chat with our office"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
         email = "Correo electrónico"
-        send = "Chatear con la oficina"
+        send = "Chatea con nuestra oficina"
+    change = "Change" if en else "Cambiar"
+    request_label = "Your request" if en else "Su solicitud"
+    book_url = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
+    picked = (
+        f'<div class="slot-picked" data-slot-picked hidden>'
+        f'<label>{e(request_label)}'
+        f'<textarea name="request_line" data-slot-request rows="3"></textarea></label>'
+        f'<a class="text-link" href="{ctx.a(book_url)}" data-slot-change>{e(change)}</a>'
+        f'</div>'
+    )
     return f'''<div class="chat-widget" data-chat-widget>
-        {chat_notice(en)}
+        {picked}
         {chat_offline(en)}
+        <div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>
         <form id="book-chat-form" data-book-chat data-chat-composer hidden>
+        <input type="hidden" name="requested_start" value="">
+        <input type="hidden" name="office" value="">
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
         <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
+      </form>
+        <form class="book-reply" data-book-reply hidden>
+        <label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">{e("Send" if en else "Enviar")}</button>
       </form></div>'''
 
 
-def slots_box(ctx) -> str:
+def slots_box(ctx, office_id: str | None = None) -> str:
     en = ctx.lang == "en"
     if en:
         title = "Next open new patient cleanings"
@@ -2237,7 +2325,7 @@ def slots_box(ctx) -> str:
         none = "No open new-patient cleanings this week, call us"
         tell = "Tell us which office and time you'd like."
         secure = "Chat with our office to secure one of these appointments."
-        secure_btn = "Chat with office to secure one of these appointments"
+        secure_btn = "Chat with our office to secure one of these appointments"
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
         loading = "Buscando los próximos horarios disponibles"
@@ -2245,15 +2333,19 @@ def slots_box(ctx) -> str:
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Díganos qué oficina y horario prefiere."
         secure = "Chatee con nuestra oficina para asegurar una de estas citas."
-        secure_btn = "Chatear con la oficina para asegurar una de estas citas"
+        secure_btn = "Chatea con nuestra oficina para asegurar una de estas citas"
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
     sample = "Sample" if en else "Muestra"
     gap = "No openings this week" if en else "Sin horarios esta semana"
+    eyebrow = "Next openings" if en else "Próximas citas"
+    tap = "Tap a time to request it." if en else "Toque una hora para pedirla."
     return (
-        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title"'
+        f'{f" data-opening-office=\"{e(office_id)}\"" if office_id else ""}>'
+        f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<div class="slots-head">'
-        f'<p class="slots-title" id="slots-title">{e(title)}</p>'
+        f'<h2 class="slots-title" id="slots-title">{e(title)}</h2>'
         f'<p class="slots-live" data-slots-live hidden>'
         f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
         f'<span data-slots-live-word>{e(live)}</span>'
@@ -2263,9 +2355,10 @@ def slots_box(ctx) -> str:
         f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
         f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
         f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
-        f'<ul class="slots-static" data-slots-static hidden></ul>'
+        f'<div class="slots-static" data-slots-static hidden></div>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
+        f'<p class="slots-tap">{e(tap)}</p>'
         f'<p class="slots-tell">{e(tell)}</p>'
         f'<p class="slots-secure">{e(secure)}</p>'
         f'<p class="slots-secure-cta"><button type="button" class="btn" data-secure-appointments>{e(secure_btn)}</button></p>'
@@ -2287,12 +2380,13 @@ def render_emma_book(ctx):
         f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<h1>{e(title)}</h1>'
         f'<p class="request-line">{e(line)}</p>'
+        f'<p class="carried-office" data-request-office></p>'
         f'{book_chat_form(ctx)}'
         f'</article>'
     )
+    # Hours stay full width. Openings come next (right column on a wide screen).
     body = (
-        f'<div class="book-stack">{hours_glance(ctx)}{request}</div>'
-        f'{slots_box(ctx)}'
+        f'<div class="book-stack">{hours_glance(ctx)}{slots_box(ctx)}{request}</div>'
     )
     return section(emma_landing(ctx, "NEW PATIENT", "request appointment", "", body, show_heading=False))
 
@@ -2309,7 +2403,48 @@ def render_emma_change(ctx):
         if en else
         "Verificamos su identidad mediante un código enviado a su teléfono o correo electrónico antes de modificar una cita."
     )
-    return _emma_request(ctx, "EXISTING PATIENT", "change", intro, "change", note)
+    title = "Modify an appointment" if en else "Modificar una cita"
+    stay = (
+        "Sending this request does not change the appointment by itself."
+        if en else
+        "Enviar esta solicitud no cambia la cita por sí sola."
+    )
+    first, last = ("First name", "Last name") if en else ("Nombre", "Apellido")
+    phone = "Phone number" if en else "Teléfono"
+    email = "Email" if en else "Correo electrónico"
+    detail = "What should we change?" if en else "¿Qué debemos cambiar?"
+    send = "Chat with our office" if en else "Chatea con nuestra oficina"
+    request = (
+        f'<article class="request-compact">'
+        f'<p class="eyebrow">{"EXISTING PATIENT" if en else "PACIENTE ACTUAL"}</p>'
+        f'<h1>{e(title)}</h1>'
+        f'<p class="request-line">{e(intro)}</p>'
+        f'<p class="request-line">{e(note)}</p>'
+        f'<p class="request-line">{e(stay)}</p>'
+        f'<p class="carried-office" data-request-office></p>'
+        f'<div class="chat-widget" data-chat-widget>'
+        f'{chat_offline(en)}'
+        f'<div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>'
+        f'<form id="book-chat-form" data-book-chat data-change-chat data-chat-composer hidden>'
+        f'<input type="hidden" name="office" value="">'
+        f'<label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>'
+        f'<label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>'
+        f'<label>{e(phone)}<input name="phone" type="tel" autocomplete="tel" required></label>'
+        f'<label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>'
+        f'<label class="change-detail">{e(detail)}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e(send)}</button>'
+        f'<p class="book-status" data-book-status role="status"></p>'
+        f'</form>'
+        f'<form class="book-reply" data-book-reply hidden>'
+        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
+        f'<button class="btn" type="submit">{e("Send" if en else "Enviar")}</button>'
+        f'</form></div></article>'
+    )
+    return section(emma_landing(
+        ctx, "EXISTING PATIENT", "change", "",
+        f'<div class="book-stack book-stack-hours">{hours_glance(ctx)}{request}</div>',
+        show_heading=False,
+    ))
 
 
 def render_emma_membership(ctx):
@@ -2326,7 +2461,7 @@ def emma_chat(ctx, with_message=False) -> str:
     en = ctx.lang == "en"
     name = "Name" if en else "Nombre"
     send = "Send" if en else "Enviar"
-    title = "Chat with office" if en else "Chatear con la oficina"
+    title = "Chat with our office" if en else "Chatea con nuestra oficina"
     who = "Office" if en else "Oficina"
     greet = (
         "Hi! Thanks for reaching out to Cascade Family Dental. How can we help?"
@@ -2358,7 +2493,7 @@ def emma_call(ctx) -> str:
 
 
 def emma_launch(ctx, patient_type: str, context: str) -> str:
-    label = "Chat with office" if ctx.lang == "en" else "Chatear con la oficina"
+    label = "Chat with our office" if ctx.lang == "en" else "Chatea con nuestra oficina"
     return (
         f'<p class="emma-launch"><button type="button" class="btn" hidden data-open-emma '
         f'data-patient-type="{e(patient_type)}" data-context="{e(context)}">{e(label)}</button></p>'
@@ -2380,7 +2515,7 @@ def emma_pick(ctx, context: str) -> str:
     )
 
 
-def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "", show_heading: bool = True) -> str:
+def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, note: str = "", lead: str = "", message: bool = False, before: str = "", show_heading: bool = True, form_first: bool = False) -> str:
     en = ctx.lang == "en"
     visible = ""
     if patient_type == "NEW PATIENT":
@@ -2393,13 +2528,15 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
     prose = f'<div class="prose">{p(intro)}{note_html}</div>' if (intro or note) else ""
     type_attr = f' data-patient-type="{e(patient_type)}"' if patient_type else ""
     launch = emma_launch(ctx, patient_type, context) if patient_type else ""
+    chat = f'{launch}{emma_chat(ctx, message)}'
+    middle = f'{body}{chat}' if form_first else f'{chat}{body}'
     return (
         f'<div class="emma-page" data-emma{type_attr} data-context="{e(context)}">'
         f'{before}'
         f'{eyebrow}{title_html}'
         f'{lead}'
         f'{prose}'
-        f'{launch}{emma_chat(ctx, message)}{body}{emma_call(ctx)}'
+        f'{middle}{emma_call(ctx)}'
         f'</div>'
     )
 
@@ -2407,9 +2544,9 @@ def emma_landing(ctx, patient_type: str, context: str, intro: str, body: str, no
 def render_forms_hub(ctx):
     en = ctx.lang == "en"
     intro = (
-        "Each sheet below is a form we already use. Open it, fill it out, and it is emailed to the office. You can also call."
+        "Fill this out before your first visit."
         if en else
-        "Cada hoja de abajo es un formulario que ya usamos. Ábralo, llénelo, y se envía por correo a la oficina. También puede llamar."
+        "Llene esto antes de su primera visita."
     )
     open_l = "Open this form" if en else "Abrir este formulario"
     if en:
@@ -2431,7 +2568,7 @@ def render_forms_hub(ctx):
             f'<span class="form-sheet-open">{e(open_l)}</span></a>'
         )
     body = f'<div class="form-sheet-list">{"".join(items)}</div>'
-    return section(emma_landing(ctx, "NEW PATIENT", "new patient forms", intro, body))
+    return section(emma_landing(ctx, "NEW PATIENT", "new patient forms", intro, body, form_first=True))
 
 
 def render_ask(ctx):
@@ -2442,7 +2579,7 @@ def render_ask(ctx):
         first_l, last_l = "First name", "Last name"
         phone_l, email_l = "Phone", "Email"
         office_l, choose_l = "Office", "Choose an office"
-        message_l, send_l = "Your question", "Chat with office"
+        message_l, send_l = "Your question", "Chat with our office"
         choose_type = "Choose new or existing first"
         phones_h = "Call the office"
         phones_p = "Live chat is offline right now."
@@ -2453,7 +2590,7 @@ def render_ask(ctx):
         first_l, last_l = "Nombre", "Apellido"
         phone_l, email_l = "Teléfono", "Correo electrónico"
         office_l, choose_l = "Oficina", "Elija una oficina"
-        message_l, send_l = "Su pregunta", "Chatear con la oficina"
+        message_l, send_l = "Su pregunta", "Chatea con nuestra oficina"
         choose_type = "Elija primero paciente nuevo o actual"
         phones_h = "Llame a la oficina"
         phones_p = "El chat en vivo no está disponible en este momento."
@@ -2487,7 +2624,6 @@ def render_ask(ctx):
         <label>{e(message_l)}<textarea name="message"></textarea></label>
         <div class="ask-send-row">
           <button class="btn" type="submit">{e(send_l)}</button>
-          <p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>
         </div>
       </form>'''
     status_on = "Online" if en else "En línea"
@@ -2504,7 +2640,17 @@ def render_ask(ctx):
         f'<h2>{e(phones_h)}</h2>{p(phones_p)}'
         f'<div class="ctas">{phones}</div></div></div>'
     )
-    return section(emma_landing(ctx, "", "ask us", intro, form + phones_block, note, emma_pick(ctx, "ask us"), True))
+    type_prompt = f'<p class="ask-type-prompt" data-ask-type-prompt hidden role="alert">{e(choose_type)}</p>'
+    reserve = (
+        f'<article class="request-compact ask-reserve">'
+        f'<p class="eyebrow">{"APPOINTMENT" if en else "CITA"}</p>'
+        f'<h2>{e("Request an appointment" if en else "Pedir una cita")}</h2>'
+        f'<p class="carried-office" data-request-office></p>'
+        f'{book_chat_form(ctx)}'
+        f'</article>'
+    )
+    landing = emma_landing(ctx, "", "ask us", intro, form + phones_block + reserve, note, emma_pick(ctx, "ask us") + type_prompt, True)
+    return section(f'<div class="ask-stack">{landing}{hours_glance(ctx)}{slots_box(ctx)}</div>')
 
 
 def render_commitment_es(ctx):
@@ -2847,6 +2993,19 @@ def kids_corner_block(ctx) -> str:
     )
 
 
+# After photos already filed with that service. No stock or generated images.
+CARE_HERO_PHOTOS = {
+    "veneers": ("veneer0b.jpg", "Veneers, after", "Carillas, después"),
+    "whitening": ("whiten1b.jpg", "Whitening, after", "Blanqueamiento, después"),
+    "bonding": ("bondingb.jpg", "Bonding, after", "Adhesión dental, después"),
+    "white-spots": ("whitespotb.jpg", "White spots, after", "Manchas blancas, después"),
+    "fillings": ("whitefilling1b.jpg", "Tooth-colored filling, after", "Empaste del color del diente, después"),
+    "chipped-teeth": ("veneer1b.jpg", "A chipped tooth repaired, after", "Un diente astillado reparado, después"),
+    "implants": ("implant1b.jpg", "Dental implant, after", "Implante dental, después"),
+    "aligners": ("invisalign3b.jpg", "Aligner braces, after", "Frenos con alineadores, después"),
+}
+
+
 def render_topic(group, topic, kind):
     def _render(ctx):
         lang = 0 if ctx.lang == "en" else 1
@@ -2876,21 +3035,33 @@ def render_topic(group, topic, kind):
             related = f'<div class="related">{"".join(links)}</div>'
             en_url = f'/care/{group["slug"]}/{topic["slug"]}/'
             gallery = before_after.render_archived(ctx, e, en_url)
+            photo = CARE_HERO_PHOTOS.get(topic["slug"])
+            if photo:
+                filename, alt_en, alt_es = photo
+                alt = alt_en if ctx.lang == "en" else alt_es
+                media = (
+                    f'<img src="{ctx.a("/assets/gallery/" + filename)}" alt="{e(alt)}" '
+                    f'width="500" height="281" loading="eager" decoding="async">'
+                )
+                hero_class = "page-hero"
+            else:
+                media = ""
+                hero_class = "page-hero is-plain"
             return (
-                f'<section class="page-hero"><div class="wrap"><div><h1>{e(topic["title"][lang])}</h1>'
+                f'<section class="{hero_class}"><div class="wrap"><div><h1>{e(topic["title"][lang])}</h1>'
                 f'<p class="lede">{e(lede)}</p>'
-                f'<div class="ctas"><a class="btn" href="{ctx.a("/visit/chat/book/" if ctx.lang=="en" else "/es/visita/chat/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<div class="ctas"><a class="btn" href="{book_href(ctx, about=topic["title"][lang])}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button></div></div>'
-                f'<div class="leaf-panel page-icon" aria-hidden="true"></div></div></section>'
+                f'{media}</div></section>'
                 f'<div class="wrap service-layout"><div class="prose">{paras}{extra}</div>'
                 f'<aside class="talk"><h2>{e("Talk to us" if ctx.lang=="en" else "Hable con nosotros")}</h2>'
-                f'<a class="btn" href="{ctx.a("/visit/chat/book/" if ctx.lang=="en" else "/es/visita/chat/reservar/")}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
+                f'<a class="btn" href="{book_href(ctx, about=topic["title"][lang])}">{e("Request an appointment" if ctx.lang=="en" else "Pedir cita")}</a>'
                 f'<button type="button" class="btn secondary" data-open-call>{e("Call" if ctx.lang=="en" else "Llamar")}</button>'
-                f'<a class="btn secondary" href="#message-emma" data-open-message>{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
+                f'<a class="btn secondary" href="#message-emma" data-open-message data-emma-text="{e("I have a question about " + topic["title"][lang] + "." if ctx.lang=="en" else "Tengo una pregunta sobre " + topic["title"][lang] + ".")}">{e("Ask a question" if ctx.lang=="en" else "Hacer una pregunta")}</a>'
                 f'{related}</aside></div>'
                 f'{gallery}'
             )
-        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx)}</div>')
+        return section(f'<div class="prose"><h1>{e(topic["title"][lang])}</h1><p class="lede">{e(lede)}</p>{paras}{extra}{book(ctx, about=topic["title"][lang])}</div>')
     return _render
 
 
@@ -3202,10 +3373,21 @@ def render_doctor(item):
                 f'<a data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{e(office["name"])}</a>'
             )
         office_bit = f'<p>{" · ".join(links)}</p>' if links else ""
+        book = "/visit/chat/book/" if ctx.lang == "en" else "/es/visita/chat/reservar/"
+        href = ctx.a(book)
+        offices = item.get("offices") or []
+        if len(offices) == 1:
+            href += "?office=" + office_form_id(office_by_id(offices[0]))
+        request = "Request an appointment" if ctx.lang == "en" else "Pedir cita"
+        call = "Call" if ctx.lang == "en" else "Llamar"
+        cta = (
+            f'<p class="ctas"><a class="btn" href="{href}">{e(request)}</a>'
+            f'<button type="button" class="btn secondary" data-open-call>{e(call)}</button></p>'
+        )
         return section(
             f'<article class="bio-card"><div class="doc">{doctor_portrait(ctx, item)}'
             f'<div><h1>{e(item["name"])}</h1>{office_bit}</div></div>'
-            f'<div class="prose">{doctor_body(ctx, item)}</div></article>'
+            f'<div class="prose">{doctor_body(ctx, item)}</div>{cta}</article>'
         )
     return _render
 
@@ -3877,9 +4059,34 @@ def P(en, es, section_id, render, crumbs_en, crumbs_es, forms=False, payment=Fal
 def render_tools(ctx):
     en = ctx.lang == "en"
     intro = "Request a visit, send a form, pay a bill, or ask the office." if en else "Pida una visita, envíe un formulario, pague una cuenta o pregunte a la oficina."
-    here = "/tools/" if en else "/es/herramientas/"
     label = "Patient tools" if en else "Herramientas para pacientes"
-    sheet = nav_sheet(ctx, nav_by_label("Patient tools")["children"], here, label)
+    nodes = {node["en"]: node for node in nav_by_label("Patient tools")["children"]}
+
+    def link(key, primary=False):
+        node = nodes[key]
+        text = node["en"] if en else node["es"]
+        classes = "about-nav-link is-primary" if primary else "about-nav-link"
+        if node.get("action") == "office-chat":
+            return f'<button type="button" class="{classes}" data-open-office-chat>{e(text)}</button>'
+        url = node["en_url"] if en else node["es_url"]
+        return f'<a class="{classes}" href="{ctx.a(url)}">{e(text)}</a>'
+
+    def group(heading, keys, primary=None):
+        items = "".join(link(key, primary=(key == primary)) for key in keys)
+        return f'<div class="tool-group"><h2>{e(heading)}</h2>{items}</div>'
+
+    if en:
+        new_h, old_h, any_h = "New patients", "Already a patient", "Any time"
+    else:
+        new_h, old_h, any_h = "Pacientes nuevos", "Si ya es paciente", "En cualquier momento"
+    sheet = (
+        f'<nav class="about-nav" aria-label="{e(label)}">'
+        f'<div class="tool-groups">'
+        f'{group(new_h, ["Request a first time appointment", "New patient form", "Membership plan"], "Request a first time appointment")}'
+        f'{group(old_h, ["Modify an appointment", "Make a payment"])}'
+        f'{group(any_h, ["Chat with our office", "Start a teledental visit", "Emergency help"])}'
+        f'</div></nav>'
+    )
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div>{sheet}')
 
 
@@ -4012,8 +4219,8 @@ def build_pages():
                      "Referral, your information, office policies, and a health history.",
                      "Remisión, sus datos, las políticas y la historia de salud.",
                      intake_forms.render_new_patient),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
         forms=True,
     ))
 
@@ -4030,8 +4237,8 @@ def build_pages():
         _wrap("Our commitment", "Políticas de oficina",
               "The policies are part of the new-patient form.",
               "Las políticas son parte del formulario de paciente nuevo.")(section_pointer("#policies")),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
         forms=True,
     ))
     pages.append(P(
@@ -4039,8 +4246,8 @@ def build_pages():
         _wrap("Health history", "Historia de salud",
               "The health history is part of the new-patient form.",
               "La historia de salud es parte del formulario de paciente nuevo.")(section_pointer("#health")),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
         forms=True,
     ))
     pages.append(P(
@@ -4048,8 +4255,8 @@ def build_pages():
         _wrap("New-patient form sent", "Formulario de paciente nuevo enviado",
               "Your new-patient form was emailed to the office.",
               "Su formulario de paciente nuevo se envió a la oficina.")(intake_forms.render_thanks),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
     ))
     pages.append(P(
         "/visit/forms/membership/", "/es/visita/formularios/membresia/", "visit",
@@ -4057,8 +4264,8 @@ def build_pages():
                      "The membership form for a household that does not have dental insurance. Call for current terms.",
                      "El formulario de membresía para una familia sin seguro dental. Llame para las condiciones vigentes.",
                      render_emma_membership),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
         forms=True,
     ))
     pages.append(P(
@@ -4066,8 +4273,8 @@ def build_pages():
         _wrap("Membership form sent", "Formulario de membresía enviado",
               "Your membership form was emailed to the office.",
               "Su formulario de membresía se envió a la oficina.")(intake_forms.render_thanks),
-        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/")],
-        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/")],
+        [("Your Visit", "/visit/"), ("New patient form", "/visit/forms/new-patient/")],
+        [("Su visita", "/es/visita/"), ("Formulario para pacientes nuevos", "/es/visita/formularios/paciente-nuevo/")],
     ))
     add_simple("/visit/video-visits/", "/es/visita/consulta-por-video/", "visit",
                "Cascade Teledental", "Cascade Teledental",

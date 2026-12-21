@@ -15,16 +15,16 @@
     if (!root) return;
     var id = document.documentElement.getAttribute("data-office") || "";
     var btn = root.querySelector("[data-office-change]");
-    var nameEl = root.querySelector("[data-office-name]");
-    var wordEl = root.querySelector("[data-office-word]");
-    var pic = root.querySelector("[data-office-pic]");
-    var name = OFFICE_NAMES[id] || "";
-    var choose = btn ? (btn.getAttribute("data-choose-label") || "Choose") : "Choose";
-    var change = btn ? (btn.getAttribute("data-change-label") || "Change") : "Change";
-    if (nameEl) nameEl.textContent = name;
-    if (wordEl) wordEl.textContent = id ? change : choose;
-    if (pic) pic.setAttribute("aria-label", name || choose);
-    if (btn) btn.setAttribute("aria-label", id && name ? change + ", " + name : choose);
+    var lead = root.querySelector("[data-office-lead]");
+    var shown = OFFICE_NAMES[id] || OFFICE_NAMES.payson;
+    if (lead) {
+      var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
+      lead.textContent = pattern.replace("{name}", shown);
+    }
+    if (btn) {
+      var named = btn.getAttribute("data-change-named") || "Change office, {name}";
+      btn.setAttribute("aria-label", named.replace("{name}", shown));
+    }
     root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
       var on = choice.getAttribute("data-office-choice") === id;
       if (on) choice.setAttribute("aria-current", "true");
@@ -43,18 +43,6 @@
     });
   }
 
-  function matchBookCards() {
-    var hours = document.querySelector(".book-stack .hours-glance");
-    var card = document.querySelector(".book-stack .request-compact");
-    if (!hours || !card) return;
-    hours.style.minHeight = "";
-    card.style.minHeight = "";
-    var height = Math.max(hours.offsetHeight, card.offsetHeight);
-    if (!height) return;
-    hours.style.minHeight = height + "px";
-    card.style.minHeight = height + "px";
-  }
-
   function applyOffice(id, persist) {
     if (OFFICE_IDS.indexOf(id) < 0) id = "";
     if (id) document.documentElement.setAttribute("data-office", id);
@@ -65,7 +53,6 @@
     syncOfficeFields(id);
     paintOfficeSwitch();
     document.dispatchEvent(new CustomEvent("cascade-office"));
-    matchBookCards();
   }
 
   function initOfficeChoice() {
@@ -105,10 +92,58 @@
     });
     var fromUrl = "";
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
+    var pageNode = document.querySelector("[data-page-office]");
+    var pageOffice = pageNode ? (pageNode.getAttribute("data-page-office") || "") : "";
     if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
+    else if (OFFICE_IDS.indexOf(pageOffice) >= 0) applyOffice(pageOffice, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
-    window.addEventListener("resize", matchBookCards);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(matchBookCards);
+    showCarriedOffice();
+    paintRequestOffice();
+    document.addEventListener("cascade-office", function () {
+      showCarriedOffice();
+      paintRequestOffice();
+    });
+  }
+
+  function headerOfficeId() {
+    var id = document.documentElement.getAttribute("data-office") || "";
+    return OFFICE_IDS.indexOf(id) >= 0 ? id : "payson";
+  }
+
+  function paintRequestOffice() {
+    var id = headerOfficeId();
+    var name = OFFICE_NAMES[id] || "Payson";
+    var es = document.documentElement.lang === "es";
+    document.querySelectorAll("[data-request-office]").forEach(function (node) {
+      node.textContent = es
+        ? "Esta solicitud irá a la oficina de " + name + ". Puede cambiar la oficina arriba."
+        : "This request will go to the " + name + " office. You can change the office at the top of the page.";
+    });
+    document.querySelectorAll('form[data-book-chat] input[name="office"]').forEach(function (field) {
+      field.value = id;
+    });
+  }
+
+  function showCarriedOffice() {
+    var id = document.documentElement.getAttribute("data-office") || "";
+    var name = OFFICE_NAMES[id] || "";
+    document.querySelectorAll("[data-carried-office]").forEach(function (node) {
+      node.remove();
+    });
+    if (!name) return;
+    var es = document.documentElement.lang === "es";
+    document.querySelectorAll('select[name="office"]').forEach(function (sel) {
+      var gate = sel.closest(".office-gate") || sel.closest(".book-office-first");
+      if (!gate || !gate.parentNode) return;
+      if (gate.getClientRects().length) return;
+      var note = document.createElement("p");
+      note.className = "carried-office";
+      note.setAttribute("data-carried-office", "");
+      note.textContent = es
+        ? "Este formulario irá a la oficina de " + name + ". Puede cambiar la oficina arriba."
+        : "This form will go to the " + name + " office. You can change the office at the top of the page.";
+      gate.parentNode.insertBefore(note, gate);
+    });
   }
 
   initOfficeChoice();
@@ -135,6 +170,9 @@
     });
   }
   function probeChat() {
+    var host = location.hostname;
+    var local = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    if (local && new URLSearchParams(location.search).get("mockchat") === "1") return Promise.resolve(true);
     var base = relayBase();
     if (!base) return Promise.resolve(false);
     if (chatProbe) return chatProbe;
@@ -149,6 +187,20 @@
     chatProbe = attempt(1);
     return chatProbe;
   }
+  function showBookChat() {
+    var card = document.querySelector(".request-compact");
+    if (!card) return;
+    card.classList.add("is-chatting");
+    var form = card.querySelector("[data-book-chat]");
+    if (form) form.hidden = true;
+    var picked = card.querySelector("[data-slot-picked]");
+    if (picked) picked.hidden = true;
+    var log = card.querySelector("[data-book-log]");
+    if (log) log.hidden = false;
+    var reply = card.querySelector("[data-book-reply]");
+    if (reply) reply.hidden = false;
+  }
+
   function applyChatAvailability(ok) {
     document.querySelectorAll("[data-chat-status]").forEach(function (badge) {
       var word = badge.querySelector(".status-word");
@@ -162,15 +214,18 @@
       node.hidden = !!ok;
     });
     document.querySelectorAll("[data-chat-composer]").forEach(function (node) {
-      node.hidden = !ok;
+      var chatting = node.closest(".request-compact.is-chatting");
+      node.hidden = !ok || !!chatting;
     });
     if (!ok) {
       document.querySelectorAll("[data-emma-chat]").forEach(function (node) { node.hidden = true; });
       document.querySelectorAll("[data-open-emma]").forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) btn.hidden = true;
       });
+      document.querySelectorAll(".emma-page.is-live-chat").forEach(function (node) {
+        node.classList.remove("is-live-chat");
+      });
     }
-    matchBookCards();
   }
   function postChat(url, body) {
     var controller = new AbortController();
@@ -1342,9 +1397,18 @@
     function openLiveChat(focus) {
       if (!chat) return;
       chat.hidden = false;
+      if (root.querySelector("#ask-office-form")) root.classList.add("is-live-chat");
       if (!focus) return;
       var name = chat.querySelector("[name=name]");
       if (name) name.focus();
+    }
+    function needsPatientType() {
+      return !!root.querySelector("[data-emma-pick]") && !root.querySelector('[data-emma-pick][aria-pressed="true"]');
+    }
+    function showTypePrompt() {
+      root.querySelectorAll("[data-ask-type-prompt]").forEach(function (node) {
+        node.hidden = false;
+      });
     }
     launchers.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1377,6 +1441,10 @@
     if (send) {
       send.addEventListener("submit", function (event) {
         event.preventDefault();
+        if (needsPatientType()) {
+          showTypePrompt();
+          return;
+        }
         var nameInput = send.querySelector("[name=name]");
         var name = nameInput ? nameInput.value.trim() : "";
         if (!name) {
@@ -1425,6 +1493,11 @@
     if (bookChat) {
       bookChat.addEventListener("submit", function (event) {
         event.preventDefault();
+        if (bookChat.dataset.slotSent) {
+          bookChat.querySelectorAll("[required]").forEach(function (field) {
+            field.required = false;
+          });
+        }
         if (bookChat.reportValidity && !bookChat.reportValidity()) return;
         var status = bookChat.querySelector("[data-book-status]");
         function say(text) {
@@ -1433,20 +1506,40 @@
         var first = (bookChat.first_name.value || "").trim();
         var last = (bookChat.last_name.value || "").trim();
         var name = [first, last].filter(Boolean).join(" ");
-        if (!name) {
+        if (!name && !bookChat.dataset.slotSent) {
           bookChat.first_name.focus();
           return;
         }
         var kind = root.getAttribute("data-patient-type") === "EXISTING PATIENT" ? "existing" : "new";
-        var officeField = bookChat.elements ? bookChat.elements.namedItem("office") : null;
-        var office = officeField && officeField.value ? officeField.value : "";
-        var note = (lang === "es" ? "Quiero pedir una cita" : "I would like to request an appointment") + (office ? " (" + office + ")." : ".");
-        var text = "[topic: book | lang: " + lang + "] " + note;
+        var officeId = headerOfficeId();
+        var officeName = OFFICE_NAMES[officeId] || "Payson";
+        if (bookChat.elements && bookChat.elements.namedItem("office")) bookChat.elements.namedItem("office").value = officeId;
+        var note = (lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".";
+        if (bookChat.hasAttribute("data-change-chat")) {
+          kind = "existing";
+          var detail = bookChat.message ? (bookChat.message.value || "").trim() : "";
+          note = (lang === "es" ? "Quisiera modificar mi cita en " : "I would like to modify my appointment at ") + officeName + ".";
+          if (detail) note += " " + detail;
+        }
+        var requestField = document.querySelector("[data-slot-request]");
+        var pickedLine = requestField ? (requestField.value || "").trim() : "";
+        if (pickedLine && !bookChat.hasAttribute("data-change-chat")) note = pickedLine;
+        if (bookChat.dataset.slotSent) {
+          var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
+          var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
+          var details = [name, phone, email].filter(Boolean);
+          if (!details.length) return;
+          note = details.join(", ");
+        }
+        var topic = bookChat.hasAttribute("data-change-chat") ? "change" : "book";
+        var text = "[topic: " + topic + " | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;
         }
-        var log = bookChat.querySelector(".ask-log");
+        showBookChat();
+        var log = document.querySelector("[data-book-log]") || bookChat.querySelector(".ask-log");
+        if (log) log.hidden = false;
         if (log) CascadeChat.bubble(log, "user", note);
         var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
@@ -1462,21 +1555,52 @@
           applyChatAvailability(false);
         });
       });
+      var reply = document.querySelector("[data-book-reply]");
+      if (reply) {
+        reply.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var message = (reply.message.value || "").trim();
+          if (!message) {
+            reply.message.focus();
+            return;
+          }
+          if (typeof CascadeChat === "undefined") return;
+          var log = document.querySelector("[data-book-log]");
+          var first = bookChat.first_name ? (bookChat.first_name.value || "").trim() : "";
+          var last = bookChat.last_name ? (bookChat.last_name.value || "").trim() : "";
+          var name = [first, last].filter(Boolean).join(" ");
+          if (log) CascadeChat.bubble(log, "user", message);
+          reply.message.value = "";
+          var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+          CascadeChat.send("new", name, "[topic: book | lang: " + lang + "] " + message).then(function () {
+            CascadeChat.setSink(function (replyMsg) {
+              if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+              typing = null;
+              if (log) CascadeChat.bubble(log, "emma", replyMsg.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            applyChatAvailability(false);
+          });
+        });
+      }
     }
     var officeForm = root.querySelector("[data-emma-office-form]");
     if (officeForm) {
-      var typePrompt = officeForm.querySelector("[data-ask-type-prompt]");
-      function pickedType() {
-        return root.querySelector('[data-emma-pick][aria-pressed="true"]');
-      }
       launchers.forEach(function (btn) {
         if (!btn.hasAttribute("data-emma-pick")) return;
         btn.addEventListener("click", function () {
-          if (typePrompt) typePrompt.hidden = true;
+          root.querySelectorAll("[data-ask-type-prompt]").forEach(function (node) {
+            node.hidden = true;
+          });
         });
       });
-      officeForm.addEventListener("submit", function () {
-        if (typePrompt) typePrompt.hidden = true;
+      officeForm.addEventListener("submit", function (event) {
+        if (needsPatientType()) {
+          event.preventDefault();
+          showTypePrompt();
+        }
       });
     }
   });
@@ -1511,7 +1635,7 @@
     var CACHE_MS = 30 * 60 * 1000;
     var CACHE_KEY = "cascade-open-slots";
     var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
-    var OFFICE_ORDER = ["Payson", "Springville", "Spanish Fork"];
+    var OFFICE_ORDER = ["Payson", "Spanish Fork", "Springville"];
     var gapText = box.getAttribute("data-slots-gap") || "No openings this week";
 
     // Shape adapter. Confirmed feed:
@@ -1593,11 +1717,66 @@
       updatedEl.textContent = (lang === "es" ? "Actualizado " : "Updated ") + clock;
     }
 
+    function denverParts(iso) {
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date(iso)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map;
+    }
+
+    function formatTime(iso) {
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(new Date(iso)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map.hour + ":" + map.minute + " " + map.dayPeriod;
+    }
+
+    function formatDay(iso) {
+      if (lang === "es") {
+        return new Intl.DateTimeFormat("es-US", {
+          timeZone: "America/Denver",
+          weekday: "short",
+          day: "numeric",
+          month: "short"
+        }).format(new Date(iso)).replace(/\./g, "").replace(/,/g, "").replace(/\sde\s/g, " ");
+      }
+      var map = denverParts(iso);
+      return map.weekday + " " + map.month + " " + map.day;
+    }
+
+    function requestSentence(name, start) {
+      if (lang === "es") {
+        var date = new Intl.DateTimeFormat("es-US", {
+          timeZone: "America/Denver",
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        }).format(new Date(start)).replace(",", "");
+        return "Quisiera pedir una cita en " + name + ", " + date + ", " + formatTime(start) + ".";
+      }
+      return "I would like to request " + name + ", " + formatWhen({office: name, start: start}) + ".";
+    }
+
     function cardFor(slot) {
       var link = document.createElement("a");
       link.className = "slots-card";
       link.href = slotHref(slot);
-      link.textContent = formatWhen(slot);
+      link.textContent = formatTime(slot.start);
       link.setAttribute("aria-label", formatLine(slot));
       return link;
     }
@@ -1638,48 +1817,82 @@
       if (staticList) staticList.hidden = false;
     }
 
+    function columnOffices() {
+      if (!box.hasAttribute("data-opening-office")) return OFFICE_ORDER;
+      var id = document.documentElement.getAttribute("data-office") || box.getAttribute("data-opening-office") || "";
+      var lookup = id === "spanish_fork" ? "spanish fork" : id;
+      var name = OFFICES[lookup] || "";
+      return name ? [name] : OFFICE_ORDER;
+    }
+
     function renderStatic() {
       if (!staticList) return;
       staticList.textContent = "";
-      var chosen = document.documentElement.getAttribute("data-office") || "";
-      var chosenName = OFFICE_NAMES[chosen] || "";
-      var offices = chosenName ? [chosenName] : OFFICE_ORDER.slice();
-      var visible = [];
+      var columns = columnOffices();
+      var any = slots.some(function (slot) { return columns.indexOf(slot.office) >= 0; });
+      if (!slots.length) {
+        if (none) none.hidden = false;
+        return;
+      }
+      if (none) none.hidden = true;
+      if (!any && columns.length === OFFICE_ORDER.length) return;
+      var days = [];
+      var byDay = {};
       slots.forEach(function (slot) {
-        if (!chosenName || slot.office === chosenName) visible.push(slot);
-      });
-      var any = visible.length > 0;
-      if (none) none.hidden = any;
-      offices.forEach(function (office) {
-        var row = document.createElement("li");
-        row.className = "slots-row";
-        var name = document.createElement("p");
-        name.className = "slots-office";
-        name.textContent = office;
-        var times = document.createElement("ul");
-        times.className = "slots-times";
-        var mine = [];
-        slots.forEach(function (slot) {
-          if (slot.office === office) mine.push(slot);
-        });
-        if (!mine.length) {
-          if (any) {
-            var blank = document.createElement("li");
-            blank.className = "slots-time";
-            blank.textContent = gapText;
-            times.appendChild(blank);
-          }
-        } else {
-          mine.forEach(function (slot) {
-            var item = document.createElement("li");
-            item.appendChild(cardFor(slot));
-            times.appendChild(item);
-          });
+        var parts = denverParts(slot.start);
+        var key = parts.year + "-" + parts.month + "-" + parts.day;
+        if (!byDay[key]) {
+          byDay[key] = {label: formatDay(slot.start), offices: {}};
+          days.push(key);
         }
-        row.appendChild(name);
-        row.appendChild(times);
-        staticList.appendChild(row);
+        if (!byDay[key].offices[slot.office]) byDay[key].offices[slot.office] = [];
+        byDay[key].offices[slot.office].push(slot);
       });
+      var table = document.createElement("table");
+      table.className = "slots-table";
+      if (columns.length === 1) table.classList.add("is-one-office");
+      var head = document.createElement("thead");
+      var headRow = document.createElement("tr");
+      var dayHead = document.createElement("th");
+      dayHead.scope = "col";
+      var dayLabel = document.createElement("span");
+      dayLabel.className = "sr";
+      dayLabel.textContent = lang === "es" ? "Día" : "Day";
+      dayHead.appendChild(dayLabel);
+      headRow.appendChild(dayHead);
+      columns.forEach(function (office) {
+        var th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = office;
+        headRow.appendChild(th);
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      var body = document.createElement("tbody");
+      days.forEach(function (key) {
+        var day = byDay[key];
+        var row = document.createElement("tr");
+        var label = document.createElement("th");
+        label.scope = "row";
+        label.textContent = day.label;
+        row.appendChild(label);
+        columns.forEach(function (office) {
+          var cell = document.createElement("td");
+          var mine = day.offices[office] || [];
+          if (!mine.length) {
+            cell.className = "slots-dash";
+            cell.textContent = "–";
+          } else {
+            mine.forEach(function (slot) {
+              cell.appendChild(cardFor(slot));
+            });
+          }
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      staticList.appendChild(table);
     }
 
     document.addEventListener("cascade-office", function () {
@@ -1774,13 +1987,38 @@
     }
 
     function mockPayload() {
+      var raw = [
+        ["Payson", "2026-12-21T14:00:00-07:00"],
+        ["Spanish Fork", "2026-12-21T11:00:00-07:00"],
+        ["Spanish Fork", "2026-12-21T15:00:00-07:00"],
+        ["Springville", "2026-12-21T08:00:00-07:00"],
+        ["Springville", "2026-12-21T10:00:00-07:00"],
+        ["Springville", "2026-12-21T14:00:00-07:00"],
+        ["Springville", "2026-12-21T15:00:00-07:00"],
+        ["Springville", "2026-12-21T16:00:00-07:00"],
+        ["Payson", "2026-12-22T07:00:00-07:00"],
+        ["Payson", "2026-12-22T08:00:00-07:00"],
+        ["Payson", "2026-12-22T09:00:00-07:00"],
+        ["Payson", "2026-12-22T10:00:00-07:00"],
+        ["Payson", "2026-12-22T11:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T13:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T14:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T15:00:00-07:00"],
+        ["Spanish Fork", "2026-12-22T16:00:00-07:00"],
+        ["Springville", "2026-12-29T11:00:00-07:00"]
+      ];
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var shift = 0;
+      while (new Date(raw[0][1]).getTime() + shift <= Date.now() && shift < 520 * week) shift += week;
       return {
-        slots: [
-          {office: "Payson", start: shiftFuture("2026-12-17T08:00:00-07:00"), provider_type: "hygienist"},
-          {office: "Springville", start: shiftFuture("2026-12-17T09:00:00-07:00"), provider_type: "hygienist"},
-          {office: "Spanish Fork", start: shiftFuture("2026-12-18T08:00:00-07:00"), provider_type: "hygienist"}
-        ],
-        updated: shiftFuture("2026-12-16T12:05:00-07:00")
+        slots: raw.map(function (item) {
+          return {
+            office: item[0],
+            start: shift ? new Date(new Date(item[1]).getTime() + shift).toISOString() : item[1],
+            provider_type: "hygienist"
+          };
+        }),
+        updated: new Date().toISOString()
       };
     }
 
@@ -1874,6 +2112,173 @@
         if (opt.value === wanted) officePick.value = wanted;
       });
     }
+
+    function carriedLine() {
+      var about = (params.get("about") || "").trim();
+      if (about === "This page has moved" || about === "Esta página se movió") about = "";
+      var start = params.get("start") || "";
+      var officeKey = params.get("office") || "";
+      if (!officeKey && (about || start)) {
+        officeKey = document.documentElement.getAttribute("data-office") || "";
+      }
+      var name = "";
+      if (officeKey) {
+        var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+        name = OFFICES[lookup] || "";
+      }
+      var line = "";
+      if (name && start && !isNaN(new Date(start).getTime())) {
+        line = requestSentence(name, start);
+        if (about) line = line.replace(/\.$/, "") + (lang === "es" ? ", sobre " : ", about ") + about + ".";
+      } else if (about && name) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita en " + name + " sobre " + about + "."
+          : "I would like to request an appointment at " + name + " about " + about + ".";
+      } else if (about) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita sobre " + about + "."
+          : "I would like to request an appointment about " + about + ".";
+      } else if (params.get("office") && name) {
+        line = lang === "es"
+          ? "Quisiera pedir una cita en " + name + "."
+          : "I would like to request an appointment at " + name + ".";
+      }
+      return line;
+    }
+
+    function scrollRequest() {
+      var target = document.querySelector(".request-compact") || form;
+      if (!target) return;
+      window.requestAnimationFrame(function () {
+        var header = document.querySelector(".site-header");
+        var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+        var top = target.getBoundingClientRect().top + window.scrollY - headerH - 12;
+        window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+      });
+    }
+
+    function typedName() {
+      if (!form) return "";
+      var first = form.first_name ? (form.first_name.value || "").trim() : "";
+      var last = form.last_name ? (form.last_name.value || "").trim() : "";
+      return [first, last].filter(Boolean).join(" ");
+    }
+
+    function sendSlotRequest(officeKey, start) {
+      var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+      var officeName = OFFICES[lookup] || "";
+      if (!officeName || !start || isNaN(new Date(start).getTime())) return;
+      var line = requestSentence(officeName, start);
+      var banner = document.querySelector("[data-slot-picked]");
+      if (banner) {
+        banner.hidden = true;
+        var field = banner.querySelector("[data-slot-request]");
+        if (field) field.value = "";
+      }
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = start;
+      if (form) {
+        form.dataset.picked = line;
+        form.dataset.slotSent = line;
+      }
+      var log = document.querySelector("[data-book-log]");
+      if (log) log.hidden = false;
+      scrollRequest();
+      probeChat().then(function (ok) {
+        if (!ok || typeof CascadeChat === "undefined") {
+          applyChatAvailability(false);
+          return;
+        }
+        applyChatAvailability(true);
+        showBookChat();
+        if (log) CascadeChat.bubble(log, "user", line);
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+        var text = "[topic: book | lang: " + lang + "] " + line;
+        CascadeChat.send("new", typedName(), text).then(function () {
+          try { sessionStorage.setItem("cascade-slot-sent", officeKey + "|" + start); } catch (error) {}
+          CascadeChat.setSink(function (reply) {
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            typing = null;
+            if (log) CascadeChat.bubble(log, "emma", reply.text);
+            scrollRequest();
+          });
+          CascadeChat.startPolling();
+        }).catch(function () {
+          if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+          applyChatAvailability(false);
+        });
+      });
+    }
+
+    function applyPick() {
+      var start = params.get("start") || "";
+      var officeKey = params.get("office") || "";
+      if (start && officeKey) {
+        var sent = "";
+        try { sent = sessionStorage.getItem("cascade-slot-sent") || ""; } catch (error) { sent = ""; }
+        if (sent === officeKey + "|" + start) {
+          var log = document.querySelector("[data-book-log]");
+          var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+          var officeName = OFFICES[lookup] || "";
+          if (log && officeName) {
+            showBookChat();
+            if (typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", requestSentence(officeName, start));
+          }
+          scrollRequest();
+          return;
+        }
+        sendSlotRequest(officeKey, start);
+        return;
+      }
+      var line = carriedLine();
+      if (!line) return;
+      var banner = document.querySelector("[data-slot-picked]");
+      var field = banner && banner.querySelector("[data-slot-request]");
+      if (field) {
+        field.value = line;
+        banner.hidden = false;
+      }
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = start;
+      if (form) form.dataset.picked = line;
+    }
+    applyPick();
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest(".slots-table a.slots-card");
+      if (!link) return;
+      event.preventDefault();
+      var next = new URL(link.href, location.href);
+      var officeKey = next.searchParams.get("office") || "";
+      var start = next.searchParams.get("start") || "";
+      history.replaceState(null, "", next.pathname + next.search + next.hash);
+      params = new URLSearchParams(location.search);
+      sendSlotRequest(officeKey, start);
+    });
+    document.addEventListener("click", function (event) {
+      var change = event.target.closest && event.target.closest("[data-slot-change]");
+      if (!change) return;
+      event.preventDefault();
+      params.delete("office");
+      params.delete("start");
+      params.delete("about");
+      var next = params.toString();
+      history.replaceState(null, "", location.pathname + (next ? "?" + next : "") + location.hash);
+      var banner = document.querySelector("[data-slot-picked]");
+      if (banner) {
+        banner.hidden = true;
+        var field = banner.querySelector("[data-slot-request]");
+        if (field) field.value = "";
+      }
+      var hidden = document.querySelector('[name="requested_start"]');
+      if (hidden) hidden.value = "";
+      if (form) delete form.dataset.picked;
+      if (box && box.scrollIntoView) {
+        var header = document.querySelector(".site-header");
+        var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+        var top = box.getBoundingClientRect().top + window.scrollY - headerH - 12;
+        window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+      }
+    });
     if (endpoint || mocking) {
       window.setInterval(function () {
         if (!document.hidden) pull();
@@ -1890,6 +2295,175 @@
     if (remembered) apply(remembered);
     pull();
   })();
+  (function loadCompactOpenings() {
+    var widgets = document.querySelectorAll("[data-next-openings]");
+    if (!widgets.length) return;
+    var lang = document.documentElement.lang === "es" ? "es" : "en";
+    var locale = lang === "es" ? "es-US" : "en-US";
+    var endpoint = (typeof SLOTS_ENDPOINT === "string" ? SLOTS_ENDPOINT : "").trim();
+    var params = new URLSearchParams(location.search);
+    var host = location.hostname;
+    var mocking = (host === "localhost" || host === "127.0.0.1" || host === "[::1]") && params.get("mockslots") === "1";
+    var NAMES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
+    var ORDER = [
+      {id: "payson", name: "Payson"},
+      {id: "springville", name: "Springville"},
+      {id: "spanish_fork", name: "Spanish Fork"}
+    ];
+    var gap = lang === "es" ? "No hay citas esta semana" : "No openings this week";
+
+    function adapt(payload) {
+      if (!payload || !Array.isArray(payload.slots)) return null;
+      var now = Date.now();
+      var next = [];
+      payload.slots.forEach(function (item) {
+        if (!item) return;
+        var office = NAMES[String(item.office || "").trim().toLowerCase()];
+        var start = String(item.start || "").trim();
+        var when = new Date(start).getTime();
+        if (!office || !start || isNaN(when) || when <= now) return;
+        if (item.provider_type && item.provider_type !== "hygienist") return;
+        next.push({office: office, start: start});
+      });
+      next.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      return next;
+    }
+
+    function formatWhen(start) {
+      var parsed = new Date(start);
+      if (lang !== "en") {
+        return new Intl.DateTimeFormat(locale, {
+          timeZone: "America/Denver",
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(parsed);
+      }
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(parsed).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return map.weekday + " " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
+    }
+
+    function paint(slots) {
+      widgets.forEach(function (widget) {
+        var list = widget.querySelector("[data-next-list]");
+        var status = widget.querySelector("[data-next-status]");
+        var empty = widget.querySelector("[data-next-empty]");
+        if (!list) return;
+        var only = widget.getAttribute("data-opening-office") || "";
+        var limit = parseInt(widget.getAttribute("data-next-limit") || "2", 10);
+        if (!limit || limit < 1) limit = 2;
+        var book = widget.getAttribute("data-book") || "";
+        var offices = ORDER.filter(function (office) { return !only || office.id === only; });
+        list.textContent = "";
+        var any = false;
+        offices.forEach(function (office) {
+          var card = document.createElement("article");
+          card.className = "next-office";
+          var heading = document.createElement("h3");
+          heading.textContent = office.name;
+          card.appendChild(heading);
+          var mine = [];
+          slots.forEach(function (slot) {
+            if (slot.office === office.name) mine.push(slot);
+          });
+          mine = mine.slice(0, limit);
+          if (!mine.length) {
+            var blank = document.createElement("p");
+            blank.className = "next-gap";
+            blank.textContent = gap;
+            card.appendChild(blank);
+          } else {
+            any = true;
+            var times = document.createElement("ul");
+            times.className = "next-times";
+            mine.forEach(function (slot) {
+              var item = document.createElement("li");
+              var link = document.createElement("a");
+              var when = formatWhen(slot.start);
+              link.href = book + "?office=" + encodeURIComponent(office.id) + "&start=" + encodeURIComponent(slot.start);
+              link.textContent = when;
+              link.setAttribute("aria-label", office.name + ", " + when);
+              item.appendChild(link);
+              times.appendChild(item);
+            });
+            card.appendChild(times);
+          }
+          list.appendChild(card);
+        });
+        list.hidden = false;
+        if (empty) empty.hidden = true;
+        if (status) {
+          status.hidden = !mocking;
+          if (mocking) status.textContent = lang === "es" ? "Muestra" : "Sample";
+        }
+      });
+    }
+
+    function showEmpty() {
+      widgets.forEach(function (widget) {
+        var status = widget.querySelector("[data-next-status]");
+        var empty = widget.querySelector("[data-next-empty]");
+        var list = widget.querySelector("[data-next-list]");
+        if (status) status.hidden = true;
+        if (list) list.hidden = true;
+        if (empty) empty.hidden = false;
+      });
+    }
+
+    function shiftFuture(iso) {
+      var start = new Date(iso);
+      var week = 7 * 24 * 60 * 60 * 1000;
+      var guard = 0;
+      while (start.getTime() <= Date.now() && guard < 80) {
+        start = new Date(start.getTime() + week);
+        guard += 1;
+      }
+      return start.toISOString();
+    }
+
+    if (mocking) {
+      paint(adapt({slots: [
+        {office: "Payson", start: shiftFuture("2026-12-17T15:00:00Z"), provider_type: "hygienist"},
+        {office: "Springville", start: shiftFuture("2026-12-17T16:00:00Z"), provider_type: "hygienist"},
+        {office: "Spanish Fork", start: shiftFuture("2026-12-18T15:00:00Z"), provider_type: "hygienist"}
+      ]}) || []);
+      return;
+    }
+    if (!endpoint) {
+      showEmpty();
+      return;
+    }
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, 45000);
+    fetch(endpoint, {signal: controller.signal, headers: {Accept: "application/json"}})
+      .then(function (response) {
+        window.clearTimeout(timer);
+        if (!response.ok) throw new Error("status");
+        return response.json();
+      })
+      .then(function (data) {
+        var slots = adapt(data);
+        if (!slots) throw new Error("shape");
+        if (!slots.length) showEmpty();
+        else paint(slots);
+      })
+      .catch(function () {
+        window.clearTimeout(timer);
+        showEmpty();
+      });
+  })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
     if (!btn) return;
@@ -1903,5 +2477,4 @@
     frame.setAttribute("allowfullscreen", "");
     btn.replaceWith(frame);
   });
-  matchBookCards();
 })();
