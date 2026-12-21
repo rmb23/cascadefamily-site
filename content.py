@@ -4083,14 +4083,55 @@ def render_tools(ctx):
     label = "Patient tools" if en else "Herramientas para pacientes"
     nodes = {node["en"]: node for node in nav_by_label("Patient tools")["children"]}
 
+    # Short lines under each row. Wording follows the destination page.
+    descriptions = {
+        "Request a first time appointment": (
+            "Chat with our office to secure a time.",
+            "Chatee con nuestra oficina para asegurar una hora.",
+        ),
+        "New patient form": (
+            "Fill this out before your first visit.",
+            "Llene esto antes de su primera visita.",
+        ),
+        "Membership plan": (
+            "For patients without dental insurance.",
+            "Para pacientes sin seguro dental.",
+        ),
+        "Modify an appointment": (
+            "Tell us what to change.",
+            "Díganos qué hay que cambiar.",
+        ),
+        "Make a payment": (
+            "Pay on our secure card page.",
+            "Pague en nuestra página segura de tarjetas.",
+        ),
+        "Chat with our office": (
+            "General questions only.",
+            "Solo preguntas generales.",
+        ),
+        "Start a teledental visit": (
+            "For urgent dental concerns. Not for routine visits.",
+            "Para problemas dentales urgentes. No es para visitas de rutina.",
+        ),
+        "Emergency help": (
+            "General steps, and how to call the office.",
+            "Pasos generales, y cómo llamar a la oficina.",
+        ),
+    }
+
     def link(key, primary=False):
         node = nodes[key]
         text = node["en"] if en else node["es"]
+        desc = descriptions[key][0 if en else 1]
+        inner = (
+            f'<span class="about-nav-label">{e(text)}</span>'
+            f'<span class="about-nav-desc">{e(desc)}</span>'
+        )
         classes = "about-nav-link is-primary" if primary else "about-nav-link"
         if node.get("action") == "office-chat":
-            return f'<button type="button" class="{classes}" data-open-office-chat>{e(text)}</button>'
+            return f'<button type="button" class="{classes}" data-open-office-chat>{inner}</button>'
         url = node["en_url"] if en else node["es_url"]
-        return f'<a class="{classes}" href="{ctx.a(url)}">{e(text)}</a>'
+        return f'<a class="{classes}" href="{ctx.a(url)}">{inner}</a>'
 
     def group(heading, keys, primary=None):
         items = "".join(link(key, primary=(key == primary)) for key in keys)
