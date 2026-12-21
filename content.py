@@ -869,6 +869,31 @@ def _review_office(office_id: str) -> dict:
     return GOOGLE_REVIEWS[key]
 
 
+def request_ratings(ctx, office_id: str | None = None) -> str:
+    """Stored Google rating beside Request. Review counts stay off unless Google itself shows one."""
+    en = ctx.lang == "en"
+    offices = [office_by_id(office_id)] if office_id else OFFICES
+    links = []
+    for office in offices:
+        data = _review_office(office["id"])
+        rating = data.get("rating")
+        if rating is None:
+            continue
+        url = _office_read_url(office["id"], data)
+        label = (
+            f'{office["name"]} {rating} on Google'
+            if en else
+            f'{office["name"]} {rating} en Google'
+        )
+        links.append(
+            f'<a class="request-rating" href="{e(url)}" target="_blank" rel="noopener">{e(label)}</a>'
+        )
+    if not links:
+        return ""
+    heading = "Google rating" if en else "Calificación de Google"
+    return f'<p class="request-ratings"><span class="sr">{e(heading)}</span>{"".join(links)}</p>'
+
+
 def _stars(rating: int, en: bool = True) -> str:
     label = f"{rating} out of 5 stars" if en else f"{rating} de 5 estrellas"
     marks = "★" * rating + "☆" * (5 - rating)
@@ -1744,6 +1769,7 @@ def render_home(ctx):
         <a class="btn" href="{ctx.a(book_url)}">{e(request)}</a>
         <button type="button" class="btn secondary" data-open-call>{e(call_l)}</button>
       </div>
+      {request_ratings(ctx)}
     </div>
     <div class="hero-frame">{hero_visual(ctx)}</div>
   </div>
@@ -1909,6 +1935,7 @@ def render_office(office):
             f'<p class="eyebrow">{"NEW PATIENT" if ctx.lang == "en" else "PACIENTE NUEVO"}</p>'
             f'<h1>{e(office["name"])}</h1>'
             f'<p class="request-line">{e(title)}. {e(line)}</p>'
+            f'{request_ratings(ctx, office["id"])}'
             f'<p class="carried-office" data-request-office></p>'
             f'{book_chat_form(ctx)}'
             f'</article>'

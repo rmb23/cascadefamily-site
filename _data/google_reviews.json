@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Reviews read 2026-12-21 from each office's official Google Maps listing, sorted by Newest. Text, reviewer name, and relative date label are stored exactly as shown. Only 5-star reviews with text are kept. HQ is out of scope.",
+  "notes": "Reviews read 2026-12-21 from each office's official Google Maps listing, sorted by Newest. Text, reviewer name, and relative date label are stored exactly as shown. Only 5-star reviews with text are kept. HQ is out of scope. Ratings were read again on 2026-12-21 from each office's Google Maps listing: Payson 4.8, Springville 4.9, Spanish Fork 4.9. The limited Maps view did not show a review count, so review_count stays the earlier conflicting third-party notes and is not published.",
   "payson": {
     "name": "Cascade Family Dental",
     "address": "822 Turf Farm Rd (Way) #1/#2, Payson, UT 84651 (Google/directories list '822 Turf Farm Rd #2'; Birdeye '822 Turf Farm Rd #1, Ste 1'; old/closed listing '1392 W Turf Farm Way Ste 1')",
