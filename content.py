@@ -1907,7 +1907,7 @@ def render_office(office):
         )
         return (
             f'<section class="office-top"><div class="wrap">{hero}'
-            f'<div class="book-stack" data-emma data-patient-type="NEW PATIENT" data-context="request appointment" data-page-office="{e(office_form_id(office))}">{hours_glance(ctx)}{slots_box(ctx)}{request}</div>'
+            f'<div class="book-stack" data-emma data-patient-type="NEW PATIENT" data-context="request appointment" data-page-office="{e(office_form_id(office))}">{hours_glance(ctx)}{slots_box(ctx, office_form_id(office))}{request}</div>'
             f'<p class="ctas"><a class="btn secondary" href="tel:{office["tel"]}">{e(ctx.t("call"))}</a>'
             f'<a class="btn secondary" href="{office["map"]}" target="_blank" rel="noopener">{e(directions)}</a>'
             f'<a class="btn secondary" href="mailto:{office["email"]}">{e(email_l)}</a></p>'
@@ -2316,7 +2316,7 @@ def book_chat_form(ctx) -> str:
       </form></div>'''
 
 
-def slots_box(ctx) -> str:
+def slots_box(ctx, office_id: str | None = None) -> str:
     en = ctx.lang == "en"
     if en:
         title = "Next open new patient cleanings"
@@ -2341,7 +2341,8 @@ def slots_box(ctx) -> str:
     eyebrow = "Next openings" if en else "Próximas citas"
     tap = "Tap a time to request it." if en else "Toque una hora para pedirla."
     return (
-        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title">'
+        f'<section class="slots-box" data-slots data-slots-gap="{html.escape(gap, quote=True)}" aria-labelledby="slots-title"'
+        f'{f" data-opening-office=\"{e(office_id)}\"" if office_id else ""}>'
         f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<div class="slots-head">'
         f'<h2 class="slots-title" id="slots-title">{e(title)}</h2>'

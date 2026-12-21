@@ -412,9 +412,7 @@ html[data-office="spanish_fork"] .hours-one[data-office-id="spanish_fork"]{displ
 html[data-office="payson"] [data-office-id]:not([data-office-id="payson"]):not(col),
 html[data-office="springville"] [data-office-id]:not([data-office-id="springville"]):not(col),
 html[data-office="spanish_fork"] [data-office-id]:not([data-office-id="spanish_fork"]):not(col){display:none!important}
-html[data-office="payson"] col[data-office-id]:not([data-office-id="payson"]),
-html[data-office="springville"] col[data-office-id]:not([data-office-id="springville"]),
-html[data-office="spanish_fork"] col[data-office-id]:not([data-office-id="spanish_fork"]){visibility:collapse;width:0}
+html[data-office] .hours-glance col[data-office-id]{visibility:visible;width:auto}
 html[data-office] .book-office-lead,
 html[data-office] .office-gate{display:none!important}
 .book-stack{display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:0;max-width:100%}
@@ -444,6 +442,9 @@ html[data-office] .office-gate{display:none!important}
   .book-stack .slots-table td{font-size:12px;padding:5px 3px}
   .book-stack .slots-table thead th{font-size:14px}
 }
+.slots-table.is-one-office{width:100%}
+.slots-table.is-one-office th,
+.slots-table.is-one-office td{text-align:left}
 .request-compact{
   margin:0;border:1px solid var(--line);border-radius:4px;background:var(--bg-3);
   padding:14px 12px 12px;display:flex;flex-direction:column;

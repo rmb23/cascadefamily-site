@@ -1817,12 +1817,25 @@
       if (staticList) staticList.hidden = false;
     }
 
+    function columnOffices() {
+      if (!box.hasAttribute("data-opening-office")) return OFFICE_ORDER;
+      var id = document.documentElement.getAttribute("data-office") || box.getAttribute("data-opening-office") || "";
+      var lookup = id === "spanish_fork" ? "spanish fork" : id;
+      var name = OFFICES[lookup] || "";
+      return name ? [name] : OFFICE_ORDER;
+    }
+
     function renderStatic() {
       if (!staticList) return;
       staticList.textContent = "";
-      var any = slots.length > 0;
-      if (none) none.hidden = any;
-      if (!any) return;
+      var columns = columnOffices();
+      var any = slots.some(function (slot) { return columns.indexOf(slot.office) >= 0; });
+      if (!slots.length) {
+        if (none) none.hidden = false;
+        return;
+      }
+      if (none) none.hidden = true;
+      if (!any && columns.length === OFFICE_ORDER.length) return;
       var days = [];
       var byDay = {};
       slots.forEach(function (slot) {
@@ -1837,6 +1850,7 @@
       });
       var table = document.createElement("table");
       table.className = "slots-table";
+      if (columns.length === 1) table.classList.add("is-one-office");
       var head = document.createElement("thead");
       var headRow = document.createElement("tr");
       var dayHead = document.createElement("th");
@@ -1846,7 +1860,7 @@
       dayLabel.textContent = lang === "es" ? "Día" : "Day";
       dayHead.appendChild(dayLabel);
       headRow.appendChild(dayHead);
-      OFFICE_ORDER.forEach(function (office) {
+      columns.forEach(function (office) {
         var th = document.createElement("th");
         th.scope = "col";
         th.textContent = office;
@@ -1862,7 +1876,7 @@
         label.scope = "row";
         label.textContent = day.label;
         row.appendChild(label);
-        OFFICE_ORDER.forEach(function (office) {
+        columns.forEach(function (office) {
           var cell = document.createElement("td");
           var mine = day.offices[office] || [];
           if (!mine.length) {
