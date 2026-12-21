@@ -355,6 +355,11 @@
   }
 
   var mobileNav = window.matchMedia("(max-width: 860px) and (orientation: portrait)");
+  function syncHeaderHeight() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    document.documentElement.style.setProperty("--header-h", Math.ceil(header.getBoundingClientRect().height) + "px");
+  }
   function syncNavInert() {
     if (!panel) return;
     var closedDrawer = mobileNav.matches && !panel.classList.contains("open");
@@ -387,6 +392,9 @@
     if (mobileNav.addEventListener) mobileNav.addEventListener("change", syncNavInert);
     syncNavInert();
   }
+  syncHeaderHeight();
+  window.addEventListener("resize", syncHeaderHeight);
+  document.addEventListener("cascade-office", syncHeaderHeight);
 
   document.querySelectorAll(".nav-item.has-sub").forEach(function (item) {
     var btn = toggleBtn(item);
