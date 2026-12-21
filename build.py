@@ -135,12 +135,52 @@ class Ctx:
         srcset = ", ".join(
             f"{self.a('/assets/photos/' + name)} {width}w" for width, name in meta["srcset"]
         )
+        webp_srcset = ", ".join(
+            f"{self.a('/assets/photos/' + Path(name).with_suffix('.webp').name)} {width}w"
+            for width, name in meta["srcset"]
+        )
         loading = "eager" if eager else "lazy"
         extra = ' fetchpriority="high"' if eager else ""
         return (
+            f'<picture><source type="image/webp" srcset="{webp_srcset}" sizes="{sizes}">'
             f'<img src="{self.a("/assets/photos/" + meta["src"])}" srcset="{srcset}" '
             f'sizes="{sizes}" alt="{esc(alt)}" width="{meta["w"]}" height="{meta["h"]}" '
-            f'loading="{loading}" decoding="async"{extra}>'
+            f'loading="{loading}" decoding="async"{extra}></picture>'
+        )
+
+    def hero_slide_img(self, src: str, alt: str) -> str:
+        path = src.split("?")[0]
+        stem_path = path.rsplit(".", 1)[0]
+        folder = posixpath.dirname(path)
+        base = posixpath.basename(stem_path)
+        # Office photos are stored as name-width.jpg. Other slides keep one file.
+        widths = []
+        if "/assets/photos/" in path:
+            prefix = base.rsplit("-", 1)[0]
+            for width in (480, 768, 1100, 1333, 1600, 2000):
+                candidate = SITE / "assets/photos" / f"{prefix}-{width}.jpg"
+                if candidate.is_file() or (ROOT / "site/assets/photos" / f"{prefix}-{width}.jpg").is_file():
+                    widths.append(width)
+            if not widths:
+                widths = [int(base.rsplit("-", 1)[-1])] if base.rsplit("-", 1)[-1].isdigit() else []
+            jpg_srcset = ", ".join(
+                f"{self.a(f'/assets/photos/{prefix}-{width}.jpg')} {width}w" for width in widths
+            )
+            webp_srcset = ", ".join(
+                f"{self.a(f'/assets/photos/{prefix}-{width}.webp')} {width}w" for width in widths
+            )
+            fallback = self.a(f"/assets/photos/{prefix}-{widths[-1]}.jpg") if widths else self.a(path)
+            sizes = "(max-width: 900px) 100vw, 50vw"
+            return (
+                f'<picture><source type="image/webp" srcset="{webp_srcset}" sizes="{sizes}">'
+                f'<img class="hero-photo" src="{fallback}" srcset="{jpg_srcset}" sizes="{sizes}" '
+                f'alt="{esc(alt)}" width="1800" height="1200" loading="lazy" decoding="async"></picture>'
+            )
+        webp = self.a(stem_path + ".webp")
+        return (
+            f'<picture><source type="image/webp" srcset="{webp}">'
+            f'<img class="hero-photo" src="{self.a(path)}" alt="{esc(alt)}" '
+            f'width="1800" height="1200" loading="lazy" decoding="async"></picture>'
         )
 
     def file(self, name: str) -> str:
@@ -284,6 +324,7 @@ def prepare_assets() -> None:
             resized = image.resize((target, round(height * ratio)), Image.Resampling.LANCZOS)
             filename = f"{key}-{target}.jpg"
             resized.save(SITE / "assets/photos" / filename, "JPEG", quality=82, optimize=True)
+            resized.save(SITE / "assets/photos" / f"{key}-{target}.webp", "WEBP", quality=78, method=6)
             srcset.append((target, filename))
         PHOTO_META[key] = {"w": width, "h": height, "src": srcset[-1][1], "srcset": srcset}
     for name, path in pdf_sources().items():
@@ -291,6 +332,25 @@ def prepare_assets() -> None:
             raise SystemExit(f"Missing PDF: {path}")
         shutil.copy(path, SITE / "files" / name)
     # Springville 2012 photos are intentionally not copied.
+    write_webp_copies()
+
+
+def write_webp_copies() -> None:
+    folders = [
+        SITE / "assets/photos",
+        SITE / "assets/doctors",
+        SITE / "assets/smiles",
+        SITE / "assets/gallery",
+        SITE / "assets/hero",
+        SITE / "assets/img",
+        SITE / "assets/video",
+    ]
+    for folder in folders:
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.jpg")):
+            image = Image.open(path).convert("RGB")
+            image.save(path.with_suffix(".webp"), "WEBP", quality=78, method=6)
 
 
 def extract_form(filename: str, lang: str, ctx: Ctx) -> str:
@@ -842,7 +902,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 {("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">')}
 {json_ld}
 </head>
-<body class="{" ".join(part for part in ["is-home" if page["en"] == "/" else "", "is-book" if page["en"] == "/visit/book/" else ""] if part)}">
+<body class="{" ".join(part for part in ["is-home" if page["en"] == "/" else "", "is-book" if page["en"] == "/visit/book/" else "", "is-contact" if page["en"] == "/contact/" else ""] if part)}">
 <a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
   <div class="bar wrap">
