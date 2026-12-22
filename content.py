@@ -442,6 +442,8 @@ DOCTORS = [
         "role_es": "Payson",
         "offices": ["payson"],
         "initials": "JB",
+        "photo": "bateman.jpg",
+        "photo_alt": "Dr. Joshua Bateman and his wife",
         "card_en": "Dr. Bateman is a general dentist caring for patients of all ages at our Payson office.",
         "card_es": "El Dr. Bateman es un dentista general que atiende a pacientes de todas las edades en nuestra oficina de Payson.",
     },
@@ -514,6 +516,8 @@ DOCTORS = [
         "role_es": "Springville",
         "offices": ["springville"],
         "initials": "RF",
+        "photo": "flinders.jpg",
+        "photo_alt": "Dr. Renn Flinders",
         "card_en": "Dr. Flinders is a general dentist caring for families at our Springville office.",
         "card_es": "El Dr. Flinders es un dentista general que cuida a las familias en nuestra oficina de Springville.",
     },
@@ -537,6 +541,11 @@ DOCTORS = [
         "role_es": "Springville",
         "offices": ["springville"],
         "initials": "MJ",
+        "photo": "jensen.jpg",
+        "photo_alt": "Dr. Mark Jensen",
+        "feature_photo": "jensen-family.jpg",
+        "feature_alt_en": "Dr. Mark Jensen with his family",
+        "feature_alt_es": "El Dr. Mark Jensen con su familia",
         "card_en": "Dr. Jensen joined our Springville team in 2025 and cares for patients of all ages.",
         "card_es": "El Dr. Jensen se unió a nuestro equipo de Springville en 2025 y atiende a pacientes de todas las edades.",
     },
@@ -1364,6 +1373,20 @@ def doctor_portrait(ctx, item):
             f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96"></picture>'
         )
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
+
+
+def doctor_feature_photo(ctx, item):
+    photo = item.get("feature_photo")
+    if not photo:
+        return ""
+    alt = item["feature_alt_en"] if ctx.lang == "en" else item["feature_alt_es"]
+    webp = photo.rsplit(".", 1)[0] + ".webp"
+    return (
+        f'<figure class="bio-feature">'
+        f'<picture><source type="image/webp" srcset="{ctx.a("/assets/doctors/" + webp)}">'
+        f'<img src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="640" height="960"></picture>'
+        f'</figure>'
+    )
 
 
 def doctor_instagram(item):
@@ -3451,6 +3474,7 @@ def render_doctor(item):
         return section(
             f'<article class="bio-card"><div class="doc">{doctor_portrait(ctx, item)}'
             f'<div><h1>{e(item["name"])}</h1>{office_bit}</div></div>'
+            f'{doctor_feature_photo(ctx, item)}'
             f'<div class="prose">{doctor_body(ctx, item)}</div>{cta}</article>'
         )
     return _render
