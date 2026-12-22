@@ -151,6 +151,46 @@
   function relayBase() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
+  var lastLocal = "";
+  var lastLocalAt = 0;
+  function chatLog(form) {
+    var root = form.closest("dialog, .emma-chat, .ask-chat, .chat-widget");
+    if (!root) return null;
+    return root.querySelector("[data-book-log], [data-office-log], [data-emma-log], .ask-log, .account-log");
+  }
+  function answerLocally(log, message, input) {
+    if (typeof CascadeChat === "undefined" || !CascadeChat.localAnswer) return false;
+    var answer = CascadeChat.localAnswer(message);
+    if (!answer) return false;
+    var now = Date.now();
+    if (message === lastLocal && now - lastLocalAt < 400) {
+      if (input) input.value = "";
+      return true;
+    }
+    lastLocal = message;
+    lastLocalAt = now;
+    if (CascadeChat.stopListening) CascadeChat.stopListening();
+    if (log) {
+      log.hidden = false;
+      CascadeChat.bubble(log, "user", message);
+      CascadeChat.bubble(log, "emma", answer);
+      var last = log.lastElementChild;
+      if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest" });
+    }
+    if (input) input.value = "";
+    return true;
+  }
+  document.addEventListener("click", function (event) {
+    var button = event.target && event.target.closest ? event.target.closest("button") : null;
+    if (!button || button.type === "button") return;
+    var form = button.form;
+    if (!form || !form.querySelector("[data-chat-mic]")) return;
+    var field = form.querySelector("textarea[name=message]");
+    var message = field ? (field.value || "").trim() : "";
+    if (!message) return;
+    if (!answerLocally(chatLog(form), message, field)) return;
+    event.preventDefault();
+  });
   var chatProbe = null;
   var PROBE_MS = 45000;
   var PROBE_TRIES = 3;
@@ -546,6 +586,7 @@
           var last = (accountForm.last_name.value || "").trim();
           var es = document.documentElement.lang === "es";
           var name = [first, last].filter(Boolean).join(" ");
+          if (answerLocally(accountPanel.querySelector(".account-log"), message, accountForm.message)) return;
           if (!name) {
             accountForm.first_name.focus();
             return;
@@ -613,6 +654,8 @@
           var first = (officeForm.first_name.value || "").trim();
           var last = (officeForm.last_name.value || "").trim();
           var name = [first, last].filter(Boolean).join(" ");
+          var officeLog = officePanel.querySelector("[data-office-log]");
+          if (message && answerLocally(officeLog, message, officeForm.message)) return;
           if (!name) {
             officeForm.first_name.focus();
             return;
@@ -633,7 +676,7 @@
             return;
           }
           var es = document.documentElement.lang === "es";
-          var log = officePanel.querySelector("[data-office-log]");
+          var log = officeLog;
           if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
           officeForm.message.value = "";
           var typing = (log && typeof CascadeChat !== "undefined")
@@ -1354,6 +1397,7 @@
       });
     }
   }
+  if (typeof CascadeChat !== "undefined" && CascadeChat.bindSpeech) CascadeChat.bindSpeech(document);
   probeChat().then(applyChatAvailability);
   document.querySelectorAll("[data-emma]").forEach(function (root) {
     var endpoint = relayBase();
@@ -1435,6 +1479,7 @@
           return;
         }
         var log = root.querySelector("[data-emma-log]");
+        if (question && answerLocally(log, question, messageInput)) return;
         if (!endpoint || typeof CascadeChat === "undefined") {
           if (log) {
             var preview = document.createElement("p");
@@ -1493,8 +1538,11 @@
         if (bookChat.elements && bookChat.elements.namedItem("office")) bookChat.elements.namedItem("office").value = officeId;
         var note = (lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".";
         if (bookChat.hasAttribute("data-change-chat")) {
+          var asked = bookChat.message ? (bookChat.message.value || "").trim() : "";
+          var changeLog = document.querySelector("[data-book-log]");
+          if (asked && answerLocally(changeLog, asked, bookChat.message)) return;
           kind = "existing";
-          var detail = bookChat.message ? (bookChat.message.value || "").trim() : "";
+          var detail = asked;
           note = (lang === "es" ? "Quisiera modificar mi cita en " : "I would like to modify my appointment at ") + officeName + ".";
           if (detail) note += " " + detail;
         }
@@ -1541,8 +1589,9 @@
             reply.message.focus();
             return;
           }
-          if (typeof CascadeChat === "undefined") return;
           var log = document.querySelector("[data-book-log]");
+          if (answerLocally(log, message, reply.message)) return;
+          if (typeof CascadeChat === "undefined") return;
           var first = bookChat.first_name ? (bookChat.first_name.value || "").trim() : "";
           var last = bookChat.last_name ? (bookChat.last_name.value || "").trim() : "";
           var name = [first, last].filter(Boolean).join(" ");

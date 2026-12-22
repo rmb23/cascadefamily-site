@@ -672,7 +672,7 @@ def account_chat(lang: str) -> str:
     </div>
     <div class="account-log" role="log" aria-live="polite"></div>
     <label class="account-message">{esc(message_l)}<textarea name="message"></textarea></label>
-    <button class="btn" type="submit">{esc(send)}</button>
+    {content.chat_actions(not es, send, "account-speech-note")}
     <p><button type="button" class="text-link" data-open-call>{esc(talk)}</button></p>
   </form>
 </dialog>'''
@@ -706,7 +706,7 @@ def office_chat(lang: str) -> str:
       <label>{esc(last_l)}<input name="last_name" autocomplete="family-name" required></label>
     </div>
     <label class="account-message">{esc(message_l)}<textarea name="message" required></textarea></label>
-    <button class="btn" type="submit">{esc(send)}</button>
+    {content.chat_actions(not es, send, "office-speech-note")}
   </form>
 </dialog>'''
 
