@@ -568,6 +568,8 @@ html[data-office="spanish_fork"] body.is-contact .hours-glance [data-office-id="
 }
 .bio-card{display:grid;gap:.8rem;margin:0 0 1.2rem}
 .bio-card .doc{align-items:start}
+.bio-feature{margin:0}
+.bio-feature img{width:min(100%,380px);height:auto;display:block;border-radius:4px}
 .bio-card .placeholder{min-height:0;width:88px;padding:.7rem}
 .bios h2{margin:1.4rem 0 .6rem}
 .doc img{width:48px;height:48px}
