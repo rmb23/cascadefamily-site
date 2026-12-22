@@ -1726,7 +1726,7 @@ def render_home(ctx):
         emergency_h = "¿Emergencia dental? Teledental"
         call_office = "Llame a su oficina"
     care_html = "".join(
-        f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h4>{e(title)}</h4><p>{e(text)}</p></a>'
+        f'<a class="card service-card" href="{ctx.a(url)}">{LINE_ICON}<h3>{e(title)}</h3><p>{e(text)}</p></a>'
         for url, title, text in care_cards
     )
     step_html = "".join(f"<li>{e(step)}</li>" for step in steps)
@@ -1834,7 +1834,7 @@ def render_emergency_hub(ctx):
     for item in EMERGENCIES:
         url = f'/emergency/{item["slug"]}/' if ctx.lang == "en" else f'/es/emergencia/{item["es"]}/'
         title = item["title"][0 if ctx.lang == "en" else 1]
-        cards.append(f'<a class="card" href="{ctx.a(url)}"><h3>{e(title)}</h3><p>{e(item["card"][0 if ctx.lang == "en" else 1])}</p></a>')
+        cards.append(f'<a class="card" href="{ctx.a(url)}"><h2>{e(title)}</h2><p>{e(item["card"][0 if ctx.lang == "en" else 1])}</p></a>')
     after = "/emergency/after-hours/" if ctx.lang == "en" else "/es/emergencia/fuera-de-horario/"
     after_label = "After hours: who to call" if ctx.lang == "en" else "Fuera de horario: a quién llamar"
     calls = []
@@ -1852,7 +1852,7 @@ def render_emergency_hub(ctx):
         f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}{after_hours_line(ctx)}</div>{flag(ctx)}'
         f'{call_row}'
         f'<div class="grid cards">{"".join(cards)}'
-        f'<a class="card" href="{ctx.a(after)}"><h3>{e(after_label)}</h3></a></div>'
+        f'<a class="card" href="{ctx.a(after)}"><h2>{e(after_label)}</h2></a></div>'
     )
 
 
@@ -1898,7 +1898,7 @@ def render_contact(ctx):
             for day, when in hours_rows(office["id"], ctx.lang)
         )
         cards.append(
-            f'<article class="card" data-office-id="{office_form_id(office)}">{media}<h3><a href="{ctx.a(url)}">{e(office["name"])}</a></h3>'
+            f'<article class="card" data-office-id="{office_form_id(office)}">{media}<h2><a href="{ctx.a(url)}">{e(office["name"])}</a></h2>'
             f'<p>{e(office["street"])}<br>{e(office["city"])}</p>'
             f'<p><a href="tel:{office["tel"]}">{e(office["phone"])}</a><br>'
             f'<a href="mailto:{office["email"]}">{e(office["email"])}</a></p>'
@@ -2005,7 +2005,7 @@ def render_visit(ctx):
             ("/es/visita/comodidad/", "Qué nos hace diferentes", "Comodidad, valor y excelencia, y las promesas que hacemos."),
             ("/es/visita/sedacion/", "¿Nervioso con el dentista?", "Óxido nitroso y cómo hablamos de la sedación."),
         ]
-    grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
+    grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h2>{e(h)}</h2><p>{e(t)}</p></a>' for u, h, t in cards)
     return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div>{couch(ctx)}<div class="grid cards">{grid}</div>')
 
 
@@ -2966,7 +2966,7 @@ def render_group(group, kind):
         cards = []
         for topic in group["topics"]:
             url = f'{base}{group["slug"]}/{topic["slug"]}/' if ctx.lang == "en" else f'{es_base}{group["es"]}/{topic["es"]}/'
-            cards.append(f'<a class="card" href="{ctx.a(url)}"><h3>{e(topic["title"][lang])}</h3><p>{e(topic["card"][lang])}</p></a>')
+            cards.append(f'<a class="card" href="{ctx.a(url)}"><h2>{e(topic["title"][lang])}</h2><p>{e(topic["card"][lang])}</p></a>')
         list_class = "postop-list" if kind == "learn" and group["slug"] == "prevention-kids" else "grid cards"
         return section(f'<h1>{e(group["title"][lang])}</h1><div class="prose">{p(group["intro"][lang])}</div><div class="{list_class}">{"".join(cards)}</div>{book(ctx)}')
     return _render
@@ -3166,7 +3166,7 @@ def render_services_page(ctx):
     en = ctx.lang == "en"
     intro = "Every service our offices provide." if en else "Cada servicio que ofrecen nuestras oficinas."
     items = "".join(
-        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h3>{e(item["en"] if en else item["es"])}</h3></a>'
+        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h2>{e(item["en"] if en else item["es"])}</h2></a>'
         for item in LEARN_SERVICES
     )
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}</div><div class="postop-list">{items}</div>')
@@ -3177,7 +3177,7 @@ def render_learn_hub(ctx):
     intro = "Learn is where we explain, in plain words, so you can decide with your family. It is not a sales page." if en else "Aprender es donde explicamos, con palabras claras, para que usted decida con su familia. No es una página de ventas."
     more = "Topic library" if en else "Biblioteca de temas"
     cards = "".join(
-        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h3>{e(item["en"] if en else item["es"])}</h3></a>'
+        f'<a class="card" href="{ctx.a(item["en_url"] if en else item["es_url"])}"><h2>{e(item["en"] if en else item["es"])}</h2></a>'
         for item in LEARN_LINKS
     )
     topics = []
@@ -3281,7 +3281,7 @@ def render_cost(ctx):
             ("/es/costos-y-seguros/formas-de-pago/", "Formas de pago", "Tarjetas, CareCredit, efectivo y cheques."),
             ("/es/pagar/", "Hacer un pago", "La página segura de tarjetas."),
         ]
-    grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h3>{e(h)}</h3><p>{e(t)}</p></a>' for u, h, t in cards)
+    grid = "".join(f'<a class="card" href="{ctx.a(u)}"><h2>{e(h)}</h2><p>{e(t)}</p></a>' for u, h, t in cards)
     return section(f'<h1>{e(ctx.page_title)}</h1><div class="prose">{p(intro)}</div><div class="grid cards">{grid}</div>')
 
 
@@ -3499,14 +3499,14 @@ def render_privacy(ctx):
     if ctx.lang == "en":
         paras = [
             "When you send a form on this website, it is emailed to the office.",
-            "There is no chat bot and no advertising tracker built into these pages. Make a payment opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
+            "This website uses Google Analytics to understand how pages are used. There is no advertising tracker built into these pages. Make a payment opens the payment company’s own site in a new tab. Teledental for a dental emergency is a phone call to the office during business hours.",
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
     else:
         paras = [
             "Cuando envía un formulario en este sitio, se manda por correo a la oficina.",
-            "No hay un chat automático ni un rastreador de anuncios en estas páginas. Hacer un pago abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
+            "Este sitio usa Google Analytics para entender cómo se usan las páginas. No hay un rastreador de anuncios en estas páginas. Hacer un pago abre el sitio de la compañía de pagos en una pestaña nueva. La visita teledental para una emergencia dental es una llamada telefónica a la oficina en el horario de atención.",
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
