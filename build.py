@@ -880,6 +880,15 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="google-site-verification" content="8HqHola7sBNgBSqKlV7BMYnjMN-J8_hpSbUEmyL5XXM">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQTJQY9B9G"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-DQTJQY9B9G');
+</script>
 {('<meta name="robots" content="noindex">' if page.get("noindex") else "")}
 <link rel="canonical" href="{SITE_ORIGIN + ("/" if page[lang] == "/" else page[lang])}">
 <meta name="theme-color" content="#2E2B28">
@@ -932,8 +941,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 {translate}
 {body}
 {content.section_stepper(lang, page[lang], ctx.a)}
-</main>
 {page_cta}
+</main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="foot-brand"><img src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>

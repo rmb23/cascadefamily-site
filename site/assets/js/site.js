@@ -1675,7 +1675,7 @@
     }
 
     function formatLine(slot) {
-      return slot.office + ", " + formatWhen(slot);
+      return slot.office + ", " + formatDay(slot.start) + ", " + formatTime(slot.start);
     }
 
     function paintUpdated(iso) {
