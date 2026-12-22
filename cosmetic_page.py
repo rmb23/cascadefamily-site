@@ -69,7 +69,7 @@ def render(ctx, e, book, offices) -> str:
         url = en_url if en else es_url
         title = title_en if en else title_es
         text = text_en if en else text_es
-        cards.append(f'<a class="card" href="{ctx.a(url)}"><h3>{e(title)}</h3><p>{e(text)}</p></a>')
+        cards.append(f'<a class="card" href="{ctx.a(url)}"><h2>{e(title)}</h2><p>{e(text)}</p></a>')
 
     if en:
         hero_h = "A smile you're glad to share"
