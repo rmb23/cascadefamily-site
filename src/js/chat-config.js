@@ -1,6 +1,6 @@
 // Emma relay. GET /start is only an online check.
 // POST /start returns {session}. POST /message sends {session, message}. GET /poll reads Emma's replies.
-var CHAT_ENDPOINT = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/relay";
+var CHAT_ENDPOINT = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/cbc";
 // Ned's openings feed. GET returns
 // {"slots":[{"office":"Payson"|"Springville"|"Spanish Fork","start":"ISO","provider_type":"hygienist"}],"updated":"ISO"}
 // Each start is a 60-minute new-patient cleaning. The response is cached for about 120 seconds.
