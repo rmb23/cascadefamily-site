@@ -507,7 +507,8 @@ html[data-office="spanish_fork"] body.is-contact .hours-glance [data-office-id="
 .ask-stack .hours-glance,.ask-stack .slots-box,.contact-stack .hours-glance{margin:0;min-width:0}
 .ask-stack .emma-chat{max-width:none}
 .ask-reserve{display:none}
-.ask-reserve.is-chatting{display:flex}
+.ask-reserve.is-chatting,
+.ask-reserve.is-picking{display:flex}
 .emma-page:has(.ask-reserve.is-chatting) > :not(.ask-reserve){display:none}
 .carried-office:empty{display:none}
 .request-compact #book-chat-form .change-detail{grid-column:1 / -1}
@@ -1618,6 +1619,7 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 .paper .carried-office{color:#5c5648}
 .slot-picked{margin:0 0 10px}
 .slot-picked[hidden]{display:none !important}
+.slot-picked-line{margin:0 0 4px;font-size:15px;line-height:1.35}
 .request-compact .book-log{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
 .request-compact .book-log[hidden]{display:none !important}
 .request-compact.is-chatting #book-chat-form,
@@ -1630,11 +1632,6 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
   border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font:inherit;font-size:16px;
 }
 .request-compact .book-reply .btn{min-height:40px;margin:0;width:100%;max-width:100%}
-.slot-picked label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;line-height:1.2;margin:0 0 4px}
-.slot-picked textarea{
-  width:100%;min-height:72px;font-size:16px;padding:8px;border-radius:4px;
-  border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit;resize:vertical;
-}
 .slot-picked .text-link{font-style:italic;text-decoration:underline;text-underline-offset:.18em}
 .emergency-calls{display:grid;gap:12px;margin:1rem 0 1.5rem}
 @media (min-width:900px){.emergency-calls{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}

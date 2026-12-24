@@ -231,6 +231,7 @@
     var card = document.querySelector(".request-compact");
     if (!card) return;
     card.classList.add("is-chatting");
+    card.classList.remove("is-picking");
     var form = card.querySelector("[data-book-chat]");
     if (form) form.hidden = true;
     var picked = card.querySelector("[data-slot-picked]");
@@ -239,6 +240,21 @@
     if (log) log.hidden = false;
     var reply = card.querySelector("[data-book-reply]");
     if (reply) reply.hidden = false;
+  }
+
+  function bookHoldMessage(lang) {
+    return lang === "es"
+      ? "Un momento mientras confirmo esa cita para usted. Podría tardar un minuto."
+      : "Just a moment while I confirm that appointment for you. This might take a minute.";
+  }
+
+  function bookContactNote(note, name, phone, email, lang) {
+    var extras = [];
+    if (name) extras.push((lang === "es" ? "Nombre: " : "Name: ") + name);
+    if (phone) extras.push((lang === "es" ? "Teléfono: " : "Phone: ") + phone);
+    if (email) extras.push((lang === "es" ? "Correo: " : "Email: ") + email);
+    if (!extras.length) return note;
+    return String(note || "").replace(/\.$/, "") + ". " + extras.join(", ");
   }
 
   function applyChatAvailability(ok) {
@@ -1513,31 +1529,59 @@
     }
     var bookChat = root.querySelector("[data-book-chat]");
     if (bookChat) {
+      if (!bookChat.hasAttribute("data-change-chat")) {
+        ["phone", "email"].forEach(function (fieldName) {
+          var field = bookChat[fieldName];
+          if (!field) return;
+          field.addEventListener("input", function () {
+            field.setCustomValidity("");
+          });
+        });
+      }
       bookChat.addEventListener("submit", function (event) {
         event.preventDefault();
-        if (bookChat.dataset.slotSent) {
-          bookChat.querySelectorAll("[required]").forEach(function (field) {
-            field.required = false;
-          });
-        }
-        if (bookChat.reportValidity && !bookChat.reportValidity()) return;
+        var isChange = bookChat.hasAttribute("data-change-chat");
         var status = bookChat.querySelector("[data-book-status]");
         function say(text) {
           if (status) status.textContent = text;
         }
+        if (bookChat.dataset.sending || bookChat.dataset.slotSent) return;
+        if (!isChange) {
+          if (bookChat.phone) bookChat.phone.setCustomValidity("");
+          if (bookChat.email) bookChat.email.setCustomValidity("");
+        }
+        if (bookChat.reportValidity && !bookChat.reportValidity()) return;
         var first = (bookChat.first_name.value || "").trim();
         var last = (bookChat.last_name.value || "").trim();
         var name = [first, last].filter(Boolean).join(" ");
-        if (!name && !bookChat.dataset.slotSent) {
+        var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
+        var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
+        if (!isChange) {
+          if (!name) {
+            bookChat.first_name.focus();
+            return;
+          }
+          if (!phone && !email) {
+            var need = lang === "es"
+              ? "Indique un teléfono o un correo electrónico."
+              : "Enter a phone number or an email.";
+            if (bookChat.phone) {
+              bookChat.phone.setCustomValidity(need);
+              bookChat.phone.reportValidity();
+            }
+            say(need);
+            return;
+          }
+        } else if (!name) {
           bookChat.first_name.focus();
           return;
         }
         var kind = root.getAttribute("data-patient-type") === "EXISTING PATIENT" ? "existing" : "new";
-        var officeId = headerOfficeId();
-        var officeName = OFFICE_NAMES[officeId] || "Payson";
+        var officeId = bookChat.dataset.pickedOfficeKey || headerOfficeId();
+        var officeName = OFFICE_NAMES[officeId] || bookChat.dataset.pickedOffice || "Payson";
         if (bookChat.elements && bookChat.elements.namedItem("office")) bookChat.elements.namedItem("office").value = officeId;
         var note = (lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".";
-        if (bookChat.hasAttribute("data-change-chat")) {
+        if (isChange) {
           var asked = bookChat.message ? (bookChat.message.value || "").trim() : "";
           var changeLog = document.querySelector("[data-book-log]");
           if (asked && answerLocally(changeLog, asked, bookChat.message)) return;
@@ -1545,29 +1589,36 @@
           var detail = asked;
           note = (lang === "es" ? "Quisiera modificar mi cita en " : "I would like to modify my appointment at ") + officeName + ".";
           if (detail) note += " " + detail;
+        } else {
+          var requestField = document.querySelector("[data-slot-request]");
+          var pickedLine = (bookChat.dataset.picked || (requestField ? requestField.value : "") || "").trim();
+          if (pickedLine) note = pickedLine;
+          note = bookContactNote(note, name, phone, email, lang);
         }
-        var requestField = document.querySelector("[data-slot-request]");
-        var pickedLine = requestField ? (requestField.value || "").trim() : "";
-        if (pickedLine && !bookChat.hasAttribute("data-change-chat")) note = pickedLine;
-        if (bookChat.dataset.slotSent) {
-          var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
-          var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
-          var details = [name, phone, email].filter(Boolean);
-          if (!details.length) return;
-          note = details.join(", ");
-        }
-        var topic = bookChat.hasAttribute("data-change-chat") ? "change" : "book";
+        var topic = isChange ? "change" : "book";
         var text = "[topic: " + topic + " | lang: " + lang + "] " + note;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;
         }
+        var slotPicked = !isChange && !!bookChat.dataset.pickedStart;
+        var hold = slotPicked ? bookHoldMessage(lang) : "";
+        bookChat.dataset.sending = "1";
         showBookChat();
         var log = document.querySelector("[data-book-log]") || bookChat.querySelector(".ask-log");
         if (log) log.hidden = false;
         if (log) CascadeChat.bubble(log, "user", note);
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+        if (hold && log) CascadeChat.bubble(log, "emma", hold);
+        var typing = (!hold && log) ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
+          delete bookChat.dataset.sending;
+          if (slotPicked) {
+            bookChat.dataset.slotSent = note;
+            try {
+              sessionStorage.setItem("cascade-slot-sent", (bookChat.dataset.pickedOfficeKey || "") + "|" + (bookChat.dataset.pickedStart || ""));
+              sessionStorage.setItem("cascade-slot-chat", JSON.stringify({note: note, hold: hold, name: name}));
+            } catch (error) {}
+          }
           CascadeChat.setSink(function (reply) {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
             typing = null;
@@ -1576,7 +1627,18 @@
           });
           CascadeChat.startPolling();
         }).catch(function () {
+          delete bookChat.dataset.sending;
           if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+          var card = document.querySelector(".request-compact");
+          if (card) {
+            card.classList.remove("is-chatting");
+            if (slotPicked) card.classList.add("is-picking");
+          }
+          bookChat.hidden = false;
+          var replyForm = document.querySelector("[data-book-reply]");
+          if (replyForm) replyForm.hidden = true;
+          var pickedBanner = document.querySelector("[data-slot-picked]");
+          if (pickedBanner && slotPicked) pickedBanner.hidden = false;
           applyChatAvailability(false);
         });
       });
@@ -1793,9 +1855,57 @@
           day: "numeric",
           month: "long"
         }).format(new Date(start)).replace(",", "");
-        return "Quisiera pedir una cita en " + name + ", " + date + ", " + formatTime(start) + ".";
+        return "Quisiera pedir una cita en " + name + " el " + date + " a las " + formatTime(start) + ".";
       }
-      return "I would like to request " + name + ", " + formatWhen({office: name, start: start}) + ".";
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(new Date(start)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return "I would like to request an appointment at " + name + " on " + map.weekday + ", " + map.month + " " + map.day + " at " + map.hour + ":" + map.minute + " " + map.dayPeriod + ".";
+    }
+
+    function pickedConfirm(name, start) {
+      if (lang === "es") {
+        var parts = {};
+        new Intl.DateTimeFormat("es-US", {
+          timeZone: "America/Denver",
+          weekday: "long",
+          day: "numeric",
+          month: "short"
+        }).formatToParts(new Date(start)).forEach(function (part) {
+          if (part.type !== "literal") parts[part.type] = part.value.replace(/\./g, "");
+        });
+        return "Usted eligió: " + name + ", " + parts.weekday + ", " + parts.day + " " + parts.month + ", " + formatTime(start);
+      }
+      var map = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Denver",
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).formatToParts(new Date(start)).forEach(function (part) {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      return "You picked: " + name + ", " + map.weekday + ", " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
+    }
+
+    function showPickedBanner(line, confirmText) {
+      var banner = document.querySelector("[data-slot-picked]");
+      if (!banner) return;
+      banner.hidden = false;
+      var field = banner.querySelector("[data-slot-request]");
+      if (field) field.value = line || "";
+      var shown = banner.querySelector("[data-slot-picked-line]");
+      if (shown) shown.textContent = confirmText || line || "";
     }
 
     function cardFor(slot) {
@@ -2183,57 +2293,59 @@
       });
     }
 
-    function typedName() {
-      if (!form) return "";
-      var first = form.first_name ? (form.first_name.value || "").trim() : "";
-      var last = form.last_name ? (form.last_name.value || "").trim() : "";
-      return [first, last].filter(Boolean).join(" ");
-    }
-
-    function sendSlotRequest(officeKey, start) {
+    function pickSlot(officeKey, start) {
       var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
       var officeName = OFFICES[lookup] || "";
       if (!officeName || !start || isNaN(new Date(start).getTime())) return;
       var line = requestSentence(officeName, start);
-      var banner = document.querySelector("[data-slot-picked]");
-      if (banner) {
-        banner.hidden = true;
-        var field = banner.querySelector("[data-slot-request]");
-        if (field) field.value = "";
-      }
+      showPickedBanner(line, pickedConfirm(officeName, start));
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = start;
       if (form) {
         form.dataset.picked = line;
-        form.dataset.slotSent = line;
+        form.dataset.pickedOffice = officeName;
+        form.dataset.pickedOfficeKey = officeKey;
+        form.dataset.pickedStart = start;
+        delete form.dataset.slotSent;
+        delete form.dataset.sending;
       }
-      var log = document.querySelector("[data-book-log]");
-      if (log) log.hidden = false;
+      var card = document.querySelector(".request-compact");
+      if (card) {
+        card.classList.add("is-picking");
+        card.classList.remove("is-chatting");
+      }
+      if (OFFICE_IDS.indexOf(officeKey) >= 0) applyOffice(officeKey, true);
       scrollRequest();
       probeChat().then(function (ok) {
-        if (!ok || typeof CascadeChat === "undefined") {
-          applyChatAvailability(false);
-          return;
-        }
-        applyChatAvailability(true);
-        showBookChat();
-        if (log) CascadeChat.bubble(log, "user", line);
-        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
-        var text = "[topic: book | lang: " + lang + "] " + line;
-        CascadeChat.send("new", typedName(), text).then(function () {
-          try { sessionStorage.setItem("cascade-slot-sent", officeKey + "|" + start); } catch (error) {}
-          CascadeChat.setSink(function (reply) {
-            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-            typing = null;
-            if (log) CascadeChat.bubble(log, "emma", reply.text);
-            scrollRequest();
-          });
-          CascadeChat.startPolling();
-        }).catch(function () {
-          if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-          applyChatAvailability(false);
-        });
+        applyChatAvailability(ok);
+        if (ok && form && form.first_name && !form.hidden) form.first_name.focus();
       });
+    }
+
+    function restoreSentChat(officeKey, start) {
+      var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
+      var officeName = OFFICES[lookup] || "";
+      var log = document.querySelector("[data-book-log]");
+      var saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem("cascade-slot-chat") || "null"); } catch (error) { saved = null; }
+      showBookChat();
+      if (form) {
+        form.dataset.slotSent = "1";
+        form.dataset.pickedOfficeKey = officeKey;
+        form.dataset.pickedStart = start;
+        if (officeName) form.dataset.pickedOffice = officeName;
+      }
+      if (log && typeof CascadeChat !== "undefined") {
+        var note = saved && saved.note ? saved.note : (officeName ? requestSentence(officeName, start) : "");
+        if (note) CascadeChat.bubble(log, "user", note);
+        CascadeChat.bubble(log, "emma", (saved && saved.hold) || bookHoldMessage(lang));
+        CascadeChat.setSink(function (reply) {
+          if (log) CascadeChat.bubble(log, "emma", reply.text);
+          scrollRequest();
+        });
+        CascadeChat.startPolling();
+      }
+      scrollRequest();
     }
 
     function applyPick() {
@@ -2243,27 +2355,15 @@
         var sent = "";
         try { sent = sessionStorage.getItem("cascade-slot-sent") || ""; } catch (error) { sent = ""; }
         if (sent === officeKey + "|" + start) {
-          var log = document.querySelector("[data-book-log]");
-          var lookup = officeKey === "spanish_fork" ? "spanish fork" : officeKey;
-          var officeName = OFFICES[lookup] || "";
-          if (log && officeName) {
-            showBookChat();
-            if (typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", requestSentence(officeName, start));
-          }
-          scrollRequest();
+          restoreSentChat(officeKey, start);
           return;
         }
-        sendSlotRequest(officeKey, start);
+        pickSlot(officeKey, start);
         return;
       }
       var line = carriedLine();
       if (!line) return;
-      var banner = document.querySelector("[data-slot-picked]");
-      var field = banner && banner.querySelector("[data-slot-request]");
-      if (field) {
-        field.value = line;
-        banner.hidden = false;
-      }
+      showPickedBanner(line, line);
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = start;
       if (form) form.dataset.picked = line;
@@ -2278,7 +2378,7 @@
       var start = next.searchParams.get("start") || "";
       history.replaceState(null, "", next.pathname + next.search + next.hash);
       params = new URLSearchParams(location.search);
-      sendSlotRequest(officeKey, start);
+      pickSlot(officeKey, start);
     });
     document.addEventListener("click", function (event) {
       var change = event.target.closest && event.target.closest("[data-slot-change]");
@@ -2294,10 +2394,19 @@
         banner.hidden = true;
         var field = banner.querySelector("[data-slot-request]");
         if (field) field.value = "";
+        var shown = banner.querySelector("[data-slot-picked-line]");
+        if (shown) shown.textContent = "";
       }
       var hidden = document.querySelector('[name="requested_start"]');
       if (hidden) hidden.value = "";
-      if (form) delete form.dataset.picked;
+      if (form) {
+        delete form.dataset.picked;
+        delete form.dataset.pickedOffice;
+        delete form.dataset.pickedOfficeKey;
+        delete form.dataset.pickedStart;
+      }
+      var card = document.querySelector(".request-compact");
+      if (card) card.classList.remove("is-picking");
       if (box && box.scrollIntoView) {
         var header = document.querySelector(".site-header");
         var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
