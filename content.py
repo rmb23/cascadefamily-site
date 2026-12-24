@@ -2365,19 +2365,20 @@ def book_chat_form(ctx) -> str:
         first, last = "First name", "Last name"
         phone, hint = "Phone number", "(This is for confirmation purposes)"
         email = "Email"
+        reach = "Phone or email"
         send = "Chat with our office"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
         email = "Correo electrónico"
+        reach = "Teléfono o correo"
         send = "Chatea con nuestra oficina"
     change = "Change" if en else "Cambiar"
-    request_label = "Your request" if en else "Su solicitud"
     book_url = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
     picked = (
         f'<div class="slot-picked" data-slot-picked hidden>'
-        f'<label>{e(request_label)}'
-        f'<textarea name="request_line" data-slot-request rows="3"></textarea></label>'
+        f'<p class="slot-picked-line" data-slot-picked-line></p>'
+        f'<input type="hidden" name="request_line" data-slot-request value="">'
         f'<a class="text-link" href="{ctx.a(book_url)}" data-slot-change>{e(change)}</a>'
         f'</div>'
     )
@@ -2390,8 +2391,8 @@ def book_chat_form(ctx) -> str:
         <input type="hidden" name="office" value="">
         <label>{e(first)}<input name="first_name" autocomplete="given-name" required></label>
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
-        <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel" required></label>
-        <label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>
+        <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel"></label>
+        <label>{e(email)} <span class="field-hint">({e(reach)})</span><input name="email" type="email" autocomplete="email"></label>
         <button class="btn" type="submit">{e(send)}</button>
         <p class="book-status" data-book-status role="status"></p>
       </form>

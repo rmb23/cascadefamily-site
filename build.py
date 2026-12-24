@@ -1422,7 +1422,7 @@ def check_links(pages: list[dict]) -> None:
     if 'class="dialog-x"' not in home:
         missing.append("Question dialog missing close control")
     chat_config = (SITE / "assets/js/chat-config.js").read_text(encoding="utf-8")
-    relay = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/relay"
+    relay = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/chat/cbc"
     if f'var CHAT_ENDPOINT = "{relay}";' not in chat_config:
         missing.append("CHAT_ENDPOINT must be the live relay URL")
     slots = "https://faas-sfo3-7872a1dd.doserverless.co/api/v1/web/fn-28576995-9554-46d3-b295-f26e06bcbfaf/slots/open"
