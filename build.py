@@ -671,8 +671,10 @@ def account_chat(lang: str) -> str:
       <label>{esc(last_l)} <span class="account-optional">({esc(optional)})</span><input name="last_name" autocomplete="family-name"></label>
     </div>
     <div class="account-log" role="log" aria-live="polite"></div>
-    <label class="account-message">{esc(message_l)}<textarea name="message"></textarea></label>
+    <div class="chat-composer">
+    <label class="account-message chat-composer-field"><span class="sr">{esc(message_l)}</span><textarea name="message" rows="1" placeholder="{esc(message_l)}"></textarea></label>
     {content.chat_actions(not es, send, "account-speech-note")}
+    </div>
     <p><button type="button" class="text-link" data-open-call>{esc(talk)}</button></p>
   </form>
 </dialog>'''
@@ -705,8 +707,10 @@ def office_chat(lang: str) -> str:
       <label>{esc(first_l)}<input name="first_name" autocomplete="given-name" required></label>
       <label>{esc(last_l)}<input name="last_name" autocomplete="family-name" required></label>
     </div>
-    <label class="account-message">{esc(message_l)}<textarea name="message" required></textarea></label>
+    <div class="chat-composer">
+    <label class="account-message chat-composer-field"><span class="sr">{esc(message_l)}</span><textarea name="message" rows="1" required placeholder="{esc(message_l)}"></textarea></label>
     {content.chat_actions(not es, send, "office-speech-note")}
+    </div>
   </form>
 </dialog>'''
 
@@ -1436,10 +1440,12 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish booking chat missing the offline fallback")
     if 'data-chat-composer hidden' not in book_slots:
         missing.append("Booking chat composer must stay hidden until the relay is healthy")
-    if "Looking for next available appointment times" not in book_slots or "Open times will appear here soon." not in book_slots or 'data-slots' not in book_slots:
+    if "Searching for next appointments" not in book_slots or "Open times will appear here soon." not in book_slots or 'data-slots' not in book_slots:
         missing.append("English booking page missing the open-times box")
-    if "Buscando los próximos horarios disponibles" not in book_slots_es or "Pronto verá aquí los horarios disponibles." not in book_slots_es or 'data-slots' not in book_slots_es:
+    if "Buscando las próximas citas" not in book_slots_es or "Pronto verá aquí los horarios disponibles." not in book_slots_es or 'data-slots' not in book_slots_es:
         missing.append("Spanish booking page missing the open-times box")
+    if "Apple or Google" in book_slots or "Apple o a Google" in book_slots_es:
+        missing.append("Speech recording disclaimer is still published")
     slots_en = book_slots.split('data-slots', 1)[-1].split("</section>", 1)[0]
     slots_es = book_slots_es.split('data-slots', 1)[-1].split("</section>", 1)[0]
     if "Chat with our office to secure one of these appointments" not in slots_en:

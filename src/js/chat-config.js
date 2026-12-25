@@ -596,10 +596,15 @@ var CascadeChat = (function () {
   function typing(log, label) {
     var item = bubble(log, "emma", "");
     item.classList.add("is-typing");
-    var dots = item.lastChild;
-    dots.textContent = "…";
+    if (item.lastChild && item.lastChild.nodeType === 3) item.removeChild(item.lastChild);
+    var row = document.createElement("span");
+    row.className = "chat-typing";
+    row.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 3; i++) row.appendChild(document.createElement("span"));
+    item.appendChild(row);
     if (label) item.setAttribute("aria-label", label);
     armWaitPhones(item);
+    if (item.scrollIntoView) item.scrollIntoView({ block: "nearest" });
     return item;
   }
   return {
