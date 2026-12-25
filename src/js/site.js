@@ -1414,6 +1414,9 @@
     }
   }
   if (typeof CascadeChat !== "undefined" && CascadeChat.bindSpeech) CascadeChat.bindSpeech(document);
+  document.querySelectorAll("[data-book-chat][data-chat-composer]").forEach(function (node) {
+    node.hidden = false;
+  });
   probeChat().then(applyChatAvailability);
   document.querySelectorAll("[data-emma]").forEach(function (root) {
     var endpoint = relayBase();
@@ -1556,23 +1559,7 @@
         var name = [first, last].filter(Boolean).join(" ");
         var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
         var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
-        if (!isChange) {
-          if (!name) {
-            bookChat.first_name.focus();
-            return;
-          }
-          if (!phone && !email) {
-            var need = lang === "es"
-              ? "Indique un teléfono o un correo electrónico."
-              : "Enter a phone number or an email.";
-            if (bookChat.phone) {
-              bookChat.phone.setCustomValidity(need);
-              bookChat.phone.reportValidity();
-            }
-            say(need);
-            return;
-          }
-        } else if (!name) {
+        if (!name) {
           bookChat.first_name.focus();
           return;
         }
@@ -1593,6 +1580,8 @@
           var requestField = document.querySelector("[data-slot-request]");
           var pickedLine = (bookChat.dataset.picked || (requestField ? requestField.value : "") || "").trim();
           if (pickedLine) note = pickedLine;
+          var extra = bookChat.message ? (bookChat.message.value || "").trim() : "";
+          if (extra) note = note.replace(/\.$/, "") + ". " + extra;
           note = bookContactNote(note, name, phone, email, lang);
         }
         var topic = isChange ? "change" : "book";
@@ -1609,7 +1598,16 @@
         if (log) log.hidden = false;
         if (log) CascadeChat.bubble(log, "user", note);
         if (hold && log) CascadeChat.bubble(log, "emma", hold);
-        var typing = (!hold && log) ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
+        else if (!isChange && log) {
+          CascadeChat.bubble(
+            log,
+            "emma",
+            lang === "es"
+              ? "¿Le gustaría uno de los horarios que aparecen en esta página?"
+              : "Would you like one of the openings listed on this page?"
+          );
+        }
+        var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
         CascadeChat.send(kind, name, text).then(function () {
           delete bookChat.dataset.sending;
           if (slotPicked) {
@@ -1725,6 +1723,9 @@
     var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
     var OFFICE_ORDER = ["Payson", "Spanish Fork", "Springville"];
     var gapText = box.getAttribute("data-slots-gap") || "No openings this week";
+    var SEARCH_MS = 1600;
+    var searchStarted = Date.now();
+    var revealed = false;
 
     // Shape adapter. Confirmed feed:
     // {slots:[{office:"Payson"|"Springville"|"Spanish Fork", start:ISO, provider_type:"hygienist"}], updated:ISO}
@@ -1936,10 +1937,11 @@
     }
 
     function showLoading() {
-      if (haveData) return;
+      if (haveData && revealed) return;
       if (empty) empty.hidden = true;
       if (none) none.hidden = true;
       if (live) live.hidden = true;
+      if (staticList) staticList.hidden = true;
       if (loading) loading.hidden = false;
       if (skel) skel.hidden = false;
     }
@@ -2203,15 +2205,24 @@
         });
     }
 
+    function reveal(feed) {
+      var wait = Math.max(0, SEARCH_MS - (Date.now() - searchStarted));
+      window.setTimeout(function () {
+        revealed = true;
+        apply(feed);
+      }, wait);
+    }
+
     function accept(feed) {
       writeCache(feed);
-      apply(feed);
+      if (!revealed) reveal(feed);
+      else apply(feed);
     }
 
     function pull() {
       if (mocking) {
         var sample = adaptSlots(mockPayload());
-        if (sample) apply(sample);
+        if (sample) accept(sample);
         return;
       }
       if (!endpoint) {
@@ -2310,11 +2321,45 @@
         delete form.dataset.sending;
       }
       var card = document.querySelector(".request-compact");
-      if (card) {
+      var alreadyChatting = !!(card && card.classList.contains("is-chatting"));
+      if (card && !alreadyChatting) {
         card.classList.add("is-picking");
         card.classList.remove("is-chatting");
       }
       if (OFFICE_IDS.indexOf(officeKey) >= 0) applyOffice(officeKey, true);
+      var first = form && form.first_name ? (form.first_name.value || "").trim() : "";
+      var last = form && form.last_name ? (form.last_name.value || "").trim() : "";
+      var cardNow = card;
+      if (alreadyChatting && form && first && last) {
+        var reply = document.querySelector("[data-book-reply]");
+        var log = document.querySelector("[data-book-log]");
+        var follow = line;
+        if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", follow);
+        var typingNow = log && typeof CascadeChat !== "undefined"
+          ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing")
+          : null;
+        if (typeof CascadeChat !== "undefined") {
+          CascadeChat.send("new", [first, last].join(" "), "[topic: book | lang: " + lang + "] " + follow).then(function () {
+            CascadeChat.setSink(function (replyMsg) {
+              if (typingNow && typingNow.parentNode) typingNow.parentNode.removeChild(typingNow);
+              typingNow = null;
+              if (log) CascadeChat.bubble(log, "emma", replyMsg.text);
+            });
+            CascadeChat.startPolling();
+          }).catch(function () {
+            if (typingNow && typingNow.parentNode) typingNow.parentNode.removeChild(typingNow);
+            applyChatAvailability(false);
+          });
+        }
+        if (reply && reply.message) reply.message.focus();
+        scrollRequest();
+        return;
+      }
+      if (form && first && last && !form.dataset.sending && !form.dataset.slotSent) {
+        if (typeof form.requestSubmit === "function") form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        return;
+      }
       scrollRequest();
       probeChat().then(function (ok) {
         applyChatAvailability(ok);
@@ -2426,8 +2471,16 @@
         if (dropPassed()) renderStatic();
       }, REFRESH_MS);
     }
+    showLoading();
     var remembered = readCache();
-    if (remembered) apply(remembered);
+    if (remembered) {
+      window.setTimeout(function () {
+        if (!revealed) {
+          revealed = true;
+          apply(remembered);
+        }
+      }, SEARCH_MS);
+    }
     pull();
   })();
   (function loadCompactOpenings() {
@@ -2568,16 +2621,25 @@
       return start.toISOString();
     }
 
+    var SEARCH_MS = 1600;
+    var searchStarted = Date.now();
+    function afterSearch(fn) {
+      var wait = Math.max(0, SEARCH_MS - (Date.now() - searchStarted));
+      window.setTimeout(fn, wait);
+    }
+
     if (mocking) {
-      paint(adapt({slots: [
-        {office: "Payson", start: shiftFuture("2026-12-17T15:00:00Z"), provider_type: "hygienist"},
-        {office: "Springville", start: shiftFuture("2026-12-17T16:00:00Z"), provider_type: "hygienist"},
-        {office: "Spanish Fork", start: shiftFuture("2026-12-18T15:00:00Z"), provider_type: "hygienist"}
-      ]}) || []);
+      afterSearch(function () {
+        paint(adapt({slots: [
+          {office: "Payson", start: shiftFuture("2026-12-17T15:00:00Z"), provider_type: "hygienist"},
+          {office: "Springville", start: shiftFuture("2026-12-17T16:00:00Z"), provider_type: "hygienist"},
+          {office: "Spanish Fork", start: shiftFuture("2026-12-18T15:00:00Z"), provider_type: "hygienist"}
+        ]}) || []);
+      });
       return;
     }
     if (!endpoint) {
-      showEmpty();
+      afterSearch(showEmpty);
       return;
     }
     var controller = new AbortController();
@@ -2591,12 +2653,14 @@
       .then(function (data) {
         var slots = adapt(data);
         if (!slots) throw new Error("shape");
-        if (!slots.length) showEmpty();
-        else paint(slots);
+        afterSearch(function () {
+          if (!slots.length) showEmpty();
+          else paint(slots);
+        });
       })
       .catch(function () {
         window.clearTimeout(timer);
-        showEmpty();
+        afterSearch(showEmpty);
       });
   })();
   document.addEventListener("click", function (event) {

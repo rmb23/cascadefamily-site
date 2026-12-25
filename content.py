@@ -21,6 +21,29 @@ LINE_ICON = (
     '<path d="M12 3.5c1.8 2.6 5.2 3.6 5.2 8.1a5.2 5.2 0 0 1-10.4 0c0-4.5 3.4-5.5 5.2-8.1z" '
     'fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 )
+GOOGLE_G = (
+    '<svg class="google-g" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/>'
+    '<path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.3 7.4 24 12 24z"/>'
+    '<path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5H1.4C.5 8.2 0 10.1 0 12s.5 3.8 1.4 5.5l4-3.1z"/>'
+    '<path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.5l4 3.1C6.3 6.8 8.9 4.8 12 4.8z"/>'
+    "</svg>"
+)
+CHAT_MIC_ICON = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/>'
+    "</svg>"
+)
+CHAT_SPEAK_ICON = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 16.5 12zM14 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"/>'
+    "</svg>"
+)
+CHAT_SEND_ICON = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4 3 10.2 15 12 3 13.8z"/>'
+    "</svg>"
+)
 UI = {
     "en": {
         "skip": "Skip to content",
@@ -879,7 +902,7 @@ def _review_office(office_id: str) -> dict:
 
 
 def request_ratings(ctx, office_id: str | None = None) -> str:
-    """Stored Google rating and review count beside Request."""
+    """Compact Google scores. Homepage keeps the three offices in one row."""
     en = ctx.lang == "en"
     offices = [office_by_id(office_id)] if office_id else OFFICES
     links = []
@@ -903,12 +926,15 @@ def request_ratings(ctx, office_id: str | None = None) -> str:
                 f'{office["name"]} {rating} en Google'
             )
         links.append(
-            f'<a class="request-rating" href="{e(url)}" target="_blank" rel="noopener">{e(label)}</a>'
+            f'<a class="request-rating" href="{e(url)}" target="_blank" rel="noopener" aria-label="{e(label)}">'
+            f'{GOOGLE_G}<span class="rating-office">{e(office["name"])}</span>'
+            f'<span class="rating-score">{e(str(rating))}</span></a>'
         )
     if not links:
         return ""
     heading = "Google rating" if en else "Calificación de Google"
-    return f'<p class="request-ratings"><span class="sr">{e(heading)}</span>{"".join(links)}</p>'
+    row = " home-ratings" if not office_id else ""
+    return f'<p class="request-ratings{row}"><span class="sr">{e(heading)}</span>{"".join(links)}</p>'
 
 
 def _stars(rating: int, en: bool = True) -> str:
@@ -1638,7 +1664,7 @@ def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
     """Compact live openings. The booking page keeps the full list."""
     en = ctx.lang == "en"
     title = "Next openings" if en else "Próximas citas"
-    loading = "Looking for next available appointment times" if en else "Buscando los próximos horarios disponibles"
+    loading = "Searching for next appointments" if en else "Buscando las próximas citas"
     empty = "Open times will appear here soon." if en else "Pronto verá aquí los horarios disponibles."
     book = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
     office_attr = ""
@@ -1648,7 +1674,8 @@ def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
         f'<div class="next-openings" data-next-openings data-book="{e(ctx.a(book))}" '
         f'data-next-limit="{limit}"{office_attr}>'
         f'<h2>{e(title)}</h2>'
-        f'<p class="next-openings-status" data-next-status>{e(loading)}</p>'
+        f'<p class="next-openings-status" data-next-status>'
+        f'<span class="slots-search-spin" aria-hidden="true"></span>{e(loading)}</p>'
         f'<p class="next-openings-empty" data-next-empty hidden>{e(empty)}</p>'
         f'<div class="next-openings-grid" data-next-list hidden></div>'
         f'</div>'
@@ -2268,8 +2295,9 @@ def render_schedule(ctx, preset):
     chat = (
         f'<form class="ask-chat" data-ask-chat data-chat-composer hidden data-topic="{topic}">'
         f'<div class="ask-log" role="log" aria-live="polite"></div>'
-        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
-        f'{chat_actions(en, "Send" if en else "Enviar", "ask-speech-note")}</form>'
+        f'<div class="chat-composer">'
+        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
+        f'{chat_actions(en, "Send" if en else "Enviar", "ask-speech-note")}</div></form>'
     )
     return section(
         f'<div class="visit-with-hours" data-chat-topic="{topic}">'
@@ -2291,21 +2319,18 @@ def _emma_request(ctx, patient_type: str, context: str, intro: str, preset: str,
 
 
 def chat_actions(en: bool, send_label: str, note_id: str) -> str:
-    """Mic, speaker, and send. One button class so the three match."""
+    """iPhone-style microphone and send. Read aloud stays as a quiet extra control."""
     mic = "Speak" if en else "Hablar"
     speak = "Read aloud" if en else "Leer en voz alta"
-    note = (
-        "The browser's speech feature may send the recording to Apple or Google."
-        if en else
-        "La función de voz del navegador puede enviar la grabación a Apple o a Google."
-    )
+    send = send_label or ("Send" if en else "Enviar")
     return (
         f'<div class="chat-actions">'
-        f'<button class="btn" type="button" data-chat-mic aria-pressed="false" aria-describedby="{e(note_id)}">{e(mic)}</button>'
-        f'<button class="btn" type="button" data-chat-speak aria-pressed="false">{e(speak)}</button>'
-        f'<button class="btn" type="submit">{e(send_label)}</button>'
+        f'<button class="chat-icon-btn" type="button" data-chat-mic aria-pressed="false" '
+        f'aria-label="{e(mic)}" title="{e(mic)}">{CHAT_MIC_ICON}</button>'
+        f'<button class="chat-icon-btn chat-speak-btn" type="button" data-chat-speak aria-pressed="false" '
+        f'aria-label="{e(speak)}" title="{e(speak)}">{CHAT_SPEAK_ICON}</button>'
+        f'<button class="chat-icon-btn chat-send" type="submit" aria-label="{e(send)}" title="{e(send)}">{CHAT_SEND_ICON}</button>'
         f'</div>'
-        f'<p class="chat-speech-note" id="{e(note_id)}" data-speech-note>{e(note)}</p>'
     )
 
 
@@ -2366,13 +2391,15 @@ def book_chat_form(ctx) -> str:
         phone, hint = "Phone number", "(This is for confirmation purposes)"
         email = "Email"
         reach = "Phone or email"
-        send = "Chat with our office"
+        message = "Your message"
+        send = "Send"
     else:
         first, last = "Nombre", "Apellido"
         phone, hint = "Teléfono", "(Esto es para fines de confirmación)"
         email = "Correo electrónico"
         reach = "Teléfono o correo"
-        send = "Chatea con nuestra oficina"
+        message = "Su mensaje"
+        send = "Enviar"
     change = "Change" if en else "Cambiar"
     book_url = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
     picked = (
@@ -2393,11 +2420,14 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>{e(email)} <span class="field-hint">({e(reach)})</span><input name="email" type="email" autocomplete="email"></label>
-        <button class="btn" type="submit">{e(send)}</button>
+        <div class="chat-composer">
+        <label class="chat-composer-field"><span class="sr">{e(message)}</span><textarea name="message" rows="1" placeholder="{e(message)}"></textarea></label>
+        {chat_actions(en, send, "book-start-speech-note")}
+        </div>
         <p class="book-status" data-book-status role="status"></p>
       </form>
-        <form class="book-reply" data-book-reply hidden>
-        <label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>
+        <form class="book-reply chat-composer" data-book-reply hidden>
+        <label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>
         {chat_actions(en, "Send" if en else "Enviar", "book-speech-note")}
       </form></div>'''
 
@@ -2406,7 +2436,7 @@ def slots_box(ctx, office_id: str | None = None) -> str:
     en = ctx.lang == "en"
     if en:
         title = "Next open new patient cleanings"
-        loading = "Looking for next available appointment times"
+        loading = "Searching for next appointments"
         empty = "Open times will appear here soon. Chat with our office and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
         tell = "Tell us which office and time you'd like."
@@ -2414,7 +2444,7 @@ def slots_box(ctx, office_id: str | None = None) -> str:
         secure_btn = "Chat with our office to secure one of these appointments"
     else:
         title = "Próximas citas de limpieza para pacientes nuevos"
-        loading = "Buscando los próximos horarios disponibles"
+        loading = "Buscando las próximas citas"
         empty = "Pronto verá aquí los horarios disponibles. Chatee con nuestra oficina y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
         tell = "Díganos qué oficina y horario prefiere."
@@ -2438,9 +2468,9 @@ def slots_box(ctx, office_id: str | None = None) -> str:
         f'<span class="slots-sample" data-slots-sample hidden>{e(sample)}</span>'
         f'<span data-slots-updated>{e(updated)}</span>'
         f'</p></div>'
-        f'<p class="slots-loading" data-slots-loading hidden>{e(loading)}'
-        f'<span class="slots-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>'
-        f'<div class="slots-skel" data-slots-skel hidden aria-hidden="true"><span></span><span></span></div>'
+        f'<p class="slots-loading" data-slots-loading>'
+        f'<span class="slots-search-spin" aria-hidden="true"></span>{e(loading)}</p>'
+        f'<div class="slots-skel" data-slots-skel aria-hidden="true"><span></span><span></span></div>'
         f'<div class="slots-static" data-slots-static hidden></div>'
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
@@ -2499,7 +2529,7 @@ def render_emma_change(ctx):
     phone = "Phone number" if en else "Teléfono"
     email = "Email" if en else "Correo electrónico"
     detail = "What should we change?" if en else "¿Qué debemos cambiar?"
-    send = "Chat with our office" if en else "Chatea con nuestra oficina"
+    send = "Send" if en else "Enviar"
     request = (
         f'<article class="request-compact">'
         f'<p class="eyebrow">{"EXISTING PATIENT" if en else "PACIENTE ACTUAL"}</p>'
@@ -2517,12 +2547,14 @@ def render_emma_change(ctx):
         f'<label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>'
         f'<label>{e(phone)}<input name="phone" type="tel" autocomplete="tel" required></label>'
         f'<label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>'
-        f'<label class="change-detail">{e(detail)}<textarea name="message" required></textarea></label>'
+        f'<div class="chat-composer">'
+        f'<label class="chat-composer-field change-detail"><span class="sr">{e(detail)}</span><textarea name="message" rows="1" required placeholder="{e(detail)}"></textarea></label>'
         f'{chat_actions(en, send, "change-speech-note")}'
+        f'</div>'
         f'<p class="book-status" data-book-status role="status"></p>'
         f'</form>'
-        f'<form class="book-reply" data-book-reply hidden>'
-        f'<label>{e("Your message" if en else "Su mensaje")}<textarea name="message" required></textarea></label>'
+        f'<form class="book-reply chat-composer" data-book-reply hidden>'
+        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
         f'{chat_actions(en, "Send" if en else "Enviar", "book-speech-note")}'
         f'</form></div></article>'
     )
@@ -2566,7 +2598,7 @@ def emma_chat(ctx, with_message=False) -> str:
         f'<div class="task-log" data-emma-log role="log" aria-live="polite">'
         f'<p class="ask-bubble emma"><span class="emma-name">{e(who)}</span>{e(greet)}</p>'
         f'</div>'
-        f'<form data-emma-send>'
+        f'<form data-emma-send class="chat-composer">'
         f'<label>{e(name)}<input name="name" autocomplete="name" required></label>'
         f'{question}'
         f'{actions}'
