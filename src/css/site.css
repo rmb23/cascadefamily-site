@@ -463,6 +463,11 @@ html[data-office="spanish_fork"] body.is-contact .hours-glance [data-office-id="
 .book-stack .hours-glance,
 .book-stack .slots-box,
 .book-stack .request-compact{margin:0;min-width:0}
+.book-stack .hours-glance{order:1}
+.book-stack .slots-box{order:2}
+.book-stack .request-compact{order:3}
+.book-stack.has-office-pick .slots-box{order:1}
+.book-stack.has-office-pick .hours-glance{order:2}
 @media (min-width:900px){
   .book-stack{
     display:grid;
@@ -473,6 +478,11 @@ html[data-office="spanish_fork"] body.is-contact .hours-glance [data-office-id="
     column-gap:16px;
     row-gap:12px;
     align-items:start;
+  }
+  .book-stack.has-office-pick{
+    grid-template-areas:
+      "form slots"
+      "form hours";
   }
   .book-stack .hours-glance{grid-area:hours}
   .book-stack .request-compact{grid-area:form;align-self:start}
@@ -949,6 +959,7 @@ dialog.account-chat::backdrop{background:rgba(0,0,0,.55)}
 .ask-bubble.user a{color:var(--ink-dark)}
 .ask-bubble strong{font-weight:700}
 .ask-bubble.is-typing{min-width:3.4rem;padding:12px 14px}
+.chat-typing-caption{display:block;margin:0 0 6px;font-size:14px;line-height:1.35}
 .chat-typing{display:inline-flex;align-items:center;gap:4px;height:10px}
 .chat-typing span{
   width:7px;height:7px;border-radius:50%;background:var(--gold-300);
@@ -1689,6 +1700,24 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 .next-gap,.next-openings-status,.next-openings-empty{margin:0;font-size:13px;line-height:1.3;color:var(--muted)}
 .next-openings-status{display:flex;align-items:center}
 .next-openings-status[hidden],.next-openings-empty[hidden],.next-openings-grid[hidden]{display:none !important}
+.chat-office-pick{margin:0 0 10px}
+.chat-office-label{margin:0 0 6px;font-size:13px;line-height:1.3;font-weight:600}
+.chat-office-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chat-office-options button{
+  min-height:44px;padding:8px 6px;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg-2);color:var(--ink);font:600 13px/1.2 var(--font-body);
+  text-align:center;cursor:pointer;
+}
+.chat-office-options button[aria-pressed="true"]{
+  background:rgba(216,210,168,.16);border-color:var(--gold);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--gold);
+}
+.chat-clear{
+  display:inline-flex;align-items:center;margin:0 0 10px;padding:0;
+  border:0;background:transparent;color:var(--muted);font:400 13px/1.3 var(--font-body);
+  text-decoration:underline;text-underline-offset:.18em;cursor:pointer;
+}
+.chat-clear:hover,.chat-clear:focus-visible{color:var(--ink)}
 .carried-office{margin:0 0 10px;font-size:13px;line-height:1.35;color:var(--muted)}
 .paper .carried-office{color:#5c5648}
 .slot-picked{margin:0 0 10px}

@@ -1995,6 +1995,8 @@ def render_office(office):
             f'<p class="request-line">{e(title)}. {e(line)}</p>'
             f'{request_ratings(ctx, office["id"])}'
             f'<p class="carried-office" data-request-office></p>'
+            f'{chat_office_picker(ctx)}'
+            f'{chat_clear_button(ctx)}'
             f'{book_chat_form(ctx)}'
             f'</article>'
         )
@@ -2384,6 +2386,29 @@ def book_office_lead(ctx) -> str:
     )
 
 
+def chat_office_picker(ctx) -> str:
+    """Three equal office choices inside the appointment request chat."""
+    en = ctx.lang == "en"
+    label = "Choose the office" if en else "Elija la oficina"
+    buttons = "".join(
+        f'<button type="button" data-chat-office="{html.escape(value, quote=True)}" aria-pressed="false">{e(name)}</button>'
+        for value, name in (("payson", "Payson"), ("spanish_fork", "Spanish Fork"), ("springville", "Springville"))
+    )
+    return (
+        f'<div class="chat-office-pick" data-chat-office-pick>'
+        f'<p class="chat-office-label">{e(label)}</p>'
+        f'<div class="chat-office-options" role="group" aria-label="{e(label)}">{buttons}</div>'
+        f'</div>'
+    )
+
+
+def chat_clear_button(ctx) -> str:
+    label = "Clear" if ctx.lang == "en" else "Limpiar"
+    return (
+        f'<button type="button" class="chat-clear" data-chat-clear>{e(label)}</button>'
+    )
+
+
 def book_chat_form(ctx) -> str:
     en = ctx.lang == "en"
     if en:
@@ -2435,20 +2460,16 @@ def book_chat_form(ctx) -> str:
 def slots_box(ctx, office_id: str | None = None) -> str:
     en = ctx.lang == "en"
     if en:
-        title = "Next open new patient cleanings"
+        title = "Next new patient appointment"
         loading = "Searching for next appointments"
         empty = "Open times will appear here soon. Chat with our office and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
-        tell = "Tell us which office and time you'd like."
-        secure = "Chat with our office to secure one of these appointments."
         secure_btn = "Chat with our office to secure one of these appointments"
     else:
-        title = "Próximas citas de limpieza para pacientes nuevos"
+        title = "Próxima cita para paciente nuevo"
         loading = "Buscando las próximas citas"
         empty = "Pronto verá aquí los horarios disponibles. Chatee con nuestra oficina y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
-        tell = "Díganos qué oficina y horario prefiere."
-        secure = "Chatee con nuestra oficina para asegurar una de estas citas."
         secure_btn = "Chatea con nuestra oficina para asegurar una de estas citas"
     live = "Live" if en else "En vivo"
     updated = "Updated" if en else "Actualizado"
@@ -2475,8 +2496,6 @@ def slots_box(ctx, office_id: str | None = None) -> str:
         f'<p class="slots-empty" data-slots-empty hidden>{e(empty)}</p>'
         f'<p class="slots-none" data-slots-none hidden>{e(none)}</p>'
         f'<p class="slots-tap">{e(tap)}</p>'
-        f'<p class="slots-tell">{e(tell)}</p>'
-        f'<p class="slots-secure">{e(secure)}</p>'
         f'<p class="slots-secure-cta"><button type="button" class="btn" data-secure-appointments>{e(secure_btn)}</button></p>'
         f'</section>'
     )
@@ -2497,6 +2516,8 @@ def render_emma_book(ctx):
         f'<h1>{e(title)}</h1>'
         f'<p class="request-line">{e(line)}</p>'
         f'<p class="carried-office" data-request-office></p>'
+        f'{chat_office_picker(ctx)}'
+        f'{chat_clear_button(ctx)}'
         f'{book_chat_form(ctx)}'
         f'</article>'
     )
@@ -2538,6 +2559,8 @@ def render_emma_change(ctx):
         f'<p class="request-line">{e(note)}</p>'
         f'<p class="request-line">{e(stay)}</p>'
         f'<p class="carried-office" data-request-office></p>'
+        f'{chat_office_picker(ctx)}'
+        f'{chat_clear_button(ctx)}'
         f'<div class="chat-widget" data-chat-widget>'
         f'{chat_offline(en)}'
         f'<div class="ask-log book-log" data-book-log role="log" aria-live="polite" hidden></div>'

@@ -593,19 +593,31 @@ var CascadeChat = (function () {
     log.appendChild(item);
     return item;
   }
-  function typing(log, label) {
+  function typing(log, label, caption) {
     var item = bubble(log, "emma", "");
     item.classList.add("is-typing");
     if (item.lastChild && item.lastChild.nodeType === 3) item.removeChild(item.lastChild);
+    if (caption) {
+      var note = document.createElement("span");
+      note.className = "chat-typing-caption";
+      note.textContent = caption;
+      item.appendChild(note);
+    }
     var row = document.createElement("span");
     row.className = "chat-typing";
     row.setAttribute("aria-hidden", "true");
     for (var i = 0; i < 3; i++) row.appendChild(document.createElement("span"));
     item.appendChild(row);
     if (label) item.setAttribute("aria-label", label);
-    armWaitPhones(item);
     if (item.scrollIntoView) item.scrollIntoView({ block: "nearest" });
     return item;
+  }
+  function reset() {
+    stop();
+    sink = null;
+    mockReply = "";
+    clearStore();
+    try { sessionStorage.removeItem("cascade-mock-replied"); } catch (error) {}
   }
   return {
     online: online,
@@ -613,6 +625,7 @@ var CascadeChat = (function () {
     setSink: setSink,
     startPolling: startPolling,
     stop: stop,
+    reset: reset,
     restore: restore,
     bubble: bubble,
     typing: typing,
