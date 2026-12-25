@@ -341,7 +341,10 @@
     });
   }
 
+  var chatResetting = false;
+
   function saveBookChatState() {
+    if (chatResetting) return;
     var form = document.querySelector("[data-book-chat]");
     if (!form) return;
     var card = document.querySelector(".request-compact");
@@ -432,6 +435,7 @@
   }
 
   function resetBookChat() {
+    chatResetting = true;
     var form = document.querySelector("[data-book-chat]");
     var card = document.querySelector(".request-compact");
     var log = document.querySelector("[data-book-log]");
@@ -489,6 +493,11 @@
     paintChatOfficePick();
     probeChat().then(applyChatAvailability);
     if (form && form.first_name) form.first_name.focus();
+    clearBookChatState();
+    window.setTimeout(function () {
+      clearBookChatState();
+      chatResetting = false;
+    }, 0);
   }
 
   function bookHoldMessage(lang) {

@@ -1456,6 +1456,10 @@ def check_links(pages: list[dict]) -> None:
         missing.append("English openings list missing the tap-a-time line")
     if "Toque una hora para pedirla." not in slots_es:
         missing.append("Spanish openings list missing the tap-a-time line")
+    if "Next new patient appointment" not in slots_en or "Next open new patient cleanings" in slots_en:
+        missing.append("English openings heading must be Next new patient appointment")
+    if "Próxima cita para paciente nuevo" not in slots_es or "Próximas citas de limpieza para pacientes nuevos" in slots_es:
+        missing.append("Spanish openings heading must be Próxima cita para paciente nuevo")
     if "Tell us which office and time you'd like." in slots_en or 'class="slots-tell"' in slots_en or 'class="slots-secure"' in slots_en:
         missing.append("English openings list still has the duplicate office/secure lines")
     if "Díganos qué oficina y horario prefiere." in slots_es or 'class="slots-tell"' in slots_es or 'class="slots-secure"' in slots_es:

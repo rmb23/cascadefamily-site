@@ -2460,13 +2460,13 @@ def book_chat_form(ctx) -> str:
 def slots_box(ctx, office_id: str | None = None) -> str:
     en = ctx.lang == "en"
     if en:
-        title = "Next open new patient cleanings"
+        title = "Next new patient appointment"
         loading = "Searching for next appointments"
         empty = "Open times will appear here soon. Chat with our office and we'll find a time that works for you."
         none = "No open new-patient cleanings this week, call us"
         secure_btn = "Chat with our office to secure one of these appointments"
     else:
-        title = "Próximas citas de limpieza para pacientes nuevos"
+        title = "Próxima cita para paciente nuevo"
         loading = "Buscando las próximas citas"
         empty = "Pronto verá aquí los horarios disponibles. Chatee con nuestra oficina y le buscaremos un horario que le convenga."
         none = "No hay limpiezas para pacientes nuevos disponibles esta semana. Llámenos."
