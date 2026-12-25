@@ -1452,6 +1452,14 @@ def check_links(pages: list[dict]) -> None:
         missing.append("English openings list missing the chat button")
     if "Chatea con nuestra oficina para asegurar una de estas citas" not in slots_es:
         missing.append("Spanish openings list missing the chat button")
+    if "Tap a time to request it." not in slots_en:
+        missing.append("English openings list missing the tap-a-time line")
+    if "Toque una hora para pedirla." not in slots_es:
+        missing.append("Spanish openings list missing the tap-a-time line")
+    if "Tell us which office and time you'd like." in slots_en or 'class="slots-tell"' in slots_en or 'class="slots-secure"' in slots_en:
+        missing.append("English openings list still has the duplicate office/secure lines")
+    if "Díganos qué oficina y horario prefiere." in slots_es or 'class="slots-tell"' in slots_es or 'class="slots-secure"' in slots_es:
+        missing.append("Spanish openings list still has the duplicate office/secure lines")
     if "data-slots-viewport" in book_slots or "data-slots-viewport" in book_slots_es:
         missing.append("Openings list must be a static list, not a scrolling viewport")
 
@@ -1466,6 +1474,10 @@ def check_links(pages: list[dict]) -> None:
         missing.append("English booking page still has the extra office chooser")
     if "book-office-lead" in book_slots_es or "book-office-first" in book_slots_es:
         missing.append("Spanish booking page still has the extra office chooser")
+    if 'data-chat-office-pick' not in book_slots or "Choose the office" not in book_slots or ">Clear<" not in book_slots:
+        missing.append("English booking page missing the office picker or Clear button")
+    if 'data-chat-office-pick' not in book_slots_es or "Elija la oficina" not in book_slots_es or ">Limpiar<" not in book_slots_es:
+        missing.append("Spanish booking page missing the office picker or Clear button")
     if 'name="office"' not in book_slots or 'name="office"' not in book_slots_es:
         missing.append("Booking form missing the office field")
     if en_main.find('class="hours-glance"') < 0 or en_main.find("data-slots") < en_main.find('class="hours-glance"'):
