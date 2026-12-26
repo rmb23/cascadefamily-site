@@ -1,4 +1,4 @@
-# Empty before/after slots. Set before and after to a file in assets/gallery/
+# Before/after slots. Set before and after to a file in assets/gallery/
 # when a photo is ready. Leave them blank to keep the placeholder.
 # doctor is the group name. The old-site photos below have no doctor because
 # those pages did not name one.
@@ -8,26 +8,26 @@ slots:
   pairs:
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: winward-1-before.jpg
+    after: winward-1-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: winward-2-before.jpg
+    after: winward-2-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: winward-3-before.jpg
+    after: winward-3-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: winward-4-before.jpg
+    after: winward-4-after.jpg
     caption: ''
     caption_es: ''
 - doctor: Dr. Clark
@@ -35,26 +35,26 @@ slots:
   pairs:
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: clark-1-before.jpg
+    after: clark-1-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: clark-2-before.jpg
+    after: clark-2-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: clark-3-before.jpg
+    after: clark-3-after.jpg
     caption: ''
     caption_es: ''
   - service: ''
     service_es: ''
-    before: ''
-    after: ''
+    before: clark-4-before.jpg
+    after: clark-4-after.jpg
     caption: ''
     caption_es: ''
 archived:
