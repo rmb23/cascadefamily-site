@@ -38,7 +38,7 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 | spanish-fork-operatory-01 | both Spanish Fork pages, and `/about/` | matching Spanish pages | Gallery, and the About page accent. |
 | spanish-fork-hallway-01 | both Spanish Fork pages | both | Gallery. |
 | general-detail-pendants-01 | `/care/` | `/es/cuidado/` | Accent beside the Care introduction. |
-| general-detail-mirror-01 | `/about/approach/` | `/es/nosotros/enfoque/` | Accent beside the approach introduction. |
+| general-detail-mirror-01 | unused after Our approach was removed | | The empty approach page is redirected to About us. |
 
 ## Assumptions
 
@@ -53,14 +53,14 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 - Fluoride copy says water naturally contains fluoride, and that toothpaste and varnish are used. It does not discuss a ban or a controversy.
 - Fillings copy compares tooth-colored composite and silver amalgam as materials. It does not discuss composition or toxicity.
 - The English and Spanish on-screen new-patient forms are the supplied phone designs. They do not match each other line for line (for example the late-cancel window and the collection percentage). Both are reproduced as designed, not reconciled. Nothing typed into them is submitted.
-- The team handbook is not published. Our approach does not quote it. The Giving Back page names local causes and does not state a dollar total.
+- The team handbook is not published. The Giving Back page names local causes and does not state a dollar total. Our promise is its own page. Our approach was removed because the page had no copy.
 - Sedation instruction sheets are not published. The 2011 oral surgery packet is not published. The English extraction sheet that mentioned a personal cell phone is not published. Post-op topics without a finished sheet ask the family to call and do not include draft instructions.
 - There is no single practice phone number. Call opens a dialog with the three office numbers. The mobile header and the sticky bar do the same.
 - Online booking and online form submission are not connected to any server. The book page is a list of phone numbers.
 - Google review and old survey links were not republished. They were incomplete and out of date.
 - No map is embedded. Each office links to a Google Maps search so the page does not load a third-party frame.
 - This repository is not connected to a Cloudflare Pages project, and no Cloudflare token is available here. `.github/workflows/pages.yml` deploys `site/` with `actions/deploy-pages` on every push to `main`. The workflow is on `main`, but GitHub returned “Resource not accessible by integration” when the action tried to create the Pages site, and this environment’s token gets the same 403 from the Pages API. Someone with admin access on the repository has to turn on Pages (source: GitHub Actions) before a public URL exists. DNS and `www.cascadefamily.com` were not changed.
-- Old `/about/index.html` is the new About page, not a redirect, because a static host cannot serve `/about/` and also 301 `/about/index.html` somewhere else. The About page links on to Our approach. Every other old HTML path in the inventory map has a `_redirects` rule and a small HTML refresh page.
+- Old `/about/index.html` is the new About page, not a redirect, because a static host cannot serve `/about/` and also 301 `/about/index.html` somewhere else. The About page links on to How we are different and Our promise. Every other old HTML path in the inventory map has a `_redirects` rule and a small HTML refresh page.
 - Spanish pages do not carry a “translation under review” banner.
 
 ## Placeholders still open

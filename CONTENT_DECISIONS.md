@@ -82,6 +82,10 @@ Marketing may say: we don’t sell, we educate; no nickel-and-diming; nothing ne
 
 Hours confirmed December 15, 2026. Payson and Springville: Monday 8–5, Tuesday–Thursday 7–7, Friday 7–2. Spanish Fork: Monday 8–5, Tuesday 8–7, Wednesday 8–7, Thursday 7–5, Friday 7–2. Closed Saturday and Sunday. No after-hours phone number. Older public pages that said Friday 7–4, or Spanish Fork Friday 8–12, are not used. Spanish Fork Friday is 7:00 a.m.–2:00 p.m. everywhere it is shown.
 
+## Our promise
+
+`/about/our-promise/` and `/es/nosotros/nuestra-promesa/` are the Our promise page. How we are different stays on `/visit/comfort/` and does not repeat the promise cards.
+
 ## How we are different
 
 `/visit/comfort/` and `/es/visita/comodidad/` are the How we are different page, in English and Spanish. Three columns sit side by side: Comfort, Value, and Excellence (Comodidad, Valor, Excelencia).

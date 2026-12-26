@@ -14,27 +14,47 @@
     var root = document.querySelector("[data-office-switch]");
     if (!root) return;
     var id = document.documentElement.getAttribute("data-office") || "";
+    var selected = OFFICE_IDS.indexOf(id) >= 0;
     var btn = root.querySelector("[data-office-change]");
     var lead = root.querySelector("[data-office-lead]");
-    var shown = OFFICE_NAMES[id] || OFFICE_NAMES.payson;
+    var word = btn ? btn.querySelector("em") : null;
+    var clearBtn = root.querySelector("[data-office-clear]");
+    root.classList.toggle("is-unselected", !selected);
     if (lead) {
-      var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
-      lead.textContent = pattern.replace("{name}", shown);
+      if (selected) {
+        var pattern = lead.getAttribute("data-lead-pattern") || "{name} office – ";
+        lead.hidden = false;
+        lead.textContent = pattern.replace("{name}", OFFICE_NAMES[id]);
+      } else {
+        lead.hidden = true;
+        lead.textContent = "";
+      }
     }
     if (btn) {
+      var choose = btn.getAttribute("data-choose-label") || "Choose office";
+      var changeWord = btn.getAttribute("data-change-word") || "change";
       var named = btn.getAttribute("data-change-named") || "Change office, {name}";
-      btn.setAttribute("aria-label", named.replace("{name}", shown));
+      if (word) word.textContent = selected ? changeWord : choose;
+      btn.setAttribute("aria-label", selected ? named.replace("{name}", OFFICE_NAMES[id]) : choose);
     }
+    if (clearBtn) clearBtn.hidden = !selected;
     root.querySelectorAll("[data-office-choice]").forEach(function (choice) {
-      var on = choice.getAttribute("data-office-choice") === id;
+      var on = selected && choice.getAttribute("data-office-choice") === id;
       if (on) choice.setAttribute("aria-current", "true");
       else choice.removeAttribute("aria-current");
     });
   }
 
   function syncOfficeFields(id) {
-    if (!id) return;
     document.querySelectorAll('select[name="office"]').forEach(function (sel) {
+      if (!id) {
+        var blank = false;
+        Array.prototype.forEach.call(sel.options, function (opt) {
+          if (opt.value === "") blank = true;
+        });
+        if (blank) sel.value = "";
+        return;
+      }
       var has = false;
       Array.prototype.forEach.call(sel.options, function (opt) {
         if (opt.value === id) has = true;
@@ -76,6 +96,13 @@
           closeOfficeMenu(root);
         });
       });
+      var clearBtn = root.querySelector("[data-office-clear]");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          applyOffice("", true);
+          closeOfficeMenu(root);
+        });
+      }
     }
     document.addEventListener("click", function (event) {
       document.querySelectorAll("[data-office-switch]").forEach(function (switcher) {
@@ -94,14 +121,7 @@
     });
     var fromUrl = "";
     try { fromUrl = new URLSearchParams(location.search).get("office") || ""; } catch (error) { fromUrl = ""; }
-    var pageNode = document.querySelector("[data-page-office]");
-    var pageOffice = pageNode ? (pageNode.getAttribute("data-page-office") || "") : "";
-    var savedChat = readBookChatState();
-    var requestWorkspace = !!document.querySelector(".request-compact [data-book-chat]");
-    if (savedChat && OFFICE_IDS.indexOf(savedChat.office) >= 0) applyOffice(savedChat.office, true);
-    else if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
-    else if (OFFICE_IDS.indexOf(pageOffice) >= 0) applyOffice(pageOffice, true);
-    else if (requestWorkspace) applyOffice("", false);
+    if (OFFICE_IDS.indexOf(fromUrl) >= 0) applyOffice(fromUrl, true);
     else applyOffice(document.documentElement.getAttribute("data-office") || "", false);
     showCarriedOffice();
     paintRequestOffice();
@@ -144,11 +164,6 @@
   function pickedOfficeId() {
     var id = document.documentElement.getAttribute("data-office") || "";
     return OFFICE_IDS.indexOf(id) >= 0 ? id : "";
-  }
-
-  function headerOfficeId() {
-    var id = pickedOfficeId();
-    return id || "payson";
   }
 
   function paintChatOfficePick() {
@@ -937,27 +952,69 @@
         return new RegExp("(^|[^a-z])" + needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(folded);
       });
     }
-    var officePanel = document.getElementById("office-chat");
-    if (officePanel) {
-      officePanel.querySelectorAll("[data-office-close]").forEach(function (btn) {
-        btn.addEventListener("click", function () { officePanel.close(); });
-      });
-      officePanel.addEventListener("close", function () {
-        if (typeof CascadeChat !== "undefined") CascadeChat.stop();
-      });
-      officePanel.addEventListener("click", function (event) {
-        if (event.target === officePanel) officePanel.close();
-      });
-      var officeForm = officePanel.querySelector("[data-office-chat]");
+    var officePage = document.querySelector("[data-office-chat-page]");
+    var OFFICE_CHAT_KEY = "cascade-office-chat-state";
+    function saveOfficeChat() {
+      if (!officePage) return;
+      var form = officePage.querySelector("[data-office-chat]");
+      var log = officePage.querySelector("[data-office-log]");
+      try {
+        sessionStorage.setItem(OFFICE_CHAT_KEY, JSON.stringify({
+          first: form && form.first_name ? form.first_name.value : "",
+          last: form && form.last_name ? form.last_name.value : "",
+          html: log ? log.innerHTML : ""
+        }));
+      } catch (error) {}
+    }
+    function restoreOfficeChat() {
+      if (!officePage) return false;
+      try {
+        var data = JSON.parse(sessionStorage.getItem(OFFICE_CHAT_KEY) || "null");
+        if (!data || typeof data !== "object") return false;
+        var form = officePage.querySelector("[data-office-chat]");
+        var log = officePage.querySelector("[data-office-log]");
+        if (form && form.first_name && data.first) form.first_name.value = data.first;
+        if (form && form.last_name && data.last) form.last_name.value = data.last;
+        if (log && data.html) log.innerHTML = data.html;
+        return !!(data.html);
+      } catch (error) {
+        return false;
+      }
+    }
+    if (officePage) {
+      var officeForm = officePage.querySelector("[data-office-chat]");
+      var officeLog = officePage.querySelector("[data-office-log]");
+      var offlineBox = officePage.querySelector("[data-chat-offline]");
+      function showOfficeOffline() {
+        if (offlineBox) offlineBox.hidden = false;
+        if (officeForm) officeForm.hidden = true;
+      }
+      function startOfficeChat() {
+        if (!restoreOfficeChat() && officeLog && typeof CascadeChat !== "undefined") {
+          officeLog.textContent = "";
+          CascadeChat.bubble(officeLog, "emma", officePage.getAttribute("data-emma-greeting") || "");
+        }
+        if (typeof CascadeChat !== "undefined") {
+          CascadeChat.setSink(function (reply) {
+            if (officeLog) CascadeChat.bubble(officeLog, "emma", reply.text);
+            saveOfficeChat();
+          });
+          CascadeChat.startPolling();
+        }
+        saveOfficeChat();
+      }
       if (officeForm) {
+        officeForm.addEventListener("input", saveOfficeChat);
         officeForm.addEventListener("submit", function (event) {
           event.preventDefault();
           var message = (officeForm.message.value || "").trim();
           var first = (officeForm.first_name.value || "").trim();
           var last = (officeForm.last_name.value || "").trim();
           var name = [first, last].filter(Boolean).join(" ");
-          var officeLog = officePanel.querySelector("[data-office-log]");
-          if (message && answerLocally(officeLog, message, officeForm.message)) return;
+          if (message && answerLocally(officeLog, message, officeForm.message)) {
+            saveOfficeChat();
+            return;
+          }
           if (!name) {
             officeForm.first_name.focus();
             return;
@@ -973,16 +1030,15 @@
               if (accountForm.last_name) accountForm.last_name.value = last;
               if (accountForm.message) accountForm.message.value = message;
             }
-            officePanel.close();
             openAccount(officeForm);
             return;
           }
           var es = document.documentElement.lang === "es";
-          var log = officeLog;
-          if (log && typeof CascadeChat !== "undefined") CascadeChat.bubble(log, "user", message);
+          if (officeLog && typeof CascadeChat !== "undefined") CascadeChat.bubble(officeLog, "user", message);
           officeForm.message.value = "";
-          var typing = (log && typeof CascadeChat !== "undefined")
-            ? CascadeChat.typing(log, es ? "La oficina está escribiendo" : "The office is typing")
+          saveOfficeChat();
+          var typing = (officeLog && typeof CascadeChat !== "undefined")
+            ? CascadeChat.typing(officeLog, es ? "La oficina está escribiendo" : "The office is typing")
             : null;
           var text = "[topic: office | lang: " + (es ? "es" : "en") + "] " + message;
           if (typeof CascadeChat === "undefined") return;
@@ -990,43 +1046,24 @@
             CascadeChat.setSink(function (reply) {
               if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
               typing = null;
-              if (log) CascadeChat.bubble(log, "emma", reply.text);
+              if (officeLog) CascadeChat.bubble(officeLog, "emma", reply.text);
+              saveOfficeChat();
             });
             CascadeChat.startPolling();
           }).catch(function () {
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-            officePanel.close();
-            openMessage(false, officeForm);
+            showOfficeOffline();
           });
         });
       }
-    }
-    document.querySelectorAll("[data-open-office-chat]").forEach(function (btn) {
-      btn.addEventListener("click", function (event) {
-        event.preventDefault();
-        function offline() {
-          openMessage(false, btn);
-        }
-        if (!officePanel || typeof CascadeChat === "undefined") {
-          offline();
-          return;
-        }
+      if (typeof CascadeChat === "undefined") showOfficeOffline();
+      else {
         CascadeChat.online().then(function (ok) {
-          if (!ok) {
-            offline();
-            return;
-          }
-          if (officePanel.showModal && !officePanel.open) officePanel.showModal();
-          var log = officePanel.querySelector("[data-office-log]");
-          if (log) {
-            log.textContent = "";
-            CascadeChat.bubble(log, "emma", officePanel.getAttribute("data-emma-greeting") || "");
-          }
-          var box = officePanel.querySelector("[name=first_name]");
-          if (box) box.focus();
+          if (!ok) showOfficeOffline();
+          else startOfficeChat();
         });
-      });
-    });
+      }
+    }
     if (previewAccount()) openAccount(null);
     dialog.querySelectorAll("[data-close-call]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1879,7 +1916,10 @@
         }
         var officeName = OFFICE_NAMES[officeId] || bookChat.dataset.pickedOffice || "";
         if (bookChat.elements && bookChat.elements.namedItem("office")) bookChat.elements.namedItem("office").value = officeId;
-        var note = (lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".";
+        var emergency = (root.getAttribute("data-context") || "").indexOf("emergency") >= 0;
+        var note = emergency
+          ? ((lang === "es" ? "Necesito un examen enfocado en mi emergencia en " : "I need a focused exam on my emergency at ") + officeName + ".")
+          : ((lang === "es" ? "Quisiera pedir una cita en " : "I would like to request an appointment at ") + officeName + ".");
         if (isChange) {
           var asked = bookChat.message ? (bookChat.message.value || "").trim() : "";
           var changeLog = document.querySelector("[data-book-log]");
@@ -1896,8 +1936,12 @@
           if (extra) note = note.replace(/\.$/, "") + ". " + extra;
           note = bookContactNote(note, name, phone, email, lang);
         }
-        var topic = isChange ? "change" : "book";
-        var text = "[topic: " + topic + " | lang: " + lang + "] " + note;
+        var topic = isChange ? "change" : (emergency ? "emergency-limited-exam" : "book");
+        var relayNote = note;
+        if (emergency) {
+          relayNote = "Emergency / Limited Exam request. Please schedule a 30-minute Limited Exam + PA. " + note;
+        }
+        var text = "[topic: " + topic + " | lang: " + lang + "] " + relayNote;
         if (!endpoint || typeof CascadeChat === "undefined") {
           applyChatAvailability(false);
           return;
@@ -1916,15 +1960,18 @@
         if (log) CascadeChat.bubble(log, "user", note);
         if (hold && log) CascadeChat.bubble(log, "emma", hold);
         else if (!isChange && log) {
-          CascadeChat.bubble(
-            log,
-            "emma",
-            lang === "es"
-              ? "¿Le gustaría uno de los horarios que aparecen en esta página?"
-              : "Would you like one of the openings listed on this page?"
-          );
+          if (!emergency) {
+            CascadeChat.bubble(
+              log,
+              "emma",
+              lang === "es"
+                ? "¿Le gustaría uno de los horarios que aparecen en esta página?"
+                : "Would you like one of the openings listed on this page?"
+            );
+          }
           if (needContact) CascadeChat.bubble(log, "emma", bookNeedContactMessage(lang));
         }
+        say("");
         var waitLabel = slotPicked
           ? bookSecureWaitLabel(lang)
           : (lang === "es" ? "La oficina está escribiendo" : "The office is typing");
@@ -1993,7 +2040,13 @@
           reply.message.value = "";
           var typing = log ? CascadeChat.typing(log, lang === "es" ? "La oficina está escribiendo" : "The office is typing") : null;
           saveBookChatState();
-          CascadeChat.send("new", name, "[topic: book | lang: " + lang + "] " + outbound).then(function () {
+          var bookRoot = document.querySelector("[data-emma][data-context]");
+          var bookContext = bookRoot ? (bookRoot.getAttribute("data-context") || "") : "";
+          var bookTopic = bookContext.indexOf("emergency") >= 0 ? "emergency-limited-exam" : "book";
+          if (bookTopic === "emergency-limited-exam" && outbound.indexOf("Limited Exam") < 0) {
+            outbound = "Emergency / Limited Exam request. Please schedule a 30-minute Limited Exam + PA. " + outbound;
+          }
+          CascadeChat.send("new", name, "[topic: " + bookTopic + " | lang: " + lang + "] " + outbound).then(function () {
             CascadeChat.setSink(function (replyMsg) {
               if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
               typing = null;
@@ -2697,7 +2750,10 @@
           ? CascadeChat.typing(log, bookSecureWaitLabel(lang), bookSecureWaitLabel(lang))
           : null;
         if (typeof CascadeChat !== "undefined") {
-          CascadeChat.send("new", [first, last].join(" "), "[topic: book | lang: " + lang + "] " + follow).then(function () {
+          var followRoot = document.querySelector("[data-emma][data-context]");
+          var followContext = followRoot ? (followRoot.getAttribute("data-context") || "") : "";
+          var followTopic = followContext.indexOf("emergency") >= 0 ? "emergency-limited-exam" : "book";
+          CascadeChat.send("new", [first, last].join(" "), "[topic: " + followTopic + " | lang: " + lang + "] " + follow).then(function () {
             CascadeChat.setSink(function (replyMsg) {
               if (typingNow && typingNow.parentNode) typingNow.parentNode.removeChild(typingNow);
               typingNow = null;
@@ -2955,6 +3011,8 @@
           status.hidden = !mocking;
           if (mocking) status.textContent = lang === "es" ? "Muestra" : "Sample";
         }
+        var live = widget.querySelector("[data-next-live]");
+        if (live) live.hidden = false;
       });
     }
 
@@ -2963,9 +3021,11 @@
         var status = widget.querySelector("[data-next-status]");
         var empty = widget.querySelector("[data-next-empty]");
         var list = widget.querySelector("[data-next-list]");
+        var live = widget.querySelector("[data-next-live]");
         if (status) status.hidden = true;
         if (list) list.hidden = true;
         if (empty) empty.hidden = false;
+        if (live) live.hidden = true;
       });
     }
 
@@ -2980,7 +3040,7 @@
       return start.toISOString();
     }
 
-    var SEARCH_MS = 3500;
+    var SEARCH_MS = 4000;
     var searchStarted = Date.now();
     function afterSearch(fn) {
       var wait = Math.max(0, SEARCH_MS - (Date.now() - searchStarted));
@@ -3021,6 +3081,55 @@
         window.clearTimeout(timer);
         afterSearch(showEmpty);
       });
+  })();
+  document.querySelectorAll("[data-print-form]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      window.print();
+    });
+  });
+  document.querySelectorAll("[data-fill-form]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      var id = (link.getAttribute("href") || "").replace(/^#/, "");
+      var target = (id && document.getElementById(id)) || document.getElementById("online-form");
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({behavior: "smooth", block: "start"});
+      var field = target.querySelector("input, select, textarea");
+      if (field && typeof field.focus === "function") field.focus({preventScroll: true});
+    });
+  });
+  (function initItemPicker() {
+    document.querySelectorAll("[data-item-picker]").forEach(function (root) {
+      var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-picker-tab]"));
+      var panel = root.querySelector("[data-picker-panel]");
+      if (!tabs.length || !panel) return;
+      function select(index, focus) {
+        tabs.forEach(function (tab, i) {
+          var on = i === index;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+        });
+        root.querySelectorAll("[data-picker-detail]").forEach(function (detail) {
+          detail.hidden = detail.getAttribute("data-picker-detail") !== String(index);
+        });
+        panel.setAttribute("aria-labelledby", tabs[index].id);
+        if (focus) tabs[index].focus();
+      }
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () { select(index, false); });
+        tab.addEventListener("keydown", function (event) {
+          var next = index;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          select(next, true);
+        });
+      });
+      select(0, false);
+    });
   })();
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".yt-facade");
