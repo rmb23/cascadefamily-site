@@ -385,6 +385,8 @@ a.quick-tile:hover{border-color:#ADA679}
 .gallery{display:grid;gap:1rem;grid-template-columns:1fr}
 .gallery .photo img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto}
 @media (min-width:700px){.gallery{grid-template-columns:1fr 1fr}}
+/* Three photos in one balanced row on wider screens; stacked on phones. */
+@media (min-width:700px){.gallery.gallery-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .placeholder{
   border:1px dashed var(--gold);border-radius:16px;min-height:220px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
@@ -1658,6 +1660,7 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
   .foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .gallery{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .gallery.gallery-three{grid-template-columns:repeat(3,minmax(0,1fr))}
   .home-promises{grid-template-columns:repeat(2,minmax(0,1fr))}
   .banner{grid-template-columns:minmax(0,1fr) auto}
   .visit-with-hours{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
