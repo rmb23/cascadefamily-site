@@ -1700,6 +1700,26 @@
     }
   }
   if (typeof CascadeChat !== "undefined" && CascadeChat.bindSpeech) CascadeChat.bindSpeech(document);
+  document.querySelectorAll(".chat-composer textarea").forEach(function (field) {
+    if (!field.getAttribute("enterkeyhint")) field.setAttribute("enterkeyhint", "send");
+  });
+  document.addEventListener("keydown", function (event) {
+    var field = event.target;
+    if (!field || field.tagName !== "TEXTAREA") return;
+    if (!field.closest || !field.closest(".chat-composer")) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.repeat) return;
+    event.preventDefault();
+    var form = field.form;
+    if (!form || form.hidden) return;
+    var send = form.querySelector('[type="submit"]');
+    if (field.disabled || field.readOnly || (send && send.disabled)) return;
+    if (form.dataset.sending) return;
+    if (form.hasAttribute("data-book-chat") && form.dataset.slotSent) return;
+    var text = (field.value || "").trim();
+    if (!text && field.required) return;
+    if (typeof form.requestSubmit === "function") form.requestSubmit(send || undefined);
+    else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
   document.querySelectorAll("[data-book-chat][data-chat-composer]").forEach(function (node) {
     node.hidden = false;
   });
