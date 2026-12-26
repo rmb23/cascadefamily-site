@@ -257,9 +257,20 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
         f'{panel}</details></aside>'
     )
     gate_attr = " data-office-gate" if office_gate else ""
+    print_label = L(lang, "Click here to print", "Haga clic aquí para imprimir")
+    fill_label = L(lang, "Fill it out here below", "Llenarlo aquí abajo")
+    options_label = L(lang, "Form options", "Opciones del formulario")
+    # Third option, "Text me a link", stays out until Robert confirms how the SMS should be sent.
+    option_bar = (
+        f'<nav class="form-option-bar" aria-label="{e(options_label)}">'
+        f'<button type="button" class="btn secondary" data-print-form>{e(print_label)}</button>'
+        f'<a class="btn secondary" href="#{e(form_id)}" data-fill-form>{e(fill_label)}</a>'
+        f'</nav>'
+    )
     return (
         f'<div class="guided" data-guided{gate_attr}>'
-        f'<div class="guided-ask">'
+        f'{option_bar}'
+        f'<div class="guided-ask" id="online-form">'
         f'{form}'
         f'<div class="guided-moves">'
         f'<button type="button" class="btn secondary" data-section-back>{e(back)}</button>'

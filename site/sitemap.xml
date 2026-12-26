@@ -40,6 +40,8 @@
 <url><loc>https://cascadefamily.com/es/pagar/</loc></url>
 <url><loc>https://cascadefamily.com/visit/chat/book/</loc></url>
 <url><loc>https://cascadefamily.com/es/visita/chat/reservar/</loc></url>
+<url><loc>https://cascadefamily.com/chat/</loc></url>
+<url><loc>https://cascadefamily.com/es/chat/</loc></url>
 <url><loc>https://cascadefamily.com/visit/chat/change/</loc></url>
 <url><loc>https://cascadefamily.com/es/visita/chat/cambiar/</loc></url>
 <url><loc>https://cascadefamily.com/visit/forms/</loc></url>
@@ -62,6 +64,8 @@
 <url><loc>https://cascadefamily.com/es/visita/consulta-por-video/</loc></url>
 <url><loc>https://cascadefamily.com/visit/comfort/</loc></url>
 <url><loc>https://cascadefamily.com/es/visita/comodidad/</loc></url>
+<url><loc>https://cascadefamily.com/about/our-promise/</loc></url>
+<url><loc>https://cascadefamily.com/es/nosotros/nuestra-promesa/</loc></url>
 <url><loc>https://cascadefamily.com/visit/sedation/</loc></url>
 <url><loc>https://cascadefamily.com/es/visita/sedacion/</loc></url>
 <url><loc>https://cascadefamily.com/care/prevention-kids/checkups/</loc></url>
@@ -234,8 +238,6 @@
 <url><loc>https://cascadefamily.com/es/costos-y-seguros/formas-de-pago/</loc></url>
 <url><loc>https://cascadefamily.com/about/</loc></url>
 <url><loc>https://cascadefamily.com/es/nosotros/</loc></url>
-<url><loc>https://cascadefamily.com/about/approach/</loc></url>
-<url><loc>https://cascadefamily.com/es/nosotros/enfoque/</loc></url>
 <url><loc>https://cascadefamily.com/about/team/</loc></url>
 <url><loc>https://cascadefamily.com/es/nosotros/equipo/</loc></url>
 <url><loc>https://cascadefamily.com/about/team/robert-baird/</loc></url>

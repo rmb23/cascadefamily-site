@@ -797,6 +797,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (content.LINK_LABELS[lang]["giving"], "/about/giving-back/" if lang == "en" else "/es/nosotros/comunidad/"),
         ("Reviews" if lang == "en" else "Reseñas", "/about/reviews/" if lang == "en" else "/es/nosotros/resenas/"),
         ("How we are different" if lang == "en" else "Qué nos hace diferentes", "/visit/comfort/" if lang == "en" else "/es/visita/comodidad/"),
+        ("Our promise" if lang == "en" else "Nuestra promesa", "/about/our-promise/" if lang == "en" else "/es/nosotros/nuestra-promesa/"),
     ]
     def footer_list(links):
         return "".join(f'<a href="{ctx.a(url)}">{esc(label)}</a>' for label, url in links)
@@ -812,25 +813,29 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         for office in content.OFFICES
     )
     if lang == "en":
-        office_lead, office_pattern, office_change = "Payson office – ", "{name} office – ", "change"
-        office_aria, office_aria_named = "Change office, Payson", "Change office, {name}"
+        office_lead, office_pattern, office_change = "Choose office", "{name} office – ", "change"
+        office_aria, office_aria_named = "Choose office", "Change office, {name}"
+        office_clear = "Clear"
     else:
-        office_lead, office_pattern, office_change = "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"
-        office_aria, office_aria_named = "Cambiar de oficina, Payson", "Cambiar de oficina, {name}"
+        office_lead, office_pattern, office_change = "Elegir oficina", "Oficina de {name} – ", "cambiar"
+        office_aria, office_aria_named = "Elegir oficina", "Cambiar de oficina, {name}"
+        office_clear = "Limpiar"
     office_choices = "".join(
         f'<button type="button" data-office-choice="{content.office_form_id(office)}">{esc(office["name"])}</button>'
         for office in content.OFFICES
     )
     office_switch = (
-        f'<div class="office-switch" data-office-switch>'
-        f'<span class="office-switch-lead" data-office-lead data-lead-pattern="{esc(office_pattern)}">{esc(office_lead)}</span>'
+        f'<div class="office-switch is-unselected" data-office-switch>'
+        f'<span class="office-switch-lead" data-office-lead data-lead-pattern="{esc(office_pattern)}" hidden></span>'
         f'<button type="button" class="office-switch-change" data-office-change '
+        f'data-choose-label="{esc(office_lead)}" data-change-word="{esc(office_change)}" '
         f'data-change-label="{esc(office_aria)}" data-change-named="{esc(office_aria_named)}" '
         f'aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu" '
         f'aria-label="{esc(office_aria)}">'
-        f'<em>{esc(office_change)}</em>'
+        f'<em>{esc(office_lead)}</em>'
         f'</button>'
-        f'<div class="office-switch-menu" id="office-switch-menu" hidden>{office_choices}</div>'
+        f'<div class="office-switch-menu" id="office-switch-menu" hidden>{office_choices}'
+        f'<button type="button" data-office-clear hidden>{esc(office_clear)}</button></div>'
         f'</div>'
     )
     close_x = (
@@ -966,12 +971,11 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <nav class="action-bar" aria-label="{esc("Actions" if lang == "en" else "Acciones")}">
   <button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button>
   <a class="btn" href="{ctx.a(book_url)}">{esc("Request an appointment" if lang == "en" else "Pedir cita")}</a>
-  <a class="btn secondary" href="#message-emma" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
+  <a class="btn secondary" href="{ctx.a("/chat/" if lang == "en" else "/es/chat/")}">{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
 </nav>
-<button class="message-fab" type="button" data-open-message>{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</button>
+<a class="message-fab" href="{ctx.a("/chat/" if lang == "en" else "/es/chat/")}">{esc("Ask a question" if lang == "en" else "Hacer una pregunta")}</a>
 {message_block}
 {account_chat(lang)}
-{office_chat(lang)}
 <dialog class="call-dialog" id="call-chooser" aria-labelledby="call-title">
   <button type="button" class="dialog-x" data-close-call aria-label="{esc(ui["close"])}"><span aria-hidden="true">×</span></button>
   <h2 id="call-title">{esc(ui["call_title"])}</h2>
@@ -1365,7 +1369,7 @@ def check_links(pages: list[dict]) -> None:
     tools_es = (SITE / "es/herramientas/index.html").read_text(encoding="utf-8")
     en_tools = [
         "Chat with our office",
-        "Request a first time appointment",
+        "Request a new patient appointment",
         "Modify an appointment",
         "New patient form",
         "Membership plan",
@@ -1375,7 +1379,7 @@ def check_links(pages: list[dict]) -> None:
     ]
     es_tools = [
         "Chatea con nuestra oficina",
-        "Solicitar una primera cita",
+        "Solicitar una cita de paciente nuevo",
         "Modificar una cita",
         "Formulario para pacientes nuevos",
         "Plan de membresía",
@@ -1394,7 +1398,7 @@ def check_links(pages: list[dict]) -> None:
             cursor = found + len(label)
 
     en_tools_page = [
-        "Request a first time appointment",
+        "Request a new patient appointment",
         "New patient form",
         "Membership plan",
         "Modify an appointment",
@@ -1404,7 +1408,7 @@ def check_links(pages: list[dict]) -> None:
         "Emergency help",
     ]
     es_tools_page = [
-        "Solicitar una primera cita",
+        "Solicitar una cita de paciente nuevo",
         "Formulario para pacientes nuevos",
         "Plan de membresía",
         "Modificar una cita",
@@ -1506,6 +1510,20 @@ def check_links(pages: list[dict]) -> None:
             missing.append(f"{label} booking page must still name all three offices")
     if 'id="account-chat"' not in home or " open" in home.split('id="account-chat"', 1)[-1][:80]:
         missing.append("Account chat panel missing or open in the HTML")
+    if 'id="office-chat"' in home or "data-open-office-chat" in home:
+        missing.append("Homepage still opens Chat with our office as a modal")
+    chat_page = (SITE / "chat/index.html").read_text(encoding="utf-8")
+    chat_es = (SITE / "es/chat/index.html").read_text(encoding="utf-8")
+    if "data-office-chat-page" not in chat_page or "enterkeyhint=\"send\"" not in chat_page:
+        missing.append("English chat landing page missing the live chat workspace")
+    if "data-office-chat-page" not in chat_es or "enterkeyhint=\"send\"" not in chat_es:
+        missing.append("Spanish chat landing page missing the live chat workspace")
+    book_heading = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
+    book_heading_es = (SITE / "es/visita/chat/reservar/index.html").read_text(encoding="utf-8")
+    if "Request a new patient appointment" not in book_heading:
+        missing.append("English appointment page heading was not updated")
+    if "Solicitar una cita de paciente nuevo" not in book_heading_es:
+        missing.append("Spanish appointment page heading was not updated")
     ask_page = (SITE / "patients/ask/index.html").read_text(encoding="utf-8")
     if 'data-ask-phones' not in ask_page or 'tel:+18014654490' not in ask_page:
         missing.append("Ask page missing phone fallback")
@@ -1571,6 +1589,8 @@ def check_links(pages: list[dict]) -> None:
             missing.append(f"{rel} homepage About box still links to careers")
     difference = (SITE / "visit/comfort/index.html").read_text(encoding="utf-8")
     difference_es = (SITE / "es/visita/comodidad/index.html").read_text(encoding="utf-8")
+    difference_main = difference.split("<main", 1)[-1].split("</main>", 1)[0]
+    difference_main_es = difference_es.split("<main", 1)[-1].split("</main>", 1)[0]
     for phrase in (
         "Guaranteed on-time appointments",
         "affordable treatment options",
@@ -1586,10 +1606,11 @@ def check_links(pages: list[dict]) -> None:
         ">Comfort</h2>",
         ">Value</h2>",
         ">Excellence</h2>",
-        "Our promise",
     ):
         if phrase not in difference:
             missing.append(f"How we are different missing {phrase}")
+    if "These are the promises we make to every family." in difference_main or 'class="promise-grid"' in difference_main:
+        missing.append("How we are different still includes Our promise")
     for phrase in (
         "Citas puntuales garantizadas",
         "opciones de tratamiento asequibles",
@@ -1605,10 +1626,33 @@ def check_links(pages: list[dict]) -> None:
         ">Comodidad</h2>",
         ">Valor</h2>",
         ">Excelencia</h2>",
-        "Nuestra promesa",
     ):
         if phrase not in difference_es:
             missing.append(f"Spanish difference page missing {phrase}")
+    if "Estas son las promesas que hacemos a cada familia." in difference_main_es or 'class="promise-grid"' in difference_main_es:
+        missing.append("Spanish difference page still includes Nuestra promesa")
+    promise_page = (SITE / "about/our-promise/index.html").read_text(encoding="utf-8")
+    promise_es = (SITE / "es/nosotros/nuestra-promesa/index.html").read_text(encoding="utf-8")
+    if "Our promise" not in promise_page or "These are the promises we make to every family." not in promise_page:
+        missing.append("Our promise page is missing its heading or intro")
+    if "Nuestra promesa" not in promise_es or "Estas son las promesas que hacemos a cada familia." not in promise_es:
+        missing.append("Spanish promise page is missing its heading or intro")
+    if (SITE / "about/approach/index.html").exists() or (SITE / "es/nosotros/enfoque/index.html").exists():
+        approach_en = (SITE / "about/approach/index.html").read_text(encoding="utf-8") if (SITE / "about/approach/index.html").exists() else ""
+        if "This page has moved" not in approach_en:
+            missing.append("Our approach page is still published")
+    contact_page = (SITE / "contact/index.html").read_text(encoding="utf-8")
+    contact_es = (SITE / "es/contacto/index.html").read_text(encoding="utf-8")
+    if 'class="hours-glance"' in contact_page.split("<main", 1)[-1]:
+        missing.append("English locations page still has the separate office hours box")
+    if 'class="hours-glance"' in contact_es.split("<main", 1)[-1]:
+        missing.append("Spanish locations page still has the separate office hours box")
+    reviews_page = (SITE / "about/reviews/index.html").read_text(encoding="utf-8")
+    reviews_es = (SITE / "es/nosotros/resenas/index.html").read_text(encoding="utf-8")
+    if "These are our most recent reviews." not in reviews_page or "These are live" not in reviews_page:
+        missing.append("English reviews page missing recency line or live badge")
+    if "Estas son nuestras reseñas más recientes." not in reviews_es or "En vivo" not in reviews_es:
+        missing.append("Spanish reviews page missing recency line or live badge")
     baird = (SITE / "about/team/robert-baird/index.html").read_text(encoding="utf-8")
     baird_es = (SITE / "es/nosotros/equipo/robert-baird/index.html").read_text(encoding="utf-8")
     if "loves working with children (he has 4)" not in baird or "takes referrals from other dentists and invested in specialist equipment" not in baird:
@@ -1638,31 +1682,33 @@ def check_links(pages: list[dict]) -> None:
 def check_header() -> None:
     """The shared header drops the leaf and the desktop appointment button."""
     samples = (
-        ("index.html", "Payson office – ", "{name} office – ", "change"),
-        ("es/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
-        ("contact/payson/index.html", "Payson office – ", "{name} office – ", "change"),
-        ("es/contacto/payson/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
-        ("care/missing-teeth/implants/index.html", "Payson office – ", "{name} office – ", "change"),
-        ("es/cuidado/dientes-ausentes/implantes/index.html", "Oficina de Payson – ", "Oficina de {name} – ", "cambiar"),
-        ("services/implants.html", "Payson office – ", "{name} office – ", "change"),
+        ("index.html", "Choose office", "{name} office – ", "Clear"),
+        ("es/index.html", "Elegir oficina", "Oficina de {name} – ", "Limpiar"),
+        ("contact/payson/index.html", "Choose office", "{name} office – ", "Clear"),
+        ("es/contacto/payson/index.html", "Elegir oficina", "Oficina de {name} – ", "Limpiar"),
+        ("care/missing-teeth/implants/index.html", "Choose office", "{name} office – ", "Clear"),
+        ("es/cuidado/dientes-ausentes/implantes/index.html", "Elegir oficina", "Oficina de {name} – ", "Limpiar"),
+        ("services/implants.html", "Choose office", "{name} office – ", "Clear"),
     )
     problems = []
-    for rel, lead, pattern, word in samples:
+    for rel, lead, pattern, clear_word in samples:
         text = (SITE / rel).read_text(encoding="utf-8")
-        header = text.split("</header>", 1)[0]
+        header = text.split('<header class="site-header">', 1)[-1].split("</header>", 1)[0]
         if "office-switch-pic" in header or "data-office-pic" in header:
             problems.append(f"{rel} header still has the leaf control")
         expected = (
             '<span class="office-switch-lead" data-office-lead data-lead-pattern="'
             + pattern
-            + '">'
-            + lead
-            + "</span>"
+            + '" hidden></span>'
         )
         if expected not in header:
-            problems.append(f"{rel} header lead is not {lead!r}")
-        if f"<em>{word}</em>" not in header:
-            problems.append(f"{rel} header is missing italic {word}")
+            problems.append(f"{rel} header is missing the unselected office lead")
+        if f"<em>{lead}</em>" not in header:
+            problems.append(f"{rel} header is missing {lead!r}")
+        if "Payson office" in header or "Oficina de Payson" in header:
+            problems.append(f"{rel} header still defaults to Payson")
+        if f'data-office-clear hidden>{clear_word}</button>' not in header:
+            problems.append(f"{rel} header is missing {clear_word}")
         if 'class="btn desktop-only"' in header:
             problems.append(f"{rel} header still has the desktop appointment link")
         if 'class="header-locale"' not in header:
