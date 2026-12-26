@@ -607,6 +607,22 @@ ALTS = {
         "en": "Brass-framed mirror, a vase, and a sink in a Cascade treatment room",
         "es": "Espejo con marco de latón, un florero y un lavamanos en una sala de tratamiento de Cascade",
     },
+    "payson-lobby": {
+        "en": "Payson lobby with the Cascade Family Dental sign, a stone fireplace, and blue sofas",
+        "es": "Sala de Payson con el letrero de Cascade Family Dental, una chimenea de piedra y sofás azules",
+    },
+    "payson-reception": {
+        "en": "Payson reception desk with a stone front and pendant lights",
+        "es": "Mostrador de recepción de Payson con frente de piedra y lámparas colgantes",
+    },
+    "payson-exterior": {
+        "en": "Payson storefront with the Cascade Family Dental sign",
+        "es": "Fachada de Payson con el letrero de Cascade Family Dental",
+    },
+    "payson-playroom": {
+        "en": "Payson kids play room with a slide and playhouse",
+        "es": "Sala de juegos de Payson con resbaladilla y casita",
+    },
 }
 
 FORM_LINKS = {
@@ -3700,16 +3716,57 @@ def render_doctor(item):
 
 def render_giving(ctx):
     if ctx.lang == "en":
-        paras = [
-            "Cascade is part of Utah County, not only a place that treats teeth. With patients’ support, the practice has contributed to local causes.",
-            "Local causes include Give Kids A Smile, the Utah Food Bank, local HOSA clubs, local FFA, Tintic High School sports, Payson city events, Santaquin parks and recreation, and the Payson chamber.",
+        intro = "Cascade is part of Utah County, not only a place that treats teeth. With patients’ support, the practice has contributed to local causes."
+        causes_h = "Local Causes Include"
+        causes = [
+            "Give Kids a Smile",
+            "Utah Food Bank",
+            "Recovery Support Services (RSS) through Wasatch Behavioral Health (post-rehab vouchers for dental care, sober housing, work clothes, and transportation)",
+            "Utah's Targeted Adult Medicaid dental benefit (Project FLOSS) for people in substance use recovery",
+            "We work with all local residential homes",
+            "Local HOSA clubs",
+            "Local FFA",
+            "Tintic High School sports",
+            "Payson city events",
+            "Santaquin parks and recreation",
+            "The Payson chamber",
         ]
+        va = "Cascade Family Dental is the only office certified and endorsed by the VA."
+        trips_h = "Humanitarian trips"
+        trips = "Our staff goes multiple times a year to different humanitarian locations across the world, including Vietnam, Bhutan, Guatemala, Africa, and Mexico."
+        total = "In the last year (as of December 2026), we provided $387,273 in service."
     else:
-        paras = [
-            "Cascade es parte del condado de Utah, no solo un lugar que trata dientes. Con el apoyo de los pacientes, la práctica ha contribuido a causas locales.",
-            "Las causas locales incluyen Give Kids A Smile, el Utah Food Bank, clubes locales de HOSA, FFA local, deportes de Tintic High School, eventos de la ciudad de Payson, parques y recreación de Santaquin, y la cámara de Payson.",
+        intro = "Cascade es parte del condado de Utah, no solo un lugar que trata dientes. Con el apoyo de los pacientes, la práctica ha contribuido a causas locales."
+        causes_h = "Las causas locales incluyen"
+        causes = [
+            "Give Kids a Smile",
+            "Utah Food Bank",
+            "Recovery Support Services (RSS) a través de Wasatch Behavioral Health (vales después de la rehabilitación para cuidado dental, vivienda sobria, ropa de trabajo y transporte)",
+            "El beneficio dental de Medicaid para adultos específicos de Utah (Project FLOSS) para personas en recuperación del uso de sustancias",
+            "Trabajamos con todos los hogares residenciales locales",
+            "Clubes locales de HOSA",
+            "FFA local",
+            "Deportes de Tintic High School",
+            "Eventos de la ciudad de Payson",
+            "Parques y recreación de Santaquin",
+            "La cámara de Payson",
         ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>')
+        va = "Cascade Family Dental es la única oficina certificada y respaldada por el VA."
+        trips_h = "Viajes humanitarios"
+        trips = "Nuestro personal va varias veces al año a distintos lugares humanitarios alrededor del mundo, incluyendo Vietnam, Bután, Guatemala, África y México."
+        total = "En el último año (hasta diciembre de 2026), brindamos $387,273 en servicio."
+    items = "".join(f"<li>{e(item)}</li>" for item in causes)
+    gallery_keys = ["payson-lobby", "payson-reception", "payson-exterior", "payson-playroom"]
+    gallery = (
+        '<div class="gallery">'
+        + "".join(ctx.figure(k, "(max-width: 700px) 100vw, 46vw") for k in gallery_keys)
+        + "</div>"
+    )
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}'
+        f"<h2>{e(causes_h)}</h2><ul>{items}</ul>"
+        f"{p(va)}<h2>{e(trips_h)}</h2>{p(trips)}{p(total)}</div>{gallery}"
+    )
 
 
 def render_reviews(ctx):
