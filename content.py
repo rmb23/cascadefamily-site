@@ -2298,7 +2298,7 @@ def render_schedule(ctx, preset):
         f'<form class="ask-chat" data-ask-chat data-chat-composer hidden data-topic="{topic}">'
         f'<div class="ask-log" role="log" aria-live="polite"></div>'
         f'<div class="chat-composer">'
-        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
+        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required enterkeyhint="send" placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
         f'{chat_actions(en, "Send" if en else "Enviar", "ask-speech-note")}</div></form>'
     )
     return section(
@@ -2446,13 +2446,13 @@ def book_chat_form(ctx) -> str:
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>{e(email)} <span class="field-hint">({e(reach)})</span><input name="email" type="email" autocomplete="email"></label>
         <div class="chat-composer">
-        <label class="chat-composer-field"><span class="sr">{e(message)}</span><textarea name="message" rows="1" placeholder="{e(message)}"></textarea></label>
+        <label class="chat-composer-field"><span class="sr">{e(message)}</span><textarea name="message" rows="1" enterkeyhint="send" placeholder="{e(message)}"></textarea></label>
         {chat_actions(en, send, "book-start-speech-note")}
         </div>
         <p class="book-status" data-book-status role="status"></p>
       </form>
         <form class="book-reply chat-composer" data-book-reply hidden>
-        <label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>
+        <label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required enterkeyhint="send" placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>
         {chat_actions(en, "Send" if en else "Enviar", "book-speech-note")}
       </form></div>'''
 
@@ -2571,13 +2571,13 @@ def render_emma_change(ctx):
         f'<label>{e(phone)}<input name="phone" type="tel" autocomplete="tel" required></label>'
         f'<label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>'
         f'<div class="chat-composer">'
-        f'<label class="chat-composer-field change-detail"><span class="sr">{e(detail)}</span><textarea name="message" rows="1" required placeholder="{e(detail)}"></textarea></label>'
+        f'<label class="chat-composer-field change-detail"><span class="sr">{e(detail)}</span><textarea name="message" rows="1" required enterkeyhint="send" placeholder="{e(detail)}"></textarea></label>'
         f'{chat_actions(en, send, "change-speech-note")}'
         f'</div>'
         f'<p class="book-status" data-book-status role="status"></p>'
         f'</form>'
         f'<form class="book-reply chat-composer" data-book-reply hidden>'
-        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
+        f'<label class="chat-composer-field"><span class="sr">{e("Your message" if en else "Su mensaje")}</span><textarea name="message" rows="1" required enterkeyhint="send" placeholder="{e("Your message" if en else "Su mensaje")}"></textarea></label>'
         f'{chat_actions(en, "Send" if en else "Enviar", "book-speech-note")}'
         f'</form></div></article>'
     )
@@ -2613,7 +2613,7 @@ def emma_chat(ctx, with_message=False) -> str:
     actions = f'<button class="btn" type="submit">{e(send)}</button>'
     if with_message:
         label = "Your question" if en else "Su pregunta"
-        question = f'<label>{e(label)}<textarea name="message" required></textarea></label>'
+        question = f'<label>{e(label)}<textarea name="message" required enterkeyhint="send"></textarea></label>'
         actions = chat_actions(en, send, "emma-speech-note")
     return (
         f'<div class="emma-chat" data-emma-chat hidden>'
