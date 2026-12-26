@@ -27,7 +27,7 @@ The build copies that value into `site/assets/js/payment.js` as `PAYMENT_PORTAL_
 
 ## Photos
 
-Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the original width). EXIF was already stripped in the supplied files. Springville’s 2012 photos are not copied into the site. Payson has no approved photo, so those slots are a leaf mark.
+Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the original width). EXIF was already stripped in the supplied files. Springville’s 2012 photos are not copied into the site. Office cards and office pages now use Google listing photos for Payson and Springville, so no office slot is a leaf mark.
 
 | Photo | English | Spanish | Where |
 |---|---|---|---|
@@ -37,7 +37,12 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 | spanish-fork-reception-01 | both Spanish Fork pages | both | Gallery. |
 | spanish-fork-operatory-01 | both Spanish Fork pages, and `/about/` | matching Spanish pages | Gallery, and the About page accent. |
 | spanish-fork-hallway-01 | both Spanish Fork pages | both | Gallery. |
-| payson-lobby, payson-reception, payson-exterior, payson-playroom | `/about/giving-back/` | `/es/nosotros/comunidad/` | Giving back gallery. Owner-posted Payson office photos. |
+| payson-lobby | `/about/giving-back/`, homepage and Contact office cards, both Payson pages | `/es/nosotros/comunidad/`, Spanish homepage and Contact, both Spanish Payson pages | Giving back gallery, Payson card, and the Payson office-page hero. Owner-posted Payson Google photo. |
+| payson-playroom | `/about/giving-back/`, both Payson pages | matching Spanish pages | Giving back gallery, and the Payson “Inside the office” gallery. Owner-posted Payson Google photo. |
+| payson-hallway | both Payson pages | both | Payson “Inside the office” gallery. Owner-posted Payson Google photo. |
+| springville-reception | `/about/giving-back/`, both Springville pages | matching Spanish pages | Giving back gallery and the Springville “Inside the office” gallery. Springville reception desk; it was first published as a Payson photo. |
+| springville-lobby | homepage and Contact office cards, both Springville pages | matching Spanish pages | Springville card, and the Springville office-page hero. Springville Google photo. |
+| springville-operatory | both Springville pages | both | Springville “Inside the office” gallery. Springville Google photo. |
 | general-detail-pendants-01 | `/care/` | `/es/cuidado/` | Accent beside the Care introduction. |
 | general-detail-mirror-01 | unused after Our approach was removed | | The empty approach page is redirected to About us. |
 
@@ -66,7 +71,6 @@ Web JPEGs are resized again at build time (480, 768, 1100, 1600, and the origina
 
 ## Placeholders still open
 
-- Springville photography. Payson office photos are on the Giving back page.
 - Remaining doctor biographies and portraits.
 - Open Dental payment portal URL.
 - Online form submission and online booking.

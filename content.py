@@ -611,18 +611,39 @@ ALTS = {
         "en": "Payson lobby with the Cascade Family Dental sign, a stone fireplace, and blue sofas",
         "es": "Sala de Payson con el letrero de Cascade Family Dental, una chimenea de piedra y sofás azules",
     },
-    "payson-reception": {
-        "en": "Payson reception desk with a stone front and pendant lights",
-        "es": "Mostrador de recepción de Payson con frente de piedra y lámparas colgantes",
+    "payson-hallway": {
+        "en": "Payson hallway with a stone wall, a console table, and brass sconces",
+        "es": "Pasillo de Payson con una pared de piedra, una consola y apliques de latón",
     },
-    "payson-exterior": {
-        "en": "Payson storefront with the Cascade Family Dental sign",
-        "es": "Fachada de Payson con el letrero de Cascade Family Dental",
+    "springville-lobby": {
+        "en": "Springville reception desk with a stacked-stone front and pendant lights, beside the kids play area",
+        "es": "Mostrador de recepción de Springville con frente de piedra y lámparas colgantes, junto al área de juegos",
+    },
+    "springville-reception": {
+        "en": "Springville reception desk with a stone front and pendant lights",
+        "es": "Mostrador de recepción de Springville con frente de piedra y lámparas colgantes",
+    },
+    "springville-operatory": {
+        "en": "Springville treatment room with a dental chair, a wall-mounted screen, and a round mirror",
+        "es": "Sala de tratamiento de Springville con un sillón dental, una pantalla en la pared y un espejo redondo",
     },
     "payson-playroom": {
         "en": "Payson kids play room with a slide and playhouse",
         "es": "Sala de juegos de Payson con resbaladilla y casita",
     },
+}
+
+OFFICE_CARD_PHOTOS = {
+    "payson": "payson-lobby",
+    "spanish-fork": "lobby-01",
+    "springville": "springville-lobby",
+}
+
+# Each office page: hero photo, then the "Inside the office" gallery.
+OFFICE_PAGE_PHOTOS = {
+    "payson": ("payson-lobby", ["payson-playroom", "payson-hallway"]),
+    "spanish-fork": ("lobby-01", ["lobby-02", "reception-01", "operatory-01", "hallway-01"]),
+    "springville": ("springville-lobby", ["springville-reception", "springville-operatory"]),
 }
 
 FORM_LINKS = {
@@ -1723,10 +1744,7 @@ def render_home(ctx):
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        if office["id"] == "spanish-fork":
-            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
-        else:
-            media = '<div class="leaf-panel" aria-hidden="true"></div>'
+        media = ctx.img(OFFICE_CARD_PHOTOS[office["id"]], "(max-width: 700px) 100vw, 340px")
         cards.append(
             f'<a class="card office-card" data-office-id="{office_form_id(office)}" href="{ctx.a(url)}">{media}<h3>{e(office["name"])}</h3>'
             f'<p>{e(office["phone"])}</p></a>'
@@ -1839,10 +1857,7 @@ def render_home(ctx):
     office_html = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        if office["id"] == "spanish-fork":
-            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
-        else:
-            media = '<div class="leaf-panel" aria-hidden="true"></div>'
+        media = ctx.img(OFFICE_CARD_PHOTOS[office["id"]], "(max-width: 700px) 100vw, 340px")
         maps = office["map"]
         office_html.append(
             f'<article class="card office-card" data-office-hours data-office-id="{office_form_id(office)}">'
@@ -1986,10 +2001,7 @@ def render_contact(ctx):
     cards = []
     for office in OFFICES:
         url = f'/contact/{office["id"]}/' if ctx.lang == "en" else f'/es/contacto/{office["id"]}/'
-        if office["id"] == "spanish-fork":
-            media = ctx.img("lobby-01", "(max-width: 700px) 100vw, 340px")
-        else:
-            media = ctx.placeholder(office["name"])
+        media = ctx.img(OFFICE_CARD_PHOTOS[office["id"]], "(max-width: 700px) 100vw, 340px")
         near = office["near_en"] if ctx.lang == "en" else office["near_es"]
         hours = "".join(
             f'<p class="loc-hours"><span>{e(day)}</span> <span>{e(when)}</span></p>'
@@ -2015,9 +2027,9 @@ def render_office(office):
         near = office["near_en"] if ctx.lang == "en" else office["near_es"]
         directions = "Directions" if ctx.lang == "en" else "Cómo llegar"
         email_l = "Email" if ctx.lang == "en" else "Correo"
-        if office["id"] == "spanish-fork":
-            hero = f'<div class="page-hero">{ctx.img("lobby-01", "(max-width: 900px) 100vw, 1120px", eager=True)}</div>'
-            gallery_keys = ["lobby-02", "reception-01", "operatory-01", "hallway-01"]
+        if office["id"] in OFFICE_PAGE_PHOTOS:
+            hero_key, gallery_keys = OFFICE_PAGE_PHOTOS[office["id"]]
+            hero = f'<div class="page-hero">{ctx.img(hero_key, "(max-width: 900px) 100vw, 1120px", eager=True)}</div>'
             gallery = '<div class="gallery">' + "".join(ctx.figure(k, "(max-width: 700px) 100vw, 46vw") for k in gallery_keys) + "</div>"
             gallery_h = "Inside the office" if ctx.lang == "en" else "Dentro de la oficina"
         else:
@@ -3756,10 +3768,10 @@ def render_giving(ctx):
         trips = "Nuestro personal va varias veces al año a distintos lugares humanitarios alrededor del mundo, incluyendo Vietnam, Bután, Guatemala, África y México."
         total = "En el último año (hasta diciembre de 2026), brindamos $387,273 en servicio."
     items = "".join(f"<li>{e(item)}</li>" for item in causes)
-    gallery_keys = ["payson-lobby", "payson-reception", "payson-exterior", "payson-playroom"]
+    gallery_keys = ["payson-lobby", "payson-playroom", "springville-reception"]
     gallery = (
-        '<div class="gallery">'
-        + "".join(ctx.figure(k, "(max-width: 700px) 100vw, 46vw") for k in gallery_keys)
+        '<div class="gallery gallery-three">'
+        + "".join(ctx.figure(k, "(max-width: 700px) 100vw, 31vw") for k in gallery_keys)
         + "</div>"
     )
     return section(

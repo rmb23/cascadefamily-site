@@ -136,7 +136,7 @@ class Ctx:
             f"{self.a('/assets/photos/' + name)} {width}w" for width, name in meta["srcset"]
         )
         webp_srcset = ", ".join(
-            f"{self.a('/assets/photos/' + Path(name).with_suffix('.webp').name)} {width}w"
+            f"{self.a('/assets/photos/' + Path(name).with_suffix('.webp').as_posix())} {width}w"
             for width, name in meta["srcset"]
         )
         loading = "eager" if eager else "lazy"
@@ -327,13 +327,20 @@ def prepare_assets() -> None:
             resized.save(SITE / "assets/photos" / f"{key}-{target}.webp", "WEBP", quality=78, method=6)
             srcset.append((target, filename))
         PHOTO_META[key] = {"w": width, "h": height, "src": srcset[-1][1], "srcset": srcset}
-    payson_src = ROOT / "assets" / "photos" / "payson-owner"
-    payson_dest = SITE / "assets/photos/payson-owner"
-    payson_dest.mkdir(parents=True, exist_ok=True)
-    for key in ("payson-lobby", "payson-reception", "payson-exterior", "payson-playroom"):
-        src = payson_src / f"{key}.jpg"
+    office_src = ROOT / "assets" / "photos" / "office-google"
+    office_dest = SITE / "assets/photos/office-google"
+    office_dest.mkdir(parents=True, exist_ok=True)
+    for key in (
+        "payson-lobby",
+        "payson-playroom",
+        "payson-hallway",
+        "springville-lobby",
+        "springville-reception",
+        "springville-operatory",
+    ):
+        src = office_src / f"{key}.jpg"
         if not src.is_file():
-            raise SystemExit(f"Missing Payson owner photo: {src}")
+            raise SystemExit(f"Missing office Google photo: {src}")
         image = Image.open(src).convert("RGB")
         width, height = image.size
         srcset = []
@@ -342,10 +349,10 @@ def prepare_assets() -> None:
                 continue
             ratio = target / width
             resized = image.resize((target, round(height * ratio)), Image.Resampling.LANCZOS)
-            filename = f"payson-owner/{key}-{target}.jpg"
+            filename = f"office-google/{key}-{target}.jpg"
             resized.save(SITE / "assets/photos" / filename, "JPEG", quality=82, optimize=True)
             resized.save(
-                SITE / "assets/photos" / f"payson-owner/{key}-{target}.webp",
+                SITE / "assets/photos" / f"office-google/{key}-{target}.webp",
                 "WEBP",
                 quality=78,
                 method=6,
@@ -1373,7 +1380,10 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Home hero missing")
     if not (SITE / "assets/hero-mother-daughter.jpg").is_file():
         missing.append("Home hero photo missing")
-    if "springville-" in home or "springville-lobby" in str(files):
+    # The 2012 Springville photos (springville-lobby-01, springville-reception-01, springville-signage-*) stay unpublished.
+    # The current Springville Google photos are named springville-lobby, springville-reception, and springville-operatory.
+    old_springville = re.compile(r"springville-(?:lobby-0|reception-0|signage)")
+    if old_springville.search(home) or old_springville.search(" ".join(str(f) for f in files)):
         missing.append("Springville 2012 photo was published")
     es_home = (SITE / "es/index.html").read_text(encoding="utf-8")
     if "hero-photo" not in es_home or "hero-1400.webp" not in es_home or "hero-watermark" in es_home or "lobby-03" in es_home:
