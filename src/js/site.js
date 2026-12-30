@@ -2151,7 +2151,7 @@
     var OFFICES = {"payson": "Payson", "springville": "Springville", "spanish fork": "Spanish Fork"};
     var OFFICE_ORDER = ["Payson", "Spanish Fork", "Springville"];
     var gapText = box.getAttribute("data-slots-gap") || "No openings this week";
-    var SEARCH_MS = 3500;
+    var SEARCH_MS = 1000;
     var searchStarted = Date.now();
     var revealed = false;
 
@@ -3066,7 +3066,7 @@
       return start.toISOString();
     }
 
-    var SEARCH_MS = 4000;
+    var SEARCH_MS = 1000;
     var searchStarted = Date.now();
     function afterSearch(fn) {
       var wait = Math.max(0, SEARCH_MS - (Date.now() - searchStarted));
