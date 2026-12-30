@@ -2139,6 +2139,7 @@
     var mocking = (host === "localhost" || host === "127.0.0.1" || host === "[::1]") && params.get("mockslots") === "1";
     var slots = [];
     var haveData = false;
+    var liveFresh = false;
     var pulling = false;
     var REFRESH_MS = 60000;
     var FETCH_MS = 45000;
@@ -2354,11 +2355,17 @@
       }
     }
 
+    function setLive(on) {
+      liveFresh = !!on;
+      if (!live) return;
+      live.hidden = !liveFresh;
+    }
+
     function showEmpty() {
       haveData = false;
       slots = [];
       hideList();
-      if (live) live.hidden = true;
+      setLive(false);
       if (none) none.hidden = true;
       if (empty) empty.hidden = false;
     }
@@ -2367,7 +2374,7 @@
       if (haveData && revealed) return;
       if (empty) empty.hidden = true;
       if (none) none.hidden = true;
-      if (live) live.hidden = true;
+      setLive(false);
       if (staticList) staticList.hidden = true;
       if (loading) loading.hidden = false;
       if (skel) skel.hidden = false;
@@ -2377,7 +2384,7 @@
       if (loading) loading.hidden = true;
       if (skel) skel.hidden = true;
       if (empty) empty.hidden = true;
-      if (live) live.hidden = false;
+      setLive(liveFresh);
       if (sampleEl) sampleEl.hidden = !mocking;
       if (staticList) staticList.hidden = false;
     }
@@ -2504,17 +2511,19 @@
       } catch (error) {}
     }
 
-    function apply(feed) {
+    function apply(feed, fromLive) {
       if (!feed) {
         if (!haveData) showEmpty();
         return;
       }
       haveData = true;
+      setLive(!!fromLive && !mocking);
       paintUpdated(feed.updated);
       var prev = signature(slots);
       var nextSig = signature(feed.slots);
       if (prev && prev === nextSig) {
         paintUpdated(feed.updated);
+        showList();
         return;
       }
       slots = feed.slots;
@@ -2632,24 +2641,24 @@
         });
     }
 
-    function reveal(feed) {
+    function reveal(feed, fromLive) {
       var wait = Math.max(0, SEARCH_MS - (Date.now() - searchStarted));
       window.setTimeout(function () {
         revealed = true;
-        apply(feed);
+        apply(feed, fromLive);
       }, wait);
     }
 
-    function accept(feed) {
+    function accept(feed, fromLive) {
       writeCache(feed);
-      if (!revealed) reveal(feed);
-      else apply(feed);
+      if (!revealed) reveal(feed, fromLive);
+      else apply(feed, fromLive);
     }
 
     function pull() {
       if (mocking) {
         var sample = adaptSlots(mockPayload());
-        if (sample) accept(sample);
+        if (sample) accept(sample, false);
         return;
       }
       if (!endpoint) {
@@ -2658,16 +2667,17 @@
       }
       if (document.hidden || pulling) return;
       pulling = true;
-      showLoading();
+      if (!haveData) showLoading();
       var failures = 0;
       function giveUp() {
         pulling = false;
+        setLive(false);
         if (!haveData) showEmpty();
       }
       function attempt() {
         fetchOnce().then(function (feed) {
           pulling = false;
-          accept(feed);
+          accept(feed, true);
         }).catch(function (error) {
           failures += 1;
           if (failures > RETRY_LIMIT) {
@@ -2908,7 +2918,7 @@
       window.setTimeout(function () {
         if (!revealed) {
           revealed = true;
-          apply(remembered);
+          apply(remembered, false);
         }
       }, SEARCH_MS);
     }
@@ -2974,7 +2984,7 @@
       return map.weekday + " " + map.month + " " + map.day + ", " + map.hour + ":" + map.minute + " " + map.dayPeriod;
     }
 
-    function paint(slots) {
+    function paint(slots, fromLive) {
       widgets.forEach(function (widget) {
         var list = widget.querySelector("[data-next-list]");
         var status = widget.querySelector("[data-next-status]");
@@ -3028,7 +3038,7 @@
           if (mocking) status.textContent = lang === "es" ? "Muestra" : "Sample";
         }
         var live = widget.querySelector("[data-next-live]");
-        if (live) live.hidden = false;
+        if (live) live.hidden = !fromLive;
       });
     }
 
@@ -3069,7 +3079,7 @@
           {office: "Payson", start: shiftFuture("2026-12-17T15:00:00Z"), provider_type: "hygienist"},
           {office: "Springville", start: shiftFuture("2026-12-17T16:00:00Z"), provider_type: "hygienist"},
           {office: "Spanish Fork", start: shiftFuture("2026-12-18T15:00:00Z"), provider_type: "hygienist"}
-        ]}) || []);
+        ]}) || [], false);
       });
       return;
     }
@@ -3090,7 +3100,7 @@
         if (!slots) throw new Error("shape");
         afterSearch(function () {
           if (!slots.length) showEmpty();
-          else paint(slots);
+          else paint(slots, true);
         });
       })
       .catch(function () {

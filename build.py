@@ -1719,10 +1719,14 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish locations page still has the separate office hours box")
     reviews_page = (SITE / "about/reviews/index.html").read_text(encoding="utf-8")
     reviews_es = (SITE / "es/nosotros/resenas/index.html").read_text(encoding="utf-8")
-    if "These are our most recent reviews." not in reviews_page or "These are live" not in reviews_page:
-        missing.append("English reviews page missing recency line or live badge")
-    if "Estas son nuestras reseñas más recientes." not in reviews_es or "En vivo" not in reviews_es:
-        missing.append("Spanish reviews page missing recency line or live badge")
+    if "These are our most recent reviews." not in reviews_page:
+        missing.append("English reviews page missing recency line")
+    if "Estas son nuestras reseñas más recientes." not in reviews_es:
+        missing.append("Spanish reviews page missing recency line")
+    if 'data-reviews-live hidden' not in reviews_page or 'aria-label="Live data"' not in reviews_page:
+        missing.append("English reviews page missing the hidden Live pill for stored reviews")
+    if 'data-reviews-live hidden' not in reviews_es or 'aria-label="Live data"' not in reviews_es:
+        missing.append("Spanish reviews page missing the hidden Live pill for stored reviews")
     baird = (SITE / "about/team/robert-baird/index.html").read_text(encoding="utf-8")
     baird_es = (SITE / "es/nosotros/equipo/robert-baird/index.html").read_text(encoding="utf-8")
     if "loves working with children (he has 4)" not in baird or "takes referrals from other dentists and invested in specialist equipment" not in baird:
