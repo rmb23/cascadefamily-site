@@ -1912,3 +1912,23 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
   body.is-home .nav-panel,
   body:not(.is-home) .nav-panel{inset:auto 0 0;top:var(--header-h, 120px)}
 }
+/* BEGIN TRIAL: navy fill for nested homepage sub-boxes (2026-12-30).
+   Remove this entire block to revert. Main boxes and page background stay charcoal. */
+:root{
+  --navy:#26364A;
+}
+.home-link-list a,
+.home-link-list button,
+.home-link-list .soon{
+  background-color:var(--navy);
+  color:var(--ivory);
+}
+.home-link-box .home-link-list li > a:hover,
+.home-link-box .home-link-list li > a:focus-visible,
+.home-link-box .home-link-list li > button:hover,
+.home-link-box .home-link-list li > button:focus-visible{
+  background-color:var(--navy);
+  color:var(--gold-300);
+  border-color:var(--gold);
+}
+/* END TRIAL */
