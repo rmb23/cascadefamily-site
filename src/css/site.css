@@ -1917,18 +1917,10 @@ body.is-home .logo{flex:1 0 100%;justify-content:center;margin:8px 0 0}
 :root{
   --navy:#26364A;
 }
-.home-link-list a,
-.home-link-list button,
-.home-link-list .soon{
+.home-link-list a:hover,
+.home-link-list a:focus-visible,
+.home-link-list button:hover,
+.home-link-list button:focus-visible{
   background-color:var(--navy);
-  color:var(--ivory);
-}
-.home-link-box .home-link-list li > a:hover,
-.home-link-box .home-link-list li > a:focus-visible,
-.home-link-box .home-link-list li > button:hover,
-.home-link-box .home-link-list li > button:focus-visible{
-  background-color:var(--navy);
-  color:var(--gold-300);
-  border-color:var(--gold);
 }
 /* END TRIAL */
