@@ -1073,7 +1073,7 @@ def home_videos(ctx) -> str:
         f'<article class="meet-clip">'
         f'<div class="clip-player">'
         f'<video class="clip-video" muted loop playsinline preload="none" tabindex="0" '
-        f'poster="{ctx.a("/assets/img/dr-clark-poster.jpg")}" width="720" height="1280" '
+        f'poster="{ctx.a("/assets/img/dr-clark-poster.webp")}" width="720" height="1280" '
         f'data-src="{ctx.a("/assets/video/dr-clark.mp4")}" '
         f'data-play-label="{e(play)}" data-pause-label="{e(pause)}" aria-label="{e(play)}">'
         f'</video>'
@@ -1094,8 +1094,12 @@ def home_videos(ctx) -> str:
     for url, caption, _kind in clips:
         cards.append(
             f'<article class="meet-clip">'
-            f'<blockquote class="instagram-media" data-instgrm-permalink="{e(url)}" data-instgrm-version="14">'
-            f'<a href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a></blockquote>'
+            f'<a class="yt-play ig-play" href="{e(url)}" target="_blank" rel="noopener" aria-label="{e(watch_ig)}">'
+            f'<picture><source type="image/webp" srcset="{ctx.a("/assets/video/winward-reel.webp")}">'
+            f'<img src="{ctx.a("/assets/video/winward-reel.webp")}" alt="" width="360" height="640" loading="lazy" decoding="async" '
+            f'data-poster-fallback="{ctx.a("/assets/video/winward-reel.jpg")}"></picture>'
+            f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 7.5v9l8-4.5-8-4.5z"/></svg>'
+            f'</a>'
             f'<p>{e(caption)}</p>'
             f'<a class="btn secondary" href="{e(url)}" target="_blank" rel="noopener">{e(watch_ig)}</a>'
             f'</article>'
@@ -1106,7 +1110,9 @@ def home_videos(ctx) -> str:
     cards.append(
         f'<article class="meet-clip">'
         f'<button type="button" class="yt-play" data-yt="NpMUQcGe2cg" aria-label="{e(play)}">'
-        f'<img src="{ctx.a("/assets/video/spanish-fork-opening.jpg")}" alt="" width="480" height="360" loading="lazy" decoding="async">'
+        f'<picture><source type="image/webp" srcset="{ctx.a("/assets/video/spanish-fork-opening.webp")}">'
+        f'<img src="{ctx.a("/assets/video/spanish-fork-opening.webp")}" alt="" width="480" height="360" loading="lazy" decoding="async" '
+        f'data-poster-fallback="{ctx.a("/assets/video/spanish-fork-opening.jpg")}"></picture>'
         f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 7.5v9l8-4.5-8-4.5z"/></svg>'
         f'</button>'
         f'<p>{e(yt_caption)}</p>'
@@ -1445,7 +1451,7 @@ def doctor_portrait(ctx, item):
         webp = photo.rsplit(".", 1)[0] + ".webp"
         return (
             f'<picture><source type="image/webp" srcset="{ctx.a("/assets/doctors/" + webp)}">'
-            f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96"></picture>'
+            f'<img class="doctor-photo{family}" src="{ctx.a("/assets/doctors/" + photo)}" alt="{e(alt)}" width="96" height="96" loading="lazy" decoding="async"></picture>'
         )
     return f'<div class="doctor-initials" aria-hidden="true">{e(item["initials"])}</div>'
 
@@ -1549,7 +1555,7 @@ def hero_visual(ctx) -> str:
             media = (
                 f'<button type="button" class="hero-video-open" data-hero-open aria-label="{e(play)}">'
                 f'<picture><source type="image/webp" srcset="{ctx.a("/assets/img/dr-clark-poster.webp")}">'
-                f'<img class="hero-photo" src="{ctx.a("/assets/img/dr-clark-poster.jpg")}" alt="" '
+                f'<img class="hero-photo" src="{ctx.a("/assets/img/dr-clark-poster.webp")}" alt="" '
                 f'width="720" height="1280" loading="lazy" decoding="async"></picture></button>'
             )
         else:
@@ -1880,9 +1886,6 @@ def render_home(ctx):
     <div class="hero-frame">{hero_visual(ctx)}</div>
   </div>
 </section>
-<section class="section doorways" id="patient-tools"><div class="wrap">
-  <div class="home-trio">{home_menu_columns(ctx)}</div>
-</div></section>
 <section class="section"><div class="wrap">
   {next_openings(ctx, limit=2)}
 </div></section>
@@ -1892,10 +1895,13 @@ def render_home(ctx):
   <div class="promise-grid home-promises">{promise_html}</div>
   <p class="section-more"><a href="{ctx.a(promise_url)}">{e(promise_link)}</a></p>
 </div></section>
+<section class="section doorways" id="patient-tools"><div class="wrap">
+  <div class="home-trio">{home_menu_columns(ctx)}</div>
+</div></section>
 <section class="section"><div class="wrap">
   <h2>{e(care_h)}</h2>
   <div class="care-grid">{care_html}</div>
-  <p class="ctas"><a class="btn secondary" href="{ctx.a(care_url)}">{e(see_care)}</a> <a class="btn" href="{ctx.a(cosmetic)}">{e(cosmetic_l)}</a></p>
+  <p class="ctas"><a class="btn" href="{ctx.a(book_url)}">{e(request)}</a> <a class="btn secondary" href="{ctx.a(care_url)}">{e(see_care)}</a> <a class="btn secondary" href="{ctx.a(cosmetic)}">{e(cosmetic_l)}</a></p>
 </div></section>
 {home_videos(ctx)}
 {home_reviews(ctx)}
@@ -4561,7 +4567,8 @@ def build_pages():
                [("Patient tools", "/tools/")], [("Herramientas", "/es/herramientas/")],
                render_np_prototype, prototype=True)
     add_simple("/", "/es/", "home",
-               "Cascade Family Dental", "Odontología familiar en Utah",
+               "Cascade Family Dental · Payson, Spanish Fork & Springville",
+               "Cascade Family Dental · Payson, Spanish Fork y Springville",
                "Family dentistry in Payson, Spanish Fork, and Springville, Utah. Personalized care, explained in plain words.",
                "Odontología familiar en Payson, Spanish Fork y Springville, Utah. Un cuidado personal, explicado con palabras claras.",
                [], [], render_home)

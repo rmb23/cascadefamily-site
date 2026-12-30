@@ -1519,6 +1519,17 @@
     document.body.classList.remove("input-focus");
   });
 
+  document.querySelectorAll("img[data-poster-fallback]").forEach(function (img) {
+    function useFallback() {
+      var fallback = img.getAttribute("data-poster-fallback");
+      if (!fallback || img.getAttribute("src") === fallback) return;
+      img.removeAttribute("data-poster-fallback");
+      img.src = fallback;
+    }
+    img.addEventListener("error", useFallback);
+    if (img.complete && img.naturalWidth === 0) useFallback();
+  });
+
   var igRoot = document.querySelector("[data-ig-gallery]");
   if (igRoot) {
     function titleInstagramFrame(frame) {
@@ -1633,7 +1644,12 @@
       var next = slides[1];
       if (!next) return;
       next.querySelectorAll("img").forEach(function (img) {
-        var src = img.currentSrc || img.getAttribute("src");
+        var picture = img.closest("picture");
+        var source = picture && picture.querySelector("source[type='image/webp']");
+        var srcset = source && source.getAttribute("srcset");
+        var src = "";
+        if (srcset) src = srcset.split(",")[0].trim().split(" ")[0];
+        if (!src) src = img.currentSrc || img.getAttribute("src");
         if (!src) return;
         var pre = new Image();
         pre.src = src;

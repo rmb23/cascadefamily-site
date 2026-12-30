@@ -7,12 +7,31 @@
 <meta name="description" content="Formularios de paciente nuevo y de membresía. Se envían por correo a la oficina.">
 <meta name="google-site-verification" content="8HqHola7sBNgBSqKlV7BMYnjMN-J8_hpSbUEmyL5XXM">
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQTJQY9B9G"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-DQTJQY9B9G');
+  (function(){
+    var loaded = false;
+    function loadGtag(){
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement("script");
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-DQTJQY9B9G";
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    function schedule(){
+      if ("requestIdleCallback" in window) requestIdleCallback(loadGtag, {timeout: 4000});
+      else setTimeout(loadGtag, 2500);
+    }
+    ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function(evt){
+      window.addEventListener(evt, loadGtag, {once: true, passive: true});
+    });
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule);
+  })();
 </script>
 
 <link rel="canonical" href="https://cascadefamily.com/es/visita/formularios/">
@@ -31,11 +50,11 @@
 <link rel="preload" href="../../../assets/fonts/kontora-regular.woff2" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="../../../assets/favicon.png" type="image/png">
 <script>(function(){var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);})();</script>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=b81e1c9b3-5807d126">
-<link rel="stylesheet" href="../../../assets/css/forms.css?v=b81e1c9b3-5807d126">
-<link rel="alternate" hreflang="en" href="../../../visit/forms/index.html">
-<link rel="alternate" hreflang="es" href="index.html">
-<link rel="alternate" hreflang="x-default" href="../../../visit/forms/index.html">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=4f4ce3af3-3220a49f">
+<link rel="stylesheet" href="../../../assets/css/forms.css?v=4f4ce3af3-3220a49f">
+<link rel="alternate" hreflang="en" href="https://cascadefamily.com/visit/forms/">
+<link rel="alternate" hreflang="es" href="https://cascadefamily.com/es/visita/formularios/">
+<link rel="alternate" hreflang="x-default" href="https://cascadefamily.com/visit/forms/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://cascadefamily.com/es/visita/formularios/#webpage", "url": "https://cascadefamily.com/es/visita/formularios/", "name": "Formulario para pacientes nuevos", "description": "Formularios de paciente nuevo y de membres\u00eda. Se env\u00edan por correo a la oficina.", "isPartOf": {"@id": "https://cascadefamily.com/#practice"}}, {"@type": "BreadcrumbList", "@id": "https://cascadefamily.com/es/visita/formularios/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://cascadefamily.com/es/"}, {"@type": "ListItem", "position": 2, "name": "Herramientas para pacientes", "item": "https://cascadefamily.com/es/herramientas/"}, {"@type": "ListItem", "position": 3, "name": "Formulario para pacientes nuevos", "item": "https://cascadefamily.com/es/visita/formularios/"}]}]}</script>
 </head>
 <body class="">
@@ -147,10 +166,10 @@
   <div class="ctas" style="flex-direction:column"><a class="btn" data-office-id="payson" href="tel:+18014654490">Payson · (801) 465-4490</a><a class="btn" data-office-id="spanish_fork" href="tel:+18017945428">Spanish Fork · (801) 794-5428</a><a class="btn" data-office-id="springville" href="tel:+18014916920">Springville · (801) 491-6920</a></div>
   <button class="btn" type="button" data-close-call>Cerrar</button>
 </dialog>
-<script src="../../../assets/js/office-hours.js?v=b81e1c9b3-5807d126" defer></script>
-<script src="../../../assets/js/chat-config.js?v=b81e1c9b3-5807d126" defer></script>
-<script src="../../../assets/js/site.js?v=b81e1c9b3-5807d126" defer></script>
-<script src="../../../assets/js/form-preview-map.js?v=b81e1c9b3-5807d126" defer></script><script src="../../../assets/js/form-guide.js?v=b81e1c9b3-5807d126" defer></script>
+<script src="../../../assets/js/office-hours.js?v=4f4ce3af3-3220a49f" defer></script>
+<script src="../../../assets/js/chat-config.js?v=4f4ce3af3-3220a49f" defer></script>
+<script src="../../../assets/js/site.js?v=4f4ce3af3-3220a49f" defer></script>
+<script src="../../../assets/js/form-preview-map.js?v=4f4ce3af3-3220a49f" defer></script><script src="../../../assets/js/form-guide.js?v=4f4ce3af3-3220a49f" defer></script>
 
 </body>
 </html>
