@@ -101,6 +101,8 @@
   .paper .qrow .seg{width:100%}
 }
 .guided{display:grid;gap:24px}
+/* Print/fill buttons sit above the two-column form, not in the first grid cell. */
+.guided > .form-option-bar{grid-column:1 / -1}
 .guided-ask,.guided-preview{min-width:0}
 .guided-moves{display:flex;gap:12px;margin:0 0 16px}
 .sheet-fold>summary{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px;padding:0;border:0;background:transparent;color:#5c5648;font:600 0.9rem var(--font-body);cursor:pointer}
