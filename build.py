@@ -169,17 +169,21 @@ class Ctx:
             webp_srcset = ", ".join(
                 f"{self.a(f'/assets/photos/{prefix}-{width}.webp')} {width}w" for width in widths
             )
-            fallback = self.a(f"/assets/photos/{prefix}-{widths[-1]}.jpg") if widths else self.a(path)
+            fallback = (
+                self.a(f"/assets/photos/{prefix}-{widths[-1]}.webp")
+                if widths
+                else self.a(path)
+            )
             sizes = "(max-width: 900px) 100vw, 50vw"
             return (
                 f'<picture><source type="image/webp" srcset="{webp_srcset}" sizes="{sizes}">'
-                f'<img class="hero-photo" src="{fallback}" srcset="{jpg_srcset}" sizes="{sizes}" '
+                f'<img class="hero-photo" src="{fallback}" srcset="{webp_srcset}" sizes="{sizes}" '
                 f'alt="{esc(alt)}" width="1800" height="1200" loading="lazy" decoding="async"></picture>'
             )
         webp = self.a(stem_path + ".webp")
         return (
             f'<picture><source type="image/webp" srcset="{webp}">'
-            f'<img class="hero-photo" src="{self.a(path)}" alt="{esc(alt)}" '
+            f'<img class="hero-photo" src="{webp}" alt="{esc(alt)}" '
             f'width="1800" height="1200" loading="lazy" decoding="async"></picture>'
         )
 
@@ -272,6 +276,18 @@ def prepare_assets() -> None:
         for path in sorted(doctor_src.iterdir()):
             if path.is_file():
                 shutil.copy(path, doctor_dest / path.name)
+        # Grid portraits display at 96px. Keep biography feature photos full size.
+        for path in sorted(doctor_dest.iterdir()):
+            if path.suffix.lower() not in {".jpg", ".jpeg", ".webp"}:
+                continue
+            if path.stem == "jensen-family":
+                continue
+            image = Image.open(path).convert("RGB")
+            image.thumbnail((192, 192), Image.Resampling.LANCZOS)
+            if path.suffix.lower() == ".webp":
+                image.save(path, "WEBP", quality=78, method=6)
+            else:
+                image.save(path, "JPEG", quality=82, optimize=True)
     video_src = ROOT / "assets" / "video"
     if video_src.is_dir():
         video_dest = SITE / "assets" / "video"
@@ -890,9 +906,9 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     hero_preload = ""
     if page["en"] == "/":
         hero_preload = (
-            f'<link rel="preload" as="image" href="{ctx.a("/assets/hero-1400.webp")}" '
+            f'<link rel="preload" as="image" href="{ctx.a("/assets/hero-640.webp")}" '
             f'imagesrcset="{ctx.a("/assets/hero-640.webp")} 640w, {ctx.a("/assets/hero-960.webp")} 960w, {ctx.a("/assets/hero-1400.webp")} 1400w" '
-            f'imagesizes="(max-width: 900px) 100vw, 50vw" type="image/webp">'
+            f'imagesizes="(max-width: 900px) 100vw, 50vw" type="image/webp" fetchpriority="high">'
         )
     page_cta = ""
     if page["en"] != "/":
@@ -923,12 +939,31 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <meta name="description" content="{esc(desc)}">
 <meta name="google-site-verification" content="8HqHola7sBNgBSqKlV7BMYnjMN-J8_hpSbUEmyL5XXM">
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQTJQY9B9G"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
   gtag('config', 'G-DQTJQY9B9G');
+  (function(){{
+    var loaded = false;
+    function loadGtag(){{
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement("script");
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-DQTJQY9B9G";
+      s.async = true;
+      document.head.appendChild(s);
+    }}
+    function schedule(){{
+      if ("requestIdleCallback" in window) requestIdleCallback(loadGtag, {{timeout: 4000}});
+      else setTimeout(loadGtag, 2500);
+    }}
+    ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function(evt){{
+      window.addEventListener(evt, loadGtag, {{once: true, passive: true}});
+    }});
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule);
+  }})();
 </script>
 {('<meta name="robots" content="noindex">' if page.get("noindex") else "")}
 <link rel="canonical" href="{SITE_ORIGIN + ("/" if page[lang] == "/" else page[lang])}">
@@ -949,7 +984,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <script>(function(){{var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);}})();</script>
 <link rel="stylesheet" href="{versioned(ctx, "/assets/css/site.css")}">
 {css_forms}
-{("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{ctx.a(page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{ctx.a(page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{ctx.a(page["en"])}">')}
+{("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{SITE_ORIGIN + ("/" if page["en"] == "/" else page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{SITE_ORIGIN + ("/" if page["es"] == "/" else page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{SITE_ORIGIN + ("/" if page["en"] == "/" else page["en"])}">')}
 {json_ld}
 </head>
 <body class="{" ".join(part for part in ["is-home" if page["en"] == "/" else "", "is-book" if page["en"] == "/visit/book/" else "", "is-contact" if page["en"] == "/contact/" else ""] if part)}">
