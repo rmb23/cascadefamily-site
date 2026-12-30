@@ -346,6 +346,7 @@ def hours_glance(ctx) -> str:
     eyebrow = "Office hours" if en else "Horario"
     title = "All three offices at a glance" if en else "Las tres oficinas de un vistazo"
     today = "Today" if en else "Hoy"
+    live_word = "Live" if en else "En vivo"
     note = (
         "Opening times a.m., closing times p.m."
         if en else
@@ -355,6 +356,7 @@ def hours_glance(ctx) -> str:
         f'<article class="hours-glance" data-hours-glance data-today-label="{e(today)}">'
         f'<p class="eyebrow">{e(eyebrow)}</p>'
         f'<h2><span class="hours-all">{e(title)}</span>{one_heads}</h2>'
+        f'<p class="slots-live hours-live" data-hours-live hidden>{live_pill(live_word)}</p>'
         f'<table>'
         f'<colgroup><col class="glance-day">{cols}</colgroup>'
         f'<thead><tr><th scope="col"><span class="sr">{e("Day" if en else "Día")}</span></th>{heads}</tr></thead>'
@@ -971,7 +973,10 @@ def request_ratings(ctx, office_id: str | None = None) -> str:
         return ""
     heading = "Google rating" if en else "Calificación de Google"
     row = " home-ratings" if not office_id else ""
-    return f'<p class="request-ratings{row}"><span class="sr">{e(heading)}</span>{"".join(links)}</p>'
+    live_word = "Live" if en else "En vivo"
+    # Ratings are baked from stored Google JSON, not a live fetch.
+    live = f'<span class="slots-live ratings-live" data-ratings-live hidden>{live_pill(live_word)}</span>'
+    return f'<p class="request-ratings{row}"><span class="sr">{e(heading)}</span>{live}{"".join(links)}</p>'
 
 
 def _stars(rating: int, en: bool = True) -> str:
@@ -1155,12 +1160,22 @@ def _home_media_script() -> str:
 """
 
 
-def reviews_live_badge(en: bool) -> str:
-    word = "These are live" if en else "En vivo"
+def live_pill(word: str) -> str:
+    """Doctor App Live oval: Aspen Green dot, khaki outline, ivory word."""
     return (
-        f'<p class="slots-live reviews-live">'
-        f'<span class="slots-pulse" aria-hidden="true"></span>'
-        f'<span>{e(word)}</span></p>'
+        f'<span class="live-pill" aria-label="Live data">'
+        f'<span class="live-pill-dot" aria-hidden="true"></span>'
+        f'<span class="live-pill-word">{e(word)}</span>'
+        f"</span>"
+    )
+
+
+def reviews_live_badge(en: bool) -> str:
+    """Reviews come from stored Google JSON, not a live fetch. Keep the pill hidden."""
+    word = "Live" if en else "En vivo"
+    return (
+        f'<p class="slots-live reviews-live" data-reviews-live hidden>'
+        f"{live_pill(word)}</p>"
     )
 
 
@@ -1732,8 +1747,7 @@ def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
         f'<div class="next-openings-head">'
         f'<h2>{e(title)}</h2>'
         f'<p class="slots-live" data-next-live hidden>'
-        f'<span class="slots-pulse" aria-hidden="true"></span>'
-        f'<span>{e(live)}</span></p></div>'
+        f'{live_pill(live)}</p></div>'
         f'<p class="next-openings-status" data-next-status>'
         f'<span class="slots-search-spin" aria-hidden="true"></span>{e(loading)}</p>'
         f'<p class="next-openings-empty" data-next-empty hidden>{e(empty)}</p>'
@@ -2550,8 +2564,7 @@ def slots_box(ctx, office_id: str | None = None) -> str:
         f'<div class="slots-head">'
         f'<h2 class="slots-title" id="slots-title">{e(title)}</h2>'
         f'<p class="slots-live" data-slots-live hidden>'
-        f'<span class="slots-pulse" data-slots-pulse aria-hidden="true"></span>'
-        f'<span data-slots-live-word>{e(live)}</span>'
+        f'{live_pill(live)}'
         f'<span class="slots-sample" data-slots-sample hidden>{e(sample)}</span>'
         f'<span data-slots-updated>{e(updated)}</span>'
         f'</p></div>'
