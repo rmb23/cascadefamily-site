@@ -201,11 +201,12 @@ p{margin:0 0 1rem}
   .sticky-call button{width:100%}
 }
 
-.crumbs{padding:.35rem 0 0;font-size:.95rem}
+.crumbs{padding:.35rem 0 0;font-size:.95rem;color:var(--muted);background:transparent;border:0}
 .crumbs ol{display:flex;flex-wrap:wrap;gap:.15rem .35rem;list-style:none;margin:0;padding:0}
-.crumbs a{display:inline-flex;align-items:center;min-height:40px;padding:0 .15rem}
-.crumbs li:not(:last-child)::after{content:"/";margin-left:.35rem;color:var(--gold)}
-.crumbs [aria-current="page"]{text-decoration:none;font-weight:600}
+.crumbs a{display:inline-flex;align-items:center;min-height:40px;padding:0 .15rem;color:var(--muted);text-decoration:none}
+.crumbs a:visited{color:var(--muted)}
+.crumbs li:not(:last-child)::after{content:"/";margin-left:.35rem;color:var(--muted)}
+.crumbs [aria-current="page"]{color:var(--muted);text-decoration:none;font-weight:600}
 
 main{padding-bottom:3rem}
 main:has(.cta-band){padding-bottom:0}
@@ -1345,17 +1346,18 @@ dialog#message-emma{width:min(36rem,calc(100% - 24px));max-width:36rem;max-heigh
 .hit:hover,.hit:focus-visible,:is(
   a.card,button.card,a.door,.btn.secondary,.emma-chip,.menu-toggle,.nav-sub-toggle,.submenu button.nav-action,
   .main-nav a,.lang-pill a,.site-footer a,.social-row a,.text-link,.review-office,
-  .doctor-card h3 a,.doctor-ig,.crumbs a,summary
+  .doctor-card h3 a,.doctor-ig,summary
 ):hover,:is(
   a.card,button.card,a.door,.btn.secondary,.emma-chip,.menu-toggle,.nav-sub-toggle,.submenu button.nav-action,
   .main-nav a,.lang-pill a,.site-footer a,.social-row a,.text-link,.review-office,
-  .doctor-card h3 a,.doctor-ig,.crumbs a,summary
+  .doctor-card h3 a,.doctor-ig,summary
 ):focus-visible{
   background-color:var(--hit-tint);
   border-color:var(--hit-line);
   box-shadow:inset 0 0 0 1px var(--hit-line);
   text-decoration:none;
 }
+.crumbs a:hover,.crumbs a:focus-visible{color:var(--ink);text-decoration:underline;background-color:transparent;box-shadow:none}
 :is(.btn:not(.secondary),.message-fab,.unmute):hover,
 :is(.btn:not(.secondary),.message-fab,.unmute):focus-visible{
   background-color:var(--gold-200);
