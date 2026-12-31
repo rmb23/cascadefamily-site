@@ -2138,3 +2138,74 @@ html[data-theme="light"] .band-ivory button.btn:not(.secondary){
     box-shadow:inset 0 0 0 1px rgba(183,157,102,.7);
   }
 }
+
+/* Dec 31 benchmark pass: organized muted cards, clearer patient actions, tighter spacing. */
+body.is-home main > .section{padding-block:clamp(48px,5.5vw,76px)}
+body.is-home main > .section:has(.next-openings){padding-block:32px 28px}
+body.is-home .home-hero{padding-top:12px}
+body.is-home .home-hero .lede{font-size:clamp(1.1rem,1.6vw,1.4rem);line-height:1.5;color:var(--ink)}
+body.is-home .hero-show{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+body.is-home .home-ratings{margin-top:16px;gap:8px;flex-wrap:wrap}
+body.is-home .home-ratings .request-rating{
+ display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:5px 11px;
+ border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:.88rem;line-height:1.2
+}
+body.is-home main .btn{border-radius:8px!important;font-weight:600;min-height:48px;padding-inline:22px}
+body.is-home main :is(.card,.service-card,.home-link-box,.next-office,.doctor-card,.review-card,.office-card){
+ border-radius:12px!important;box-shadow:0 4px 16px rgba(20,16,12,.12)
+}
+body.is-home main :is(.promise-card,.service-card,.home-link-box,.next-office,.doctor-card,.review-card,.office-card){padding:22px 22px}
+body.is-home .home-promises .promise-card:first-child{border-top:2px solid var(--gold)}
+body.is-home :is(.promise-grid,.care-grid,.doctor-grid){gap:16px}
+body.is-home main .service-card{padding:22px;display:flex;flex-direction:column;gap:8px}
+body.is-home main .service-card p{line-height:1.5;color:var(--ink)}
+body.is-home main .service-card:hover,body.is-home main .service-card:focus-visible{
+ border-color:var(--gold);box-shadow:0 6px 20px rgba(20,16,12,.20)
+}
+body.is-home .home-trio{align-items:stretch}
+body.is-home .home-link-box h2{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+body.is-home .home-link-list a{border-radius:8px;font-size:1rem;line-height:1.4}
+
+body.is-home .next-openings{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+body.is-home .next-openings-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
+body.is-home main .next-office{padding:16px;box-shadow:none}
+html body.is-home .next-times a{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ min-height:44px;padding:8px 12px;box-sizing:border-box;
+ border:1px solid var(--line);border-radius:8px;
+ font-size:15px;line-height:1.3;font-weight:500;text-decoration:none
+}
+body.is-home .next-times a::after{content:"→";content:"→" / "";color:currentColor;flex:none}
+body.is-home .next-times a:hover,body.is-home .next-times a:focus-visible{border-color:var(--gold);outline-offset:2px}
+
+body.is-home .review-office{margin-top:28px;padding-top:22px;border-top:1px solid rgba(42,38,35,.18)}
+body.is-home .review-office:first-of-type{margin-top:18px;padding-top:0;border-top:0}
+body.is-home .review-strip{gap:16px}
+body.is-home .review-actions{margin-top:14px}
+body.is-home .review-card .review-text{color:var(--ink-dark);line-height:1.5}
+html[data-theme="light"] body.is-home .review-card .review-text{color:var(--ink)}
+
+body.is-home ol.steps{
+ list-style:none;counter-reset:visit-step;padding:0;margin:22px 0 24px;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px
+}
+body.is-home ol.steps > li{
+ counter-increment:visit-step;margin:0;padding:20px;
+ border:1px solid var(--line);border-radius:12px;background:var(--bg-2);line-height:1.55
+}
+body.is-home ol.steps > li::before{
+ content:counter(visit-step);display:flex;align-items:center;justify-content:center;
+ width:32px;height:32px;margin-bottom:12px;border:1px solid var(--gold);
+ border-radius:50%;color:var(--ink);font-weight:600
+}
+@media(min-width:600px){body.is-home ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){
+ body.is-home ol.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.is-home .doctor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+body.is-home .live-pill-word,body.is-home .today-pill{font-size:12px}
+@media(max-width:599px){
+ body.is-home main :is(.promise-card,.service-card,.home-link-box,.doctor-card,.review-card,.office-card){padding:18px 16px}
+ body.is-home .next-openings{padding:16px 12px}
+ body.is-home main .next-office{padding:14px}
+}
