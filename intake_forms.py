@@ -91,15 +91,19 @@ def sms_consent_html(lang: str, privacy_href: str, terms_href: str) -> str:
     """Optional SMS opt-in. Never required to submit a form."""
     if lang == "en":
         lead = (
-            "I agree to receive text messages from Cascade Family Dental about my appointments and account. "
-            "Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our "
+            "I agree to receive text messages from Cascade Family Dental, including appointment reminders, "
+            "verification links, care follow-ups and account notifications. Message frequency varies. "
+            "Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. "
+            "Consent is not a condition of any purchase or service. See our "
         )
         terms_label, privacy_label, joiner, end = "SMS Terms", "Privacy Policy", " and ", "."
     else:
         lead = (
-            "Acepto recibir mensajes de texto de Cascade Family Dental sobre mis citas y mi cuenta. "
+            "Acepto recibir mensajes de texto de Cascade Family Dental, incluidos recordatorios de citas, "
+            "enlaces de verificación, seguimientos de cuidado y avisos de cuenta. "
             "La frecuencia de los mensajes varía. Pueden aplicar tarifas de mensajes y datos. "
-            "Responda STOP para cancelar, HELP para ayuda. Vea nuestros "
+            "Responda STOP para cancelar, HELP para ayuda. "
+            "El consentimiento no es condición de ninguna compra o servicio. Vea nuestros "
         )
         terms_label, privacy_label, joiner, end = "términos de SMS", "política de privacidad", " y la ", "."
     return (

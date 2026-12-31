@@ -1759,17 +1759,30 @@ def check_links(pages: list[dict]) -> None:
         "Mobile numbers and SMS opt-in consent are not shared, sold, or rented to third parties or affiliates for marketing or promotional purposes.",
         "Text messaging originator opt-in data and consent will not be shared with any third parties.",
         "Patient health information is handled under HIPAA.",
+        "How we protect your information",
+        "administrative, technical, and physical safeguards",
+        "Access is limited to authorized staff",
+        "encrypted in transit",
+        "Contact us",
+        "Cascade Family Dental",
+        "(801) 465-4490",
+        "cascade@cascadefamily.com",
+        'href="../contact/index.html"',
     ):
         if phrase not in privacy_policy:
             missing.append(f"Privacy policy missing: {phrase}")
     for phrase in (
         "Cascade Family Dental Patient Messages",
         "Appointment reminders and confirmations",
-        "Patient verification links",
-        "Care follow-ups from the office",
+        "Patient verification and intake links",
+        "Care and treatment follow-up messages",
+        "Account and billing notifications",
+        "Secure sign-in links for our own dentists and staff",
+        "No marketing messages are sent.",
         "Message frequency varies.",
         "Message and data rates may apply.",
         "Reply STOP to opt out, HELP for help.",
+        "Reply START to resubscribe.",
         "Carriers are not liable for delayed or undelivered messages.",
         'href="../privacy-policy/index.html"',
         "(801) 465-4490",
@@ -1788,6 +1801,11 @@ def check_links(pages: list[dict]) -> None:
     request_page = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
     if 'name="sms_consent"' not in request_page:
         missing.append("Booking form missing SMS consent checkbox")
+    consent = "I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications."
+    if consent not in new_patient or consent not in request_page:
+        missing.append("SMS consent wording drifted")
+    if "Consent is not a condition of any purchase or service." not in new_patient:
+        missing.append("SMS consent missing purchase-or-service line")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")
