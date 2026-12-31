@@ -2243,3 +2243,33 @@ html[data-theme="light"] .service-card:focus-visible,
 html[data-theme="light"] .home-link-list a:focus-visible{
   outline-color:#1B2A3A;
 }
+
+/* Complementary Dec 31 benchmark changes: first-visit steps, reviews, and consistent cards. */
+body.is-home main > .section{padding-block:clamp(48px,5.5vw,76px)}
+body.is-home main > .section:has(.next-openings){padding-block:28px 24px}
+body.is-home main :is(.promise-card,.doctor-card,.review-card,.office-card){
+ border-radius:12px!important;padding:20px 22px;box-shadow:0 4px 16px rgba(20,16,12,.12)
+}
+body.is-home .hero-show{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+body.is-home main .btn{border-radius:8px!important;font-weight:500;min-height:48px}
+body.is-home .review-office + .review-office{margin-top:28px;padding-top:22px;border-top:1px solid rgba(42,38,35,.18)}
+body.is-home .review-strip{gap:16px}
+body.is-home .review-actions{margin-top:14px}
+body.is-home ol.steps{
+ list-style:none;counter-reset:visit-step;padding:0;margin:22px 0 24px;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px
+}
+body.is-home ol.steps > li{
+ counter-increment:visit-step;margin:0;padding:20px;
+ border:1px solid var(--line);border-radius:12px;background:var(--bg-2);line-height:1.55
+}
+body.is-home ol.steps > li::before{
+ content:counter(visit-step);display:flex;align-items:center;justify-content:center;
+ width:32px;height:32px;margin-bottom:12px;border:1px solid var(--gold);
+ border-radius:50%;color:var(--ink);font-weight:600
+}
+@media(min-width:600px){body.is-home ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){
+ body.is-home ol.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.is-home .doctor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
