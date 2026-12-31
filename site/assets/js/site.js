@@ -1304,6 +1304,8 @@
         form.appendChild(hidden);
       }
       hidden.value = smsConsentValue(form);
+      var box = form.querySelector('input[type="checkbox"][name="sms_consent"]');
+      if (box) box.disabled = true;
     });
   });
 

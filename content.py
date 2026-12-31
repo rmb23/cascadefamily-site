@@ -3968,8 +3968,52 @@ def render_privacy_policy(ctx):
     return section(body)
 
 
+def render_sms_opt_in(ctx):
+    en = ctx.lang == "en"
+    terms = "/sms-terms/" if en else "/es/terminos-sms/"
+    policy = "/privacy-policy/" if en else "/es/politica-de-privacidad/"
+    done = "/sms-opt-in/done/" if en else "/es/sms-opt-in/listo/"
+    if en:
+        intro = "Use this form to ask Cascade Family Dental to text you. The form is emailed to the office. Checking the box records your consent. Leaving it unchecked does not sign you up for texts."
+        name_l, phone_l, send = "Name", "Mobile phone", "Send"
+        subject = "SMS opt-in"
+    else:
+        intro = "Use este formulario para pedir que Cascade Family Dental le envíe mensajes de texto. El formulario se envía por correo a la oficina. Marcar la casilla registra su consentimiento. Si la deja sin marcar, no queda inscrito para recibir textos."
+        name_l, phone_l, send = "Nombre", "Teléfono móvil", "Enviar"
+        subject = "Alta de SMS"
+    form = f'''<form id="sms-opt-in-form" method="POST" action="https://formsubmit.co/{intake_forms.EMAIL}" data-subject-base="{e(subject)}">
+        <input type="hidden" name="_subject" value="{e(subject)}">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_next" value="{intake_forms.ORIGIN}{done}">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="form_type" value="sms_opt_in">
+        <input type="hidden" name="form_version" value="1">
+        <input type="hidden" name="language" value="{ctx.lang}">
+        <label>{e(name_l)}<input name="name" autocomplete="name" required></label>
+        <label>{e(phone_l)}<input name="phone" type="tel" autocomplete="tel" required></label>
+        {sms_consent_field(ctx)}
+        <button class="btn" type="submit">{e(send)}</button>
+      </form>'''
+    return section(
+        f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(intro)}'
+        f'<p><a href="{ctx.a(terms)}">{e("SMS Terms" if en else "Términos de SMS")}</a>'
+        f' · <a href="{ctx.a(policy)}">{e("Privacy Policy" if en else "Política de privacidad")}</a></p></div>'
+        f'<div class="sms-opt-in">{form}</div>'
+    )
+
+
+def render_sms_opt_in_done(ctx):
+    if ctx.lang == "en":
+        text = "Thank you. Your text-message request was emailed to the office. If you checked the consent box, that choice was included with the request. This page does not send a text message."
+    else:
+        text = "Gracias. Su solicitud de mensajes de texto se envió por correo a la oficina. Si marcó la casilla de consentimiento, esa elección se incluyó con la solicitud. Esta página no envía un mensaje de texto."
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{p(text)}{ctx.calls()}</div>')
+
+
 def render_sms_terms(ctx):
     policy = "/privacy-policy/" if ctx.lang == "en" else "/es/politica-de-privacidad/"
+    opt_in = "/sms-opt-in/" if ctx.lang == "en" else "/es/sms-opt-in/"
     contacts = _office_contact_list(ctx)
     if ctx.lang == "en":
         body = f'''<div class="prose">
@@ -3991,7 +4035,7 @@ def render_sms_terms(ctx):
 <p>Message frequency varies.</p>
 <p>Message and data rates may apply.</p>
 <h2>How to opt in</h2>
-<p>You opt in by checking the optional consent box on a Cascade Family Dental form that asks for your phone number, such as the new patient form, a contact form, or a booking form. The box is unchecked until you choose it. Consent is not a condition of any purchase or service.</p>
+<p>You opt in by checking the optional consent box on the <a href="{ctx.a(opt_in)}">SMS opt-in</a> page, or on another Cascade Family Dental form that asks for your phone number, such as the new patient form, a contact form, or a booking form. The box is unchecked until you choose it. Consent is not a condition of any purchase or service.</p>
 <h2>How to opt out or get help</h2>
 <p>Reply STOP to opt out, HELP for help. Reply START to resubscribe. You can also call or email an office.</p>
 <h2>Support</h2>
@@ -4023,7 +4067,7 @@ def render_sms_terms(ctx):
 <p>La frecuencia de los mensajes varía.</p>
 <p>Pueden aplicar tarifas de mensajes y datos. Message and data rates may apply.</p>
 <h2>Cómo aceptar</h2>
-<p>Usted acepta al marcar la casilla opcional en un formulario de Cascade Family Dental que pide su teléfono, como el formulario de paciente nuevo, un formulario de contacto o un formulario de cita. La casilla empieza sin marcar. El consentimiento no es condición de ninguna compra o servicio.</p>
+<p>Usted acepta al marcar la casilla opcional en la página de <a href="{ctx.a(opt_in)}">alta de SMS</a>, o en otro formulario de Cascade Family Dental que pide su teléfono, como el formulario de paciente nuevo, un formulario de contacto o un formulario de cita. La casilla empieza sin marcar. El consentimiento no es condición de ninguna compra o servicio.</p>
 <h2>Cómo cancelar o pedir ayuda</h2>
 <p>Responda STOP para cancelar, HELP para ayuda. Responda START para volver a suscribirse. Reply STOP to opt out, HELP for help. Reply START to resubscribe. También puede llamar o escribir a una oficina.</p>
 <h2>Ayuda</h2>
@@ -5119,6 +5163,16 @@ def build_pages():
                "How Cascade Family Dental collects, uses, and protects patient and website information, including SMS consent.",
                "Cómo Cascade Family Dental recoge, usa y protege la información de pacientes y del sitio, incluido el consentimiento para SMS.",
                [], [], render_privacy_policy)
+    add_simple("/sms-opt-in/", "/es/sms-opt-in/", "about",
+               "SMS opt-in", "Alta de SMS",
+               "Ask Cascade Family Dental to text you. The consent box is optional and starts unchecked.",
+               "Pida que Cascade Family Dental le envíe mensajes de texto. La casilla de consentimiento es opcional y empieza sin marcar.",
+               [], [], render_sms_opt_in)
+    add_simple("/sms-opt-in/done/", "/es/sms-opt-in/listo/", "about",
+               "SMS request sent", "Solicitud de SMS enviada",
+               "Your text-message request was emailed to the office.",
+               "Su solicitud de mensajes de texto se envió por correo a la oficina.",
+               [], [], render_sms_opt_in_done, noindex=True)
     add_simple("/sms-terms/", "/es/terminos-sms/", "about",
                "Text Messaging Terms", "Términos de mensajes de texto",
                "Terms for Cascade Family Dental Patient Messages, including opt-in, STOP, HELP, and message rates.",

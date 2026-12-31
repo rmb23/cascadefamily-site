@@ -1111,8 +1111,9 @@ footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
   .foot-offices{gap:14px}
 }
 .site-footer .lang-pill{margin-top:8px;width:max-content}
-#message-form label,#request-form label,#ask-office-form label,#book-chat-form label,.emma-chat label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
-#message-form input,#message-form select,#message-form textarea,#request-form input,#request-form select,#request-form textarea,#ask-office-form input,#ask-office-form select,#ask-office-form textarea,#book-chat-form input,#book-chat-form select,.emma-chat input,.emma-chat textarea{min-height:52px;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
+#message-form label,#request-form label,#ask-office-form label,#book-chat-form label,#sms-opt-in-form label,.emma-chat label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:0 0 12px}
+#message-form input,#message-form select,#message-form textarea,#request-form input,#request-form select,#request-form textarea,#ask-office-form input,#ask-office-form select,#ask-office-form textarea,#book-chat-form input,#book-chat-form select,#sms-opt-in-form input,.emma-chat input,.emma-chat textarea{min-height:52px;font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--ivory);color:var(--ink-dark);font-family:inherit}
+.sms-opt-in{max-width:40rem;margin-top:1rem}
 .field-hint{font-weight:400;color:var(--muted)}
 #message-form textarea,#request-form textarea,#ask-office-form textarea,.emma-chat textarea{min-height:120px}
 #message-form .checkline{flex-direction:row;align-items:center;min-height:44px}
@@ -1121,11 +1122,11 @@ footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
   display:flex;flex-direction:row;align-items:flex-start;gap:10px;
   font-weight:400;margin:0 0 12px;line-height:1.4;
 }
-#message-form label.sms-consent,#request-form label.sms-consent,#ask-office-form label.sms-consent,#book-chat-form label.sms-consent{
+#message-form label.sms-consent,#request-form label.sms-consent,#ask-office-form label.sms-consent,#book-chat-form label.sms-consent,#sms-opt-in-form label.sms-consent{
   flex-direction:row;align-items:flex-start;font-weight:400;
 }
 .sms-consent input[type="checkbox"],
-#message-form .sms-consent input,#request-form .sms-consent input,#ask-office-form .sms-consent input,#book-chat-form .sms-consent input{
+#message-form .sms-consent input,#request-form .sms-consent input,#ask-office-form .sms-consent input,#book-chat-form .sms-consent input,#sms-opt-in-form .sms-consent input{
   width:22px;height:22px;min-height:22px;margin-top:3px;padding:0;flex:none;
 }
 .sms-consent a{color:inherit}
