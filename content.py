@@ -1366,6 +1366,7 @@ def quick_access(ctx) -> str:
           <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel"></label>
           <label>{t["email"]}<input name="email" type="email" autocomplete="email"></label>
         </div>
+        {sms_consent_field(ctx)}
         <label>{t["office"]}<select name="office"><option value="">{t["choose"]}</option>{options}</select></label>
         <label>{t["message_label"]}<textarea name="message"></textarea></label>
         <button class="btn gold" type="submit">{t["send"]}</button>
@@ -2244,6 +2245,11 @@ def ask_emma(ctx, key: str, label: str | None = None) -> str:
     )
 
 
+def sms_consent_field(ctx) -> str:
+    privacy_href, terms_href = intake_forms.sms_links(ctx)
+    return intake_forms.sms_consent_html(ctx.lang, privacy_href, terms_href)
+
+
 def message_form(ctx) -> str:
     en = ctx.lang == "en"
     done = "/message/done/" if en else "/es/mensaje/listo/"
@@ -2289,6 +2295,7 @@ def message_form(ctx) -> str:
           <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel"></label>
           <label>{t["email"]}<input name="email" type="email" autocomplete="email"></label>
         </div>
+        {sms_consent_field(ctx)}
         <label>{t["office"]}<select name="office"><option value="">{t["choose"]}</option>{options}</select></label>
         <label>{t["message_label"]}<textarea name="message"></textarea></label>
         <button class="btn" type="submit">{t["send"]}</button>
@@ -2345,6 +2352,7 @@ def request_form(ctx, preset="request") -> str:
           <label>{t["phone"]}<input name="phone" type="tel" autocomplete="tel" required></label>
           <label>{t["email"]}<input name="email" type="email" autocomplete="email" required></label>
         </div>
+        {sms_consent_field(ctx)}
         <label>{t["office"]}<select name="office" required><option value="">{t["choose"]}</option>{options}</select></label>
         <label>{e(note)}<textarea name="message"></textarea></label>
         <button class="btn" type="submit">{e(send)}</button>
@@ -2525,6 +2533,7 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>{e(email)} <span class="field-hint">({e(reach)})</span><input name="email" type="email" autocomplete="email"></label>
+        {sms_consent_field(ctx)}
         <div class="chat-composer">
         <label class="chat-composer-field"><span class="sr">{e(message)}</span><textarea name="message" rows="1" enterkeyhint="send" placeholder="{e(message)}"></textarea></label>
         {chat_actions(en, send, "book-start-speech-note")}
@@ -2685,6 +2694,7 @@ def render_emma_change(ctx):
         f'<label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>'
         f'<label>{e(phone)}<input name="phone" type="tel" autocomplete="tel" required></label>'
         f'<label>{e(email)}<input name="email" type="email" autocomplete="email" required></label>'
+        f'{sms_consent_field(ctx)}'
         f'<div class="chat-composer">'
         f'<label class="chat-composer-field change-detail"><span class="sr">{e(detail)}</span><textarea name="message" rows="1" required enterkeyhint="send" placeholder="{e(detail)}"></textarea></label>'
         f'{chat_actions(en, send, "change-speech-note")}'
@@ -2878,6 +2888,7 @@ def render_ask(ctx):
           <label>{e(phone_l)}<input name="phone" type="tel" autocomplete="tel"></label>
           <label>{e(email_l)}<input name="email" type="email" autocomplete="email"></label>
         </div>
+        {sms_consent_field(ctx)}
         <label>{e(office_l)}<select name="office"><option value="">{e(choose_l)}</option>{options}</select></label>
         <label>{e(message_l)}<textarea name="message"></textarea></label>
         <div class="ask-send-row">
@@ -3828,7 +3839,19 @@ def render_careers(ctx):
     return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}<p><a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a></p></div>')
 
 
+def _office_contact_list(ctx) -> str:
+    items = []
+    for office in OFFICES:
+        items.append(
+            f'<li>{e(office["name"])}: <a href="tel:{office["tel"]}">{e(office["phone"])}</a>'
+            f' · <a href="mailto:{e(office["email"])}">{e(office["email"])}</a></li>'
+        )
+    return f'<ul>{"".join(items)}</ul>'
+
+
 def render_privacy(ctx):
+    policy = "/privacy-policy/" if ctx.lang == "en" else "/es/politica-de-privacidad/"
+    sms = "/sms-terms/" if ctx.lang == "en" else "/es/terminos-sms/"
     if ctx.lang == "en":
         paras = [
             "When you send a form on this website, it is emailed to the office.",
@@ -3836,6 +3859,10 @@ def render_privacy(ctx):
             "This is a plain-language notice about the website. It is not the legal Notice of Privacy Practices. Ask the office for that notice if you want the HIPAA document.",
             "If a page is hard to use with a keyboard, a screen reader, or your phone, call any office and tell us. We aim to meet WCAG 2.1 AA.",
         ]
+        extra = (
+            f'<p>The full privacy policy is on the <a href="{ctx.a(policy)}">Privacy Policy</a> page. '
+            f'Text messaging terms are on the <a href="{ctx.a(sms)}">SMS Terms</a> page.</p>'
+        )
     else:
         paras = [
             "Cuando envía un formulario en este sitio, se manda por correo a la oficina.",
@@ -3843,7 +3870,147 @@ def render_privacy(ctx):
             "Este es un aviso en lenguaje claro sobre el sitio. No es el Aviso de prácticas de privacidad legal. Pida ese aviso en la oficina si quiere el documento de HIPAA.",
             "Si una página es difícil de usar con el teclado, un lector de pantalla o su teléfono, llame a cualquier oficina y díganoslo. Buscamos cumplir con WCAG 2.1 AA.",
         ]
-    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}</div>')
+        extra = (
+            f'<p>La política de privacidad completa está en la página de <a href="{ctx.a(policy)}">Política de privacidad</a>. '
+            f'Los términos de mensajes de texto están en la página de <a href="{ctx.a(sms)}">Términos de SMS</a>.</p>'
+        )
+    return section(f'<div class="prose"><h1>{e(ctx.page_title)}</h1>{"".join(p(x) for x in paras)}{extra}</div>')
+
+
+def render_privacy_policy(ctx):
+    sms = "/sms-terms/" if ctx.lang == "en" else "/es/terminos-sms/"
+    contacts = _office_contact_list(ctx)
+    if ctx.lang == "en":
+        body = f'''<div class="prose">
+<h1>{e(ctx.page_title)}</h1>
+<p>This privacy policy explains what Cascade Family Dental collects through cascadefamily.com and through patient messages, why we collect it, and how we use it. Our offices are in Payson, Spanish Fork, and Springville, Utah.</p>
+<p>Effective December 31, 2026.</p>
+<h2>Who we are</h2>
+<p>Cascade Family Dental is a dental practice. You can reach an office by phone or email:</p>
+{contacts}
+<p>General questions can also go to <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a>.</p>
+<h2>What we collect and why</h2>
+<p>We collect information you choose to give us so we can schedule care, answer questions, keep your record, and send the messages you asked for.</p>
+<ul>
+<li>Contact details, such as your name, phone number, email address, and preferred office, so we can reach you about a visit or a question.</li>
+<li>Appointment requests and messages you send from this website, so the office can reply.</li>
+<li>New-patient and membership forms, including identity, contact, insurance, and health history, so we can prepare for your care.</li>
+<li>Your SMS opt-in choice, so we know whether you agreed to receive text messages.</li>
+<li>Basic website use, through Google Analytics, so we can see which pages are used. These pages do not include an advertising tracker.</li>
+</ul>
+<p>We use this information to provide dental care, confirm and remind you of appointments, verify that we are speaking with the right person, follow up after care, process forms, and operate the website.</p>
+<h2>Patient health information and HIPAA</h2>
+<p>Patient health information is handled under HIPAA. This website policy is not a substitute for our Notice of Privacy Practices. Ask any office for that notice if you want the HIPAA document.</p>
+<h2>Text messaging</h2>
+<p>If you check the optional box on a form, Cascade Family Dental may send text messages about your appointments and account. Message types, frequency, and how to opt out are described on our <a href="{ctx.a(sms)}">SMS Terms</a> page. Agreeing to texts is optional. You can submit a form, request a visit, or receive care without agreeing to texts.</p>
+<p>Mobile numbers and SMS opt-in consent are not shared, sold, or rented to third parties or affiliates for marketing or promotional purposes.</p>
+<p>Text messaging originator opt-in data and consent will not be shared with any third parties.</p>
+<h2>How we share information</h2>
+<p>We do not sell your personal information. We share information only as needed to provide your care, with people you authorize, with service providers who help us operate the practice or this website, or when the law requires it. The SMS rules above still apply to mobile numbers and text-message opt-in consent.</p>
+<h2>Your choices</h2>
+<p>You can call or email an office to ask what we have, to correct contact details, or to stop text messages. Reply STOP to opt out of texts, or HELP for help. You can still use the website and receive care if you decline texts.</p>
+<h2>Contact</h2>
+<p>Questions about this policy can go to any office:</p>
+{contacts}
+</div>'''
+    else:
+        body = f'''<div class="prose">
+<h1>{e(ctx.page_title)}</h1>
+<p>Esta política de privacidad explica qué recoge Cascade Family Dental en cascadefamily.com y en los mensajes a pacientes, por qué lo recoge y cómo lo usa. Nuestras oficinas están en Payson, Spanish Fork y Springville, Utah.</p>
+<p>Vigente desde el 31 de diciembre de 2026.</p>
+<h2>Quiénes somos</h2>
+<p>Cascade Family Dental es una práctica dental. Puede comunicarse con una oficina por teléfono o correo:</p>
+{contacts}
+<p>Las preguntas generales también pueden ir a <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a>.</p>
+<h2>Qué recogemos y por qué</h2>
+<p>Recogemos la información que usted decide darnos para programar su cuidado, responder preguntas, mantener su expediente y enviar los mensajes que pidió.</p>
+<ul>
+<li>Datos de contacto, como su nombre, teléfono, correo y oficina preferida, para comunicarnos sobre una visita o una pregunta.</li>
+<li>Solicitudes de cita y mensajes que envía desde este sitio, para que la oficina pueda responder.</li>
+<li>Formularios de paciente nuevo y de membresía, con identidad, contacto, seguro e historia de salud, para preparar su cuidado.</li>
+<li>Su elección de aceptar mensajes de texto, para saber si aceptó recibirlos.</li>
+<li>Uso básico del sitio, mediante Google Analytics, para ver qué páginas se usan. Estas páginas no incluyen un rastreador de anuncios.</li>
+</ul>
+<p>Usamos esta información para brindar cuidado dental, confirmar y recordar citas, verificar que hablamos con la persona correcta, dar seguimiento después del cuidado, procesar formularios y operar el sitio.</p>
+<h2>Información de salud del paciente y HIPAA</h2>
+<p>La información de salud del paciente se maneja bajo HIPAA. Esta política del sitio no sustituye nuestro Aviso de prácticas de privacidad. Pida ese aviso en cualquier oficina si quiere el documento de HIPAA.</p>
+<h2>Mensajes de texto</h2>
+<p>Si marca la casilla opcional en un formulario, Cascade Family Dental puede enviar mensajes de texto sobre sus citas y su cuenta. Los tipos de mensaje, la frecuencia y cómo cancelar se describen en la página de <a href="{ctx.a(sms)}">Términos de SMS</a>. Aceptar mensajes es opcional. Puede enviar un formulario, pedir una visita o recibir cuidado sin aceptar mensajes.</p>
+<p>Los números de teléfono móvil y el consentimiento para recibir SMS no se comparten, venden ni rentan a terceros ni a afiliados con fines de mercadeo o promoción.</p>
+<p>Los datos de originador de mensajes de texto, el consentimiento y la información de alta no se compartirán con ningún tercero.</p>
+<h2>Cómo compartimos la información</h2>
+<p>No vendemos su información personal. Compartimos información solo cuando hace falta para su cuidado, con personas que usted autorice, con proveedores que nos ayudan a operar la práctica o este sitio, o cuando la ley lo exige. Las reglas de SMS de arriba siguen aplicando a los números móviles y al consentimiento para mensajes de texto.</p>
+<h2>Sus opciones</h2>
+<p>Puede llamar o escribir a una oficina para preguntar qué tenemos, corregir datos de contacto o dejar de recibir mensajes. Responda STOP para cancelar los textos, o HELP para ayuda. Puede seguir usando el sitio y recibiendo cuidado si no acepta los mensajes.</p>
+<h2>Contacto</h2>
+<p>Las preguntas sobre esta política pueden ir a cualquier oficina:</p>
+{contacts}
+</div>'''
+    return section(body)
+
+
+def render_sms_terms(ctx):
+    policy = "/privacy-policy/" if ctx.lang == "en" else "/es/politica-de-privacidad/"
+    contacts = _office_contact_list(ctx)
+    if ctx.lang == "en":
+        body = f'''<div class="prose">
+<h1>{e(ctx.page_title)}</h1>
+<p>These terms cover the text messaging program named Cascade Family Dental Patient Messages.</p>
+<p>Effective December 31, 2026.</p>
+<h2>Program name</h2>
+<p>Cascade Family Dental Patient Messages</p>
+<h2>Messages we send</h2>
+<p>If you opt in, Cascade Family Dental may text you:</p>
+<ul>
+<li>Appointment reminders and confirmations</li>
+<li>Patient verification links</li>
+<li>Care follow-ups from the office</li>
+</ul>
+<p>Message frequency varies.</p>
+<p>Message and data rates may apply.</p>
+<h2>How to opt in</h2>
+<p>You opt in by checking the optional consent box on a Cascade Family Dental form that asks for your phone number, such as the new patient form, a contact form, or a booking form. The box is unchecked until you choose it. Consent is not required to submit a form, request an appointment, or receive care.</p>
+<h2>How to opt out or get help</h2>
+<p>Reply STOP to opt out, HELP for help. You can also call or email an office.</p>
+<h2>Support</h2>
+<p>For help with these messages, contact your office:</p>
+{contacts}
+<p>You can also email <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a>.</p>
+<h2>Carriers</h2>
+<p>Carriers are not liable for delayed or undelivered messages.</p>
+<h2>Privacy</h2>
+<p>Mobile numbers and SMS opt-in consent are not shared, sold, or rented to third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties. Read our <a href="{ctx.a(policy)}">Privacy Policy</a>.</p>
+</div>'''
+    else:
+        body = f'''<div class="prose">
+<h1>{e(ctx.page_title)}</h1>
+<p>Estos términos cubren el programa de mensajes de texto llamado Cascade Family Dental Patient Messages.</p>
+<p>Vigente desde el 31 de diciembre de 2026.</p>
+<h2>Nombre del programa</h2>
+<p>Cascade Family Dental Patient Messages</p>
+<h2>Mensajes que enviamos</h2>
+<p>Si usted acepta, Cascade Family Dental puede enviarle:</p>
+<ul>
+<li>Recordatorios y confirmaciones de citas</li>
+<li>Enlaces de verificación del paciente</li>
+<li>Seguimientos de cuidado de la oficina</li>
+</ul>
+<p>La frecuencia de los mensajes varía.</p>
+<p>Pueden aplicar tarifas de mensajes y datos. Message and data rates may apply.</p>
+<h2>Cómo aceptar</h2>
+<p>Usted acepta al marcar la casilla opcional en un formulario de Cascade Family Dental que pide su teléfono, como el formulario de paciente nuevo, un formulario de contacto o un formulario de cita. La casilla empieza sin marcar. El consentimiento no es obligatorio para enviar un formulario, pedir una cita o recibir cuidado.</p>
+<h2>Cómo cancelar o pedir ayuda</h2>
+<p>Responda STOP para cancelar, HELP para ayuda. Reply STOP to opt out, HELP for help. También puede llamar o escribir a una oficina.</p>
+<h2>Ayuda</h2>
+<p>Para ayuda con estos mensajes, comuníquese con su oficina:</p>
+{contacts}
+<p>También puede escribir a <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a>.</p>
+<h2>Operadores</h2>
+<p>Los operadores de telefonía no son responsables por mensajes retrasados o no entregados.</p>
+<h2>Privacidad</h2>
+<p>Los números de teléfono móvil y el consentimiento para recibir SMS no se comparten, venden ni rentan a terceros ni a afiliados con fines de mercadeo o promoción. Los datos de originador de mensajes de texto y el consentimiento no se compartirán con ningún tercero. Lea nuestra <a href="{ctx.a(policy)}">Política de privacidad</a>.</p>
+</div>'''
+    return section(body)
 
 
 def render_404(ctx):
@@ -4922,6 +5089,16 @@ def build_pages():
                "What this website does and does not collect.",
                "Qué recoge y qué no recoge este sitio.",
                [], [], render_privacy)
+    add_simple("/privacy-policy/", "/es/politica-de-privacidad/", "about",
+               "Privacy Policy", "Política de privacidad",
+               "How Cascade Family Dental collects, uses, and protects patient and website information, including SMS consent.",
+               "Cómo Cascade Family Dental recoge, usa y protege la información de pacientes y del sitio, incluido el consentimiento para SMS.",
+               [], [], render_privacy_policy)
+    add_simple("/sms-terms/", "/es/terminos-sms/", "about",
+               "Text Messaging Terms", "Términos de mensajes de texto",
+               "Terms for Cascade Family Dental Patient Messages, including opt-in, STOP, HELP, and message rates.",
+               "Términos de Cascade Family Dental Patient Messages, incluido cómo aceptar, STOP, HELP y las tarifas.",
+               [], [], render_sms_terms)
     return pages
 
 

@@ -47,6 +47,7 @@
     { id: "rp_zip", section: "Responsible Party", kind: "text", label: "Zip code" },
     { id: "rp_cell", section: "Responsible Party", kind: "phone", label: "Wireless Phone (for txt reminders)" },
     { id: "rp_phone2", section: "Responsible Party", kind: "phone", label: "2nd Phone (optional)", optional: true },
+    { id: "sms_consent", section: "Responsible Party", kind: "sms", label: "Text messages (optional)", optional: true },
     { id: "rp_email", section: "Responsible Party", kind: "email", label: "Family Email" },
     { id: "rp_emergency", section: "Responsible Party", kind: "text", label: "Emergency Contact" },
     { id: "rp_emergency_rel", section: "Responsible Party", kind: "text", label: "Relationship" },
@@ -102,12 +103,13 @@
     }
     if (step.kind === "grid") return "Conditions reviewed";
     if (step.kind === "sign") return data.sign_name || (data.sign_drawn ? "Drawn signature" : "");
+    if (step.kind === "sms") return data.sms_consent ? "Yes" : "No";
     if (step.kind === "ssn") return data.ssn ? "•".repeat(String(data.ssn).length) : "";
     return data[step.id] || "";
   }
   function needed(step) {
     if (step.optional) return false;
-    if (step.kind === "static" || step.kind === "policies" || step.kind === "grid" || step.kind === "allergies") return false;
+    if (step.kind === "static" || step.kind === "policies" || step.kind === "grid" || step.kind === "allergies" || step.kind === "sms") return false;
     if (step.kind === "boxes") {
       if (!data.referral) return true;
       if (data.referral === "Location") return false;
@@ -291,6 +293,20 @@
         grid.appendChild(cell);
       });
       current.appendChild(grid);
+    } else if (step.kind === "sms") {
+      var sms = document.createElement("label");
+      sms.className = "sms-consent np-static";
+      var smsBox = document.createElement("input");
+      smsBox.type = "checkbox";
+      smsBox.name = "sms_consent";
+      smsBox.value = "yes";
+      smsBox.checked = !!data.sms_consent;
+      smsBox.addEventListener("change", function () { data.sms_consent = smsBox.checked; paintPaper(); });
+      var smsText = document.createElement("span");
+      smsText.innerHTML = 'I agree to receive text messages from Cascade Family Dental about my appointments and account. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="../../sms-terms/index.html">SMS Terms</a> and <a href="../../privacy-policy/index.html">Privacy Policy</a>.';
+      sms.appendChild(smsBox);
+      sms.appendChild(smsText);
+      current.appendChild(sms);
     } else if (step.kind === "sign") {
       var sign = document.createElement("div");
       sign.className = "np-sign np-static";
@@ -414,6 +430,7 @@
       ["Responsible Party", ""],
       ["Name", "rp_name"], ["Relationship", "rp_rel"], ["Address", "rp_address"], ["City", "rp_city"],
       ["State", "rp_state"], ["Zip code", "rp_zip"], ["Wireless Phone", "rp_cell"], ["2nd Phone", "rp_phone2"],
+      ["SMS consent", "sms_consent"],
       ["Family Email", "rp_email"], ["Emergency Contact", "rp_emergency"], ["Relationship", "rp_emergency_rel"],
       ["Phone", "rp_emergency_phone"],
       ["Insurance Information", ""],
@@ -435,6 +452,7 @@
       var value = data[pair[1]] || "";
       if (pair[1] === "ssn" && value) value = "•".repeat(String(data.ssn).length);
       if (pair[1] === "q4" && data.sex === "Male") value = "";
+      if (pair[1] === "sms_consent") value = data.sms_consent ? "Yes" : "No";
       paper.appendChild(line(pair[0], value, step && step.id === pair[1]));
     });
     ["Latex", "Antibiotics", "Metal", "Local Anesthetic"].forEach(function (name) {

@@ -833,6 +833,8 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["pay"], page_url("pay", lang)),
         (ui["cost"], page_url("cost", lang)),
         (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
+        ("Privacy Policy" if lang == "en" else "Política de privacidad", "/privacy-policy/" if lang == "en" else "/es/politica-de-privacidad/"),
+        ("SMS Terms" if lang == "en" else "Términos de SMS", "/sms-terms/" if lang == "en" else "/es/terminos-sms/"),
     ]
     learn_links = [
         (ui["learn"], page_url("learn", lang)),
@@ -928,6 +930,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
             f'<button class="btn secondary" type="button" data-open-call>{esc(ui["call"])}</button></p></div></section>'
         )
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
+    privacy_policy_url = "/privacy-policy/" if lang == "en" else "/es/politica-de-privacidad/"
+    sms_terms_url = "/sms-terms/" if lang == "en" else "/es/terminos-sms/"
+    privacy_policy_label = "Privacy Policy" if lang == "en" else "Política de privacidad"
+    sms_terms_label = "SMS Terms" if lang == "en" else "Términos de SMS"
     title_en = page.get("title", {}).get("en", "") if isinstance(page.get("title"), dict) else ""
     office_lead = ""
     return f"""<!doctype html>
@@ -1031,7 +1037,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
       </div>
     </div>
     <p class="social-row"><a href="https://www.facebook.com/CascadeFamily" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg></a><a href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></p>
-    <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a></p>
+    <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a> <a href="{ctx.a(privacy_policy_url)}">{esc(privacy_policy_label)}</a> <a href="{ctx.a(sms_terms_url)}">{esc(sms_terms_label)}</a></p>
     <div class="lang-pill" aria-label="Language">{lang_pill}</div>
   </div>
 </footer>
@@ -1747,6 +1753,41 @@ def check_links(pages: list[dict]) -> None:
         missing.append("Spanish Fork Spanish Friday hours are not 7:00 – 14:00")
     if '"dayOfWeek": "Friday", "opens": "07:00", "closes": "14:00"' not in spanish_fork:
         missing.append("Spanish Fork schema Friday hours drifted")
+    privacy_policy = (SITE / "privacy-policy/index.html").read_text(encoding="utf-8")
+    sms_terms = (SITE / "sms-terms/index.html").read_text(encoding="utf-8")
+    for phrase in (
+        "Mobile numbers and SMS opt-in consent are not shared, sold, or rented to third parties or affiliates for marketing or promotional purposes.",
+        "Text messaging originator opt-in data and consent will not be shared with any third parties.",
+        "Patient health information is handled under HIPAA.",
+    ):
+        if phrase not in privacy_policy:
+            missing.append(f"Privacy policy missing: {phrase}")
+    for phrase in (
+        "Cascade Family Dental Patient Messages",
+        "Appointment reminders and confirmations",
+        "Patient verification links",
+        "Care follow-ups from the office",
+        "Message frequency varies.",
+        "Message and data rates may apply.",
+        "Reply STOP to opt out, HELP for help.",
+        "Carriers are not liable for delayed or undelivered messages.",
+        'href="../privacy-policy/index.html"',
+        "(801) 465-4490",
+        "payson@cascadefamily.com",
+    ):
+        if phrase not in sms_terms:
+            missing.append(f"SMS terms missing: {phrase}")
+    home = (SITE / "index.html").read_text(encoding="utf-8")
+    if 'href="privacy-policy/index.html"' not in home or 'href="sms-terms/index.html"' not in home:
+        missing.append("Homepage footer missing privacy policy or SMS terms")
+    new_patient = (SITE / "visit/forms/new-patient/index.html").read_text(encoding="utf-8")
+    if 'name="sms_consent"' not in new_patient or " required" in new_patient.split('name="sms_consent"', 1)[-1][:80]:
+        missing.append("New patient form missing optional SMS consent checkbox")
+    if 'name="sms_consent"' in new_patient and 'checked' in new_patient.split('name="sms_consent"', 1)[0][-80:]:
+        missing.append("New patient SMS consent checkbox is pre-checked")
+    request_page = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
+    if 'name="sms_consent"' not in request_page:
+        missing.append("Booking form missing SMS consent checkbox")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")

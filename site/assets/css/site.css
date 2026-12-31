@@ -1117,6 +1117,20 @@ footer.site-footer{background:var(--darkest);padding:1rem 0 .85rem}
 #message-form textarea,#request-form textarea,#ask-office-form textarea,.emma-chat textarea{min-height:120px}
 #message-form .checkline{flex-direction:row;align-items:center;min-height:44px}
 #message-form .checkline input{width:24px;height:24px;min-height:24px}
+.sms-consent{
+  display:flex;flex-direction:row;align-items:flex-start;gap:10px;
+  font-weight:400;margin:0 0 12px;line-height:1.4;
+}
+#message-form label.sms-consent,#request-form label.sms-consent,#ask-office-form label.sms-consent,#book-chat-form label.sms-consent{
+  flex-direction:row;align-items:flex-start;font-weight:400;
+}
+.sms-consent input[type="checkbox"],
+#message-form .sms-consent input,#request-form .sms-consent input,#ask-office-form .sms-consent input,#book-chat-form .sms-consent input{
+  width:22px;height:22px;min-height:22px;margin-top:3px;padding:0;flex:none;
+}
+.sms-consent a{color:inherit}
+.request-compact #book-chat-form .sms-consent{grid-column:1 / -1;font-size:13px;line-height:1.45;margin:8px 0 4px;font-weight:400}
+.request-compact #book-chat-form .sms-consent input{min-height:22px;width:22px;padding:0;margin-top:2px}
 .call-dialog .ctas .btn{min-height:64px;width:100%}
 .call-dialog [data-close-call]{min-height:48px}
 .is-book .message-fab,body:has(.book-layout) .message-fab,body:has(.book-stack) .message-fab,body:has(.office-chat-page) .message-fab{display:none}

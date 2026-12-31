@@ -70,6 +70,8 @@
 .paper .sig button{margin-top:6px;min-height:48px;background:none;border:0;text-decoration:underline;cursor:pointer;color:#241f1a}
 .paper .agree{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
 .paper .agree input{width:28px;height:28px;margin-top:2px}
+.paper .sms-consent{font-weight:400}
+.paper .sms-consent a{color:#2A2623}
 .paper button.btn,.paper a.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:30px;background:#ADA679;color:#1a1a1a;font:600 1rem var(--font-body);margin:18px 0 8px;text-decoration:none;cursor:pointer}
 @media (min-width:900px){
   .paper{font-weight:300}

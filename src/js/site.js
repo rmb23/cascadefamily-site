@@ -373,6 +373,7 @@
       last: form.last_name ? (form.last_name.value || "") : "",
       phone: form.phone ? (form.phone.value || "") : "",
       email: form.email ? (form.email.value || "") : "",
+      smsConsent: !!(form.sms_consent && form.sms_consent.checked),
       message: form.message ? (form.message.value || "") : "",
       reply: reply && reply.message ? (reply.message.value || "") : "",
       picked: form.dataset.picked || "",
@@ -396,6 +397,7 @@
     if (form.last_name && saved.last) form.last_name.value = saved.last;
     if (form.phone && saved.phone) form.phone.value = saved.phone;
     if (form.email && saved.email) form.email.value = saved.email;
+    if (form.sms_consent) form.sms_consent.checked = !!saved.smsConsent;
     if (form.message && saved.message) form.message.value = saved.message;
     if (saved.picked) form.dataset.picked = saved.picked;
     if (saved.pickedOffice) form.dataset.pickedOffice = saved.pickedOffice;
@@ -549,11 +551,12 @@
     return {phone: phone, email: email};
   }
 
-  function bookContactNote(note, name, phone, email, lang) {
+  function bookContactNote(note, name, phone, email, lang, smsConsent) {
     var extras = [];
     if (name) extras.push((lang === "es" ? "Nombre: " : "Name: ") + name);
     if (phone) extras.push((lang === "es" ? "Teléfono: " : "Phone: ") + phone);
     if (email) extras.push((lang === "es" ? "Correo: " : "Email: ") + email);
+    extras.push((lang === "es" ? "Consentimiento SMS: " : "SMS consent: ") + (smsConsent ? "yes" : "no"));
     if (!extras.length) return note;
     return String(note || "").replace(/\.$/, "") + ". " + extras.join(", ");
   }
@@ -1285,6 +1288,25 @@
     }
   }
 
+  function smsConsentValue(form) {
+    var box = form && form.querySelector('input[type="checkbox"][name="sms_consent"]');
+    return box && box.checked ? "yes" : "no";
+  }
+
+  document.querySelectorAll("form").forEach(function (form) {
+    if (!form.querySelector('input[type="checkbox"][name="sms_consent"]')) return;
+    form.addEventListener("submit", function () {
+      var hidden = form.querySelector('input[type="hidden"][name="sms_consent"]');
+      if (!hidden) {
+        hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = "sms_consent";
+        form.appendChild(hidden);
+      }
+      hidden.value = smsConsentValue(form);
+    });
+  });
+
   var messageForm = document.getElementById("message-form");
   if (messageForm) {
     messageForm.addEventListener("submit", function () {
@@ -1918,6 +1940,7 @@
         var name = [first, last].filter(Boolean).join(" ");
         var phone = bookChat.phone ? (bookChat.phone.value || "").trim() : "";
         var email = bookChat.email ? (bookChat.email.value || "").trim() : "";
+        var smsConsent = !!(bookChat.sms_consent && bookChat.sms_consent.checked);
         if (!name) {
           bookChat.first_name.focus();
           return;
@@ -1944,13 +1967,14 @@
           var detail = asked;
           note = (lang === "es" ? "Quisiera modificar mi cita en " : "I would like to modify my appointment at ") + officeName + ".";
           if (detail) note += " " + detail;
+          note = bookContactNote(note, name, phone, email, lang, smsConsent);
         } else {
           var requestField = document.querySelector("[data-slot-request]");
           var pickedLine = (bookChat.dataset.picked || (requestField ? requestField.value : "") || "").trim();
           if (pickedLine) note = pickedLine;
           var extra = bookChat.message ? (bookChat.message.value || "").trim() : "";
           if (extra) note = note.replace(/\.$/, "") + ". " + extra;
-          note = bookContactNote(note, name, phone, email, lang);
+          note = bookContactNote(note, name, phone, email, lang, smsConsent);
         }
         var topic = isChange ? "change" : (emergency ? "emergency-limited-exam" : "book");
         var relayNote = note;
@@ -2049,7 +2073,7 @@
             if (contact.email && bookChat.email) bookChat.email.value = contact.email;
             if (contact.phone || contact.email) {
               delete bookChat.dataset.needContact;
-              outbound = bookContactNote(message, name, contact.phone, contact.email, lang);
+              outbound = bookContactNote(message, name, contact.phone, contact.email, lang, !!(bookChat.sms_consent && bookChat.sms_consent.checked));
             }
           }
           if (log) CascadeChat.bubble(log, "user", message);
