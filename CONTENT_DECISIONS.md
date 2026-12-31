@@ -56,6 +56,10 @@ The guided preview at /forms/new-patient-prototype/ is English only and does not
 
 Version 3 adds optional `insurance_card_front` and `insurance_card_back` file inputs (photo, HEIC, or PDF, 10 MB total) on a multipart post. `payload_json` records `insurance_card_front_filename` and `insurance_card_back_filename`. Office is required and is only `payson`, `springville`, or `spanish_fork`. The existing `insurance_primary_*` and `insurance_secondary_*` names stay the same.
 
+## Privacy policy and text messages
+
+`/privacy-policy/` is the public privacy policy. `/sms-terms/` is the Text Messaging Terms page for the program Cascade Family Dental Patient Messages. Both are linked in the footer. Forms that collect a patient phone number include an optional, unchecked SMS consent checkbox. Consent is stored with the submission when the form is sent. The checkbox is not required to submit.
+
 ## Online forms and payment
 
 The homepage Make a payment tile links to the secure card page. Patient forms are emailed to the office when they are sent. Message Emma and the membership form are version 2. The sports mouth-guard form was removed. Office on every form is required and is only `payson`, `springville`, or `spanish_fork`. The new-patient form stays version 3.

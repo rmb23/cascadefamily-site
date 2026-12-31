@@ -37,6 +37,7 @@ SHARED_KEYS = [
     "insurance_secondary_subscriber_dob", "insurance_secondary_relationship",
     "insurance_secondary_member_id", "insurance_secondary_group",
     "insurance_secondary_employer",
+    "sms_consent",
 ]
 
 
@@ -84,6 +85,34 @@ def check(name: str, label: str) -> str:
         f'<label class="agree"><input type="checkbox" name="{e(name)}" value="yes">'
         f'<span>{e(label)}</span></label>'
     )
+
+
+def sms_consent_html(lang: str, privacy_href: str, terms_href: str) -> str:
+    """Optional SMS opt-in. Never required to submit a form."""
+    if lang == "en":
+        lead = (
+            "I agree to receive text messages from Cascade Family Dental about my appointments and account. "
+            "Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our "
+        )
+        terms_label, privacy_label, joiner, end = "SMS Terms", "Privacy Policy", " and ", "."
+    else:
+        lead = (
+            "Acepto recibir mensajes de texto de Cascade Family Dental sobre mis citas y mi cuenta. "
+            "La frecuencia de los mensajes varía. Pueden aplicar tarifas de mensajes y datos. "
+            "Responda STOP para cancelar, HELP para ayuda. Vea nuestros "
+        )
+        terms_label, privacy_label, joiner, end = "términos de SMS", "política de privacidad", " y la ", "."
+    return (
+        f'<label class="agree sms-consent"><input type="checkbox" name="sms_consent" value="yes">'
+        f'<span>{lead}<a href="{e(terms_href)}">{e(terms_label)}</a>{joiner}'
+        f'<a href="{e(privacy_href)}">{e(privacy_label)}</a>{end}</span></label>'
+    )
+
+
+def sms_links(ctx) -> tuple[str, str]:
+    if ctx.lang == "en":
+        return ctx.a("/privacy-policy/"), ctx.a("/sms-terms/")
+    return ctx.a("/es/politica-de-privacidad/"), ctx.a("/es/terminos-sms/")
 
 
 OFFICE_GUARD = """    var office = form.querySelector('[name="office"]');
@@ -281,7 +310,10 @@ def shell(lang: str, form_id: str, subject_base: str, next_path: str, keys: list
     )
 
 
-def identity_block(lang: str) -> str:
+def identity_block(lang: str, ctx=None) -> str:
+    privacy_href, terms_href = sms_links(ctx) if ctx is not None else (
+        ("/privacy-policy/", "/sms-terms/") if lang == "en" else ("/es/politica-de-privacidad/", "/es/terminos-sms/")
+    )
     return (
         f'<div class="row3">'
         f'{text_field("last_name", L(lang, "Last name", "Apellido"), required=True)}'
@@ -313,6 +345,7 @@ def identity_block(lang: str) -> str:
         f'{text_field("phone_mobile", L(lang, "Wireless phone (for text reminders)", "Teléfono móvil"), "tel", True)}'
         f'{text_field("phone_home", L(lang, "2nd phone (optional)", "Teléfono de casa"), "tel")}'
         f'</div>'
+        f'{sms_consent_html(lang, privacy_href, terms_href)}'
         f'{text_field("email", L(lang, "Family email", "Correo electrónico"), "email")}'
         f'<div class="row2">'
         f'{text_field("address_street", L(lang, "Street", "Dirección"))}'
@@ -671,7 +704,7 @@ def render_new_patient(ctx) -> str:
     )
     patient = _headed(
         lang, "Patient information", "Información del paciente",
-        identity_block(lang), "Patient", "Paciente",
+        identity_block(lang, ctx), "Patient", "Paciente",
     )
     insurance_note = L(
         lang,
@@ -793,7 +826,7 @@ def render_membership(ctx) -> str:
         f'</div></fieldset>'
         f'<h2 class="sec">{e(L(lang, "Terms", "Condiciones"))}</h2>'
         f'<p>{e(limits)}</p>'
-        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang)}'
+        f'<h2 class="sec">{e(L(lang, "Patient", "Paciente"))}</h2>{identity_block(lang, ctx)}'
         f'{responsible_block(lang)}'
         f'<h2 class="sec">{e(L(lang, "Insurance, if you have a card", "Seguro, si tiene tarjeta"))}</h2>'
         f'{insurance_set(lang, "primary", L(lang, "Primary insurance", "Seguro primario"))}'
