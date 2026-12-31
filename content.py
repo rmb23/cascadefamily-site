@@ -3879,6 +3879,7 @@ def render_privacy(ctx):
 
 def render_privacy_policy(ctx):
     sms = "/sms-terms/" if ctx.lang == "en" else "/es/terminos-sms/"
+    contact_page = "/contact/" if ctx.lang == "en" else "/es/contacto/"
     contacts = _office_contact_list(ctx)
     if ctx.lang == "en":
         body = f'''<div class="prose">
@@ -3901,6 +3902,8 @@ def render_privacy_policy(ctx):
 <p>We use this information to provide dental care, confirm and remind you of appointments, verify that we are speaking with the right person, follow up after care, process forms, and operate the website.</p>
 <h2>Patient health information and HIPAA</h2>
 <p>Patient health information is handled under HIPAA. This website policy is not a substitute for our Notice of Privacy Practices. Ask any office for that notice if you want the HIPAA document.</p>
+<h2>How we protect your information</h2>
+<p>Cascade Family Dental uses administrative, technical, and physical safeguards to protect personal information and patient records. Access is limited to authorized staff who need the information to do their work. Information sent through this website is encrypted in transit. Patient health information is handled under HIPAA.</p>
 <h2>Text messaging</h2>
 <p>If you check the optional box on a form, Cascade Family Dental may send text messages about your appointments and account. Message types, frequency, and how to opt out are described on our <a href="{ctx.a(sms)}">SMS Terms</a> page. Agreeing to texts is optional. You can submit a form, request a visit, or receive care without agreeing to texts.</p>
 <p>Mobile numbers and SMS opt-in consent are not shared, sold, or rented to third parties or affiliates for marketing or promotional purposes.</p>
@@ -3909,8 +3912,11 @@ def render_privacy_policy(ctx):
 <p>We do not sell your personal information. We share information only as needed to provide your care, with people you authorize, with service providers who help us operate the practice or this website, or when the law requires it. The SMS rules above still apply to mobile numbers and text-message opt-in consent.</p>
 <h2>Your choices</h2>
 <p>You can call or email an office to ask what we have, to correct contact details, or to stop text messages. Reply STOP to opt out of texts, or HELP for help. You can still use the website and receive care if you decline texts.</p>
-<h2>Contact</h2>
-<p>Questions about this policy can go to any office:</p>
+<h2>Contact us</h2>
+<p>Cascade Family Dental</p>
+<p>Phone: <a href="tel:+18014654490">(801) 465-4490</a></p>
+<p>Email: <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a></p>
+<p>Office phones, emails, and addresses are on our <a href="{ctx.a(contact_page)}">contact and locations</a> page.</p>
 {contacts}
 </div>'''
     else:
@@ -3934,6 +3940,8 @@ def render_privacy_policy(ctx):
 <p>Usamos esta información para brindar cuidado dental, confirmar y recordar citas, verificar que hablamos con la persona correcta, dar seguimiento después del cuidado, procesar formularios y operar el sitio.</p>
 <h2>Información de salud del paciente y HIPAA</h2>
 <p>La información de salud del paciente se maneja bajo HIPAA. Esta política del sitio no sustituye nuestro Aviso de prácticas de privacidad. Pida ese aviso en cualquier oficina si quiere el documento de HIPAA.</p>
+<h2>Cómo protegemos su información</h2>
+<p>Cascade Family Dental usa salvaguardas administrativas, técnicas y físicas para proteger la información personal y los expedientes de los pacientes. El acceso se limita al personal autorizado que necesita la información para su trabajo. La información enviada por este sitio se cifra en tránsito. La información de salud del paciente se maneja bajo HIPAA.</p>
 <h2>Mensajes de texto</h2>
 <p>Si marca la casilla opcional en un formulario, Cascade Family Dental puede enviar mensajes de texto sobre sus citas y su cuenta. Los tipos de mensaje, la frecuencia y cómo cancelar se describen en la página de <a href="{ctx.a(sms)}">Términos de SMS</a>. Aceptar mensajes es opcional. Puede enviar un formulario, pedir una visita o recibir cuidado sin aceptar mensajes.</p>
 <p>Los números de teléfono móvil y el consentimiento para recibir SMS no se comparten, venden ni rentan a terceros ni a afiliados con fines de mercadeo o promoción.</p>
@@ -3942,8 +3950,11 @@ def render_privacy_policy(ctx):
 <p>No vendemos su información personal. Compartimos información solo cuando hace falta para su cuidado, con personas que usted autorice, con proveedores que nos ayudan a operar la práctica o este sitio, o cuando la ley lo exige. Las reglas de SMS de arriba siguen aplicando a los números móviles y al consentimiento para mensajes de texto.</p>
 <h2>Sus opciones</h2>
 <p>Puede llamar o escribir a una oficina para preguntar qué tenemos, corregir datos de contacto o dejar de recibir mensajes. Responda STOP para cancelar los textos, o HELP para ayuda. Puede seguir usando el sitio y recibiendo cuidado si no acepta los mensajes.</p>
-<h2>Contacto</h2>
-<p>Las preguntas sobre esta política pueden ir a cualquier oficina:</p>
+<h2>Contáctenos</h2>
+<p>Cascade Family Dental</p>
+<p>Teléfono: <a href="tel:+18014654490">(801) 465-4490</a></p>
+<p>Correo: <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a></p>
+<p>Los teléfonos, correos y direcciones de las oficinas están en la página de <a href="{ctx.a(contact_page)}">contacto y ubicaciones</a>.</p>
 {contacts}
 </div>'''
     return section(body)
@@ -3963,15 +3974,18 @@ def render_sms_terms(ctx):
 <p>If you opt in, Cascade Family Dental may text you:</p>
 <ul>
 <li>Appointment reminders and confirmations</li>
-<li>Patient verification links</li>
-<li>Care follow-ups from the office</li>
+<li>Patient verification and intake links</li>
+<li>Care and treatment follow-up messages</li>
+<li>Account and billing notifications</li>
+<li>Secure sign-in links for our own dentists and staff</li>
 </ul>
+<p>No marketing messages are sent.</p>
 <p>Message frequency varies.</p>
 <p>Message and data rates may apply.</p>
 <h2>How to opt in</h2>
-<p>You opt in by checking the optional consent box on a Cascade Family Dental form that asks for your phone number, such as the new patient form, a contact form, or a booking form. The box is unchecked until you choose it. Consent is not required to submit a form, request an appointment, or receive care.</p>
+<p>You opt in by checking the optional consent box on a Cascade Family Dental form that asks for your phone number, such as the new patient form, a contact form, or a booking form. The box is unchecked until you choose it. Consent is not a condition of any purchase or service.</p>
 <h2>How to opt out or get help</h2>
-<p>Reply STOP to opt out, HELP for help. You can also call or email an office.</p>
+<p>Reply STOP to opt out, HELP for help. Reply START to resubscribe. You can also call or email an office.</p>
 <h2>Support</h2>
 <p>For help with these messages, contact your office:</p>
 {contacts}
@@ -3992,15 +4006,18 @@ def render_sms_terms(ctx):
 <p>Si usted acepta, Cascade Family Dental puede enviarle:</p>
 <ul>
 <li>Recordatorios y confirmaciones de citas</li>
-<li>Enlaces de verificación del paciente</li>
-<li>Seguimientos de cuidado de la oficina</li>
+<li>Enlaces de verificación e ingreso del paciente</li>
+<li>Mensajes de seguimiento de cuidado y tratamiento</li>
+<li>Avisos de cuenta y facturación</li>
+<li>Enlaces seguros de inicio de sesión para nuestros propios dentistas y personal</li>
 </ul>
+<p>No se envían mensajes de mercadeo.</p>
 <p>La frecuencia de los mensajes varía.</p>
 <p>Pueden aplicar tarifas de mensajes y datos. Message and data rates may apply.</p>
 <h2>Cómo aceptar</h2>
-<p>Usted acepta al marcar la casilla opcional en un formulario de Cascade Family Dental que pide su teléfono, como el formulario de paciente nuevo, un formulario de contacto o un formulario de cita. La casilla empieza sin marcar. El consentimiento no es obligatorio para enviar un formulario, pedir una cita o recibir cuidado.</p>
+<p>Usted acepta al marcar la casilla opcional en un formulario de Cascade Family Dental que pide su teléfono, como el formulario de paciente nuevo, un formulario de contacto o un formulario de cita. La casilla empieza sin marcar. El consentimiento no es condición de ninguna compra o servicio.</p>
 <h2>Cómo cancelar o pedir ayuda</h2>
-<p>Responda STOP para cancelar, HELP para ayuda. Reply STOP to opt out, HELP for help. También puede llamar o escribir a una oficina.</p>
+<p>Responda STOP para cancelar, HELP para ayuda. Responda START para volver a suscribirse. Reply STOP to opt out, HELP for help. Reply START to resubscribe. También puede llamar o escribir a una oficina.</p>
 <h2>Ayuda</h2>
 <p>Para ayuda con estos mensajes, comuníquese con su oficina:</p>
 {contacts}
