@@ -1608,24 +1608,63 @@
   }
 
   window.dataLayer = window.dataLayer || [];
+  var OFFICE_BY_TEL = {
+    "+18014654490": "Payson",
+    "8014654490": "Payson",
+    "+18017945428": "Spanish Fork",
+    "8017945428": "Spanish Fork",
+    "+18014916920": "Springville",
+    "8014916920": "Springville"
+  };
   function track(eventName, params) {
-    var payload = { event: eventName };
+    var payload = {};
     if (params) {
       Object.keys(params).forEach(function (key) {
         var value = params[key];
         if (value == null || value === "") return;
-        payload[key] = String(value).slice(0, 80);
+        payload[key] = String(value).slice(0, 120);
       });
     }
-    window.dataLayer.push(payload);
+    // GA4 is loaded with gtag.js, not Tag Manager. A plain {event: name}
+    // object never becomes a GA4 event, which is why call and form counts stayed at 0.
+    if (typeof window.gtag === "function") window.gtag("event", eventName, payload);
+    else window.dataLayer.push(payload);
+  }
+  function officeForCall(node, href) {
+    var id = node.getAttribute("data-office-id") || "";
+    if (!id && node.closest) {
+      var host = node.closest("[data-office-id]");
+      if (host) id = host.getAttribute("data-office-id") || "";
+    }
+    if (id && OFFICE_NAMES[id]) return OFFICE_NAMES[id];
+    var tel = String(href || "").replace(/^tel:/i, "").replace(/[^\d+]/g, "");
+    return OFFICE_BY_TEL[tel] || OFFICE_BY_TEL[tel.replace(/^\+1/, "")] || "";
+  }
+  function isBookingControl(node, href, label) {
+    if (node.hasAttribute("data-secure-appointments")) return true;
+    if (/visit\/chat\/book|visita\/chat\/reservar|\/visit\/book\//i.test(href)) return true;
+    return /request an appointment|request a new patient appointment|pedir cita|pedir una cita|solicitar una cita|solicitar una cita de paciente nuevo/i.test(label);
   }
   document.addEventListener("click", function (event) {
     var node = event.target.closest("a, button");
     if (!node) return;
     var href = node.getAttribute("href") || "";
     var label = (node.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    if (href.indexOf("tel:") === 0) track("click_to_call", { label: label });
-    else if (/maps|Cómo llegar|Directions/i.test(href + " " + label)) track("directions_click", { label: label });
+    var pageLocation = window.location.href;
+    if (href.indexOf("tel:") === 0) {
+      track("click_to_call", {
+        link_url: href,
+        page_location: pageLocation,
+        office: officeForCall(node, href),
+        label: label
+      });
+    } else if (isBookingControl(node, href, label)) {
+      track("booking_click", {
+        link_text: label,
+        link_url: href || pageLocation,
+        page_location: pageLocation
+      });
+    } else if (/maps|Cómo llegar|Directions/i.test(href + " " + label)) track("directions_click", { label: label });
     else if (node.closest(".lang-pill")) track("language_toggle", { language: node.getAttribute("lang") || label });
     else if (node.classList.contains("btn") || node.classList.contains("card")) track("cta_click", { label: label, path: href.split("?")[0] });
   });
@@ -1647,8 +1686,16 @@
       track("form_start", { form_id: form.id || "form" });
     });
     form.addEventListener("submit", function () {
+      if (form.getAttribute("data-ga-submitted") === "1") return;
+      form.setAttribute("data-ga-submitted", "1");
+      window.setTimeout(function () { form.removeAttribute("data-ga-submitted"); }, 1500);
       var kind = (form.querySelector('[name="form_type"]') || {}).value || form.id || "form";
-      track("form_submit", { form_id: form.id || "form", form_type: kind });
+      track("form_submit", {
+        form_name: kind,
+        form_id: form.id || "form",
+        form_type: kind,
+        page_location: window.location.href
+      });
       if (kind === "appointment_request" || kind === "message") track("generate_lead", { form_type: kind });
     });
   });

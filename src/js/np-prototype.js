@@ -303,7 +303,7 @@
       smsBox.checked = !!data.sms_consent;
       smsBox.addEventListener("change", function () { data.sms_consent = smsBox.checked; paintPaper(); });
       var smsText = document.createElement("span");
-      smsText.innerHTML = 'I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase or service. See our <a href="../../sms-terms/index.html">SMS Terms</a> and <a href="../../privacy-policy/index.html">Privacy Policy</a>.';
+      smsText.innerHTML = 'I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase or service. See our <a href="../../sms-terms/index.html">SMS Terms</a> and <a href="../../privacy-policy/index.html">Privacy Policy</a>.';
       sms.appendChild(smsBox);
       sms.appendChild(smsText);
       current.appendChild(sms);

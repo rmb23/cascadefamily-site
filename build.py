@@ -1768,6 +1768,10 @@ def check_links(pages: list[dict]) -> None:
         "(801) 465-4490",
         "cascade@cascadefamily.com",
         'href="../contact/index.html"',
+        "822 Turf Farm Way, Suite 1",
+        "1265 N. Canyon Creek Parkway",
+        "1795 W. 500 S., Suite B2",
+        "Office addresses:",
     ):
         if phrase not in privacy_policy:
             missing.append(f"Privacy policy missing: {phrase}")
@@ -1806,6 +1810,12 @@ def check_links(pages: list[dict]) -> None:
         missing.append("SMS consent wording drifted")
     if "Consent is not a condition of any purchase or service." not in new_patient:
         missing.append("SMS consent missing purchase-or-service line")
+    if "Message and data rates may apply." not in new_patient or "Msg &amp; data rates may apply." in new_patient:
+        missing.append("SMS consent still uses the short rates line")
+    site_js = (SITE / "assets/js/site.js").read_text(encoding="utf-8")
+    for phrase in ('gtag("event"', "click_to_call", "booking_click", "form_name", "link_url", "page_location"):
+        if phrase not in site_js:
+            missing.append(f"site.js missing GA4 tracking: {phrase}")
     if missing:
         print("\n".join(missing[:40]))
         raise SystemExit(f"{len(missing)} problems")

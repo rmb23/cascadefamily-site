@@ -93,7 +93,7 @@ def sms_consent_html(lang: str, privacy_href: str, terms_href: str) -> str:
         lead = (
             "I agree to receive text messages from Cascade Family Dental, including appointment reminders, "
             "verification links, care follow-ups and account notifications. Message frequency varies. "
-            "Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. "
+            "Message and data rates may apply. Reply STOP to opt out, HELP for help. "
             "Consent is not a condition of any purchase or service. See our "
         )
         terms_label, privacy_label, joiner, end = "SMS Terms", "Privacy Policy", " and ", "."
