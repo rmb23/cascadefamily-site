@@ -835,6 +835,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         (ui["privacy"], "/privacy/" if lang == "en" else "/es/privacidad/"),
         ("Privacy Policy" if lang == "en" else "Política de privacidad", "/privacy-policy/" if lang == "en" else "/es/politica-de-privacidad/"),
         ("SMS Terms" if lang == "en" else "Términos de SMS", "/sms-terms/" if lang == "en" else "/es/terminos-sms/"),
+        ("SMS opt-in" if lang == "en" else "Alta de SMS", "/sms-opt-in/" if lang == "en" else "/es/sms-opt-in/"),
     ]
     learn_links = [
         (ui["learn"], page_url("learn", lang)),
@@ -932,8 +933,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
     privacy_url = "/privacy/" if lang == "en" else "/es/privacidad/"
     privacy_policy_url = "/privacy-policy/" if lang == "en" else "/es/politica-de-privacidad/"
     sms_terms_url = "/sms-terms/" if lang == "en" else "/es/terminos-sms/"
+    sms_opt_in_url = "/sms-opt-in/" if lang == "en" else "/es/sms-opt-in/"
     privacy_policy_label = "Privacy Policy" if lang == "en" else "Política de privacidad"
     sms_terms_label = "SMS Terms" if lang == "en" else "Términos de SMS"
+    sms_opt_in_label = "SMS opt-in" if lang == "en" else "Alta de SMS"
     title_en = page.get("title", {}).get("en", "") if isinstance(page.get("title"), dict) else ""
     office_lead = ""
     return f"""<!doctype html>
@@ -1037,7 +1040,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
       </div>
     </div>
     <p class="social-row"><a href="https://www.facebook.com/CascadeFamily" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg></a><a href="https://www.instagram.com/cascadefamily/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a></p>
-    <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a> <a href="{ctx.a(privacy_policy_url)}">{esc(privacy_policy_label)}</a> <a href="{ctx.a(sms_terms_url)}">{esc(sms_terms_label)}</a></p>
+    <p class="fine">© 2026 {esc(ui["rights"])} <a href="{ctx.a(privacy_url)}">{esc(ui["privacy"])}</a> <a href="{ctx.a(privacy_policy_url)}">{esc(privacy_policy_label)}</a> <a href="{ctx.a(sms_terms_url)}">{esc(sms_terms_label)}</a> <a href="{ctx.a(sms_opt_in_url)}">{esc(sms_opt_in_label)}</a></p>
     <div class="lang-pill" aria-label="Language">{lang_pill}</div>
   </div>
 </footer>
@@ -1812,6 +1815,19 @@ def check_links(pages: list[dict]) -> None:
         missing.append("SMS consent missing purchase-or-service line")
     if "Message and data rates may apply." not in new_patient or "Msg &amp; data rates may apply." in new_patient:
         missing.append("SMS consent still uses the short rates line")
+    opt_in = (SITE / "sms-opt-in/index.html").read_text(encoding="utf-8")
+    if 'id="sms-opt-in-form"' not in opt_in or "formsubmit.co/" not in opt_in:
+        missing.append("SMS opt-in page missing the working form")
+    if 'name="sms_consent"' not in opt_in or 'name="phone"' not in opt_in or 'name="name"' not in opt_in:
+        missing.append("SMS opt-in form missing name, phone, or consent")
+    if "Message and data rates may apply." not in opt_in:
+        missing.append("SMS opt-in form missing consent wording")
+    if 'href="../sms-terms/index.html"' not in opt_in or 'href="../privacy-policy/index.html"' not in opt_in:
+        missing.append("SMS opt-in page missing terms or privacy links")
+    if 'href="sms-opt-in/index.html"' not in home:
+        missing.append("Homepage footer missing SMS opt-in")
+    if 'href="../sms-opt-in/index.html"' not in sms_terms:
+        missing.append("SMS terms missing opt-in page link")
     site_js = (SITE / "assets/js/site.js").read_text(encoding="utf-8")
     for phrase in ('gtag("event"', "click_to_call", "booking_click", "form_name", "link_url", "page_location"):
         if phrase not in site_js:

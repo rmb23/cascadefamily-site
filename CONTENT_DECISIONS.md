@@ -58,7 +58,7 @@ Version 3 adds optional `insurance_card_front` and `insurance_card_back` file in
 
 ## Privacy policy and text messages
 
-`/privacy-policy/` is the public privacy policy. `/sms-terms/` is the Text Messaging Terms page for the program Cascade Family Dental Patient Messages. Both are linked in the footer. The privacy policy includes Contact us and How we protect your information. SMS terms list every message type and state that no marketing messages are sent. Forms that collect a patient phone number include an optional, unchecked SMS consent checkbox. Consent is stored with the submission when the form is sent. The checkbox is not required to submit. Consent is not a condition of any purchase or service.
+`/sms-opt-in/` is the public text-message opt-in form. It posts to the same FormSubmit inbox as the other website forms and records `sms_consent` as yes or no. `/privacy-policy/` is the public privacy policy. `/sms-terms/` is the Text Messaging Terms page for the program Cascade Family Dental Patient Messages. Both are linked in the footer. The privacy policy includes Contact us and How we protect your information. SMS terms list every message type and state that no marketing messages are sent. Forms that collect a patient phone number include an optional, unchecked SMS consent checkbox. Consent is stored with the submission when the form is sent. The checkbox is not required to submit. Consent is not a condition of any purchase or service.
 
 ## Online forms and payment
 
