@@ -78,6 +78,31 @@ PHOTOS = {
     "mirror": "general/general-detail-mirror-01.jpg",
 }
 
+def write_light_logo(src: Path, dest: Path) -> None:
+    """Keep the gold leaf and recolor the white wordmark for Option B light view."""
+    image = Image.open(src).convert("RGBA")
+    pixels = image.load()
+    width, height = image.size
+    navy = (27, 42, 58)
+    cream = (248, 243, 235)
+    for y in range(height):
+        for x in range(width):
+            r, g, b, a = pixels[x, y]
+            if a == 0:
+                continue
+            if r >= 200 and g >= 200 and b >= 200:
+                pixels[x, y] = (navy[0], navy[1], navy[2], a)
+            elif r >= 170 and g >= 170 and b >= 170 and abs(r - g) < 18 and abs(g - b) < 18:
+                t = (r + g + b) / 3 / 255
+                pixels[x, y] = (
+                    int(navy[0] * t + cream[0] * (1 - t)),
+                    int(navy[1] * t + cream[1] * (1 - t)),
+                    int(navy[2] * t + cream[2] * (1 - t)),
+                    a,
+                )
+    image.save(dest, optimize=True)
+
+
 def materials_dir() -> Path:
     raw = os.environ.get("CASCADE_MATERIALS", "").strip()
     if not raw:
@@ -249,6 +274,7 @@ def prepare_assets() -> None:
     logo_dir = materials / "cascade-homepage-concepts/c-dark/assets/logos"
     shutil.copy(logo_dir / "w01.png", SITE / "assets/logo.png")
     shutil.copy(logo_dir / "leaf-crop-from-w02.png", SITE / "assets/leaf.png")
+    write_light_logo(SITE / "assets/logo.png", SITE / "assets/logo-light.png")
     hero_photo = ROOT / "assets" / "hero-mother-daughter.jpg"
     if not hero_photo.is_file():
         raise SystemExit("Missing assets/hero-mother-daughter.jpg")
@@ -991,6 +1017,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <link rel="preload" href="{ctx.a("/assets/fonts/kontora-regular.woff2")}" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="{ctx.a("/assets/favicon.png")}" type="image/png">
 <script>(function(){{var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);}})();</script>
+<script>(function(){{try{{if(localStorage.getItem("cascade_theme")==="light")document.documentElement.setAttribute("data-theme","light");}}catch(e){{}}}})();</script>
 <link rel="stylesheet" href="{versioned(ctx, "/assets/css/site.css")}">
 {css_forms}
 {("" if page.get("noindex") else f'<link rel="alternate" hreflang="en" href="{SITE_ORIGIN + ("/" if page["en"] == "/" else page["en"])}">' + chr(10) + f'<link rel="alternate" hreflang="es" href="{SITE_ORIGIN + ("/" if page["es"] == "/" else page["es"])}">' + chr(10) + f'<link rel="alternate" hreflang="x-default" href="{SITE_ORIGIN + ("/" if page["en"] == "/" else page["en"])}">')}
@@ -1000,7 +1027,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 <a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
   <div class="bar wrap">
-    <a class="logo" href="{ctx.a("/" if lang == "en" else "/es/")}"><img src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="220" height="114"></a>
+    <a class="logo" href="{ctx.a("/" if lang == "en" else "/es/")}"><img class="logo-on-dark" src="{ctx.a("/assets/logo.png")}" alt="Cascade Family Dental" width="220" height="114"><img class="logo-on-light" src="{ctx.a("/assets/logo-light.png")}" alt="Cascade Family Dental" width="220" height="114"></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{esc(ui["menu"])}"><span>{esc(ui["menu"])}</span></button>
     <div class="nav-panel" id="site-nav">
       <nav class="main-nav" aria-label="{esc(ui["main_nav"])}">{main_html}
@@ -1017,6 +1044,10 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
         {office_switch}
         <div class="lang-pill" aria-label="Language">{lang_pill}</div>
       </div>
+      <button type="button" class="theme-switch" data-theme-switch aria-pressed="false" data-label-light="{esc("Switch to light view" if lang == "en" else "Cambiar a vista clara")}" data-label-dark="{esc("Switch to dark view" if lang == "en" else "Cambiar a vista oscura")}" aria-label="{esc("Switch to light view" if lang == "en" else "Cambiar a vista clara")}" title="{esc("Switch to light view" if lang == "en" else "Cambiar a vista clara")}">
+        <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.2v1.8M12 19v1.8M3.2 12h1.8M19 12h1.8M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.2 4.4A7.6 7.6 0 1 0 19.6 15 6.2 6.2 0 0 1 15.2 4.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -1030,7 +1061,7 @@ def chrome(page: dict, lang: str, body: str, outfile: str) -> str:
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-brand"><img src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>
+    <div class="foot-brand"><img class="logo-on-dark" src="{ctx.a("/assets/logo.png")}" alt="" width="180" height="94"><img class="logo-on-light" src="{ctx.a("/assets/logo-light.png")}" alt="" width="180" height="94"><p>{esc(ui["motto"])}</p></div>
     <div class="foot-main">
       <div class="foot-offices">{"".join(offices_footer)}</div>
       <div class="foot-grid">

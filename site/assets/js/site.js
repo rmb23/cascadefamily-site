@@ -242,6 +242,41 @@
 
   initOfficeChoice();
 
+  (function initThemeSwitch() {
+    var KEY = "cascade_theme";
+    var root = document.documentElement;
+    function current() {
+      return root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    }
+    function paint() {
+      var light = current() === "light";
+      document.querySelectorAll("[data-theme-switch]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", light ? "true" : "false");
+        var next = light
+          ? (btn.getAttribute("data-label-dark") || "Switch to dark view")
+          : (btn.getAttribute("data-label-light") || "Switch to light view");
+        btn.setAttribute("aria-label", next);
+        btn.setAttribute("title", next);
+      });
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", light ? "#F8F3EB" : "#2E2B28");
+    }
+    function apply(theme, persist) {
+      if (theme === "light") root.setAttribute("data-theme", "light");
+      else root.removeAttribute("data-theme");
+      if (persist) {
+        try { localStorage.setItem(KEY, theme === "light" ? "light" : "dark"); } catch (error) {}
+      }
+      paint();
+    }
+    document.querySelectorAll("[data-theme-switch]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        apply(current() === "light" ? "dark" : "light", true);
+      });
+    });
+    paint();
+  })();
+
   function relayBase() {
     return (typeof CHAT_ENDPOINT === "string" ? CHAT_ENDPOINT : "").trim().replace(/\/$/, "");
   }
