@@ -3881,6 +3881,10 @@ def render_privacy_policy(ctx):
     sms = "/sms-terms/" if ctx.lang == "en" else "/es/terminos-sms/"
     contact_page = "/contact/" if ctx.lang == "en" else "/es/contacto/"
     contacts = _office_contact_list(ctx)
+    addresses = "<ul>" + "".join(
+        f'<li>{e(office["name"])}: {e(office["street"])}, {e(office["city"])}</li>'
+        for office in OFFICES
+    ) + "</ul>"
     if ctx.lang == "en":
         body = f'''<div class="prose">
 <h1>{e(ctx.page_title)}</h1>
@@ -3916,7 +3920,9 @@ def render_privacy_policy(ctx):
 <p>Cascade Family Dental</p>
 <p>Phone: <a href="tel:+18014654490">(801) 465-4490</a></p>
 <p>Email: <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a></p>
-<p>Office phones, emails, and addresses are on our <a href="{ctx.a(contact_page)}">contact and locations</a> page.</p>
+<p>Office addresses:</p>
+{addresses}
+<p>Office phones, emails, and addresses are also on our <a href="{ctx.a(contact_page)}">contact and locations</a> page.</p>
 {contacts}
 </div>'''
     else:
@@ -3954,7 +3960,9 @@ def render_privacy_policy(ctx):
 <p>Cascade Family Dental</p>
 <p>Teléfono: <a href="tel:+18014654490">(801) 465-4490</a></p>
 <p>Correo: <a href="mailto:cascade@cascadefamily.com">cascade@cascadefamily.com</a></p>
-<p>Los teléfonos, correos y direcciones de las oficinas están en la página de <a href="{ctx.a(contact_page)}">contacto y ubicaciones</a>.</p>
+<p>Direcciones de las oficinas:</p>
+{addresses}
+<p>Los teléfonos, correos y direcciones de las oficinas también están en la página de <a href="{ctx.a(contact_page)}">contacto y ubicaciones</a>.</p>
 {contacts}
 </div>'''
     return section(body)
