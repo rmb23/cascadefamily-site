@@ -50,7 +50,8 @@
 <link rel="preload" href="../../assets/fonts/kontora-regular.woff2" as="font" type="font/woff2" media="(min-width: 900px)" crossorigin>
 <link rel="icon" href="../../assets/favicon.png" type="image/png">
 <script>(function(){var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);})();</script>
-<link rel="stylesheet" href="../../assets/css/site.css?v=9789fbeac-0bb09bae">
+<script>(function(){try{if(localStorage.getItem("cascade_theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/css/site.css?v=644ae1b61-0a26f123">
 
 <link rel="alternate" hreflang="en" href="https://cascadefamily.com/cost/medicare/">
 <link rel="alternate" hreflang="es" href="https://cascadefamily.com/es/costos-y-seguros/medicare/">
@@ -61,7 +62,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="bar wrap">
-    <a class="logo" href="../../index.html"><img src="../../assets/logo.png" alt="Cascade Family Dental" width="220" height="114"></a>
+    <a class="logo" href="../../index.html"><img class="logo-on-dark" src="../../assets/logo.png" alt="Cascade Family Dental" width="220" height="114"><img class="logo-on-light" src="../../assets/logo-light.png" alt="Cascade Family Dental" width="220" height="114"></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span>Menu</span></button>
     <div class="nav-panel" id="site-nav">
       <nav class="main-nav" aria-label="Main"><div class="nav-links"><div class="nav-item has-sub"><button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="nav-sub-1"><span class="nav-sub-label">About us</span><svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="submenu" id="nav-sub-1" role="group" aria-label="About us"><div class="nav-item"><a href="../../visit/comfort/index.html">How we are different</a></div><div class="nav-item"><a href="../../about/our-promise/index.html">Our promise</a></div><div class="nav-item"><a href="../../contact/index.html">Our locations</a></div><div class="nav-item"><a href="../../about/team/index.html">Our doctors</a></div><div class="nav-item"><a href="../../about/giving-back/index.html">Giving back</a></div><div class="nav-item"><a href="../../about/reviews/index.html">Reviews</a></div></div></div><div class="nav-item has-sub"><button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="nav-sub-8"><span class="nav-sub-label">Learn</span><svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="submenu" id="nav-sub-8" role="group" aria-label="Learn"><div class="nav-item"><a href="../../services/index.html">Services we provide</a></div><div class="nav-item"><a href="../../learn/after-your-visit/index.html">Aftercare</a></div><div class="nav-item"><a href="../../learn/faq/index.html">Common questions</a></div><div class="nav-item"><a href="../../learn/prevention-kids/kids-corner/index.html">Kids corner</a></div></div></div><div class="nav-item has-sub"><button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="nav-sub-13"><span class="nav-sub-label">Patient tools</span><svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="submenu" id="nav-sub-13" role="group" aria-label="Patient tools"><div class="nav-item"><a href="../../chat/index.html">Chat with our office</a></div><div class="nav-item"><a href="../../visit/chat/book/index.html">Request a new patient appointment</a></div><div class="nav-item"><a href="../../visit/chat/change/index.html">Modify an appointment</a></div><div class="nav-item"><a href="../../visit/forms/new-patient/index.html">New patient form</a></div><div class="nav-item"><a href="../../visit/forms/membership/index.html">Membership plan</a></div><div class="nav-item"><a href="../../pay/index.html">Make a payment</a></div><div class="nav-item"><a href="../../visit/video-visits/index.html">Start a teledental visit</a></div><div class="nav-item"><a href="../../emergency/index.html">Emergency help</a></div></div></div></div>
@@ -78,6 +79,10 @@
         <div class="office-switch is-unselected" data-office-switch><span class="office-switch-lead" data-office-lead data-lead-pattern="{name} office – " hidden></span><button type="button" class="office-switch-change" data-office-change data-choose-label="Choose office" data-change-word="change" data-change-label="Choose office" data-change-named="Change office, {name}" aria-haspopup="true" aria-expanded="false" aria-controls="office-switch-menu" aria-label="Choose office"><em>Choose office</em></button><div class="office-switch-menu" id="office-switch-menu" hidden><button type="button" data-office-choice="payson">Payson</button><button type="button" data-office-choice="spanish_fork">Spanish Fork</button><button type="button" data-office-choice="springville">Springville</button><button type="button" data-office-clear hidden>Clear</button></div></div>
         <div class="lang-pill" aria-label="Language"><a href="index.html" lang="en" hreflang="en" aria-current="true">EN</a><a href="../../es/costos-y-seguros/medicare/index.html" lang="es" hreflang="es">ES</a></div>
       </div>
+      <button type="button" class="theme-switch" data-theme-switch aria-pressed="false" data-label-light="Switch to light view" data-label-dark="Switch to dark view" aria-label="Switch to light view" title="Switch to light view">
+        <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.2v1.8M12 19v1.8M3.2 12h1.8M19 12h1.8M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.2 4.4A7.6 7.6 0 1 0 19.6 15 6.2 6.2 0 0 1 15.2 4.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -91,7 +96,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-brand"><img src="../../assets/logo.png" alt="" width="180" height="94"><p>Consistently serving the highest in Value, Care, Excellence, &amp; Integrity.</p></div>
+    <div class="foot-brand"><img class="logo-on-dark" src="../../assets/logo.png" alt="" width="180" height="94"><img class="logo-on-light" src="../../assets/logo-light.png" alt="" width="180" height="94"><p>Consistently serving the highest in Value, Care, Excellence, &amp; Integrity.</p></div>
     <div class="foot-main">
       <div class="foot-offices"><div class="foot-office" data-office-id="payson"><p class="foot-name"><a href="../../contact/payson/index.html">Payson</a></p><p class="foot-address">822 Turf Farm Way, Suite 1<br>Payson, UT 84651</p><p class="foot-phone"><a href="tel:+18014654490">(801) 465-4490</a></p><table class="foot-hours"><tbody><tr><th scope="row">Mon</th><td>8–5</td></tr><tr><th scope="row">Tue–Thu</th><td>7–7</td></tr><tr><th scope="row">Fri</th><td>7–2</td></tr><tr><th scope="row">Sat–Sun</th><td>Closed</td></tr></tbody></table></div><div class="foot-office" data-office-id="spanish_fork"><p class="foot-name"><a href="../../contact/spanish-fork/index.html">Spanish Fork</a></p><p class="foot-address">1265 N. Canyon Creek Parkway<br>Spanish Fork, UT 84660</p><p class="foot-phone"><a href="tel:+18017945428">(801) 794-5428</a></p><table class="foot-hours"><tbody><tr><th scope="row">Mon</th><td>8–5</td></tr><tr><th scope="row">Tue–Wed</th><td>8–7</td></tr><tr><th scope="row">Thu</th><td>7–5</td></tr><tr><th scope="row">Fri</th><td>7–2</td></tr><tr><th scope="row">Sat–Sun</th><td>Closed</td></tr></tbody></table></div><div class="foot-office" data-office-id="springville"><p class="foot-name"><a href="../../contact/springville/index.html">Springville</a></p><p class="foot-address">1795 W. 500 S., Suite B2<br>Springville, UT 84663</p><p class="foot-phone"><a href="tel:+18014916920">(801) 491-6920</a></p><table class="foot-hours"><tbody><tr><th scope="row">Mon</th><td>8–5</td></tr><tr><th scope="row">Tue–Thu</th><td>7–7</td></tr><tr><th scope="row">Fri</th><td>7–2</td></tr><tr><th scope="row">Sat–Sun</th><td>Closed</td></tr></tbody></table></div></div>
       <div class="foot-grid">
@@ -167,9 +172,9 @@
   <div class="ctas" style="flex-direction:column"><a class="btn" data-office-id="payson" href="tel:+18014654490">Payson · (801) 465-4490</a><a class="btn" data-office-id="spanish_fork" href="tel:+18017945428">Spanish Fork · (801) 794-5428</a><a class="btn" data-office-id="springville" href="tel:+18014916920">Springville · (801) 491-6920</a></div>
   <button class="btn" type="button" data-close-call>Close</button>
 </dialog>
-<script src="../../assets/js/office-hours.js?v=9789fbeac-0bb09bae" defer></script>
-<script src="../../assets/js/chat-config.js?v=9789fbeac-0bb09bae" defer></script>
-<script src="../../assets/js/site.js?v=9789fbeac-0bb09bae" defer></script>
+<script src="../../assets/js/office-hours.js?v=644ae1b61-0a26f123" defer></script>
+<script src="../../assets/js/chat-config.js?v=644ae1b61-0a26f123" defer></script>
+<script src="../../assets/js/site.js?v=644ae1b61-0a26f123" defer></script>
 
 
 </body>
