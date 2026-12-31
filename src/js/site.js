@@ -1480,12 +1480,17 @@
       var days = (row.getAttribute("data-days") || "").split(/\s+/);
       if (days.indexOf(weekday) === -1) return;
       row.classList.add("is-today");
+      row.setAttribute("aria-current", "date");
       var cell = row.querySelector("th");
       if (!cell || cell.querySelector(".today-pill")) return;
+      var wrap = document.createElement("span");
+      wrap.className = "today-day";
+      while (cell.firstChild) wrap.appendChild(cell.firstChild);
       var pill = document.createElement("span");
       pill.className = "today-pill";
       pill.textContent = label;
-      cell.appendChild(pill);
+      wrap.appendChild(pill);
+      cell.appendChild(wrap);
     });
   });
   document.querySelectorAll(".clip-player").forEach(function (box) {
@@ -3129,6 +3134,7 @@
               var item = document.createElement("li");
               var link = document.createElement("a");
               var when = formatWhen(slot.start);
+              link.className = "next-time";
               link.href = book + "?office=" + encodeURIComponent(office.id) + "&start=" + encodeURIComponent(slot.start);
               link.textContent = when;
               link.setAttribute("aria-label", office.name + ", " + when);
