@@ -175,7 +175,7 @@ def water_pages():
                 "Four systems marked ‡ use the Utah Dental Association's natural fluoride list of April 16, 2025.",
                 y, 8.7, 11) - 3
             y = para(
-                "<b>Other community water systems covered by the Utah data have fluoride levels under 0.3 ppm</b> "
+                "<b>Other community water systems covered by the Utah data have fluoride levels under 0.3 ppm.</b> "
                 "Use the &lt;0.3 ppm column of the ADA chart on the last page for those systems. "
                 "The systems with no available level are named separately at the end of this list.",
                 y, 8.7, 11) - 3
