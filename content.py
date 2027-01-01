@@ -717,7 +717,6 @@ REDIRECTS = [
     ("/tools/IndividualMembershipDiscountPlanSpanish.pdf", "/es/costos-y-seguros/membresia/"),
     ("/tools/MedicareDiscountPlan.pdf", "/cost/medicare/"),
     ("/tools/OralSurgeryPacket.pdf", "/learn/after-your-visit/wisdom-teeth/"),
-    ("/images/WaterFluoridationLevelsUtah.pdf", "/learn/prevention-kids/fluoride/"),
     ("/images/fluoridation_facts_%20From_ADA.pdf", "/learn/prevention-kids/fluoride/"),
     ("/care/prevention-kids/", "/services/"),
     ("/care/gums/", "/services/"),
@@ -3294,6 +3293,12 @@ def render_topic(group, topic, kind):
             extra = f'<p><a href="{ctx.a(url)}">{e(label)}</a></p>'
         else:
             extra = ""
+        if kind == "learn" and topic.get("pdfs"):
+            pdf_links = ""
+            for href, label_en, label_es in topic["pdfs"]:
+                label = label_en if ctx.lang == "en" else label_es
+                pdf_links += f'<p><a href="{ctx.a(href)}">{e(label)}</a></p>'
+            extra = pdf_links + extra
         if topic["slug"] == "kids-corner" and kind == "learn":
             extra += kids_corner_block(ctx)
         lede = topic["card"][lang]
@@ -4092,13 +4097,13 @@ def render_404(ctx):
 
 # --- structured care, learn, emergency, post-op ---------------------------------
 
-def T(slug, es, title_en, title_es, card_en, card_es, paras_en, paras_es, learn=None, care=None):
+def T(slug, es, title_en, title_es, card_en, card_es, paras_en, paras_es, learn=None, care=None, pdfs=None):
     return {
         "slug": slug, "es": es,
         "title": (title_en, title_es),
         "card": (card_en, card_es),
         "paras": (paras_en, paras_es),
-        "learn": learn, "care": care,
+        "learn": learn, "care": care, "pdfs": pdfs,
     }
 
 
@@ -4351,7 +4356,10 @@ LEARN = [
               ["El flúor ayuda al esmalte a resistir el ácido y puede ayudar a que un punto blando se recupere. La fuente de todos los días es la pasta con flúor.",
                "Para un niño menor de 3 años, use una capa de pasta con flúor del tamaño de un grano de arroz en cuanto sale el primer diente. De los 3 a los 6 años, use una cantidad del tamaño de un guisante. Esa misma cantidad basta para niños mayores y adultos.",
                "Ayude a un niño pequeño a cepillarse, y enséñele a escupir la pasta que sobra en lugar de tragarla. El barniz de flúor es una capa que nuestro equipo puede pintar en la oficina cuando le corresponde a esa persona. Si usa agua de pozo o un filtro, díganoslo y lo conversamos."],
-              care=("/care/prevention-kids/sealants/", "/es/cuidado/prevencion-y-ninos/selladores/")),
+              care=("/care/prevention-kids/sealants/", "/es/cuidado/prevencion-y-ninos/selladores/"),
+              pdfs=[("/images/WaterFluoridationLevelsUtah.pdf",
+                     "Utah water fluoridation levels and ADA supplement doses (PDF)",
+                     "Niveles de fluoración del agua en Utah y dosis de suplemento de la ADA (PDF)")]),
             T("diet", "alimentacion", "Food, snacks, and sipping", "Comida, bocados y tragos",
               "How often teeth meet sugar matters.", "Importa con qué frecuencia los dientes encuentran azúcar.",
               ["Teeth can handle a sweet food better when it is eaten with a meal and then finished. Sipping juice, soda, sports drinks, or sweetened coffee through the afternoon keeps acid on the enamel for a long time.",

@@ -8,7 +8,7 @@ Silver amalgam and tooth-colored composite may be compared as materials. Do not 
 
 ## Fluoride
 
-Water naturally contains fluoride. Fluoride toothpaste and fluoride varnish are fine to mention. Do not mention a Utah ban, a date in May 2025, or a fluoride controversy.
+Water naturally contains fluoride. Fluoride toothpaste and fluoride varnish are fine to mention. Do not mention a Utah ban, a date in May 2025, or a fluoride controversy. The patient PDF at `/images/WaterFluoridationLevelsUtah.pdf` keeps the June 1, 2008 Utah community water list on page 1 and adds the ADA fluoride supplement dosage table on page 2. The English and Spanish fluoride pages link to that PDF.
 
 ## Aligner braces
 

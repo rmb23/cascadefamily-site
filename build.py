@@ -120,6 +120,24 @@ def pdf_sources() -> dict[str, Path]:
         "TakeHomeBleachingInstructions.pdf": folder / "TakeHomeBleachingInstructions.pdf",
     }
 
+
+FLUORIDE_PDF = ROOT / "assets" / "WaterFluoridationLevelsUtah.pdf"
+FLUORIDE_PDF_SITE = SITE / "images" / "WaterFluoridationLevelsUtah.pdf"
+
+
+def copy_fluoride_pdf() -> None:
+    """Publish the Utah water list and ADA dose table at the old patient-site URL."""
+    if not FLUORIDE_PDF.is_file():
+        raise SystemExit(f"Missing PDF: {FLUORIDE_PDF}")
+    data = FLUORIDE_PDF.read_bytes()
+    if not data.startswith(b"%PDF"):
+        raise SystemExit(f"Fluoride file is not a PDF: {FLUORIDE_PDF}")
+    FLUORIDE_PDF_SITE.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(FLUORIDE_PDF, FLUORIDE_PDF_SITE)
+    published = FLUORIDE_PDF_SITE.read_bytes()
+    if not published.startswith(b"%PDF"):
+        raise SystemExit(f"Published fluoride file is not a PDF: {FLUORIDE_PDF_SITE}")
+
 PHOTO_META = {}
 
 
@@ -405,6 +423,7 @@ def prepare_assets() -> None:
         if not path.exists():
             raise SystemExit(f"Missing PDF: {path}")
         shutil.copy(path, SITE / "files" / name)
+    copy_fluoride_pdf()
     # Springville 2012 photos are intentionally not copied.
     write_webp_copies()
 
@@ -1451,6 +1470,15 @@ def check_links(pages: list[dict]) -> None:
                 missing.append(f"{path.relative_to(SITE)} still publishes {phrase}")
     # Hero is eager; other content photos are lazy.
     home = (SITE / "index.html").read_text(encoding="utf-8")
+    fluoride_pdf = SITE / "images" / "WaterFluoridationLevelsUtah.pdf"
+    if not fluoride_pdf.is_file() or not fluoride_pdf.read_bytes().startswith(b"%PDF"):
+        missing.append("Utah water fluoridation PDF missing or not a PDF")
+    fluoride_en = (SITE / "learn/prevention-kids/fluoride/index.html").read_text(encoding="utf-8")
+    fluoride_es = (SITE / "es/aprender/prevencion-y-ninos/fluor/index.html").read_text(encoding="utf-8")
+    if "WaterFluoridationLevelsUtah.pdf" not in fluoride_en:
+        missing.append("English fluoride page missing the Utah water PDF link")
+    if "WaterFluoridationLevelsUtah.pdf" not in fluoride_es:
+        missing.append("Spanish fluoride page missing the Utah water PDF link")
     if "hero-photo" not in home or "hero-1400.webp" not in home or "hero-watermark" in home or "lobby-03" in home:
         missing.append("Home hero missing")
     if not (SITE / "assets/hero-mother-daughter.jpg").is_file():
