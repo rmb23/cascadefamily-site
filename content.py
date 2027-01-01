@@ -1735,7 +1735,7 @@ def next_openings(ctx, office_id: str | None = None, limit: int = 2) -> str:
     en = ctx.lang == "en"
     title = "Next openings" if en else "Próximas citas"
     loading = "Searching for next appointments" if en else "Buscando las próximas citas"
-    empty = "Open times will appear here soon." if en else "Pronto verá aquí los horarios disponibles."
+    empty = "No open times are displayed right now. You can still request an appointment or call our offices." if en else "En este momento no se muestran horarios disponibles. Aún puede solicitar una cita o llamar a nuestras oficinas."
     live = "Live" if en else "En vivo"
     book = "/visit/chat/book/" if en else "/es/visita/chat/reservar/"
     office_attr = ""

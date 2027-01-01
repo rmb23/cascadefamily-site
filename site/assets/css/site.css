@@ -2273,3 +2273,54 @@ body.is-home ol.steps > li::before{
  body.is-home ol.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
  body.is-home .doctor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Jan 1, 2027: Option B light homepage and opening times. Default dark view is unchanged. */
+@media screen{
+html[data-theme="light"] .site-header{border-bottom:1px solid rgba(138,115,68,.35)}
+html[data-theme="light"] body.is-home .hero-copy .lede{color:#344454;font-size:1.2rem;line-height:1.5}
+html[data-theme="light"] body.is-home .next-openings{padding:20px;border:1px solid rgba(138,115,68,.3);border-radius:14px;background:#F3EBDD}
+html[data-theme="light"] .next-openings h2{color:#1B2A3A;font-size:clamp(1.8rem,2.6vw,2.2rem)}
+html[data-theme="light"] .next-office{padding:16px;border:1px solid rgba(27,42,58,.18);border-top:3px solid #B79D66;border-radius:10px;background:#FFFCF6;box-shadow:0 3px 10px rgba(27,42,58,.05)}
+html[data-theme="light"] .next-office h3{color:#1B2A3A;font-size:1.45rem;font-weight:500;margin-bottom:12px}
+html[data-theme="light"] .next-times a{min-height:46px;border:1px solid #8C7950;border-radius:8px;background:#FFFCF6;color:#1B2A3A;font-size:16px;font-weight:500;box-sizing:border-box}
+html[data-theme="light"] .next-times a:hover,
+html[data-theme="light"] .next-times a:focus-visible{background:#1B2A3A;border-color:#1B2A3A;color:#FFFCF6}
+html[data-theme="light"] .next-openings-empty{padding:16px;border:1px dashed #8C7950;border-radius:8px;background:#FFFCF6;color:#344454;font-size:16px;line-height:1.5}
+html[data-theme="light"] .next-openings-empty[hidden]{display:none!important}
+html[data-theme="light"] .home-ratings .request-rating{min-height:44px;background:#FFFCF6;border-color:rgba(27,42,58,.3);color:#1B2A3A;font-size:.94rem}
+html[data-theme="light"] .home-ratings .rating-office{color:#344454}
+html[data-theme="light"] body.is-home main > .section{padding-block:clamp(40px,4.5vw,60px)}
+html[data-theme="light"] body.is-home main > .section:has(> .wrap > .next-openings){padding-block:24px 16px}
+html[data-theme="light"] body.is-home main > .section > .wrap > h2{color:#1B2A3A;letter-spacing:-.01em}
+html[data-theme="light"] body.is-home main .eyebrow{color:#6F5930;font-weight:600;letter-spacing:.1em}
+html[data-theme="light"] body.is-home main :is(.promise-card,.doctor-card,.review-card,.office-card,.service-card,.home-link-box){background:#FFFCF6;border:1px solid rgba(27,42,58,.2);border-radius:12px;box-shadow:0 3px 12px rgba(27,42,58,.06)}
+html[data-theme="light"] body.is-home main :is(.promise-card,.review-card,.steps > li,.home-link-box){border-top:3px solid #B79D66}
+html[data-theme="light"] body.is-home main :is(.promise-card,.doctor-card,.review-card,.office-card,.service-card) p:not(.ctas):not(.review-stars){color:#344454;font-size:1rem;line-height:1.55}
+html[data-theme="light"] body.is-home main :is(.promise-card,.doctor-card,.service-card,.office-card) h3{color:#1B2A3A;font-size:1.4rem;line-height:1.2;font-weight:500}
+html[data-theme="light"] body.is-home main :is(.promise-card,.service-card){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+html[data-theme="light"] body.is-home main .service-card .line-icon{color:#1B2A3A;background:#F1E8D6;border-radius:8px;padding:6px;width:36px;height:36px;box-sizing:content-box;flex:none;align-self:flex-start}
+html[data-theme="light"] body.is-home main :is(.service-card,.office-card):hover{border-color:#1B2A3A;box-shadow:0 6px 18px rgba(27,42,58,.12)}
+html[data-theme="light"] body.is-home .home-link-box{padding:18px}
+html[data-theme="light"] body.is-home .home-link-box > h2{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(27,42,58,.14);color:#1B2A3A}
+html[data-theme="light"] body.is-home .home-link-list{gap:4px}
+html[data-theme="light"] body.is-home .home-link-list :is(a,button,.soon){background:transparent;border:0;border-bottom:1px solid rgba(27,42,58,.12);border-radius:6px;color:#1B2A3A;font-size:1.05rem;min-height:44px;justify-content:space-between}
+html[data-theme="light"] body.is-home .home-link-list li:last-child :is(a,button,.soon){border-bottom-color:transparent}
+html[data-theme="light"] body.is-home .home-link-list :is(a,button):hover,
+html[data-theme="light"] body.is-home .home-link-list :is(a,button):focus-visible{background:#1B2A3A;color:#F8F3EB;border-color:#1B2A3A}
+html[data-theme="light"] body.is-home .review-card .review-stars{color:#75602F;font-size:1.05rem}
+html[data-theme="light"] body.is-home main .review-actions .btn.gold{background:#FFFCF6;color:#1B2A3A;border:1px solid #6F6756}
+html[data-theme="light"] body.is-home main .review-actions .btn.gold:hover{background:#EFE6DC;color:#1B2A3A}
+html[data-theme="light"] body.is-home ol.steps > li{background:#FFFCF6;border:1px solid rgba(27,42,58,.2);border-top:3px solid #B79D66;color:#344454;font-size:1rem}
+html[data-theme="light"] body.is-home ol.steps > li::before{background:#1B2A3A;border-color:#1B2A3A;color:#FFFCF6}
+html[data-theme="light"] body.is-home main :is(.section-more,.meet-more) > a{display:inline-flex;align-items:center;min-height:44px;color:#1B2A3A;font-weight:500;text-underline-offset:4px}
+html[data-theme="light"] body.is-home main .band-ivory{background:#F1E8DB;border-top:1px solid rgba(138,115,68,.18);border-bottom:1px solid rgba(138,115,68,.18)}
+html[data-theme="light"] .cta-band{border-top:3px solid #B79D66}
+@media(max-width:600px){
+html[data-theme="light"] body.is-home .next-openings{padding:14px 10px}
+html[data-theme="light"] body.is-home .hero-copy .lede{font-size:1.08rem;max-width:none;text-wrap:balance}
+html[data-theme="light"] body.is-home .home-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+html[data-theme="light"] body.is-home .home-ratings .request-rating{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:2px 4px;padding:6px 4px;min-height:58px;border-radius:10px;text-align:center;font-size:.82rem;line-height:1.2}
+html[data-theme="light"] body.is-home .home-ratings .rating-office{flex-basis:100%;order:-1;font-weight:500}
+html[data-theme="light"] body.is-home main .doorways .home-trio{gap:12px}
+}
+}
