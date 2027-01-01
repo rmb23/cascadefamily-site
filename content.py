@@ -3781,7 +3781,7 @@ def render_giving(ctx):
         va = "Cascade Family Dental is the only office certified and endorsed by the VA."
         trips_h = "Humanitarian trips"
         trips = "Our staff goes multiple times a year to different humanitarian locations across the world, including Vietnam, Bhutan, Guatemala, Africa, and Mexico."
-        total = "In the last year (as of December 2026), we provided $387,273 in service."
+        total = "In the last year (as of January 2027), we provided $375,520 in service."
     else:
         intro = "Cascade es parte del condado de Utah, no solo un lugar que trata dientes. Con el apoyo de los pacientes, la práctica ha contribuido a causas locales."
         causes_h = "Las causas locales incluyen"
@@ -3801,7 +3801,7 @@ def render_giving(ctx):
         va = "Cascade Family Dental es la única oficina certificada y respaldada por el VA."
         trips_h = "Viajes humanitarios"
         trips = "Nuestro personal va varias veces al año a distintos lugares humanitarios alrededor del mundo, incluyendo Vietnam, Bután, Guatemala, África y México."
-        total = "En el último año (hasta diciembre de 2026), brindamos $387,273 en servicio."
+        total = "En el último año (hasta enero de 2027), brindamos $375,520 en servicio."
     items = "".join(f"<li>{e(item)}</li>" for item in causes)
     gallery_keys = ["payson-lobby", "payson-playroom", "springville-reception"]
     gallery = (
