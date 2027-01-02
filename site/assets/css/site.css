@@ -2472,3 +2472,32 @@ html[data-theme="light"] body.is-home main .doctor-grid .doctor-card > div{text-
 html[data-theme="light"] body.is-home main .home-hero h1{font-size:clamp(2.65rem,11.5vw,3.5rem)!important;}
 html[data-theme="light"] body.is-home main .home-promises{grid-template-columns:minmax(0,1fr)!important;}
 }
+
+/* Jan 1, 2027: carry the sample's quiet shading into the patient website.
+   Preserve its muted warm palette, light mode, photography, and navy hover. */
+@media screen {
+ html:not([data-theme="light"]) body {
+   background-color:#2b2926;
+   background-image:radial-gradient(ellipse at 15% 0%,#3c3b34 0%,transparent 45%),linear-gradient(#2b2926,#2b2926);
+   background-attachment:fixed;
+ }
+ html:not([data-theme="light"]) .home-hero { background:transparent; }
+ html:not([data-theme="light"]) .site-header {
+   background:rgba(34,32,30,.96);
+   background-image:linear-gradient(180deg,#201e1c 0%,#292624 100%);
+ }
+ html:not([data-theme="light"]) :is(.card,.promise-card,.service-card,.doctor-card,.office-card,.next-office,.hours-glance) {
+   background:radial-gradient(ellipse at 85% 100%,rgba(143,145,116,.15),transparent 65%),linear-gradient(155deg,#49463e,#3b3933 65%,#35332e);
+ }
+ html:not([data-theme="light"]) .home-link-box {
+   background:radial-gradient(ellipse at 85% 100%,rgba(143,145,116,.12),transparent 65%),linear-gradient(155deg,#403e37,#363430 65%,#322f2b);
+ }
+ html:not([data-theme="light"]) .promise-grid,
+ html:not([data-theme="light"]) .care-grid,
+ html:not([data-theme="light"]) .next-openings-grid { gap:12px; }
+ html:not([data-theme="light"]) :is(.promise-card,.service-card,.next-office) { padding:14px; }
+ html[data-theme="light"] body {
+   background-image:radial-gradient(ellipse at 15% 0%,#fffdf7 0%,transparent 45%);
+   background-attachment:fixed;
+ }
+}
