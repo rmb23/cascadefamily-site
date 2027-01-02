@@ -2496,7 +2496,7 @@ def chat_clear_button(ctx) -> str:
     )
 
 
-def book_chat_form(ctx) -> str:
+def book_chat_form(ctx, show_sms_consent: bool = True) -> str:
     en = ctx.lang == "en"
     if en:
         first, last = "First name", "Last name"
@@ -2532,7 +2532,7 @@ def book_chat_form(ctx) -> str:
         <label>{e(last)}<input name="last_name" autocomplete="family-name" required></label>
         <label>{e(phone)} <span class="field-hint">{e(hint)}</span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>{e(email)} <span class="field-hint">({e(reach)})</span><input name="email" type="email" autocomplete="email"></label>
-        {sms_consent_field(ctx)}
+        {sms_consent_field(ctx) if show_sms_consent else '<input type="hidden" name="sms_consent" value="no" data-appointment-no-sms>'}
         <div class="chat-composer">
         <label class="chat-composer-field"><span class="sr">{e(message)}</span><textarea name="message" rows="1" enterkeyhint="send" placeholder="{e(message)}"></textarea></label>
         {chat_actions(en, send, "book-start-speech-note")}
@@ -2641,7 +2641,7 @@ def render_emma_book(ctx):
         f'<p class="carried-office" data-request-office></p>'
         f'{chat_office_picker(ctx)}'
         f'{chat_clear_button(ctx)}'
-        f'{book_chat_form(ctx)}'
+        f'{book_chat_form(ctx, show_sms_consent=False)}'
         f'</article>'
     )
     # Hours stay full width. Openings come next (right column on a wide screen).

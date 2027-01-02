@@ -51,7 +51,7 @@
 <link rel="icon" href="../../../assets/favicon.png" type="image/png">
 <script>(function(){var m=document.cookie.match(/(?:^|; )cascade_office=([^;]+)/);var id=m?decodeURIComponent(m[1]):"";if(id==="payson"||id==="springville"||id==="spanish_fork")document.documentElement.setAttribute("data-office",id);})();</script>
 <script>(function(){try{if(localStorage.getItem("cascade_theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=4014-71cc6434">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29c9fdfc4-9fbdfb45">
 
 <link rel="alternate" hreflang="en" href="https://cascadefamily.com/visit/chat/book/">
 <link rel="alternate" hreflang="es" href="https://cascadefamily.com/es/visita/chat/reservar/">
@@ -101,7 +101,7 @@
         <label>Last name<input name="last_name" autocomplete="family-name" required></label>
         <label>Phone number <span class="field-hint">(This is for confirmation purposes)</span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>Email <span class="field-hint">(Phone or email)</span><input name="email" type="email" autocomplete="email"></label>
-        <label class="agree sms-consent"><input type="checkbox" name="sms_consent" value="yes"><span>I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase or service. See our <a href="../../../sms-terms/index.html">SMS Terms</a> and <a href="../../../privacy-policy/index.html">Privacy Policy</a>.</span></label>
+        <input type="hidden" name="sms_consent" value="no" data-appointment-no-sms>
         <div class="chat-composer">
         <label class="chat-composer-field"><span class="sr">Your message</span><textarea name="message" rows="1" enterkeyhint="send" placeholder="Your message"></textarea></label>
         <div class="chat-actions"><button class="chat-icon-btn" type="button" data-chat-mic aria-pressed="false" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button><button class="chat-icon-btn chat-speak-btn" type="button" data-chat-speak aria-pressed="false" aria-label="Read aloud" title="Read aloud"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 16.5 12zM14 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"/></svg></button><button class="chat-icon-btn chat-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4 3 10.2 15 12 3 13.8z"/></svg></button></div>
@@ -155,7 +155,7 @@
           <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
           <label>Email<input name="email" type="email" autocomplete="email"></label>
         </div>
-        <label class="agree sms-consent"><input type="checkbox" name="sms_consent" value="yes"><span>I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase or service. See our <a href="../../../sms-terms/index.html">SMS Terms</a> and <a href="../../../privacy-policy/index.html">Privacy Policy</a>.</span></label>
+        <input type="hidden" name="sms_consent" value="no" data-appointment-no-sms>
         <label>Office<select name="office"><option value="">Choose an office</option><option value="payson">Payson</option><option value="springville">Springville</option><option value="spanish_fork">Spanish Fork</option></select></label>
         <label>Message<textarea name="message"></textarea></label>
         <button class="btn" type="submit">Chat with our office</button>
@@ -195,7 +195,7 @@
 </dialog>
 <script src="../../../assets/js/office-hours.js?v=0cd2f40d7-d2e33260" defer></script>
 <script src="../../../assets/js/chat-config.js?v=0cd2f40d7-d2e33260" defer></script>
-<script src="../../../assets/js/site.js?v=0cd2f40d7-d2e33260" defer></script>
+<script src="../../../assets/js/site.js?v=29c9fdfc4-9fbdfb45" defer></script>
 
 
 </body>

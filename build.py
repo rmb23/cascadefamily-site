@@ -1150,6 +1150,14 @@ def render_all() -> list[dict]:
             else:
                 body = page["render"](ctx)
             html_out = chrome(page, lang, body, outfile)
+            if page["en"] == "/visit/chat/book/":
+                # Robert approved removing SMS consent fine print from the appointment page.
+                # Hidden fields record no consent; other pages keep their optional consent boxes.
+                html_out, removed = re.subn(
+                    r'<label class="agree sms-consent"><input type="checkbox" name="sms_consent" value="yes"><span>.*?</span></label>',
+                    '<input type="hidden" name="sms_consent" value="no" data-appointment-no-sms>',
+                    html_out, flags=re.S,
+                )
             dest = SITE / outfile
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
@@ -1865,10 +1873,10 @@ def check_links(pages: list[dict]) -> None:
     if 'name="sms_consent"' in new_patient and 'checked' in new_patient.split('name="sms_consent"', 1)[0][-80:]:
         missing.append("New patient SMS consent checkbox is pre-checked")
     request_page = (SITE / "visit/chat/book/index.html").read_text(encoding="utf-8")
-    if 'name="sms_consent"' not in request_page:
-        missing.append("Booking form missing SMS consent checkbox")
+    if 'class="agree sms-consent"' in request_page or 'name="sms_consent" value="no" data-appointment-no-sms' not in request_page:
+        missing.append("Appointment page must omit SMS consent text and record no consent")
     consent = "I agree to receive text messages from Cascade Family Dental, including appointment reminders, verification links, care follow-ups and account notifications."
-    if consent not in new_patient or consent not in request_page:
+    if consent not in new_patient:
         missing.append("SMS consent wording drifted")
     if "Consent is not a condition of any purchase or service." not in new_patient:
         missing.append("SMS consent missing purchase-or-service line")

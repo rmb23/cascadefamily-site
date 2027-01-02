@@ -26,7 +26,7 @@
 .np-yn button.is-on{background:var(--gold);color:var(--ink-dark)}
 .np-sign{display:grid;gap:12px}
 .np-pad{width:100%;height:120px;background:#fff;border:1px solid var(--line);border-radius:4px;touch-action:none}
-.np-side{position:sticky;top:88px}
+.np-side{position:sticky;top:var(--header-h,137px);align-self:start}
 .np-preview-open{display:none;margin-bottom:12px}
 .np-thumb{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:4px;background:#e7e2d6;cursor:pointer}
 .np-paper{width:720px;transform:scale(.4);transform-origin:top left;background:#f4f1e8;color:#6d685f;padding:18px 20px 28px;font:11px/1.35 "Figtree",system-ui,sans-serif}
@@ -47,4 +47,12 @@
 }
 @media (prefers-reduced-motion:reduce){
   .np-sum,.np-box,.np-yn button{transition:none}
+}
+
+@media screen {
+html body .np-yn button.is-on,
+html body .np-box.is-on {
+ background:#26364A!important;color:#F8F3EB!important;border-color:#ADA679;
+ box-shadow:inset 0 0 0 1px #ADA679!important;
+}
 }

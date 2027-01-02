@@ -358,18 +358,37 @@
       });
     }
 
-    function reveal(node) {
-      if (!preview || !node) return;
-      if (preview.scrollHeight <= preview.clientHeight + 8) return;
-      var top = 0;
-      var cursor = node;
-      while (cursor && cursor !== preview) {
-        top += cursor.offsetTop;
-        cursor = cursor.offsetParent;
-      }
-      var target = top - Math.max(12, (preview.clientHeight - node.offsetHeight) / 2);
-      preview.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
+    var shownPage = 0;
+    var pageNav = document.createElement("div");
+    pageNav.className = "pdf-page-nav";
+    var previousPage = document.createElement("button");
+    var nextPage = document.createElement("button");
+    var pageLabel = document.createElement("span");
+    previousPage.type = nextPage.type = "button";
+    previousPage.textContent = es ? "Anterior" : "Previous";
+    nextPage.textContent = es ? "Siguiente" : "Next";
+    previousPage.setAttribute("aria-label", es ? "Página anterior de la vista previa" : "Previous preview page");
+    nextPage.setAttribute("aria-label", es ? "Página siguiente de la vista previa" : "Next preview page");
+    pageLabel.setAttribute("aria-live", "polite");
+    pageNav.append(previousPage, pageLabel, nextPage);
+    if (preview && sheets.length > 1) preview.appendChild(pageNav);
+
+    function showPage(index) {
+      if (!sheets[index]) return;
+      shownPage = index;
+      sheets.forEach(function (sheet, i) {
+        sheet.classList.toggle("is-preview-page", i === index);
+        var ratio = Number(imgs[i].getAttribute("width")) / Number(imgs[i].getAttribute("height"));
+        if (ratio > 0) sheet.style.setProperty("--preview-ratio", String(ratio));
+      });
+      pageLabel.textContent = es ? "Página " + (index + 1) + " de " + sheets.length : "Page " + (index + 1) + " of " + sheets.length;
+      previousPage.disabled = index === 0;
+      nextPage.disabled = index === sheets.length - 1;
+      if (preview) preview.scrollTop = 0;
     }
+    previousPage.addEventListener("click", function () { showPage(shownPage - 1); });
+    nextPage.addEventListener("click", function () { showPage(shownPage + 1); });
+    showPage(0);
 
     form.addEventListener("input", function (event) {
       if (event.target && event.target.name) paintInks(event.target.name);
@@ -385,13 +404,13 @@
         mark.hidden = true;
         return;
       }
+      showPage(region[0]);
       mark.hidden = false;
       sheets[region[0]].appendChild(mark);
       mark.style.left = (region[1] * 100) + "%";
       mark.style.top = (region[2] * 100) + "%";
       mark.style.width = (region[3] * 100) + "%";
       mark.style.height = (region[4] * 100) + "%";
-      reveal(mark);
     };
   }
 })();

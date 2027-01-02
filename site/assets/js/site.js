@@ -466,7 +466,12 @@
           CascadeChat.typing(log, item.caption || (lang === "es" ? "La oficina está escribiendo" : "The office is typing"), item.caption || "");
           return;
         }
-        if (item.text) CascadeChat.bubble(log, item.kind === "user" ? "user" : "emma", item.text);
+        if (item.text) {
+          var restoredText = item.kind === "user" && form.querySelector("[data-appointment-no-sms]")
+            ? item.text.replace(/, (?:SMS consent|Consentimiento SMS): (?:no|yes)$/, "")
+            : item.text;
+          CascadeChat.bubble(log, item.kind === "user" ? "user" : "emma", restoredText);
+        }
       });
       var reply = document.querySelector("[data-book-reply]");
       if (reply && reply.message && saved.reply) reply.message.value = saved.reply;
@@ -748,6 +753,9 @@
     syncNavInert();
   }
   syncHeaderHeight();
+  if (window.ResizeObserver && document.querySelector(".site-header")) {
+    new ResizeObserver(syncHeaderHeight).observe(document.querySelector(".site-header"));
+  }
   window.addEventListener("resize", syncHeaderHeight);
   document.addEventListener("cascade-office", syncHeaderHeight);
 
@@ -2086,7 +2094,12 @@
         showBookChat();
         var log = document.querySelector("[data-book-log]") || bookChat.querySelector(".ask-log");
         if (log) log.hidden = false;
-        if (log) CascadeChat.bubble(log, "user", note);
+        if (log) {
+          var shownNote = bookChat.querySelector("[data-appointment-no-sms]")
+            ? note.replace(/, (?:SMS consent|Consentimiento SMS): no$/, "")
+            : note;
+          CascadeChat.bubble(log, "user", shownNote);
+        }
         if (hold && log) CascadeChat.bubble(log, "emma", hold);
         else if (!isChange && log) {
           if (!emergency) {

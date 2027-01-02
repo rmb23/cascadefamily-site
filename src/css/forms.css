@@ -139,7 +139,14 @@
   body:has([data-office-gate]) .crumbs a,body:has([data-office-gate]) .crumbs [aria-current="page"]{min-height:28px}
   body:has([data-office-gate]) .translate-note{padding:2px 0 0;font-size:.85rem}
   .guided{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
-  .guided-preview{position:sticky;top:88px;max-height:calc(100vh - 110px);overflow:auto;background:transparent}
+  .guided > .guided-ask{grid-column:1;grid-row:2}
+.guided > .guided-preview{grid-column:2;grid-row:2;position:sticky;align-self:start;top:var(--header-h,137px);max-height:none;overflow:visible;background:transparent;transform:none;margin:0}
+.guided-preview .pdf-pages{align-items:center;gap:0}
+.guided-preview .pdf-sheet.is-preview-page{width:min(100%,calc((100vh - var(--header-h,137px) - 80px) * var(--preview-ratio,.773)));margin:0 auto}
+.guided-preview .pdf-pages:has(.is-preview-page) > .pdf-sheet:not(.is-preview-page){display:none}
+.pdf-page-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;color:var(--ink,#F7F4EC);font-size:13px}
+.pdf-page-nav button{min-width:40px;min-height:36px;padding:4px 10px;border:1px solid var(--gold,#ADA679);border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.pdf-page-nav button:disabled{opacity:.4;cursor:default}
   .sheet-fold>summary{display:none}
   [data-office-gate] .paper label.f{margin:0 0 8px}
   [data-office-gate] .paper input[type=text],[data-office-gate] .paper input[type=tel],[data-office-gate] .paper input[type=email],[data-office-gate] .paper input[type=date],[data-office-gate] .paper input[type=number],[data-office-gate] .paper select,[data-office-gate] .paper textarea{min-height:40px;padding:6px 10px}
@@ -161,6 +168,32 @@
   [data-office-gate] .qrow .seg label span{min-height:34px}
   [data-office-gate] .paper .photo{padding:8px;margin:0 0 8px}
 }
-@media (min-width:760px) and (max-width:860px) and (orientation:portrait){
-  .guided-preview{max-height:calc(100vh - 176px)}
+
+/* Navy accent for selected form choices. */
+@media screen {
+html body .paper .steps .on,
+html body .paper .steps [aria-current="step"],
+html body .paper .seg input:checked+span,
+html body .paper .chips input:checked+span,
+html body .paper .rates input:checked+span {
+ background:#26364A!important;color:#F8F3EB!important;border-color:#ADA679;
+ box-shadow:inset 0 0 0 1px #ADA679!important;
+}
+}
+
+/* The visible thumbnail already follows the active form step. */
+@media screen and (min-width:760px){
+  @supports (height:100dvh){
+    .guided-preview .pdf-sheet.is-preview-page{width:min(100%,calc((100dvh - var(--header-h,137px) - 100px) * var(--preview-ratio,.773)))}
+  }
+}
+
+@media print{
+ .guided > .guided-preview{position:static;max-height:none;overflow:visible}
+ .guided-preview .pdf-pages > .pdf-sheet{display:block!important;width:100%!important;margin:0}
+ .pdf-page-nav{display:none!important}
+}
+
+@media (max-width:759px){
+  .pdf-page-nav{display:none}
 }
